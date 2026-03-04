@@ -1,0 +1,20 @@
+services:
+  postgres:
+    container_name: star-postgres-prod
+    restart: always
+    networks:
+      - star-network
+
+  redis:
+    container_name: star-redis
+    restart: always
+    networks:
+      - star-network
+
+  kafka:
+    container_name: star-kafka-prod
+    restart: always
+    environment:
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+    networks:
+      - star-network
