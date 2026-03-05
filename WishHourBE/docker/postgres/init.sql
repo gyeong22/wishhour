@@ -1,0 +1,2 @@
+-- Postgres init script placeholder
+-- Add DDL/DML here when needed.
