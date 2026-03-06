@@ -1,0 +1,38 @@
+package com.star.wishhourbe.common.exception;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+
+@Getter
+@RequiredArgsConstructor
+public enum ErrorCode {
+
+    // 공통
+    NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "존재하지 않는 리소스입니다."),
+    INVALID_INPUT(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "잘못된 요청입니다."),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "인증이 필요합니다."),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "FORBIDDEN", "접근 권한이 없습니다."),
+    INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_SERVER_ERROR", "서버 오류입니다."),
+
+    // Recipient
+    INVALID_RECIPIENT_TYPE(HttpStatus.BAD_REQUEST, "INVALID_RECIPIENT_TYPE", "recipientType이 올바르지 않습니다."),
+    RECIPIENT_TYPE_REQUIRED(HttpStatus.BAD_REQUEST, "RECIPIENT_TYPE_REQUIRED", "recipientType이 필요합니다."),
+    RECIPIENT_USER_ID_REQUIRED(HttpStatus.BAD_REQUEST, "RECIPIENT_USER_ID_REQUIRED", "USER 타입일 경우 recipientUserId가 필요합니다."),
+    RECIPIENT_TARGET_ID_REQUIRED(HttpStatus.BAD_REQUEST, "RECIPIENT_TARGET_ID_REQUIRED", "NON_USER 타입일 경우 recipientTargetId가 필요합니다."),
+
+    // 소원
+    WISH_CONTENT_EMPTY(HttpStatus.BAD_REQUEST, "WISH_CONTENT_EMPTY", "소원 내용이 비어 있습니다."),
+    WISH_CONTENT_TOO_LONG(HttpStatus.BAD_REQUEST, "WISH_CONTENT_TOO_LONG", "소원 길이가 제한을 초과했습니다."),
+    WISH_SELF_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "WISH_SELF_NOT_ALLOWED", "본인에게 소원을 등록할 수 없습니다."),
+    WISH_NOT_FOUND(HttpStatus.NOT_FOUND, "WISH_NOT_FOUND", "존재하지 않는 소원입니다."),
+    WISH_CONTAINS_PROFANITY(HttpStatus.BAD_REQUEST, "WISH_CONTAINS_PROFANITY", "비속어가 포함된 소원입니다."),
+    WISH_DELETED(HttpStatus.GONE, "WISH_DELETED", "삭제된 소원입니다."),
+
+    // 유저
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "존재하지 않는 사용자입니다.");
+
+    private final HttpStatus status;
+    private final String code;
+    private final String message;
+}
