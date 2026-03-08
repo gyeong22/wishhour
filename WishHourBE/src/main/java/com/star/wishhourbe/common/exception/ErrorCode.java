@@ -38,7 +38,10 @@ public enum ErrorCode {
     INVALID_SORT_FIELD(HttpStatus.BAD_REQUEST, "INVALID_SORT_FIELD", "정렬 필드가 허용 범위를 벗어났습니다."),
     INVALID_SEARCH_FIELD(HttpStatus.BAD_REQUEST, "INVALID_SEARCH_FIELD", "검색 필드가 허용 범위를 벗어났습니다."),
     INVALID_SORT_TYPE(HttpStatus.BAD_REQUEST, "INVALID_SORT_TYPE", "정렬 방식이 허용 범위를 벗어났습니다."),
-    INVALID_SIZE(HttpStatus.BAD_REQUEST, "INVALID_SIZE", "페이지 크기가 허용 범위를 벗어났습니다.");
+    INVALID_SIZE(HttpStatus.BAD_REQUEST, "INVALID_SIZE", "페이지 크기가 허용 범위를 벗어났습니다."),
+
+    // 국가
+    COUNTRY_NOT_FOUND(HttpStatus.NOT_FOUND, "COUNTRY_NOT_FOUND", "존재하지 않는 국가입니다.");
 
     private final HttpStatus status;
     private final String code;
