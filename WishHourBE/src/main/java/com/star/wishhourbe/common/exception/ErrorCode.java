@@ -40,6 +40,9 @@ public enum ErrorCode {
     INVALID_SORT_TYPE(HttpStatus.BAD_REQUEST, "INVALID_SORT_TYPE", "정렬 방식이 허용 범위를 벗어났습니다."),
     INVALID_SIZE(HttpStatus.BAD_REQUEST, "INVALID_SIZE", "페이지 크기가 허용 범위를 벗어났습니다."),
 
+    // 페이지네이션
+    INVALID_PAGE(HttpStatus.BAD_REQUEST, "INVALID_PAGE", "페이지 번호가 올바르지 않습니다."),
+
     // 국가
     COUNTRY_NOT_FOUND(HttpStatus.NOT_FOUND, "COUNTRY_NOT_FOUND", "존재하지 않는 국가입니다.");
 

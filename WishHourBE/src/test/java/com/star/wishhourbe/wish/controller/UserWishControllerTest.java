@@ -4,6 +4,8 @@ import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.exception.GlobalExceptionHandler;
 import com.star.wishhourbe.common.response.CursorPageResponse;
+import com.star.wishhourbe.common.response.OffsetPageResponse;
+import com.star.wishhourbe.wish.dto.InboxWishDto;
 import com.star.wishhourbe.wish.dto.SentWishDto;
 import com.star.wishhourbe.wish.service.WishService;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,7 +44,8 @@ class UserWishControllerTest {
 
     private MockMvc mockMvc;
 
-    private static final String URL = "/api/v1/users/me/sentWishes";
+    private static final String SENT_URL = "/api/v1/users/me/sentWishes";
+    private static final String INBOX_URL = "/api/v1/users/me/inbox";
 
     @BeforeEach
     void setUp() {
@@ -67,7 +70,7 @@ class UserWishControllerTest {
             when(wishService.searchSentWishes(eq(45L), any())).thenReturn(response);
 
             // when & then
-            mockMvc.perform(get(URL)
+            mockMvc.perform(get(SENT_URL)
                             .param("userId", "45")
                             .param("size", "10"))
                     .andExpect(status().isOk())
@@ -93,7 +96,7 @@ class UserWishControllerTest {
             when(wishService.searchSentWishes(eq(45L), any())).thenReturn(response);
 
             // when & then
-            mockMvc.perform(get(URL)
+            mockMvc.perform(get(SENT_URL)
                             .param("userId", "45")
                             .param("keyword", "프로젝트"))
                     .andExpect(status().isOk())
@@ -110,7 +113,7 @@ class UserWishControllerTest {
             when(wishService.searchSentWishes(eq(45L), any())).thenReturn(response);
 
             // when & then
-            mockMvc.perform(get(URL)
+            mockMvc.perform(get(SENT_URL)
                             .param("userId", "45"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.items").isEmpty())
@@ -129,7 +132,7 @@ class UserWishControllerTest {
             when(wishService.searchSentWishes(eq(45L), any())).thenReturn(response);
 
             // when & then
-            mockMvc.perform(get(URL)
+            mockMvc.perform(get(SENT_URL)
                             .param("userId", "45"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.items[0].content").value("숨겨졌지만 보이는 내용"))
@@ -150,7 +153,7 @@ class UserWishControllerTest {
                     .thenThrow(new CustomException(ErrorCode.INVALID_CURSOR));
 
             // when & then
-            mockMvc.perform(get(URL)
+            mockMvc.perform(get(SENT_URL)
                             .param("userId", "45")
                             .param("cursor", "invalid"))
                     .andExpect(status().isBadRequest())
@@ -166,11 +169,120 @@ class UserWishControllerTest {
                     .thenThrow(new CustomException(ErrorCode.INVALID_SORT_FIELD));
 
             // when & then
-            mockMvc.perform(get(URL)
+            mockMvc.perform(get(SENT_URL)
                             .param("userId", "45")
                             .param("sortField", "name"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.code").value("INVALID_SORT_FIELD"))
+                    .andDo(print());
+        }
+    }
+
+    // ===== 나에게 온 소원 (inbox) =====
+
+    @Nested
+    @DisplayName("받은 소원 조회 - 성공")
+    class inbox_성공 {
+
+        @Test
+        @DisplayName("기본 조회 → 2건, totalElements=25, hasNext=true")
+        void 기본_조회() throws Exception {
+            // given
+            List<InboxWishDto> content = List.of(
+                    new InboxWishDto(201L, 82L, "프로젝트 잘 되게 해주세요!", Instant.parse("2026-03-04T12:30:00Z")),
+                    new InboxWishDto(198L, 82L, "올해는 꼭 건강했으면 좋겠어요", Instant.parse("2026-03-04T11:20:00Z"))
+            );
+            OffsetPageResponse<InboxWishDto> response = new OffsetPageResponse<>(content, 0, 10, 25, 3, true);
+            when(wishService.searchInboxWishes(eq(10L), any())).thenReturn(response);
+
+            // when & then
+            mockMvc.perform(get(INBOX_URL)
+                            .param("userId", "10"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.message").value("받은 소원 조회 성공"))
+                    .andExpect(jsonPath("$.data.content.length()").value(2))
+                    .andExpect(jsonPath("$.data.content[0].wishId").value(201))
+                    .andExpect(jsonPath("$.data.content[0].preview").value("프로젝트 잘 되게 해주세요!"))
+                    .andExpect(jsonPath("$.data.page").value(0))
+                    .andExpect(jsonPath("$.data.size").value(10))
+                    .andExpect(jsonPath("$.data.totalElements").value(25))
+                    .andExpect(jsonPath("$.data.totalPages").value(3))
+                    .andExpect(jsonPath("$.data.hasNext").value(true))
+                    .andDo(print());
+        }
+
+        @Test
+        @DisplayName("keyword='프로젝트' 검색")
+        void keyword_검색() throws Exception {
+            // given
+            List<InboxWishDto> content = List.of(
+                    new InboxWishDto(201L, 82L, "프로젝트 잘 되게 해주세요!", Instant.parse("2026-03-04T12:30:00Z"))
+            );
+            OffsetPageResponse<InboxWishDto> response = new OffsetPageResponse<>(content, 0, 10, 1, 1, false);
+            when(wishService.searchInboxWishes(eq(10L), any())).thenReturn(response);
+
+            // when & then
+            mockMvc.perform(get(INBOX_URL)
+                            .param("userId", "10")
+                            .param("keyword", "프로젝트"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content.length()").value(1))
+                    .andExpect(jsonPath("$.data.totalElements").value(1))
+                    .andExpect(jsonPath("$.data.hasNext").value(false))
+                    .andDo(print());
+        }
+
+        @Test
+        @DisplayName("결과 없음 → 빈 배열")
+        void 결과_없음() throws Exception {
+            // given
+            OffsetPageResponse<InboxWishDto> response = new OffsetPageResponse<>(List.of(), 0, 10, 0, 0, false);
+            when(wishService.searchInboxWishes(eq(10L), any())).thenReturn(response);
+
+            // when & then
+            mockMvc.perform(get(INBOX_URL)
+                            .param("userId", "10"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content").isEmpty())
+                    .andExpect(jsonPath("$.data.totalElements").value(0))
+                    .andDo(print());
+        }
+    }
+
+    @Nested
+    @DisplayName("받은 소원 조회 - 실패")
+    class inbox_실패 {
+
+        @Test
+        @DisplayName("page=-1 → INVALID_PAGE")
+        void page_음수() throws Exception {
+            // given
+            when(wishService.searchInboxWishes(eq(10L), any()))
+                    .thenThrow(new CustomException(ErrorCode.INVALID_PAGE));
+
+            // when & then
+            mockMvc.perform(get(INBOX_URL)
+                            .param("userId", "10")
+                            .param("page", "-1"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_PAGE"))
+                    .andDo(print());
+        }
+
+        @Test
+        @DisplayName("sortType='RANDOM' → INVALID_SORT_TYPE")
+        void sortType_오류() throws Exception {
+            // given
+            when(wishService.searchInboxWishes(eq(10L), any()))
+                    .thenThrow(new CustomException(ErrorCode.INVALID_SORT_TYPE));
+
+            // when & then
+            mockMvc.perform(get(INBOX_URL)
+                            .param("userId", "10")
+                            .param("sortType", "RANDOM"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_SORT_TYPE"))
                     .andDo(print());
         }
     }

@@ -3,16 +3,16 @@ package com.star.wishhourbe.wish.service;
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.CursorPageResponse;
+import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.country.repository.CountryRepository;
-import com.star.wishhourbe.wish.dto.SentWishDto;
-import com.star.wishhourbe.wish.dto.SentWishSearchRequest;
-import com.star.wishhourbe.wish.dto.WishDto;
-import com.star.wishhourbe.wish.dto.WishSearchRequest;
+import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.entity.Wish;
 import com.star.wishhourbe.wish.repository.WishRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -197,6 +197,44 @@ public class WishServiceImpl implements WishService {
         }
         if (request.getCursor() != null) {
             validateCursor(request.getCursor());
+        }
+    }
+
+    @Override
+    public OffsetPageResponse<InboxWishDto> searchInboxWishes(Long userId, InboxWishSearchRequest request) {
+        validateInboxRequest(request);
+
+        Sort sort = "ASC".equalsIgnoreCase(request.getSortType())
+                ? Sort.by(Sort.Order.asc(request.getSortField()), Sort.Order.asc("id"))
+                : Sort.by(Sort.Order.desc(request.getSortField()), Sort.Order.desc("id"));
+
+        Pageable pageable = PageRequest.of(request.getPage(), request.getSize(), sort);
+
+        boolean hasKeyword = request.getKeyword() != null && !request.getKeyword().isBlank();
+
+        Page<Wish> wishPage = hasKeyword
+                ? wishRepository.findInboxWishesWithKeyword(userId, request.getKeyword(), pageable)
+                : wishRepository.findInboxWishes(userId, pageable);
+
+        Page<InboxWishDto> dtoPage = wishPage.map(InboxWishDto::from);
+        return OffsetPageResponse.from(dtoPage);
+    }
+
+    private void validateInboxRequest(InboxWishSearchRequest request) {
+        if (request.getPage() < 0) {
+            throw new CustomException(ErrorCode.INVALID_PAGE);
+        }
+        if (request.getSize() < 1 || request.getSize() > 50) {
+            throw new CustomException(ErrorCode.INVALID_SIZE);
+        }
+        if (!ALLOWED_SEARCH_FIELDS.contains(request.getSearchField())) {
+            throw new CustomException(ErrorCode.INVALID_SEARCH_FIELD);
+        }
+        if (!ALLOWED_SORT_FIELDS.contains(request.getSortField())) {
+            throw new CustomException(ErrorCode.INVALID_SORT_FIELD);
+        }
+        if (!ALLOWED_SORT_TYPES.contains(request.getSortType().toUpperCase())) {
+            throw new CustomException(ErrorCode.INVALID_SORT_TYPE);
         }
     }
 

@@ -1,6 +1,7 @@
 package com.star.wishhourbe.wish.repository;
 
 import com.star.wishhourbe.wish.entity.Wish;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -124,4 +125,15 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
                                                   @Param("cursorCreatedAt") Instant cursorCreatedAt,
                                                   @Param("cursorId") Long cursorId,
                                                   Pageable pageable);
+
+    // ===== 나에게 온 소원 (오프셋 기반) =====
+
+    @Query("SELECT w FROM Wish w WHERE w.recipientUserId = :userId")
+    Page<Wish> findInboxWishes(@Param("userId") Long userId, Pageable pageable);
+
+    @Query("SELECT w FROM Wish w WHERE w.recipientUserId = :userId " +
+            "AND w.content LIKE CONCAT('%', :keyword, '%')")
+    Page<Wish> findInboxWishesWithKeyword(@Param("userId") Long userId,
+                                           @Param("keyword") String keyword,
+                                           Pageable pageable);
 }
