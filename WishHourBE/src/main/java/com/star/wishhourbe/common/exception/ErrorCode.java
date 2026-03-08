@@ -30,7 +30,15 @@ public enum ErrorCode {
     WISH_DELETED(HttpStatus.GONE, "WISH_DELETED", "삭제된 소원입니다."),
 
     // 유저
-    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "존재하지 않는 사용자입니다.");
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "존재하지 않는 사용자입니다."),
+
+    // Target 검색
+    INVALID_KEYWORD(HttpStatus.BAD_REQUEST, "INVALID_KEYWORD", "검색 키워드는 필수입니다."),
+    INVALID_CURSOR(HttpStatus.BAD_REQUEST, "INVALID_CURSOR", "커서 형식이 올바르지 않습니다."),
+    INVALID_SORT_FIELD(HttpStatus.BAD_REQUEST, "INVALID_SORT_FIELD", "정렬 필드가 허용 범위를 벗어났습니다."),
+    INVALID_SEARCH_FIELD(HttpStatus.BAD_REQUEST, "INVALID_SEARCH_FIELD", "검색 필드가 허용 범위를 벗어났습니다."),
+    INVALID_SORT_TYPE(HttpStatus.BAD_REQUEST, "INVALID_SORT_TYPE", "정렬 방식이 허용 범위를 벗어났습니다."),
+    INVALID_SIZE(HttpStatus.BAD_REQUEST, "INVALID_SIZE", "페이지 크기가 허용 범위를 벗어났습니다.");
 
     private final HttpStatus status;
     private final String code;
