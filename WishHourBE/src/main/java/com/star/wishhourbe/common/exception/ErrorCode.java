@@ -44,7 +44,11 @@ public enum ErrorCode {
     INVALID_PAGE(HttpStatus.BAD_REQUEST, "INVALID_PAGE", "페이지 번호가 올바르지 않습니다."),
 
     // 국가
-    COUNTRY_NOT_FOUND(HttpStatus.NOT_FOUND, "COUNTRY_NOT_FOUND", "존재하지 않는 국가입니다.");
+    COUNTRY_NOT_FOUND(HttpStatus.NOT_FOUND, "COUNTRY_NOT_FOUND", "존재하지 않는 국가입니다."),
+
+    // 신고
+    REPORT_NOT_FOUND(HttpStatus.NOT_FOUND, "REPORT_NOT_FOUND", "존재하지 않는 신고입니다."),
+    INVALID_REPORT_ID(HttpStatus.BAD_REQUEST, "INVALID_REPORT_ID", "reportId 형식이 올바르지 않습니다.");
 
     private final HttpStatus status;
     private final String code;
