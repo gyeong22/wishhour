@@ -1,5 +1,6 @@
 package com.star.wishhourbe.realtime.service;
 
+import com.star.wishhourbe.realtime.dto.RealtimeWishEventResponse;
 import com.star.wishhourbe.realtime.sse.EmitterManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -50,6 +51,29 @@ public class RealtimeWishService {
                         .data("ping"));
             } catch (Exception e) {
                 emitterManager.remove("global", emitterId);
+                try {
+                    emitter.complete();
+                } catch (Exception ignored) {
+
+                }
+            }
+        }
+    }
+
+    public void broadcast(String channel, RealtimeWishEventResponse event) {
+        channel = "global";
+        Map<String, SseEmitter> emitters = emitterManager.getEmitters(channel);
+
+        for(Map.Entry<String, SseEmitter> entry : emitters.entrySet()) {
+            String emitterId = entry.getKey();
+            SseEmitter emitter = entry.getValue();
+
+            try {
+                emitter.send(SseEmitter.event()
+                        .name("wish-created")
+                        .data(event));
+            } catch (Exception e) {
+                emitterManager.remove(channel, emitterId);
                 try {
                     emitter.complete();
                 } catch (Exception ignored) {
