@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
  */
 @Entity
 @Table(name = "wish")
+@AttributeOverride(name = "id", column = @Column(name = "wish_id"))
 @Getter
 @NoArgsConstructor
 public class Wish extends BaseEntity {
@@ -43,4 +44,28 @@ public class Wish extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "recipient_type", nullable = false)
     private RecipientType recipientType;
+
+    private Wish(Long writerUserId, Country country, String content, WishStatus status,
+                 Target recipientTarget, Long recipientUserId, RecipientType recipientType) {
+        this.writerUserId = writerUserId;
+        this.country = country;
+        this.content = content;
+        this.status = status;
+        this.recipientTarget = recipientTarget;
+        this.recipientUserId = recipientUserId;
+        this.recipientType = recipientType;
+    }
+
+    public static Wish create(Long writerUserId, Country country, String content,
+                              Target recipientTarget, Long recipientUserId, RecipientType recipientType) {
+        return new Wish(
+                writerUserId,
+                country,
+                content,
+                WishStatus.ACTIVE,
+                recipientTarget,
+                recipientUserId,
+                recipientType
+        );
+    }
 }
