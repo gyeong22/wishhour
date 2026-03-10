@@ -1,7 +1,36 @@
 package com.star.wishhourbe.realtime.service;
 
+import com.star.wishhourbe.realtime.sse.EmitterManager;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class RealtimeWishService {
+    private final EmitterManager emitterManager;
+
+    public SseEmitter connect(String channel) {
+        SseEmitter emitter = new SseEmitter(60L * 60 * 1000); // SSE 연결 유지 시간 (1시간)
+        String emitterId = UUID.randomUUID().toString();
+
+        emitterManager.add(channel, emitterId, emitter);
+
+        // emitter 연결 제거 -> 메모리 누수 방지
+        emitter.onCompletion(() -> emitterManager.remove(channel, emitterId));
+        emitter.onTimeout(() -> emitterManager.remove(channel, emitterId));
+        emitter.onError((e) -> emitterManager.remove(channel, emitterId));
+
+        try {
+            emitter.send(SseEmitter.event()
+                    .name("connect")
+                    .data("connected"));
+        } catch (Exception e) {
+            emitterManager.remove(channel, emitterId);
+        }
+
+        return emitter;
+    }
 }
