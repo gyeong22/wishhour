@@ -2,9 +2,11 @@ package com.star.wishhourbe.realtime.service;
 
 import com.star.wishhourbe.realtime.sse.EmitterManager;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -33,4 +35,28 @@ public class RealtimeWishService {
 
         return emitter;
     }
+
+    @Scheduled(fixedRate = 15000)
+    public void sendHeartbeat() {
+        Map<String, SseEmitter> emitters = emitterManager.getEmitters("global");
+
+        for(Map.Entry<String, SseEmitter> entry : emitters.entrySet()) {
+            String emitterId = entry.getKey();
+            SseEmitter emitter = entry.getValue();
+
+            try {
+                emitter.send(SseEmitter.event()
+                        .name("heartbeat")
+                        .data("ping"));
+            } catch (Exception e) {
+                emitterManager.remove("global", emitterId);
+                try {
+                    emitter.complete();
+                } catch (Exception ignored) {
+
+                }
+            }
+        }
+    }
+
 }
