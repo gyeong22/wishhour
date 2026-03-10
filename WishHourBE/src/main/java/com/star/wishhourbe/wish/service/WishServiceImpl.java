@@ -4,16 +4,10 @@ import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
-import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.country.repository.CountryRepository;
-import com.star.wishhourbe.keyword.entity.Keyword;
-import com.star.wishhourbe.keyword.repository.KeywordRepository;
-import com.star.wishhourbe.target.entity.Target;
 import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.entity.*;
-import com.star.wishhourbe.wish.repository.ModerationResultRepository;
-import com.star.wishhourbe.wish.repository.WishKeywordRepository;
 import com.star.wishhourbe.wish.repository.WishRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -24,8 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -41,11 +33,6 @@ public class WishServiceImpl implements WishService {
     private final WishRepository wishRepository;
     private final CountryRepository countryRepository;
     private final TargetRepository targetRepository;
-    private final KeywordRepository keywordRepository;
-    private final WishKeywordRepository wishKeywordRepository;
-    private final ModerationResultRepository moderationResultRepository;
-//    private final UserRepository userRepository;
-
     private static final int WISH_CONTENT_MAX_LENGTH = 500;
     private static final Long DUMMY_COUNTRY_ID = 1L;
     private static final Long DUMMY_TARGET_ID = 1L;
@@ -175,24 +162,6 @@ public class WishServiceImpl implements WishService {
         // USER면 recipientUserId 필수
 
         // TARGET이면 recipientTargetId 필수
-    }
-
-    private void saveWishKeywords(Wish savedWish, List<Long> keywordIds) {
-        List<Long> ids = keywordIds == null ? Collections.emptyList() : keywordIds;
-        Set<Long> uniqueIds = new HashSet<>(ids);
-        if (uniqueIds.isEmpty()) {
-            return;
-        }
-
-        List<Keyword> keywords = keywordRepository.findAllById(uniqueIds);
-        if (keywords.size() != uniqueIds.size()) {
-            throw new CustomException(ErrorCode.KEYWORD_NOT_FOUND);
-        }
-
-        List<WishKeyword> wishKeywords = keywords.stream()
-                .map(keyword -> WishKeyword.of(savedWish, keyword))
-                .toList();
-        wishKeywordRepository.saveAll(wishKeywords);
     }
 
     private void validate(WishSearchRequest request) {
