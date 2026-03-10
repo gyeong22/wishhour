@@ -4,8 +4,7 @@ import com.star.wishhourbe.common.entity.BaseEntity;
 import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.target.entity.Target;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 /**
  * 소원(Wish) 엔티티
@@ -18,6 +17,9 @@ import lombok.NoArgsConstructor;
 @AttributeOverride(name = "id", column = @Column(name = "wish_id"))
 @Getter
 @NoArgsConstructor
+@Builder
+@AllArgsConstructor
+@Setter
 public class Wish extends BaseEntity {
 
     @Column(name = "writer_user_id")
@@ -34,9 +36,9 @@ public class Wish extends BaseEntity {
     @Column(name = "status", nullable = false)
     private WishStatus status;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+//    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "recipient_target_id")
-    private Target recipientTarget;
+    private Long recipientTargetId;
 
     @Column(name = "recipient_user_id")
     private Long recipientUserId;
@@ -44,28 +46,4 @@ public class Wish extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "recipient_type", nullable = false)
     private RecipientType recipientType;
-
-    private Wish(Long writerUserId, Country country, String content, WishStatus status,
-                 Target recipientTarget, Long recipientUserId, RecipientType recipientType) {
-        this.writerUserId = writerUserId;
-        this.country = country;
-        this.content = content;
-        this.status = status;
-        this.recipientTarget = recipientTarget;
-        this.recipientUserId = recipientUserId;
-        this.recipientType = recipientType;
-    }
-
-    public static Wish create(Long writerUserId, Country country, String content,
-                              Target recipientTarget, Long recipientUserId, RecipientType recipientType) {
-        return new Wish(
-                writerUserId,
-                country,
-                content,
-                WishStatus.ACTIVE,
-                recipientTarget,
-                recipientUserId,
-                recipientType
-        );
-    }
 }

@@ -12,8 +12,6 @@ import java.util.List;
 @Getter
 @Setter
 public class WishCreateRequest {
-
-    @NotNull(message = "작성자 ID는 필수입니다.")
     private Long writerUserId;
 
     @NotBlank(message = "소원 내용은 비어있을 수 없습니다.")

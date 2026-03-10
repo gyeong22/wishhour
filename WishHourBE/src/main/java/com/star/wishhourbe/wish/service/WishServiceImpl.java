@@ -4,9 +4,16 @@ import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
+import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.country.repository.CountryRepository;
+import com.star.wishhourbe.keyword.entity.Keyword;
+import com.star.wishhourbe.keyword.repository.KeywordRepository;
+import com.star.wishhourbe.target.entity.Target;
+import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.wish.dto.*;
-import com.star.wishhourbe.wish.entity.Wish;
+import com.star.wishhourbe.wish.entity.*;
+import com.star.wishhourbe.wish.repository.ModerationResultRepository;
+import com.star.wishhourbe.wish.repository.WishKeywordRepository;
 import com.star.wishhourbe.wish.repository.WishRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -31,6 +40,57 @@ public class WishServiceImpl implements WishService {
 
     private final WishRepository wishRepository;
     private final CountryRepository countryRepository;
+    private final TargetRepository targetRepository;
+    private final KeywordRepository keywordRepository;
+    private final WishKeywordRepository wishKeywordRepository;
+    private final ModerationResultRepository moderationResultRepository;
+//    private final UserRepository userRepository;
+
+    private static final int WISH_CONTENT_MAX_LENGTH = 500;
+    private static final Long DUMMY_COUNTRY_ID = 1L;
+    private static final Long DUMMY_TARGET_ID = 1L;
+
+    @Override
+    @Transactional
+    public Long createWish(WishCreateRequest request) {
+        // TODO 소원 기본 validate
+        // 1. validate(빈 소원, length, 누구에게 보내는지)
+            // req에서 확인하는 것: 길이, null. recipientType 존재 여부
+            // TYPE: user: 존재하는 유저에게 보내는지, 자기 자신과 동일한지
+            // TYPE: target: 존재하는지(있으면 ID get), 없으면 target insert 후 id
+            // 국가: 요청 헤더에서 국가 코드 읽어서 해당 코드로 country 조회
+        // TODO 소원 내용 validate
+            // 1. 욕설 포함 여부
+            // 모델 검증 결과 테이블에 저장
+            // 점수 임계치 이상인 경우 바로 hidden
+
+            // 2. 개인정보 포함 여부
+            // TYPE: target: 계좌번호, 전화번호
+//        validateCreateRequest(request);
+
+        // TODO target / user deleted 확인
+
+        // TODO 중복 확인(레디스에 넣고 일정 초 이후에 같은 내용 등록 가능)
+
+        // TODO 소원 내용에서 키워드 추출 후 저장
+            // 1. O: Get해서 소원 별 키워드 테이블에 추가
+            // 2. X
+                // 1) 소원 키워드 임베딩 생성
+                // 2) 소워 키워드 카테고리에 추가(클러스터링)
+                // 3) 해당 id 소원 별 키워드 테이블에 추가
+        Wish wish = Wish.builder()
+                .writerUserId(null)
+                .country(null)
+                .content(request.getContent())
+                .status(WishStatus.ACTIVE)
+                .recipientTargetId(request.getRecipientTargetId()) // 타겟 왜 Target으로 받죠?
+                .recipientUserId(request.getRecipientUserId())
+                .recipientType(request.getRecipientType())
+                .build();
+
+        return wish.getId();
+    }
+
 
     @Override
     public CursorPageResponse<WishDto> searchWishes(WishSearchRequest request) {
@@ -104,22 +164,38 @@ public class WishServiceImpl implements WishService {
         return wishRepository.searchNextPageAsc(keyword, cursorCreatedAt, cursorId, pageable);
     }
 
+    private void validateCreateRequest(WishCreateRequest request) {
+        // 자기 자신에게 보내는 소원 불가능
+        if (request.getRecipientType() == RecipientType.USER) {
+            if (request.getWriterUserId().equals(request.getRecipientUserId())) {
+                throw new CustomException(ErrorCode.WISH_SELF_NOT_ALLOWED);
+            }
+        }
+
+        // USER면 recipientUserId 필수
+
+        // TARGET이면 recipientTargetId 필수
+    }
+
+    private void saveWishKeywords(Wish savedWish, List<Long> keywordIds) {
+        List<Long> ids = keywordIds == null ? Collections.emptyList() : keywordIds;
+        Set<Long> uniqueIds = new HashSet<>(ids);
+        if (uniqueIds.isEmpty()) {
+            return;
+        }
+
+        List<Keyword> keywords = keywordRepository.findAllById(uniqueIds);
+        if (keywords.size() != uniqueIds.size()) {
+            throw new CustomException(ErrorCode.KEYWORD_NOT_FOUND);
+        }
+
+        List<WishKeyword> wishKeywords = keywords.stream()
+                .map(keyword -> WishKeyword.of(savedWish, keyword))
+                .toList();
+        wishKeywordRepository.saveAll(wishKeywords);
+    }
+
     private void validate(WishSearchRequest request) {
-        if (request.getKeyword() == null || request.getKeyword().isBlank()) {
-            throw new CustomException(ErrorCode.INVALID_KEYWORD);
-        }
-        if (!ALLOWED_SEARCH_FIELDS.contains(request.getSearchField())) {
-            throw new CustomException(ErrorCode.INVALID_SEARCH_FIELD);
-        }
-        if (!ALLOWED_SORT_FIELDS.contains(request.getSortField())) {
-            throw new CustomException(ErrorCode.INVALID_SORT_FIELD);
-        }
-        if (!ALLOWED_SORT_TYPES.contains(request.getSortType().toUpperCase())) {
-            throw new CustomException(ErrorCode.INVALID_SORT_TYPE);
-        }
-        if (request.getSize() < 1 || request.getSize() > 50) {
-            throw new CustomException(ErrorCode.INVALID_SIZE);
-        }
         if (request.getCountryId() != null) {
             countryRepository.findById(request.getCountryId())
                     .orElseThrow(() -> new CustomException(ErrorCode.COUNTRY_NOT_FOUND));

@@ -6,6 +6,8 @@ import com.star.wishhourbe.wish.dto.*;
 
 public interface WishService {
 
+    Long createWish(WishCreateRequest request);
+
     CursorPageResponse<WishDto> searchWishes(WishSearchRequest request);
 
     CursorPageResponse<SentWishDto> searchSentWishes(Long userId, SentWishSearchRequest request);
