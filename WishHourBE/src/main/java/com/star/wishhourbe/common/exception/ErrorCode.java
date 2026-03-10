@@ -43,8 +43,10 @@ public enum ErrorCode {
     // 페이지네이션
     INVALID_PAGE(HttpStatus.BAD_REQUEST, "INVALID_PAGE", "페이지 번호가 올바르지 않습니다."),
 
-    // 국가
-    COUNTRY_NOT_FOUND(HttpStatus.NOT_FOUND, "COUNTRY_NOT_FOUND", "존재하지 않는 국가입니다.");
+    // 도메인 조회
+    COUNTRY_NOT_FOUND(HttpStatus.NOT_FOUND, "COUNTRY_NOT_FOUND", "존재하지 않는 국가입니다."),
+    TARGET_NOT_FOUND(HttpStatus.NOT_FOUND, "TARGET_NOT_FOUND", "존재하지 않는 대상입니다."),
+    KEYWORD_NOT_FOUND(HttpStatus.NOT_FOUND, "KEYWORD_NOT_FOUND", "존재하지 않는 키워드입니다.");
 
     private final HttpStatus status;
     private final String code;
