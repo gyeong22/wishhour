@@ -6,6 +6,21 @@
   <title>WishHour 통계 테스트</title>
   <style>
     body { font-family: "Segoe UI", sans-serif; margin: 24px; background: #f6f8fb; color: #1d2433; }
+    .topnav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+    .topnav a {
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 10px;
+      border: 1px solid #ccd4e0;
+      border-radius: 999px;
+      color: #1d2433;
+      background: #fff;
+    }
+    .topnav a.active {
+      background: #0057d9;
+      border-color: #0057d9;
+      color: #fff;
+    }
     .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
     h1 { margin-top: 0; }
     label { display: block; margin: 10px 0 6px; font-weight: 600; }
@@ -17,6 +32,14 @@
   </style>
 </head>
 <body>
+  <div class="topnav">
+    <a href="/stats/index.html">허브</a>
+    <a href="/stats/wish-ranking-test-mvp.html">소원+랭킹</a>
+    <a href="/stats/country-top3-mvp.html">국가 TOP3</a>
+    <a href="/stats/redis-stats-dev-console.html" class="active">Redis 콘솔</a>
+    <a href="/stats/country-code-check.html">국가코드 확인</a>
+  </div>
+
   <h1>WishHour Redis Stats 테스트</h1>
 
   <div class="card">

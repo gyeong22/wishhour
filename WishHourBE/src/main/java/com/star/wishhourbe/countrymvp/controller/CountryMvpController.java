@@ -3,7 +3,10 @@ package com.star.wishhourbe.countrymvp.controller;
 import com.star.wishhourbe.countrymvp.dto.ClientContextResponse;
 import com.star.wishhourbe.countrymvp.dto.CreateWishRequest;
 import com.star.wishhourbe.countrymvp.dto.CreateWishResponse;
+import com.star.wishhourbe.countrymvp.dto.DbTableCountsResponse;
+import com.star.wishhourbe.countrymvp.dto.DbTopTargetsResponse;
 import com.star.wishhourbe.countrymvp.dto.TopTargetsResponse;
+import com.star.wishhourbe.countrymvp.service.CountryMvpDbQueryService;
 import com.star.wishhourbe.countrymvp.service.WishCountryMvpService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -18,9 +21,11 @@ import org.springframework.web.bind.annotation.*;
 public class CountryMvpController {
 
     private final WishCountryMvpService service;
+    private final CountryMvpDbQueryService dbQueryService;
 
-    public CountryMvpController(WishCountryMvpService service) {
+    public CountryMvpController(WishCountryMvpService service, CountryMvpDbQueryService dbQueryService) {
         this.service = service;
+        this.dbQueryService = dbQueryService;
     }
 
     @GetMapping("/client-context")
@@ -43,5 +48,25 @@ public class CountryMvpController {
             @RequestParam(defaultValue = "3") int limit
     ) {
         return service.getTopTargets(countryId, categoryCode, limit);
+    }
+
+    /**
+     * DB seed 반영 확인용 테이블 카운트.
+     */
+    @GetMapping("/db/counts")
+    public DbTableCountsResponse dbCounts() {
+        return dbQueryService.getTableCounts();
+    }
+
+    /**
+     * DB 직접 조회 TOP 랭킹(검증용).
+     */
+    @GetMapping("/db/top-targets")
+    public DbTopTargetsResponse dbTopTargets(
+            @RequestParam long countryId,
+            @RequestParam String categoryCode,
+            @RequestParam(defaultValue = "3") int limit
+    ) {
+        return dbQueryService.getTopTargets(countryId, categoryCode, limit);
     }
 }

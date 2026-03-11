@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>소원 입력 + 랭킹 테스트 MVP</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --line: #d5deea;
+      --text: #122238;
+      --primary: #0b5ed7;
+      --green: #198754;
+      --muted: #5d6f87;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 0 0, #ffffff 0%, #f4f7fb 45%, #eaf0f9 100%);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .topnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .topnav a {
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--text);
+      background: #fff;
+    }
+    .topnav a.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 8px 18px rgba(18, 34, 56, 0.08);
+      padding: 16px;
+    }
+    h1, h2 { margin-top: 0; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 760px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      margin: 10px 0 6px;
+      font-weight: 600;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+      padding: 10px;
+    }
+    button {
+      border: 0;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-primary { background: var(--primary); }
+    .btn-green { background: var(--green); }
+    .muted {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 8px;
+      margin-right: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 8px;
+      font-size: 14px;
+    }
+    th { background: #eef3fb; }
+    pre {
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topnav">
+    <a href="/stats/index.html">허브</a>
+    <a href="/stats/wish-ranking-test-mvp.html" class="active">소원+랭킹</a>
+    <a href="/stats/country-top3-mvp.html">국가 TOP3</a>
+    <a href="/stats/redis-stats-dev-console.html">Redis 콘솔</a>
+    <a href="/stats/country-code-check.html">국가코드 확인</a>
+  </div>
+
+  <div class="card">
+    <h1>소원 입력 + 랭킹 테스트 MVP</h1>
+    <p class="muted">현재 BE API(`/api/v1/country-mvp`) 기준으로 동작합니다. 국가는 BE가 IP 기준으로 강제 결정합니다.</p>
+    <div>
+      <span class="badge" id="ctxCountry">감지 국가: -</span>
+      <span class="badge" id="ctxSource">출처: -</span>
+      <span class="badge" id="ctxIp">IP: -</span>
+    </div>
+    <button class="btn-primary" id="btnCtx">클라이언트 정보 조회</button>
+  </div>
+
+  <div class="card">
+    <h2>1) 소원 입력(테스트)</h2>
+    <div class="row">
+      <div>
+        <label for="targetName">대상 이름</label>
+        <input id="targetName" value="강아지" />
+      </div>
+      <div>
+        <label for="categoryCode">카테고리</label>
+        <select id="categoryCode"></select>
+      </div>
+    </div>
+    <label for="wishContent">소원 내용(테스트 UI용)</label>
+    <textarea id="wishContent" rows="2" placeholder="행복하고 건강하길"></textarea>
+    <p class="muted">현재 API는 대상 이름/카테고리 중심 MVP라 소원 내용은 저장 API에 전달하지 않습니다.</p>
+    <button class="btn-primary" id="btnCreate">소원 등록</button>
+  </div>
+
+  <div class="card">
+    <h2>2) 랭킹 조회</h2>
+    <div class="row">
+      <div>
+        <label for="dataSource">데이터 소스</label>
+        <select id="dataSource">
+          <option value="redis">Redis MVP 집계</option>
+          <option value="db">DB 직접 조회(검증용)</option>
+        </select>
+      </div>
+      <div>
+        <label for="countryId">국가</label>
+        <select id="countryId">
+          <option value="82">82 - 대한민국</option>
+          <option value="840">840 - 미국</option>
+          <option value="392">392 - 일본</option>
+          <option value="704">704 - 베트남</option>
+        </select>
+      </div>
+      <div>
+        <label for="categoryCodeRank">카테고리</label>
+        <select id="categoryCodeRank"></select>
+      </div>
+    </div>
+    <label for="limit">조회 개수</label>
+    <input id="limit" type="number" value="3" min="1" max="50" />
+    <button class="btn-green" id="btnRank">TOP 랭킹 조회</button>
+    <button class="btn-green" id="btnDbCounts">DB 카운트 확인</button>
+
+    <table>
+      <thead>
+      <tr>
+        <th>순위</th>
+        <th>대상 ID</th>
+        <th>이름</th>
+        <th>카테고리</th>
+        <th>점수</th>
+      </tr>
+      </thead>
+      <tbody id="rankBody">
+      <tr><td colspan="5">데이터가 없습니다.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>응답 원문</h2>
+    <pre id="raw">아직 요청이 없습니다.</pre>
+  </div>
+</div>
+
+<script>
+  const categoryCodes = [
+    "PERSON","ANIMAL","PLANT_NATURE","COUNTRY_REGION","ORG_GROUP",
+    "TEAM_SPORTS","EARTH_ENV","VIRTUAL_CHARACTER","OBJECT_CONCEPT","ETC"
+  ];
+
+  const elRaw = document.getElementById("raw");
+
+  function fillCategoryOptions(selectEl, defaultCode) {
+    categoryCodes.forEach(code => {
+      const option = document.createElement("option");
+      option.value = code;
+      option.textContent = code;
+      if (code === defaultCode) option.selected = true;
+      selectEl.appendChild(option);
+    });
+  }
+
+  fillCategoryOptions(document.getElementById("categoryCode"), "ANIMAL");
+  fillCategoryOptions(document.getElementById("categoryCodeRank"), "ANIMAL");
+
+  async function loadContext() {
+    try {
+      const res = await fetch("/api/v1/country-mvp/client-context");
+      const data = await res.json();
+      document.getElementById("ctxCountry").textContent = `감지 국가: ${data.detectedCountryId} (${data.detectedCountryName})`;
+      document.getElementById("ctxSource").textContent = `출처: ${data.countrySource}`;
+      document.getElementById("ctxIp").textContent = `IP: ${data.clientIp}`;
+      document.getElementById("countryId").value = String(data.detectedCountryId);
+      elRaw.textContent = JSON.stringify(data, null, 2);
+    } catch (e) {
+      elRaw.textContent = `client-context 오류: ${e.message}`;
+    }
+  }
+
+  async function createWish() {
+    const body = {
+      targetName: document.getElementById("targetName").value.trim(),
+      categoryCode: document.getElementById("categoryCode").value
+    };
+    try {
+      const res = await fetch("/api/v1/country-mvp/wishes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const text = await res.text();
+      let data = text;
+      try { data = JSON.parse(text); } catch (_) {}
+      elRaw.textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+      await loadRank();
+    } catch (e) {
+      elRaw.textContent = `wishes 오류: ${e.message}`;
+    }
+  }
+
+  async function loadRank() {
+    const dataSource = document.getElementById("dataSource").value;
+    const countryId = document.getElementById("countryId").value;
+    const categoryCode = document.getElementById("categoryCodeRank").value;
+    const limit = document.getElementById("limit").value || 3;
+    const path = dataSource === "db" ? "/api/v1/country-mvp/db/top-targets" : "/api/v1/country-mvp/top-targets";
+    const url = `${path}?countryId=${encodeURIComponent(countryId)}&categoryCode=${encodeURIComponent(categoryCode)}&limit=${encodeURIComponent(limit)}`;
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      elRaw.textContent = JSON.stringify(data, null, 2);
+      renderRows(data.items || []);
+    } catch (e) {
+      elRaw.textContent = `top-targets 오류: ${e.message}`;
+    }
+  }
+
+  function renderRows(items) {
+    const body = document.getElementById("rankBody");
+    body.innerHTML = "";
+    if (!items.length) {
+      body.innerHTML = "<tr><td colspan='5'>데이터가 없습니다.</td></tr>";
+      return;
+    }
+    items.forEach((item, idx) => {
+      const displayScore = item.score ?? item.wishCount ?? 0;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>${item.targetId}</td>
+        <td>${item.name}</td>
+        <td>${item.categoryCode}</td>
+        <td>${displayScore}</td>`;
+      body.appendChild(tr);
+    });
+  }
+
+  async function loadDbCounts() {
+    try {
+      const res = await fetch("/api/v1/country-mvp/db/counts");
+      const data = await res.json();
+      elRaw.textContent = JSON.stringify(data, null, 2);
+    } catch (e) {
+      elRaw.textContent = `db counts 오류: ${e.message}`;
+    }
+  }
+
+  document.getElementById("btnCtx").addEventListener("click", loadContext);
+  document.getElementById("btnCreate").addEventListener("click", createWish);
+  document.getElementById("btnRank").addEventListener("click", loadRank);
+  document.getElementById("btnDbCounts").addEventListener("click", loadDbCounts);
+  loadContext();
+</script>
+</body>
+</html>

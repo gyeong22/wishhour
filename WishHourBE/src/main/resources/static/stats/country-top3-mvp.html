@@ -26,6 +26,26 @@
       display: grid;
       gap: 16px;
     }
+    .topnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .topnav a {
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--text);
+      background: #fff;
+    }
+    .topnav a.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
     .card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -100,6 +120,14 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="topnav">
+    <a href="/stats/index.html">허브</a>
+    <a href="/stats/wish-ranking-test-mvp.html">소원+랭킹</a>
+    <a href="/stats/country-top3-mvp.html" class="active">국가 TOP3</a>
+    <a href="/stats/redis-stats-dev-console.html">Redis 콘솔</a>
+    <a href="/stats/country-code-check.html">국가코드 확인</a>
+  </div>
+
   <div class="card">
     <h1>국가 + 카테고리 TOP3 MVP</h1>
     <p class="note">국가는 BE가 클라이언트 IP 기준으로 강제 결정합니다. FE는 소원 생성 시 국가를 보내지 않습니다.</p>
