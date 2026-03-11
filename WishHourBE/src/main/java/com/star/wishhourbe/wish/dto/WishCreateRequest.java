@@ -12,8 +12,6 @@ import java.util.List;
 @Getter
 @Setter
 public class WishCreateRequest {
-    private Long writerUserId;
-
     @NotBlank(message = "소원 내용은 비어있을 수 없습니다.")
     @Size(max = 1000, message = "소원 내용은 1000자 이하여야 합니다.")
     private String content;
@@ -24,6 +22,4 @@ public class WishCreateRequest {
     private Long recipientUserId;
 
     private Long recipientTargetId;
-
-    private List<Long> keywordIds;
 }

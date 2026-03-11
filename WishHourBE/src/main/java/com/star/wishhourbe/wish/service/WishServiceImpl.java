@@ -45,6 +45,7 @@ public class WishServiceImpl implements WishService {
             // req에서 확인하는 것: 길이, null. recipientType 존재 여부
             // TYPE: user: 존재하는 유저에게 보내는지, 자기 자신과 동일한지
             // TYPE: target: 존재하는지(있으면 ID get), 없으면 target insert 후 id
+            // TYPE: category 존재하는지, ID get해서 insert(없으면 예외)
             // 국가: 요청 헤더에서 국가 코드 읽어서 해당 코드로 country 조회
         // TODO 소원 내용 validate
             // 1. 욕설 포함 여부
@@ -66,16 +67,17 @@ public class WishServiceImpl implements WishService {
                 // 2) 소워 키워드 카테고리에 추가(클러스터링)
                 // 3) 해당 id 소원 별 키워드 테이블에 추가
         Wish wish = Wish.builder()
-                .writerUserId(null)
+                .writerUserId(null) // TODO UserPrincipal에서 꺼내서 넣기
                 .country(null)
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
-                .recipientTargetId(request.getRecipientTargetId()) // 타겟 왜 Target으로 받죠?
+                .recipientTargetId(request.getRecipientTargetId())
                 .recipientUserId(request.getRecipientUserId())
                 .recipientType(request.getRecipientType())
                 .build();
 
-        return wish.getId();
+        Wish savedWish = wishRepository.save(wish);
+        return savedWish.getId();
     }
 
 
@@ -153,11 +155,6 @@ public class WishServiceImpl implements WishService {
 
     private void validateCreateRequest(WishCreateRequest request) {
         // 자기 자신에게 보내는 소원 불가능
-        if (request.getRecipientType() == RecipientType.USER) {
-            if (request.getWriterUserId().equals(request.getRecipientUserId())) {
-                throw new CustomException(ErrorCode.WISH_SELF_NOT_ALLOWED);
-            }
-        }
 
         // USER면 recipientUserId 필수
 
