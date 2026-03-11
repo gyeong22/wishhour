@@ -23,6 +23,11 @@ public class ApiResponse<T> {
         return new ApiResponse<>(true, "SUCCESS", message, data);
     }
 
+    // 성공 응답 (데이터 없음)
+    public static ApiResponse<Void> successWithoutData(String message) {
+        return new ApiResponse<>(true, "SUCCESS", message, null);
+    }
+
     // 실패 응답
     public static ApiResponse<Void> fail(String code, String message) {
         return new ApiResponse<>(false, code, message, null);

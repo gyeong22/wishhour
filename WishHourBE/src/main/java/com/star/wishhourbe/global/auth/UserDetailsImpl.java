@@ -36,6 +36,10 @@ public class UserDetailsImpl implements UserDetails {
 		return user.getStatus() == Status.ACTIVE;
 	}
 
+	public Long getUserId() {
+		return user.getId();
+	}
+
 	public Role getRole() {
 		return user.getRole();
 	}

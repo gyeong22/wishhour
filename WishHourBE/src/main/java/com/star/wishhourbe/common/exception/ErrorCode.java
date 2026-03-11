@@ -32,6 +32,7 @@ public enum ErrorCode {
 
     // 유저
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "존재하지 않는 사용자입니다."),
+    DUPLICATED_USER(HttpStatus.CONFLICT, "DUPLICATED_USER", "이미 존재하는 사용자입니다."),
 
     // Target 검색
     INVALID_KEYWORD(HttpStatus.BAD_REQUEST, "INVALID_KEYWORD", "검색 키워드는 필수입니다."),
@@ -55,8 +56,9 @@ public enum ErrorCode {
     INVALID_SIGNATURE(HttpStatus.UNAUTHORIZED, "INVALID_SIGNATURE", "토큰 서명이 유효하지 않습니다."),
     INVALID_TOKEN_TYPE(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN_TYPE", "잘못된 토큰 타입입니다."),
 
-    // 인증, 인가
-    UNAUTHORIZED_MEMBER(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED_MEMBER", "인증되지 않은 사용자입니다."),
+    // 인증, 인가, jwt
+    NOT_FOUND_AUTHORIZATION_HEADER(HttpStatus.UNAUTHORIZED, "NOT_FOUND_AUTHORIZATION_HEADER", "Authorization 헤더가 존재하지 않습니다."),
+    UNAUTHORIZED_USER(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED_USER", "인증되지 않은 사용자입니다."),
     FAILURE_LOGIN(HttpStatus.UNAUTHORIZED, "FAILURE_LOGIN", "잘못된 아이디 또는 비밀번호입니다."),
     PASSWORD_MISMATCH(HttpStatus.UNAUTHORIZED, "PASSWORD_MISMATCH", "비밀번호가 일치하지 않습니다."),
     EXPIRED_TOKEN_ERROR(HttpStatus.UNAUTHORIZED, "EXPIRED_TOKEN_ERROR", "만료된 토큰입니다."),

@@ -6,13 +6,11 @@ import com.star.wishhourbe.global.auth.UserDetailsImpl;
 import com.star.wishhourbe.global.auth.jwt.JwtUtil;
 import com.star.wishhourbe.user.entity.User;
 import com.star.wishhourbe.user.repository.UserRepository;
-import com.star.wishhourbe.user.service.UserService;
 import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -46,14 +44,14 @@ public class AuthService {
 			UserDetailsImpl userDetails = new UserDetailsImpl(user);
 			String accessToken = jwtUtil.generateAccessToken(userDetails);
 
-			log.info("Access token 재발급 완료: {}", email);
+			// log.info("Access token 재발급 완료: {}", email);
 
 			return accessToken;
 
 		} catch (CustomException error) {
 			throw error;
 		} catch (Exception error) {
-			log.error("Refresh token 검증 실패", error);
+			// log.error("Refresh token 검증 실패", error);
 			throw new CustomException(ErrorCode.INVALID_REFRESH_TOKEN);
 		}
 	}
@@ -66,6 +64,6 @@ public class AuthService {
 		// Refresh Token을 Redis에서 삭제
 		refreshTokenService.deleteRefreshToken(email);
 
-		log.info("로그아웃: {}", email);
+		// log.info("로그아웃: {}", email);
 	}
 }
