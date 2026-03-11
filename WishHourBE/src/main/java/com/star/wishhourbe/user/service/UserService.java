@@ -11,6 +11,6 @@ public interface UserService {
 
     EmailCheckResponseDto checkEmailExists(String email);
 
-    void deleteUser(Long memberId);
+    void deleteUser(Long userId);
 
 }
