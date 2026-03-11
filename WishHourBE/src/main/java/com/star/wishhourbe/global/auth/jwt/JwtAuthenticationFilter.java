@@ -35,7 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // JWT 검증 스킵할 경로들
         if ("/api/v1/auth/login".equals(requestURI) ||
                 "/api/v1/auth/signup".equals(requestURI) ||
-                "/api/v1/auth/refresh".equals(requestURI) ||
+                "/api/v1/auth/token/refresh".equals(requestURI) ||
                 requestURI.startsWith("/api-docs") // 기존 api-docs 경로
         ) {
             log.debug("JwtAuthentication 스킵: {}", requestURI);

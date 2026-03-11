@@ -8,6 +8,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public class EmailCheckResponseDto {
 
+    @JsonProperty("has_email")
     private boolean hasEmail;
 
 }

@@ -13,8 +13,8 @@ public record SignupRequestDto(
         @NotBlank
         @Size(min = 8, max = 50, message = "비밀번호는 8자 이상 50자 이하여야 합니다")
         @Pattern(
-            regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Za-z\\d@$!%*?&]{8,}$",
-            message = "비밀번호는 대문자, 소문자, 숫자를 포함해야 합니다"
+            regexp = "^(?=.*[a-z])(?=.*\\d)[a-z\\d]{8,50}$",
+            message = "비밀번호는 소문자와 숫자를 포함해야 합니다"
         )
         String password,
 

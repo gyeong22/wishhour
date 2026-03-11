@@ -78,8 +78,8 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         // Static 파일 (테스트 페이지)
                         .requestMatchers("/", "/index.html", "/*.html", "/*.js", "/*.css").permitAll()
-                        // 로그인 회원가입
-                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/signup").permitAll()
+                        // 인증 (로그인, 회원가입, 토큰 갱신)
+                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/signup", "/api/v1/auth/token/refresh").permitAll()
 
 
                         // 나머지는 인증 필요
