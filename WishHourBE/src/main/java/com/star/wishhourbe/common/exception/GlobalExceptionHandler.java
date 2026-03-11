@@ -3,6 +3,7 @@ package com.star.wishhourbe.common.exception;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import com.star.wishhourbe.common.response.ApiResponse;
 
@@ -21,4 +22,21 @@ public class GlobalExceptionHandler {
                         errorCode.getMessage()
                 ));
     }
+
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Void>> handleValidationException(MethodArgumentNotValidException e) {
+        String message = e.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .findFirst()
+                .map(error -> error.getDefaultMessage())
+                .orElse(e.getMessage()); // TODO 나중에 에러 메시지 그대로 내보내면 곤란
+//                .orElse("잘못된 요청입니다.");
+
+        return ResponseEntity
+                .status(ErrorCode.INVALID_INPUT.getStatus())
+                .body(ApiResponse.fail(ErrorCode.INVALID_INPUT.getCode(), message));
+    }
+
 }
