@@ -1,4 +1,4 @@
-package com.star.wishhourbe.user;
+package com.star.wishhourbe.user.entity;
 
 import com.star.wishhourbe.common.entity.BaseEntity;
 import jakarta.persistence.*;

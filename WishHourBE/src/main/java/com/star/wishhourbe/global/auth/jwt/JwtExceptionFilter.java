@@ -7,6 +7,7 @@ import com.star.wishhourbe.common.response.ApiResponse;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.UnsupportedJwtException;
+import io.jsonwebtoken.security.SignatureException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,16 +27,15 @@ public class JwtExceptionFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         try {
             filterChain.doFilter(request, response);
-
-        } catch (ExpiredJwtException e) {
+        } catch (ExpiredJwtException e) {           // JWT 만료
             setErrorResponse(response, ErrorCode.EXPIRED_TOKEN);
-        } catch (MalformedJwtException e) {
+        } catch (MalformedJwtException e) {         // 형식 잘못됨
             setErrorResponse(response, ErrorCode.MALFORMED_TOKEN);
-        } catch (UnsupportedJwtException e) {
+        } catch (UnsupportedJwtException e) {       // 지원 안 하는 형식
             setErrorResponse(response, ErrorCode.UNSUPPORTED_TOKEN);
-        } catch (SecurityException e) {
+        } catch (SignatureException e) {            // JWT 서명 검증 실패
             setErrorResponse(response, ErrorCode.INVALID_SIGNATURE);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException e) {      // 잘못된 인자
             setErrorResponse(response, ErrorCode.INVALID_TOKEN);
         } catch (CustomException e) {
             setErrorResponse(response, e.getErrorCode());

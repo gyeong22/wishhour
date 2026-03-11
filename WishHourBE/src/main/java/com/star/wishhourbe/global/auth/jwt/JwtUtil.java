@@ -78,8 +78,8 @@ public class JwtUtil {
     public long getRemainingTime(String token) {
         Claims claims = validateToken(token);
         Date expiration = claims.getExpiration();
-        long now = System.currentTimeMillis();
-        return expiration.getTime() - now;
+        long remainingTime = claims.getExpiration().getTime() - System.currentTimeMillis();
+        return Math.max(remainingTime, 0);
     }
 
     // Refresh Token 만료 시간 조회 (초 단위)

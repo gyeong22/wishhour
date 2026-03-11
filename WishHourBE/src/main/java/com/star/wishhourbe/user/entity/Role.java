@@ -1,4 +1,4 @@
-package com.star.wishhourbe.user;
+package com.star.wishhourbe.user.entity;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

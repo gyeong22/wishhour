@@ -1,8 +1,8 @@
 package com.star.wishhourbe.global.auth;
 
-import com.star.wishhourbe.user.User;
-import com.star.wishhourbe.user.Status;
-import com.star.wishhourbe.user.Role;
+import com.star.wishhourbe.user.entity.User;
+import com.star.wishhourbe.user.entity.Status;
+import com.star.wishhourbe.user.entity.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
