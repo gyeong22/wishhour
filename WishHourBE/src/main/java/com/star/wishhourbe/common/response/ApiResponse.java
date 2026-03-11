@@ -1,4 +1,4 @@
-package com.mandarin.backend.common.response;
+package com.star.wishhourbe.common.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
