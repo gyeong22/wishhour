@@ -1,112 +1,43 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>WishHour Stats Test</title>
+  <title>WishHour 통계 테스트 페이지</title>
   <style>
-    body { font-family: "Segoe UI", sans-serif; margin: 24px; background: #f6f8fb; color: #1d2433; }
-    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: #f4f7fb;
+      color: #132238;
+      padding: 24px;
+    }
+    .card {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #d6deea;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(19, 34, 56, 0.08);
+    }
     h1 { margin-top: 0; }
-    label { display: block; margin: 10px 0 6px; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccd4e0; border-radius: 8px; }
-    button { margin-top: 12px; padding: 10px 14px; border: 0; border-radius: 8px; background: #0057d9; color: white; cursor: pointer; }
-    button.secondary { background: #2f6f44; }
-    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow: auto; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin: 8px 0; }
+    a { color: #0b5ed7; font-weight: 700; text-decoration: none; }
+    a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <h1>WishHour Redis Stats 테스트</h1>
-
-  <div class="card">
-    <h2>1) 집계 적재 (POST /internal/dev/wish-activated)</h2>
-    <label>countryId</label>
-    <input id="countryId" type="number" value="82" />
-
-    <label>keywordIds (콤마 구분)</label>
-    <input id="keywordIds" value="101,102,101" />
-
-    <label>activatedAt (선택, 비우면 서버 현재시각)</label>
-    <input id="activatedAt" placeholder="2026-03-05T16:30:00" />
-
-    <button id="sendEventBtn">집계 1회 적재</button>
-  </div>
-
-  <div class="card">
-    <h2>2) 집계 조회 (GET /api/stats/realtime)</h2>
-    <div class="row">
-      <div>
-        <label>unit</label>
-        <select id="unit">
-          <option value="minute" selected>minute</option>
-          <option value="hour">hour</option>
-        </select>
-      </div>
-      <div>
-        <label>size</label>
-        <input id="size" type="number" value="10" />
-      </div>
-    </div>
-
-    <label>kwSize</label>
-    <input id="kwSize" type="number" value="5" />
-
-    <button class="secondary" id="getStatsBtn">실시간 조회</button>
-  </div>
-
-  <div class="card">
-    <h2>결과</h2>
-    <pre id="result">아직 요청 없음</pre>
-  </div>
-
-  <script>
-    const resultEl = document.getElementById('result');
-
-    function parseKeywordIds(text) {
-      if (!text || !text.trim()) return [];
-      return text.split(',')
-        .map(v => Number(v.trim()))
-        .filter(v => Number.isFinite(v));
-    }
-
-    document.getElementById('sendEventBtn').addEventListener('click', async () => {
-      const body = {
-        countryId: Number(document.getElementById('countryId').value),
-        keywordIds: parseKeywordIds(document.getElementById('keywordIds').value)
-      };
-      const activatedAt = document.getElementById('activatedAt').value.trim();
-      if (activatedAt) body.activatedAt = activatedAt;
-
-      try {
-        const res = await fetch('/internal/dev/wish-activated', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-
-        resultEl.textContent = `POST status: ${res.status} ${res.statusText}\nbody: ${JSON.stringify(body, null, 2)}`;
-      } catch (e) {
-        resultEl.textContent = `POST error: ${e.message}`;
-      }
-    });
-
-    document.getElementById('getStatsBtn').addEventListener('click', async () => {
-      const unit = document.getElementById('unit').value;
-      const size = Number(document.getElementById('size').value);
-      const kwSize = Number(document.getElementById('kwSize').value);
-      const url = `/api/stats/realtime?unit=${encodeURIComponent(unit)}&size=${size}&kwSize=${kwSize}`;
-
-      try {
-        const res = await fetch(url);
-        const text = await res.text();
-        let pretty = text;
-        try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch (_) {}
-        resultEl.textContent = `GET status: ${res.status} ${res.statusText}\nurl: ${url}\n\n${pretty}`;
-      } catch (e) {
-        resultEl.textContent = `GET error: ${e.message}`;
-      }
-    });
-  </script>
+<div class="card">
+  <h1>WishHour 정적 테스트 페이지</h1>
+  <ul>
+    <li><a href="/stats/wish-ranking-test-mvp.html">소원 입력 + 랭킹 테스트 MVP</a></li>
+    <li><a href="/stats/country-top3-mvp.html">국가 + 카테고리 TOP3 MVP</a></li>
+    <li><a href="/stats/redis-stats-dev-console.html">Redis 통계 개발 콘솔</a></li>
+    <li><a href="/stats/country-code-check.html">국가코드 확인 플로우 (CF-IPCountry)</a></li>
+  </ul>
+  <p>팁: 아래 4개 페이지는 상단 내비게이션으로 서로 이동 가능합니다.</p>
+</div>
 </body>
 </html>
