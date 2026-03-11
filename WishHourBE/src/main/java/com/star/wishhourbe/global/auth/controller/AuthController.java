@@ -26,7 +26,7 @@ public class AuthController {
     private final UserService userService;
 
     // Refresh Token으로 Access Token 재발급
-    @PostMapping("/refresh")
+    @PostMapping("/token/refresh")
     public ResponseEntity<ApiResponse<AccessTokenResponseDto>> refresh(@Valid @RequestBody RefreshTokenRequestDto requestDto) {
         String accessToken = authService.refreshAccessToken(requestDto.getRefreshToken());
 
