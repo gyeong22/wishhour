@@ -2,10 +2,7 @@ package com.star.wishhourbe.wish.controller;
 
 import com.star.wishhourbe.common.response.ApiResponse;
 import com.star.wishhourbe.common.response.CursorPageResponse;
-import com.star.wishhourbe.wish.dto.WishCreateRequest;
-import com.star.wishhourbe.wish.dto.WishCreateResponse;
-import com.star.wishhourbe.wish.dto.WishDto;
-import com.star.wishhourbe.wish.dto.WishSearchRequest;
+import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.service.WishService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -52,7 +49,10 @@ public class WishController {
 
     @GetMapping("/{wishId}")
     public ResponseEntity<ApiResponse<?>> getWish(@PathVariable Long wishId) {
-        return ResponseEntity.ok(ApiResponse.success(null));
+
+        WishDetailResponse wishDetail = wishService.getWish(wishId);
+
+        return ResponseEntity.ok(ApiResponse.success(wishDetail));
     }
 
     @PatchMapping("/{wishId}")
