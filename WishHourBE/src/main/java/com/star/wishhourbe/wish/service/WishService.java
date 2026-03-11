@@ -13,4 +13,6 @@ public interface WishService {
     CursorPageResponse<SentWishDto> searchSentWishes(Long userId, SentWishSearchRequest request);
 
     OffsetPageResponse<InboxWishDto> searchInboxWishes(Long userId, InboxWishSearchRequest request);
+
+    WishDetailResponse getWish(Long wishId);
 }

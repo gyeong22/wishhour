@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.time.Instant;
 import java.time.OffsetDateTime;
 
 @Builder
@@ -15,6 +16,8 @@ import java.time.OffsetDateTime;
 @AllArgsConstructor
 public class WishDetailResponse {
     private Long wishId;
+
+    private Long writerId; // TODO writer로 바꾸기
 
     private Country country; // TODO country entity 수정
 
@@ -34,7 +37,7 @@ public class WishDetailResponse {
 
     // private KeywordCategories[] keywordCategories;
 
-    private OffsetDateTime createdAt; // TODO offset쓸지 확인
+    private Instant createdAt; // TODO offset쓸지 확인
 
-    private OffsetDateTime updatedAt;
+    private Instant updatedAt;
 }

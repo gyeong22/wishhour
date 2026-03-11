@@ -90,6 +90,33 @@ public class WishServiceImpl implements WishService {
         return savedWish.getId();
     }
 
+    @Override
+    public WishDetailResponse getWish(Long wishId) {
+        Wish wish = wishRepository.findById(wishId)
+                .orElseThrow(() -> new CustomException(ErrorCode.NOT_FOUND));
+        // TODO status 확인: hidden이면 관리자만 볼 수 있도록
+
+        // TODO countryCode로 나라 조회
+        // TODO writerUserId로 User 조회
+        // TODO recipientUserId로 User 조회
+        // TODO recipientTargetId로 target 조회
+
+        WishDetailResponse wishDetail = WishDetailResponse.builder()
+                .wishId(wish.getId())
+                .writerId(wish.getWriterUserId()) // TODO User로
+                .country(wish.getCountry()) // TODO country로
+                .nickname(wish.getNickname())
+                .content(wish.getContent())
+                .status(wish.getStatus())
+                .recipientType(wish.getRecipientType())
+                .recipientUserId(wish.getRecipientUserId()) // TODO User로
+                .recipientTargetId(wish.getRecipientTargetId()) // TODO Target으로
+                .createdAt(wish.getCreatedAt())
+                .updatedAt(wish.getUpdatedAt())
+                .build();
+
+        return wishDetail;
+    }
 
     @Override
     public CursorPageResponse<WishDto> searchWishes(WishSearchRequest request) {
