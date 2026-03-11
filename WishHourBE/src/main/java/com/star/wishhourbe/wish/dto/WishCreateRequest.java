@@ -19,6 +19,9 @@ public class WishCreateRequest {
     @NotNull(message = "수신 타입은 필수입니다.")
     private RecipientType recipientType;
 
+    @NotNull(message = "닉네임은 필수입니다.")
+    private String nickname;
+
     private Long recipientUserId;
 
     private Long recipientTargetId;

@@ -16,15 +16,17 @@ import lombok.*;
 @Getter
 @NoArgsConstructor
 @AttributeOverride(name = "id", column = @Column(name = "wish_id"))
-@Builder
 public class Wish extends BaseEntity {
 
     @Column(name = "writer_user_id")
     private Long writerUserId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "country_id", nullable = false)
+    @JoinColumn(name = "country_id", nullable = true) // TODO nullable
     private Country country;
+
+    @Column(name = "nickname")
+    private String nickname;
 
     @Column(name = "content", nullable = false)
     private String content;
@@ -43,9 +45,11 @@ public class Wish extends BaseEntity {
     @Column(name = "recipient_type", nullable = false)
     private RecipientType recipientType;
 
+    @Builder
     public Wish(
             Long writerUserId,
             Country country,
+            String nickname,
             String content,
             WishStatus status,
             Long recipientTargetId,
@@ -54,6 +58,7 @@ public class Wish extends BaseEntity {
     ) {
         this.writerUserId = writerUserId;
         this.country = country;
+        this.nickname = nickname;
         this.content = content;
         this.status = status;
         this.recipientTargetId = recipientTargetId;

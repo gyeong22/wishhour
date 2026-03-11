@@ -4,12 +4,14 @@ import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
+import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.country.repository.CountryRepository;
 import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.entity.*;
 import com.star.wishhourbe.wish.repository.WishRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,7 +25,8 @@ import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+//@Transactional(readOnly = true)
+@Slf4j
 public class WishServiceImpl implements WishService {
 
     private static final Set<String> ALLOWED_SEARCH_FIELDS = Set.of("content");
@@ -68,7 +71,8 @@ public class WishServiceImpl implements WishService {
                 // 3) 해당 id 소원 별 키워드 테이블에 추가
         Wish wish = Wish.builder()
                 .writerUserId(null) // TODO UserPrincipal에서 꺼내서 넣기
-                .country(null)
+                .country(null) // TODO 엔티티 nullable 없애기
+                .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
                 .recipientTargetId(request.getRecipientTargetId())
@@ -76,7 +80,13 @@ public class WishServiceImpl implements WishService {
                 .recipientType(request.getRecipientType())
                 .build();
 
+        log.info("recipientType={}, recipientUserId={}, recipientTargetId={}",
+                request.getRecipientType(),
+                request.getRecipientUserId(),
+                request.getRecipientTargetId());
+
         Wish savedWish = wishRepository.save(wish);
+
         return savedWish.getId();
     }
 

@@ -9,6 +9,7 @@ import com.star.wishhourbe.wish.dto.WishSearchRequest;
 import com.star.wishhourbe.wish.service.WishService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/wishes")
 @RequiredArgsConstructor
+@Slf4j
 public class WishController {
 
     private final WishService wishService;
@@ -37,7 +39,14 @@ public class WishController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<WishCreateResponse>> createWish(@Valid @RequestBody WishCreateRequest request) {
+        System.out.println("=== controller 진입 ===");
+        log.info("소원 생성합니다. request={}", request);
+
         Long wishId = wishService.createWish(request);
+
+        System.out.println("=== controller wishId = " + wishId + " ===");
+        log.info("controller wishId={}", wishId);
+
         return ResponseEntity.ok(ApiResponse.success("소원 생성 완료", new WishCreateResponse(wishId)));
     }
 
