@@ -12,12 +12,13 @@ import java.time.Instant;
 @RestController
 @RequestMapping("/api/v1/wishes")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"http://127.0.0.1:5500", "http://localhost:5500"})
 public class RealtimeWishController {
     private final RealtimeWishService realtimeWishService;
 
     @GetMapping(value="/stream", produces="text/event-stream")
     public SseEmitter stream() {
+        System.out.println("=== SSE stream 진입 ===");
         return realtimeWishService.connect("global");
     }
 
@@ -28,6 +29,7 @@ public class RealtimeWishController {
                 "global",
                 new RealtimeWishEventResponse(
                         1L,
+                        "앵은",
                         "테스트 소원입니다.",
                         "KR",
                         Instant.now()

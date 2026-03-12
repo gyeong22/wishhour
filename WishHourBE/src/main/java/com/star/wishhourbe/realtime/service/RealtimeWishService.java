@@ -2,18 +2,24 @@ package com.star.wishhourbe.realtime.service;
 
 import com.star.wishhourbe.realtime.dto.RealtimeWishEventResponse;
 import com.star.wishhourbe.realtime.sse.EmitterManager;
+import com.star.wishhourbe.wish.dto.RealtimeWishDto;
+import com.star.wishhourbe.wish.service.WishService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 @RequiredArgsConstructor
 public class RealtimeWishService {
     private final EmitterManager emitterManager;
+    private final WishService wishService;
+    private final AtomicInteger realtimeIndex = new AtomicInteger(0);
 
     public SseEmitter connect(String channel) {
         SseEmitter emitter = new SseEmitter(60L * 60 * 1000); // SSE 연결 유지 시간 (1시간)
@@ -80,6 +86,35 @@ public class RealtimeWishService {
                 }
             }
         }
+    }
+
+    // 카프카 연결 전 임시 TODO 영은: 중복으로 나오는 거 체크하기
+    @Scheduled(fixedRate = 3000)
+    public void sendRealtimeWish() {
+        Map<String, SseEmitter> emitters = emitterManager.getEmitters("global");
+
+        if (emitters.isEmpty()) {
+            return;
+        }
+
+        List<RealtimeWishDto> wishes = wishService.getRealtimeWishes(10);
+
+        if (wishes.isEmpty()) {
+            return;
+        }
+
+        int index = Math.floorMod(realtimeIndex.getAndIncrement(), wishes.size());
+        RealtimeWishDto wish = wishes.get(index);
+
+        RealtimeWishEventResponse event = new RealtimeWishEventResponse(
+                wish.getWishId(),
+                wish.getNickname(),
+                wish.getContent(),
+                wish.getCountryCode(),
+                wish.getCreatedAt()
+        );
+
+        broadcast("global", event);
     }
 
 }

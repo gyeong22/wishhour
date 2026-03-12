@@ -7,16 +7,11 @@ import com.star.wishhourbe.wish.service.WishService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/wishes")
@@ -63,5 +58,13 @@ public class WishController {
     @DeleteMapping("/{wishId}")
     public ResponseEntity<ApiResponse<?>> deleteWish(@PathVariable Long wishId) {
         return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    @GetMapping("/realtime")
+    public ResponseEntity<ApiResponse<List<RealtimeWishDto>>> getRealtimeWishes(
+            @RequestParam(defaultValue="10") int size
+    ) {
+        List<RealtimeWishDto> result = wishService.getRealtimeWishes(size);
+        return ResponseEntity.ok(ApiResponse.success("실시간 소원 목록 조회 성공", result));
     }
 }
