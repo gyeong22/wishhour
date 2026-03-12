@@ -28,4 +28,9 @@ public class EmitterManager {
     public Map<String, SseEmitter> getEmitters(String channel) {
         return emitters.getOrDefault(channel, Map.of());
     }
+
+    // 연결된 SSE 수 확인 가능
+    public int count(String channel) {
+        return emitters.getOrDefault(channel, Map.of()).size();
+    }
 }

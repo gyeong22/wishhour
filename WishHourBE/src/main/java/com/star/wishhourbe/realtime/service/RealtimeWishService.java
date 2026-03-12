@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class RealtimeWishService {
     private final EmitterManager emitterManager;
     private final WishService wishService;
+    // TODO 영은: 임시 구현이라 서버 전역 상태. Kafka 기반 consumer로 전환시 다시 확인
     private final AtomicInteger realtimeIndex = new AtomicInteger(0);
 
     public SseEmitter connect(String channel) {
@@ -89,6 +90,7 @@ public class RealtimeWishService {
     }
 
     // 카프카 연결 전 임시 TODO 영은: 중복으로 나오는 거 체크하기
+    // TODO 영은: 임시 구현이라 서버 전역 상태. Kafka 기반 consumer로 전환시 다시 확인
     @Scheduled(fixedRate = 3000)
     public void sendRealtimeWish() {
         Map<String, SseEmitter> emitters = emitterManager.getEmitters("global");
