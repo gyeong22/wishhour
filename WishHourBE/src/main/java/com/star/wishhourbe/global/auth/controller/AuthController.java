@@ -12,6 +12,7 @@ import com.star.wishhourbe.global.auth.service.AuthService;
 import com.star.wishhourbe.user.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.CookieValue;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,8 +28,8 @@ public class AuthController {
 
     // Refresh Token으로 Access Token 재발급
     @PostMapping("/token/refresh")
-    public ResponseEntity<ApiResponse<AccessTokenResponseDto>> refresh(@Valid @RequestBody RefreshTokenRequestDto requestDto) {
-        String accessToken = authService.refreshAccessToken(requestDto.getRefreshToken());
+    public ResponseEntity<ApiResponse<AccessTokenResponseDto>> refresh(@CookieValue(name = "refresh_token") String refreshToken) {
+        String accessToken = authService.refreshAccessToken(refreshToken);
 
         return ResponseEntity
                 .ok(ApiResponse.success(new AccessTokenResponseDto(accessToken)));
