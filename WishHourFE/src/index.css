@@ -15,6 +15,30 @@
   font-style: normal;
 }
 
+@theme {
+  --color-text-main: #362F4F;
+  --color-text-accent: #ECC497;
+  --color-text-white: #ffffff;
+  --color-building-back: #5F4E7A;
+  --color-building-mid: #3D3B62;
+  --color-building-front: #332F3B;
+  --color-window-back: #826C8F;
+  --color-window-mid: #897987;
+  --color-window-center: #ECC497;
+  --color-bg-top: #4A3F78;
+  --color-bg-bottom: #6B5B8D;
+  --color-panel-bg: rgba(25, 18, 45, 0.88);
+  --color-accent-purple: #8D2DFF;
+  --font-ui: 'DungGeunMo', system-ui, sans-serif;
+  --font-title: 'STARGAZE', sans-serif;
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-base: 16px;
+  --text-lg: 24px;
+  --text-billboard: 36px;
+  --text-countdown: 48px;
+}
+
 :root {
   font-family: 'DungGeunMo', system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
