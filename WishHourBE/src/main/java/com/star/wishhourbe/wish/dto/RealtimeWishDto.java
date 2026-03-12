@@ -26,7 +26,7 @@ public class RealtimeWishDto {
                         wish.getNickname() != null ? wish.getNickname() : "닉네임 없어서 익명처리"
                 )
                 .content(wish.getContent())
-                .countryCode(wish.getCountry() != null ? wish.getCountry().getCombined(): null)
+                .countryCode(wish.getCountry() != null ? wish.getCountry().getContinent(): null)
                 .createdAt(wish.getCreatedAt())
                 .build();
     }
