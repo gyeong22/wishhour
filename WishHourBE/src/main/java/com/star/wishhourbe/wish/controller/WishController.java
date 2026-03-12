@@ -2,19 +2,26 @@ package com.star.wishhourbe.wish.controller;
 
 import com.star.wishhourbe.common.response.ApiResponse;
 import com.star.wishhourbe.common.response.CursorPageResponse;
-import com.star.wishhourbe.wish.dto.WishDto;
-import com.star.wishhourbe.wish.dto.WishSearchRequest;
+import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.service.WishService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/wishes")
 @RequiredArgsConstructor
+@Slf4j
 public class WishController {
 
     private final WishService wishService;
@@ -25,5 +32,36 @@ public class WishController {
 
         CursorPageResponse<WishDto> result = wishService.searchWishes(request);
         return ResponseEntity.ok(ApiResponse.success("소원 검색 성공", result));
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<WishCreateResponse>> createWish(@Valid @RequestBody WishCreateRequest request) {
+        System.out.println("=== controller 진입 ===");
+        log.info("소원 생성합니다. request={}", request);
+
+        Long wishId = wishService.createWish(request);
+
+        System.out.println("=== controller wishId = " + wishId + " ===");
+        log.info("controller wishId={}", wishId);
+
+        return ResponseEntity.ok(ApiResponse.success("소원 생성 완료", new WishCreateResponse(wishId)));
+    }
+
+    @GetMapping("/{wishId}")
+    public ResponseEntity<ApiResponse<?>> getWish(@PathVariable Long wishId) {
+        log.info("소원 조회합니다. wishId={}", wishId);
+        WishDetailResponse wishDetail = wishService.getWish(wishId);
+        log.info("wishId={}", wishDetail.getWishId());
+        return ResponseEntity.ok(ApiResponse.success(wishDetail));
+    }
+
+    @PatchMapping("/{wishId}")
+    public ResponseEntity<ApiResponse<?>> patchWish(@PathVariable Long wishId) {
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    @DeleteMapping("/{wishId}")
+    public ResponseEntity<ApiResponse<?>> deleteWish(@PathVariable Long wishId) {
+        return ResponseEntity.ok(ApiResponse.success(null));
     }
 }

@@ -29,6 +29,7 @@ public class RealtimeWishController {
                 new RealtimeWishEventResponse(
                         1L,
                         "테스트 소원입니다.",
+                        "KR",
                         Instant.now()
                 )
         );

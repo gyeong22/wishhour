@@ -5,6 +5,7 @@ import java.time.Instant;
 public record RealtimeWishEventResponse(
         Long wishId,
         String content,
+        String countryCode,
         Instant createdAt
 ) {
 }

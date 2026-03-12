@@ -1,5 +1,6 @@
 package com.star.wishhourbe.common.response;
 
+import com.star.wishhourbe.common.exception.CustomException;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -22,8 +23,18 @@ public class ApiResponse<T> {
         return new ApiResponse<>(true, "SUCCESS", message, data);
     }
 
+    // 성공 응답 (데이터 없음)
+    public static ApiResponse<Void> successWithoutData(String message) {
+        return new ApiResponse<>(true, "SUCCESS", message, null);
+    }
+
     // 실패 응답
     public static ApiResponse<Void> fail(String code, String message) {
         return new ApiResponse<>(false, code, message, null);
     }
+
+    public static ApiResponse<Object> fail(final CustomException error) {
+        return new ApiResponse<>(false, error.getErrorCode().getCode(), error.getMessage(), null);
+    }
+
 }

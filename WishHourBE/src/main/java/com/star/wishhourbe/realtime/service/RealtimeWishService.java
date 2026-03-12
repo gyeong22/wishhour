@@ -61,7 +61,6 @@ public class RealtimeWishService {
     }
 
     public void broadcast(String channel, RealtimeWishEventResponse event) {
-        channel = "global";
         Map<String, SseEmitter> emitters = emitterManager.getEmitters(channel);
 
         for(Map.Entry<String, SseEmitter> entry : emitters.entrySet()) {
