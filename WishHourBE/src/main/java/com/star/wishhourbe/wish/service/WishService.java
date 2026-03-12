@@ -4,6 +4,8 @@ import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.wish.dto.*;
 
+import java.util.List;
+
 public interface WishService {
 
     Long createWish(WishCreateRequest request);
@@ -15,4 +17,6 @@ public interface WishService {
     OffsetPageResponse<InboxWishDto> searchInboxWishes(Long userId, InboxWishSearchRequest request);
 
     WishDetailResponse getWish(Long wishId);
+
+    List<RealtimeWishDto> getRealtimeWishes(int size);
 }

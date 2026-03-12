@@ -1,7 +1,6 @@
 package com.star.wishhourbe.global.auth;
 
 import com.star.wishhourbe.user.entity.User;
-import com.star.wishhourbe.user.entity.Status;
 import com.star.wishhourbe.user.entity.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
@@ -29,11 +28,6 @@ public class UserDetailsImpl implements UserDetails {
 	@Override
 	public String getPassword() {
 		return user.getPassword();
-	}
-
-	@Override
-	public boolean isAccountNonLocked() {
-		return user.getStatus() == Status.ACTIVE;
 	}
 
 	public Long getUserId() {

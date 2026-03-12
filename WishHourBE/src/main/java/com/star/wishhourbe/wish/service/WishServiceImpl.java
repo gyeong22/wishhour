@@ -118,6 +118,18 @@ public class WishServiceImpl implements WishService {
         return wishDetail;
     }
 
+    // 실시간 소원 목록
+    @Override
+    @Transactional(readOnly = true)
+    public List<RealtimeWishDto> getRealtimeWishes(int size) {
+        Pageable pageable = PageRequest.of(0, size);
+        List<Wish> wishes= wishRepository.findLatestRealtimeWishes(pageable);
+
+        return wishes.stream()
+                .map(RealtimeWishDto::from)
+                .toList();
+    }
+
     @Override
     public CursorPageResponse<WishDto> searchWishes(WishSearchRequest request) {
         validate(request);
