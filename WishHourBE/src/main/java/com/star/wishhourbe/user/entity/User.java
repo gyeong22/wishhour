@@ -26,10 +26,6 @@ public class User extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private Role role = Role.USER;
 
-    @Column(name = "status", nullable = false, length = 20)
-    @Enumerated(EnumType.STRING)
-    private Status status = Status.ACTIVE;
-
     @Column(name = "allow_anonymous_wish", nullable = false)
     private Boolean allowAnonymousWish = true;
 
