@@ -23,4 +23,7 @@ public class Country extends BaseEntity {
 
     @Column(name = "continent")
     private String continent;
+
+    @Column(name = "country_code")
+    private String countryCode;
 }
