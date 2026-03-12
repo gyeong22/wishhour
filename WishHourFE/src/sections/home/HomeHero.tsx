@@ -1,3 +1,97 @@
+/**
+ * 창문 박스 컴포넌트
+ * 단순한 네모 상자와 그 안의 작은 사각형들
+ */
+function WindowBox() {
+  return (
+    <div
+      style={{
+        width: '100%',              // 부모의 너비 전체 사용
+        height: '100%',             // 부모의 높이 전체 사용
+        background: '#1f1f20',      // 배경색 (어두운 회색)
+        display: 'flex',            // flexbox 레이아웃으로 자식 정렬
+        gap: '5px',                 // 자식들 사이의 간격 (8px)
+        paddingTop: '10px',             // 내부 여백 (모든 방향 8px)
+        paddingLeft: '0px',             // 내부 여백 (모든 방향 8px)
+        paddingRight: '0px',             // 내부 여백 (모든 방향 8px)
+        boxSizing: 'border-box',    // 테두리 포함해서 크기 계산
+      }}
+    >
+      {/* 왼쪽 작은 사각형 */}
+      <div
+        style={{
+          flex: 1,                     // 형제 div와 같은 비율로 공간 분배
+          background: '#1f1f20',       // 배경색 (매우 어두운 검은색)
+          display: 'flex',             // 내부 박스들을 정렬
+          flexDirection: 'column',     // 세로 방향 배열 (위/아래)
+          gap: '4px',                  // 박스 사이 간격
+          padding: '0px',              // 내부 여백
+        }}
+      >
+        {/* 왼쪽 위쪽 큰 박스 */}
+        <div
+          style={{
+            flex: 5,
+            background: '#1a1a2e',
+            borderRadius: '2px',
+          }}
+        />
+
+        {/* 왼쪽 아래 박스 3개 (가로 배열) */}
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'row',
+            gap: '4px',
+          }}
+        >
+          {[1, 2, 3].map((i) => (
+            <div
+              key={`left-${i}`}
+              style={{
+                flex: 1,
+                background: '#1a1a2e',
+                borderRadius: '2px',
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* 오른쪽 작은 사각형 */}
+      <div
+        style={{
+          flex: 1,                     // 형제 div와 같은 비율로 공간 분배
+          background: '#1f1f20',       // 배경색 (어두운 회색)
+          display: 'flex',             // 내부 박스들을 정렬
+          flexDirection: 'column',     // 세로 방향 배열 (위/아래)
+          gap: '4px',                  // 박스 사이 간격
+          padding: '0px',              // 내부 여백
+        }}
+      >
+        {/* 오른쪽 위쪽 큰 박스 */}
+        <div style={{ flex: 5, background: '#1a1a2e', borderRadius: '2px' }} />
+
+        {/* 오른쪽 아래 박스 3개 (가로 배열) */}
+        <div style={{ flex: 1, display: 'flex', gap: '4px' }}>
+          {[1, 2, 3].map((i) => (
+            <div
+              key={`right-${i}`}
+              style={{
+                flex: 1,                    // 형제 div와 같은 비율로 공간 분배
+                background: '#1a1a2e',      // 배경색 (더 어두운 색)
+                borderRadius: '2px'         // 모서리 둥글기
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+    </div>
+  );
+}
+
 /** 야경 배경에 표시될 빌딩의 속성을 정의하는 타입 */
 type BuildingData = {
     left?: string;          // 빌딩의 좌측 위치 (percentage)
@@ -100,6 +194,19 @@ export default function HomeHero() {
             }}
         >
             <Building data={singleBuilding} />
+
+            {/* 테스트용 WindowBox */}
+            <div
+                style={{
+                    position: 'fixed',
+                    bottom: '50%',
+                    right: '50%',
+                    width: '9%',
+                    height: '11%',
+                }}
+            >
+                <WindowBox />
+            </div>
         </div>
     );
 }
