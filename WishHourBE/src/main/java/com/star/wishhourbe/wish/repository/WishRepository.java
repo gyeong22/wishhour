@@ -136,4 +136,10 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
     Page<Wish> findInboxWishesWithKeyword(@Param("userId") Long userId,
                                            @Param("keyword") String keyword,
                                            Pageable pageable);
+
+    @Query("SELECT w FROM Wish w " +
+            "WHERE w.recipientType = com.star.wishhourbe.wish.entity.RecipientType.TARGET " +
+            "AND w.status = com.star.wishhourbe.wish.entity.WishStatus.ACTIVE " +
+            "ORDER BY w.createdAt DESC, w.id DESC")
+    List<Wish> findLatestRealtimeWishes(Pageable pageable);
 }
