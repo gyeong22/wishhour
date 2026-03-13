@@ -21,6 +21,9 @@ public class Country extends BaseEntity {
     @Column(name = "country_name")
     private String countryName;
 
-    @Column(name = "combined")
-    private String combined;
+    @Column(name = "continent")
+    private String continent;
+
+    @Column(name = "country_code")
+    private String countryCode;
 }

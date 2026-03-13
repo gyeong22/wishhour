@@ -14,6 +14,7 @@ public enum ErrorCode {
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "인증이 필요합니다."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "FORBIDDEN", "접근 권한이 없습니다."),
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_SERVER_ERROR", "서버 오류입니다."),
+    INVALID_HEADER_ERROR(HttpStatus.BAD_REQUEST, "INVALID_HEADER","유효하지 않은 헤더입니다."),
 
     // Recipient
     INVALID_RECIPIENT_TYPE(HttpStatus.BAD_REQUEST, "INVALID_RECIPIENT_TYPE", "recipientType이 올바르지 않습니다."),
@@ -31,6 +32,7 @@ public enum ErrorCode {
 
     // 유저
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "존재하지 않는 사용자입니다."),
+    DUPLICATED_USER(HttpStatus.CONFLICT, "DUPLICATED_USER", "이미 존재하는 사용자입니다."),
 
     // Target 검색
     INVALID_KEYWORD(HttpStatus.BAD_REQUEST, "INVALID_KEYWORD", "검색 키워드는 필수입니다."),
@@ -43,8 +45,42 @@ public enum ErrorCode {
     // 페이지네이션
     INVALID_PAGE(HttpStatus.BAD_REQUEST, "INVALID_PAGE", "페이지 번호가 올바르지 않습니다."),
 
-    // 국가
-    COUNTRY_NOT_FOUND(HttpStatus.NOT_FOUND, "COUNTRY_NOT_FOUND", "존재하지 않는 국가입니다.");
+    // 도메인 조회
+    COUNTRY_NOT_FOUND(HttpStatus.NOT_FOUND, "COUNTRY_NOT_FOUND", "존재하지 않는 국가입니다."),
+    TARGET_NOT_FOUND(HttpStatus.NOT_FOUND, "TARGET_NOT_FOUND", "존재하지 않는 대상입니다."),
+    KEYWORD_NOT_FOUND(HttpStatus.NOT_FOUND, "KEYWORD_NOT_FOUND", "존재하지 않는 키워드입니다."),
+
+    // JWT
+    EXPIRED_TOKEN(HttpStatus.UNAUTHORIZED, "EXPIRED_TOKEN", "만료된 토큰입니다."),
+    INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN", "유효하지 않은 토큰입니다."),
+    MALFORMED_TOKEN(HttpStatus.UNAUTHORIZED, "MALFORMED_TOKEN", "형식이 잘못된 토큰입니다."),
+    UNSUPPORTED_TOKEN(HttpStatus.UNAUTHORIZED, "UNSUPPORTED_TOKEN", "지원하지 않는 토큰입니다."),
+    INVALID_SIGNATURE(HttpStatus.UNAUTHORIZED, "INVALID_SIGNATURE", "토큰 서명이 유효하지 않습니다."),
+    INVALID_TOKEN_TYPE(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN_TYPE", "잘못된 토큰 타입입니다."),
+
+    // 인증, 인가, jwt
+    NOT_FOUND_AUTHORIZATION_HEADER(HttpStatus.UNAUTHORIZED, "NOT_FOUND_AUTHORIZATION_HEADER", "Authorization 헤더가 존재하지 않습니다."),
+    UNAUTHORIZED_USER(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED_USER", "인증되지 않은 사용자입니다."),
+    FAILURE_LOGIN(HttpStatus.UNAUTHORIZED, "FAILURE_LOGIN", "잘못된 아이디 또는 비밀번호입니다."),
+    PASSWORD_MISMATCH(HttpStatus.UNAUTHORIZED, "PASSWORD_MISMATCH", "비밀번호가 일치하지 않습니다."),
+    EXPIRED_TOKEN_ERROR(HttpStatus.UNAUTHORIZED, "EXPIRED_TOKEN_ERROR", "만료된 토큰입니다."),
+    INVALID_TOKEN_ERROR(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN_ERROR", "유효하지 않은 토큰입니다."),
+    TOKEN_MALFORMED_ERROR(HttpStatus.UNAUTHORIZED, "TOKEN_MALFORMED_ERROR", "토큰이 올바르지 않습니다."),
+    TOKEN_TYPE_ERROR(HttpStatus.UNAUTHORIZED, "TOKEN_TYPE_ERROR", "토큰 타입이 일치하지 않거나 비어있습니다."),
+    TOKEN_UNSUPPORTED_ERROR(HttpStatus.UNAUTHORIZED, "TOKEN_UNSUPPORTED_ERROR", "지원하지 않는 토큰입니다."),
+    TOKEN_GENERATION_ERROR(HttpStatus.UNAUTHORIZED, "TOKEN_GENERATION_ERROR", "토큰 생성에 실패하였습니다."),
+    TOKEN_UNKNOWN_ERROR(HttpStatus.UNAUTHORIZED, "TOKEN_UNKNOWN_ERROR", "알 수 없는 토큰입니다."),
+    TOKEN_BLACKLISTED(HttpStatus.UNAUTHORIZED, "TOKEN_BLACKLISTED", "로그아웃된 토큰입니다."),
+    INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN", "유효하지 않은 Refresh Token입니다."),
+    REFRESH_TOKEN_NOT_FOUND(HttpStatus.UNAUTHORIZED, "REFRESH_TOKEN_NOT_FOUND", "Refresh Token을 찾을 수 없습니다."),
+
+    // 신고
+    REPORT_NOT_FOUND(HttpStatus.NOT_FOUND, "REPORT_NOT_FOUND", "신고id를 찾을 수 없습니다.");
+
+
+    EMAIL_VERIFICATION_CODE_INVALID(HttpStatus.BAD_REQUEST, "EMAIL_VERIFICATION_CODE_INVALID", "인증코드가 올바르지 않습니다."),
+    EMAIL_VERIFICATION_CODE_EXPIRED(HttpStatus.BAD_REQUEST, "EMAIL_VERIFICATION_CODE_EXPIRED", "인증코드가 만료되었습니다."),
+    EMAIL_VERIFICATION_TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS, "EMAIL_VERIFICATION_TOO_MANY_REQUESTS", "인증코드 재요청은 잠시 후 다시 시도해주세요.");
 
     private final HttpStatus status;
     private final String code;
