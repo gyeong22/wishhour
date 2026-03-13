@@ -10,6 +10,7 @@ import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.entity.*;
 import com.star.wishhourbe.wish.repository.WishRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -118,6 +119,24 @@ public class WishServiceImpl implements WishService {
         return wishDetail;
     }
 
+    @Transactional
+    public WishStatusUpdateResponse patchWishStatus(Long wishId, @Valid WishStatusUpdateRequest request, Long userId) {
+        // TODO userId로 user 조회 후 권한 확인
+        // ADMIN만 수정 가능
+
+        Wish wish = wishRepository.findById(wishId).orElseThrow(() -> new CustomException(ErrorCode.WISH_NOT_FOUND));
+
+        wish.updateStatus(request.getStatus());
+
+        wishRepository.flush(); // 업데이트 시간 반영
+
+        return WishStatusUpdateResponse.builder()
+                .wishId(wishId)
+                .status(wish.getStatus())
+                .updatedAt(wish.getUpdatedAt())
+                .build();
+    }
+    
     // 실시간 소원 목록
     @Override
     @Transactional(readOnly = true)
