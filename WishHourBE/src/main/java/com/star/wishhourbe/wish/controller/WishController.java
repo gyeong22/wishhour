@@ -60,6 +60,16 @@ public class WishController {
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
+    @PatchMapping("/{wishId}/status")
+    public ResponseEntity<ApiResponse<?>> patchWishStatus(@PathVariable Long wishId,
+                                                          @Valid @RequestBody WishStatusUpdateRequest request
+                                                          // TODO UserPrincipal에서 userId 꺼내서 함께 전달
+                                                          ) {
+        WishStatusUpdateResponse res = wishService.patchWishStatus(wishId, request, 1L);
+        
+        return ResponseEntity.ok(ApiResponse.success(res));
+    }
+
     @GetMapping("/realtime")
     public ResponseEntity<ApiResponse<List<RealtimeWishDto>>> getRealtimeWishes(
             @RequestParam(defaultValue="10") int size
