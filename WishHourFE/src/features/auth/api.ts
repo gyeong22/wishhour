@@ -29,7 +29,7 @@ export async function loginApi(loginData: LoginRequest): Promise<LoginResponse> 
 export async function sendEmailCodeApi(
   data: SendEmailCodeRequest
 ): Promise<SendEmailCodeResponse> {
-  const response = await apiClient.post('/api/v1/auth/email/code', data, {
+  const response = await apiClient.post('/api/v1/auth/email-verifications', data, {
         withCredentials: false
     });
   return response.data;
@@ -40,7 +40,7 @@ export async function verifyEmailCodeApi(
   data: VerifyEmailCodeRequest
 ): Promise<VerifyEmailCodeResponse> {
     // 이메일 확인 api 다시 체크할것
-  const response = await apiClient.post('/api/v1/auth/email/verify', data);
+  const response = await apiClient.post('/api/v1/auth/email-verifications/confirm', data);
   return response.data;
 }
 
