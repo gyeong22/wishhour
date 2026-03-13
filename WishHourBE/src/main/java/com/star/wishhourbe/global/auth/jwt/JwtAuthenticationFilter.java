@@ -36,6 +36,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if ("/api/v1/auth/login".equals(requestURI) ||
                 "/api/v1/auth/signup".equals(requestURI) ||
                 "/api/v1/auth/token/refresh".equals(requestURI) ||
+                requestURI.startsWith("/api/v1/wishes") ||
                 requestURI.startsWith("/api-docs") // 기존 api-docs 경로
         ) {
             log.debug("JwtAuthentication 스킵: {}", requestURI);
