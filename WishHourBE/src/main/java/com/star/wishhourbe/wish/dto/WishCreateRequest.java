@@ -25,4 +25,7 @@ public class WishCreateRequest {
     private Long recipientUserId;
 
     private Long recipientTargetId;
+
+    private Long shareLinkId;
+
 }

@@ -79,6 +79,7 @@ public class WishServiceImpl implements WishService {
                 .recipientTargetId(request.getRecipientTargetId())
                 .recipientUserId(request.getRecipientUserId())
                 .recipientType(request.getRecipientType())
+                .shareLinkId(request.getShareLinkId())
                 .build();
 
         log.info("recipientType={}, recipientUserId={}, recipientTargetId={}",
