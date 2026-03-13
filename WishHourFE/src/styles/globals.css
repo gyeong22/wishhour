@@ -1,0 +1,27 @@
+:root {
+
+
+/* ======================
+TEXT
+====================== */
+
+--color-text-main: #362F4F;
+--color-text-accent: #ECC497;
+
+/* ======================
+BUILDINGS
+====================== */
+
+--color-building-back: #5F4E7A;
+--color-building-mid: #3D3B62;
+--color-building-front: #332F3B;
+
+/* ======================
+WINDOWS
+====================== */
+
+--color-window-back: #826C8F;
+--color-window-mid: #897987;
+--color-window-center: #ECC497;
+
+}
