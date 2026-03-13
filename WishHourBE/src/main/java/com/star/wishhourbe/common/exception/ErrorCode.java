@@ -77,6 +77,11 @@ public enum ErrorCode {
     // 신고
     REPORT_NOT_FOUND(HttpStatus.NOT_FOUND, "REPORT_NOT_FOUND", "신고id를 찾을 수 없습니다.");
 
+
+    EMAIL_VERIFICATION_CODE_INVALID(HttpStatus.BAD_REQUEST, "EMAIL_VERIFICATION_CODE_INVALID", "인증코드가 올바르지 않습니다."),
+    EMAIL_VERIFICATION_CODE_EXPIRED(HttpStatus.BAD_REQUEST, "EMAIL_VERIFICATION_CODE_EXPIRED", "인증코드가 만료되었습니다."),
+    EMAIL_VERIFICATION_TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS, "EMAIL_VERIFICATION_TOO_MANY_REQUESTS", "인증코드 재요청은 잠시 후 다시 시도해주세요.");
+
     private final HttpStatus status;
     private final String code;
     private final String message;
