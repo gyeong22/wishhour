@@ -1,10 +1,14 @@
 package com.star.wishhourbe.mail.service;
 
+import com.star.wishhourbe.common.exception.CustomException;
+import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.mail.config.SmtpMailProperties;
 import com.star.wishhourbe.mail.exception.MailSendException;
+import com.star.wishhourbe.redis.verificationcode.RedisVerificationCodeStore;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
@@ -15,17 +19,24 @@ import org.springframework.util.StringUtils;
 
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class MailService {
 
     private static final String VERIFICATION_SUBJECT = "WishHour verification code";
     private static final String PASSWORD_RESET_SUBJECT = "WishHour password reset code";
+    private static final String PURPOSE_SIGNUP = "signup";
+    private static final String PURPOSE_PASSWORD_RESET = "password-reset";
 
     private final JavaMailSender mailSender;
     private final SmtpMailProperties mailProperties;
+    private final RedisVerificationCodeStore verificationCodeStore;
 
     public void send(String to, String subject, String body) {
         validate(to, subject, body);
@@ -36,7 +47,9 @@ public class MailService {
             simple.setSubject(subject);
             simple.setText(body);
             mailSender.send(simple);
+            log.info("mail.smtp.send.success to={} subject={}", to, subject);
         } catch (MailException e) {
+            log.warn("mail.smtp.send.fail to={} subject={} reason={}", to, subject, e.getMessage());
             throw new MailSendException("Failed to send email via SMTP", e);
         }
     }
@@ -62,18 +75,53 @@ public class MailService {
     }
 
     public void sendSignupVerificationCode(String email) {
-        sendVerificationCode(email, generateSixDigitCode());
+        String normalizedEmail = normalizeEmail(email);
+        if (!verificationCodeStore.tryAcquireSendCooldown(PURPOSE_SIGNUP, normalizedEmail)) {
+            throw new CustomException(ErrorCode.EMAIL_VERIFICATION_TOO_MANY_REQUESTS);
+        }
+
+        String code = generateSixDigitCode();
+        verificationCodeStore.save(PURPOSE_SIGNUP, normalizedEmail, code, (Duration) null);
+        try {
+            sendVerificationCode(normalizedEmail, code);
+        } catch (MailSendException e) {
+            verificationCodeStore.delete(PURPOSE_SIGNUP, normalizedEmail);
+            verificationCodeStore.clearSendCooldown(PURPOSE_SIGNUP, normalizedEmail);
+            throw e;
+        }
+    }
+
+    public void verifySignupVerificationCode(String email, String code) {
+        String normalizedEmail = normalizeEmail(email);
+        Optional<String> savedCode = verificationCodeStore.findCode(PURPOSE_SIGNUP, normalizedEmail);
+        if (savedCode.isEmpty()) {
+            throw new CustomException(ErrorCode.EMAIL_VERIFICATION_CODE_EXPIRED);
+        }
+        if (!savedCode.get().equals(code)) {
+            throw new CustomException(ErrorCode.EMAIL_VERIFICATION_CODE_INVALID);
+        }
+        verificationCodeStore.delete(PURPOSE_SIGNUP, normalizedEmail);
     }
 
     public void sendPasswordResetCode(String email) {
         String code = generateSixDigitCode();
+        verificationCodeStore.save(PURPOSE_PASSWORD_RESET, email, code, (Duration) null);
         String body = "Your password reset code is [" + code + "].";
-        send(email, PASSWORD_RESET_SUBJECT, body);
+        try {
+            send(email, PASSWORD_RESET_SUBJECT, body);
+        } catch (MailSendException e) {
+            verificationCodeStore.delete(PURPOSE_PASSWORD_RESET, email);
+            throw e;
+        }
     }
 
     private String generateSixDigitCode() {
         int code = ThreadLocalRandom.current().nextInt(100000, 1000000);
         return Integer.toString(code);
+    }
+
+    private String normalizeEmail(String email) {
+        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
 
     private InternetAddress resolveFromAddress() throws MessagingException, UnsupportedEncodingException {
@@ -99,4 +147,5 @@ public class MailService {
             throw new MailSendException("app.mail.from must be configured");
         }
     }
+
 }
