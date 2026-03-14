@@ -16,16 +16,8 @@ public class WishCreateRequest {
     @Size(max = 1000, message = "소원 내용은 1000자 이하여야 합니다.")
     private String content;
 
-    @NotNull(message = "수신 타입은 필수입니다.")
-    private RecipientType recipientType;
-
     @NotNull(message = "닉네임은 필수입니다.")
     private String nickname;
 
-    private Long recipientUserId;
-
     private Long recipientTargetId;
-
-    private Long shareLinkId;
-
 }

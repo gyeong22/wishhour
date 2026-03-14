@@ -40,6 +40,9 @@ public class WishServiceImpl implements WishService {
     private static final int WISH_CONTENT_MAX_LENGTH = 500;
     private static final Long DUMMY_COUNTRY_ID = 1L;
     private static final Long DUMMY_TARGET_ID = 1L;
+    // TYPE: user: 존재하는 유저에게 보내는지, 자기 자신과 동일한지
+    // TODO writerUserId로 User 조회
+    // TODO recipientUserId로 User 조회
 
     @Override
     @Transactional
@@ -47,7 +50,6 @@ public class WishServiceImpl implements WishService {
         // TODO 소원 기본 validate
         // 1. validate(빈 소원, length, 누구에게 보내는지)
             // req에서 확인하는 것: 길이, null. recipientType 존재 여부
-            // TYPE: user: 존재하는 유저에게 보내는지, 자기 자신과 동일한지
             // TYPE: target: 존재하는지(있으면 ID get), 없으면 target insert 후 id
             // TYPE: category 존재하는지, ID get해서 insert(없으면 예외)
             // 국가: 요청 헤더에서 국가 코드 읽어서 해당 코드로 country 조회
@@ -60,7 +62,7 @@ public class WishServiceImpl implements WishService {
             // TYPE: target: 계좌번호, 전화번호
 //        validateCreateRequest(request);
 
-        // TODO target / user deleted 확인
+        // TODO target deleted 확인
 
         // TODO 중복 확인(레디스에 넣고 일정 초 이후에 같은 내용 등록 가능)
 
@@ -77,20 +79,13 @@ public class WishServiceImpl implements WishService {
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
                 .recipientTargetId(request.getRecipientTargetId())
-                .recipientUserId(request.getRecipientUserId())
-                .recipientType(request.getRecipientType())
-                .shareLinkId(request.getShareLinkId())
+                .recipientType(RecipientType.TARGET)
                 .build();
 
-        log.info("recipientType={}, recipientUserId={}, recipientTargetId={}",
-                request.getRecipientType(),
-                request.getRecipientUserId(),
-                request.getRecipientTargetId());
-
         Wish savedWish = wishRepository.save(wish);
-
         return savedWish.getId();
     }
+
 
     @Override
     public WishDetailResponse getWish(Long wishId) {
@@ -99,8 +94,6 @@ public class WishServiceImpl implements WishService {
         // TODO status 확인: hidden이면 관리자만 볼 수 있도록
 
         // TODO countryCode로 나라 조회
-        // TODO writerUserId로 User 조회
-        // TODO recipientUserId로 User 조회
         // TODO recipientTargetId로 target 조회
 
         WishDetailResponse wishDetail = WishDetailResponse.builder()
