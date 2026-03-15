@@ -48,6 +48,8 @@ public enum ErrorCode {
     // 도메인 조회
     COUNTRY_NOT_FOUND(HttpStatus.NOT_FOUND, "COUNTRY_NOT_FOUND", "존재하지 않는 국가입니다."),
     TARGET_NOT_FOUND(HttpStatus.NOT_FOUND, "TARGET_NOT_FOUND", "존재하지 않는 대상입니다."),
+    DUPLICATED_TARGET(HttpStatus.CONFLICT, "DUPLICATED_TARGET", "이미 존재하는 대상입니다."),
+    TARGET_IN_USE(HttpStatus.CONFLICT, "TARGET_IN_USE", "소원에서 사용 중인 대상은 삭제할 수 없습니다."),
     KEYWORD_NOT_FOUND(HttpStatus.NOT_FOUND, "KEYWORD_NOT_FOUND", "존재하지 않는 키워드입니다."),
 
     // JWT

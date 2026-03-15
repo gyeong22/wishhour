@@ -3,10 +3,14 @@ package com.star.wishhourbe.target.service;
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.CursorPageResponse;
+import com.star.wishhourbe.target.dto.TargetCreateRequest;
+import com.star.wishhourbe.target.dto.TargetDetailResponse;
 import com.star.wishhourbe.target.dto.TargetDto;
 import com.star.wishhourbe.target.dto.TargetSearchRequest;
+import com.star.wishhourbe.target.dto.TargetUpdateRequest;
 import com.star.wishhourbe.target.entity.Target;
 import com.star.wishhourbe.target.repository.TargetRepository;
+import com.star.wishhourbe.wish.repository.WishRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +30,49 @@ public class TargetServiceImpl implements TargetService {
     private static final Set<String> ALLOWED_SORT_TYPES = Set.of("ASC", "DESC");
 
     private final TargetRepository targetRepository;
+    private final WishRepository wishRepository;
+
+    @Override
+    @Transactional
+    public Long createTarget(TargetCreateRequest request) {
+        String normalizedName = normalizeName(request.getName());
+        validateDuplicatedName(normalizedName);
+
+        Target target = Target.of(normalizedName);
+        return targetRepository.save(target).getId();
+    }
+
+    @Override
+    public TargetDetailResponse getTarget(Long targetId) {
+        Target target = findTargetOrThrow(targetId);
+        return TargetDetailResponse.from(target);
+    }
+
+    @Override
+    @Transactional
+    public TargetDetailResponse updateTarget(Long targetId, TargetUpdateRequest request) {
+        Target target = findTargetOrThrow(targetId);
+        String normalizedName = normalizeName(request.getName());
+
+        if (!target.getName().equals(normalizedName)) {
+            validateDuplicatedName(normalizedName);
+            target.updateName(normalizedName);
+        }
+
+        return TargetDetailResponse.from(target);
+    }
+
+    @Override
+    @Transactional
+    public void deleteTarget(Long targetId) {
+        Target target = findTargetOrThrow(targetId);
+
+        if (wishRepository.existsByRecipientTargetId(targetId)) {
+            throw new CustomException(ErrorCode.TARGET_IN_USE);
+        }
+
+        targetRepository.delete(target);
+    }
 
     @Override
     public CursorPageResponse<TargetDto> searchTargets(TargetSearchRequest request) {
@@ -112,5 +159,20 @@ public class TargetServiceImpl implements TargetService {
 
     private Long parseCursorId(String cursor) {
         return Long.parseLong(cursor.substring(cursor.lastIndexOf("_") + 1));
+    }
+
+    private Target findTargetOrThrow(Long targetId) {
+        return targetRepository.findById(targetId)
+                .orElseThrow(() -> new CustomException(ErrorCode.TARGET_NOT_FOUND));
+    }
+
+    private void validateDuplicatedName(String name) {
+        if (targetRepository.existsByName(name)) {
+            throw new CustomException(ErrorCode.DUPLICATED_TARGET);
+        }
+    }
+
+    private String normalizeName(String name) {
+        return name.trim();
     }
 }

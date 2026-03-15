@@ -6,7 +6,6 @@ import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.country.repository.CountryRepository;
-import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.entity.*;
 import com.star.wishhourbe.wish.repository.WishRepository;
@@ -35,7 +34,6 @@ public class WishServiceImpl implements WishService {
 
     private final WishRepository wishRepository;
     private final CountryRepository countryRepository;
-    private final TargetRepository targetRepository;
     private static final int WISH_CONTENT_MAX_LENGTH = 500;
     private static final Long DUMMY_COUNTRY_ID = 1L;
     private static final Long DUMMY_TARGET_ID = 1L;

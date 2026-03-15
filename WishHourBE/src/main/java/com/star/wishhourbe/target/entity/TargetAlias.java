@@ -53,4 +53,18 @@ public class TargetAlias extends BaseEntity {
      */
     @Column(name = "normalized_alias", nullable = false)
     private String normalizedAlias;
+
+    public TargetAlias(Target target, String aliasName, String normalizedAlias) {
+        this.target = target;
+        this.aliasName = aliasName;
+        this.normalizedAlias = normalizedAlias;
+    }
+
+    public static TargetAlias of(Target target, String aliasName, String normalizedAlias) {
+        return new TargetAlias(target, aliasName, normalizedAlias);
+    }
+
+    void setTarget(Target target) {
+        this.target = target;
+    }
 }

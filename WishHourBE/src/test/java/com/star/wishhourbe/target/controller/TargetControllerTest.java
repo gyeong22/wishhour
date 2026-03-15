@@ -4,8 +4,12 @@ import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.exception.GlobalExceptionHandler;
 import com.star.wishhourbe.common.response.CursorPageResponse;
+import com.star.wishhourbe.target.dto.TargetCreateRequest;
+import com.star.wishhourbe.target.dto.TargetDetailResponse;
 import com.star.wishhourbe.target.dto.TargetDto;
+import com.star.wishhourbe.target.dto.TargetUpdateRequest;
 import com.star.wishhourbe.target.service.TargetService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -20,8 +24,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -39,14 +48,110 @@ class TargetControllerTest {
     private TargetController targetController;
 
     private MockMvc mockMvc;
+    private ObjectMapper objectMapper;
 
     private static final String URL = "/api/v1/wishes/targets";
 
     @BeforeEach
     void setUp() {
+        objectMapper = new ObjectMapper();
         mockMvc = MockMvcBuilders.standaloneSetup(targetController)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
+    }
+
+    @Nested
+    @DisplayName("CRUD API")
+    class Crud {
+
+        @Test
+        @DisplayName("POST /targets -> 생성 성공")
+        void 생성_성공() throws Exception {
+            TargetCreateRequest request = new TargetCreateRequest();
+            request.setName("나무");
+
+            when(targetService.createTarget(any())).thenReturn(10L);
+
+            mockMvc.perform(post(URL)
+                            .contentType(APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.message").value("소원 대상 생성 성공"))
+                    .andExpect(jsonPath("$.data.targetId").value(10))
+                    .andDo(print());
+        }
+
+        @Test
+        @DisplayName("GET /targets/{id} -> 단건 조회 성공")
+        void 단건조회_성공() throws Exception {
+            when(targetService.getTarget(10L)).thenReturn(new TargetDetailResponse(10L, "나무"));
+
+            mockMvc.perform(get(URL + "/10"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.message").value("소원 대상 조회 성공"))
+                    .andExpect(jsonPath("$.data.targetId").value(10))
+                    .andExpect(jsonPath("$.data.name").value("나무"))
+                    .andDo(print());
+        }
+
+        @Test
+        @DisplayName("PATCH /targets/{id} -> 수정 성공")
+        void 수정_성공() throws Exception {
+            TargetUpdateRequest request = new TargetUpdateRequest();
+            request.setName("바다");
+
+            when(targetService.updateTarget(eq(10L), any()))
+                    .thenReturn(new TargetDetailResponse(10L, "바다"));
+
+            mockMvc.perform(patch(URL + "/10")
+                            .contentType(APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.message").value("소원 대상 수정 성공"))
+                    .andExpect(jsonPath("$.data.targetId").value(10))
+                    .andExpect(jsonPath("$.data.name").value("바다"))
+                    .andDo(print());
+        }
+
+        @Test
+        @DisplayName("DELETE /targets/{id} -> 삭제 성공")
+        void 삭제_성공() throws Exception {
+            mockMvc.perform(delete(URL + "/10"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.message").value("소원 대상 삭제 성공"))
+                    .andDo(print());
+        }
+
+        @Test
+        @DisplayName("GET /targets/{id} -> 대상 없음")
+        void 단건조회_실패_대상없음() throws Exception {
+            when(targetService.getTarget(999L)).thenThrow(new CustomException(ErrorCode.TARGET_NOT_FOUND));
+
+            mockMvc.perform(get(URL + "/999"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.code").value("TARGET_NOT_FOUND"))
+                    .andDo(print());
+        }
+
+        @Test
+        @DisplayName("POST /targets -> 이름 공백 검증 실패")
+        void 생성_실패_검증오류() throws Exception {
+            TargetCreateRequest request = new TargetCreateRequest();
+            request.setName(" ");
+
+            mockMvc.perform(post(URL)
+                            .contentType(APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.code").value("INVALID_INPUT"))
+                    .andDo(print());
+        }
     }
 
     @Nested

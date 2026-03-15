@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Target 엔티티 JPA Repository
@@ -16,6 +17,13 @@ import java.util.List;
  */
 @Repository
 public interface TargetRepository extends JpaRepository<Target, Long> {
+
+    Optional<Target> findByName(String name);
+
+    boolean existsByName(String name);
+
+    @Query("SELECT t.categoryCode FROM Target t WHERE t.id = :targetId")
+    Optional<String> findCategoryCodeByTargetId(@Param("targetId") Long targetId);
 
     /**
      * 커서 없이 첫 페이지 조회 (ASC)
