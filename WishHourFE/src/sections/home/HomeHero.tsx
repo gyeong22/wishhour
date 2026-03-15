@@ -47,6 +47,14 @@ const BORDER_RADIUS = '2px';
 const RAIL_THICKNESS = '3px';
 
 // ============================================
+// 버튼 텍스트 그라데이션 색상 (4색)
+// ============================================
+const COLOR_GRADIENT_1 = '#ff6b6b';   // 빨강
+const COLOR_GRADIENT_2 = '#ffd93d';   // 노랑
+const COLOR_GRADIENT_3 = '#6bcb77';   // 초록
+const COLOR_GRADIENT_4 = '#4d96ff';   // 파랑
+
+// ============================================
 // WindowBox 컴포넌트
 // ============================================
 /**
@@ -376,7 +384,7 @@ export default function HomeHero() {
                             position: 'relative',                      // 테두리 레이어 기준점
                             width: '100%',                             // 창문 그리드 전체 너비
                             padding: '0.8vh 1vw',                      // 내부 여백 (버튼 자연스러운 높이)
-                            background: 'linear-gradient(90deg, #1a1a2e, #2f295c, #1a1a2e)', // 어두운 배경
+                            background: `linear-gradient(90deg, ${COLOR_GRADIENT_1}, ${COLOR_GRADIENT_2}, ${COLOR_GRADIENT_3}, ${COLOR_GRADIENT_4})`, // 4색 그라데이션 배경
                             border: 'none',                            // 버튼 자체 테두리 제거
                             borderRadius: '4px',                       // 모서리 둥글기
                             cursor: 'pointer',                         // 포인터 커서
@@ -399,24 +407,30 @@ export default function HomeHero() {
                         />
 
                         {/* 왼쪽 별 (나중에 SVG로 교체 예정) */}
-                        <span style={{ fontSize: '1.4vw' }}>⭐</span>
+                        <span style={{
+                            fontSize: '1.4vw',
+                            textShadow: '-1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff',
+                        }}>⭐</span>
 
-                        {/* 무지개 그라데이션 텍스트 */}
+                        {/* 버튼 텍스트 */}
                         <span
                             style={{
                                 fontSize: '1.4vw',
                                 fontWeight: 700,
-                                background: 'linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff)',
-                                WebkitBackgroundClip: 'text',          // 텍스트에 그라데이션 적용
-                                WebkitTextFillColor: 'transparent',    // 텍스트 색상 투명 처리
-                                letterSpacing: '0.2vw',
+                                color: '#000000',                      // 블랙 텍스트
+                                letterSpacing: '-0.05vw',
+                                whiteSpace: 'nowrap',                  // 줄바꿈 방지
+                                textShadow: '-1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff', // 하얀 테두리
                             }}
                         >
                             불 끄고 소원 빌기
                         </span>
 
                         {/* 오른쪽 별 (나중에 SVG로 교체 예정) */}
-                        <span style={{ fontSize: '1.4vw' }}>⭐</span>
+                        <span style={{
+                            fontSize: '1.4vw',
+                            textShadow: '-1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff',
+                        }}>⭐</span>
                     </button>
                     </div>
 
