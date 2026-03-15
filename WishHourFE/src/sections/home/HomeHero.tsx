@@ -1,3 +1,4 @@
+import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
 
 // ============================================
@@ -216,7 +217,7 @@ type BuildingData = {
  */
 const singleBuilding: BuildingData = {
     width: '25%',           // 화면 너비의 25%
-    height: '50%',          // 화면 높이의 50%
+    height: '80%',          // 화면 높이의 50%
     color: `linear-gradient(to bottom, ${COLOR_PURPLE_DARK}, ${COLOR_PURPLE_LIGHT})`, // 상하 그라데이션
     windows: {
         cols: 4,            // 가로 4개 열
@@ -234,19 +235,18 @@ const singleBuilding: BuildingData = {
     },
 };
 
-function Building({ data }: { data: BuildingData }) {
+function Building({ data, children }: { data: BuildingData; children?: React.ReactNode }) {
     const windows = data.windows;
 
     return (
         <div
             style={{
                 position: 'fixed',            // viewport를 기준으로 배치 (배경과 정렬)
-                top: '19%',                       // 화면 최상단부터 시작
                 left: '50%',                  // 화면 중앙 (가로)
                 bottom: 0,                    // 바닥에 닿음
                 transform: 'translateX(-50%)', // 수평 중앙 정렬만
                 width: data.width,            // 빌딩 너비
-                height: '100%',               // 화면 전체 높이
+                height: data.height,          // 빌딩 높이 (singleBuilding에서 설정)
                 background: data.color,       // 빌딩 색상
             }}
         >
@@ -263,6 +263,7 @@ function Building({ data }: { data: BuildingData }) {
                     }}
                 />
             )}
+            {children}
         </div>
     );
 }
@@ -282,7 +283,7 @@ const WINDOW_HEIGHT = '11vh';
 const WINDOW_COLS = 2;           // 열 개수
 const WINDOW_GAP_X = '2vw';     // 열 사이 가로 간격
 const WINDOW_GAP_Y = '9vh';   // 행 사이 세로 간격
-const WINDOW_TOP_START = '30%';  // 첫 번째 행의 상단 시작 위치
+const WINDOW_TOP_START = '10%';  // 첫 번째 행의 상단 시작 위치
 
 /**
  * 홈페이지의 히어로 섹션
@@ -298,146 +299,149 @@ export default function HomeHero() {
                 height: '100%',
             }}
         >
-            <Building data={singleBuilding} />
-            <KoalaBuilding />
+            <Building data={singleBuilding}>
+                {/* 자글자글 테두리 효과를 위한 SVG 필터 정의 (화면에 표시되지 않음) */}
+                <svg style={{ position: 'absolute', width: 0, height: 0 }}>
+                    <defs>
+                        <filter id="rough-border">
+                            {/* 노이즈 생성 */}
+                            <feTurbulence
+                                type="fractalNoise"
+                                baseFrequency="0.065"
+                                numOctaves="3"
+                                seed="5"
+                                result="noise"
+                            />
+                            {/* 노이즈로 외곽선을 비틀어 자글자글하게 */}
+                            <feDisplacementMap
+                                in="SourceGraphic"
+                                in2="noise"
+                                scale="3"
+                                xChannelSelector="R"
+                                yChannelSelector="G"
+                            />
+                        </filter>
+                    </defs>
+                </svg>
 
-            {/* 자글자글 테두리 효과를 위한 SVG 필터 정의 (화면에 표시되지 않음) */}
-            <svg style={{ position: 'absolute', width: 0, height: 0 }}>
-                <defs>
-                    <filter id="rough-border">
-                        {/* 노이즈 생성 */}
-                        <feTurbulence
-                            type="fractalNoise"
-                            baseFrequency="0.065"
-                            numOctaves="3"
-                            seed="5"
-                            result="noise"
-                        />
-                        {/* 노이즈로 외곽선을 비틀어 자글자글하게 */}
-                        <feDisplacementMap
-                            in="SourceGraphic"
-                            in2="noise"
-                            scale="3"
-                            xChannelSelector="R"
-                            yChannelSelector="G"
-                        />
-                    </filter>
-                </defs>
-            </svg>
-
-            {/* ========== 창문 + 버튼 전체 컨테이너 ========== */}
-            <div
-                style={{
-                    position: 'fixed',
-                    top: WINDOW_TOP_START,             // 창문 시작 위치 (상단)
-                    left: '50%',                       // 화면 중앙 기준
-                    transform: 'translateX(-50%)',     // 수평 중앙 정렬
-                    display: 'flex',
-                    flexDirection: 'column',           // 세로 배치: 상단창문 → 버튼 → 하단창문
-                    alignItems: 'center',
-                    gap: '0',                          // 간격 없음 - 버튼이 gap 자리를 차지
-                    zIndex: 2,
-                }}
-            >
-                {/* 상단 창문 4개 (2열 × 2행) */}
+                {/* ========== 창문 + 버튼 전체 컨테이너 ========== */}
                 <div
                     style={{
-                        display: 'grid',
-                        gridTemplateColumns: `repeat(${WINDOW_COLS}, ${WINDOW_WIDTH})`,
-                        gridTemplateRows: `repeat(2, ${WINDOW_HEIGHT})`,
-                        gap: `${WINDOW_GAP_Y} ${WINDOW_GAP_X}`,
-                    }}
-                >
-                    {Array.from({ length: 4 }).map((_, i) => (
-                        <div
-                            key={`window-top-${i}`}
-                            style={{ width: WINDOW_WIDTH, height: WINDOW_HEIGHT }}
-                        >
-                            {/* 인덱스 1 = 첫 행 오른쪽 창문만 켜진 상태 (앰버색 + 사람 실루엣) */}
-                            <WindowBox isLit={i === 1} />
-                        </div>
-                    ))}
-                </div>
-
-                {/* ========== "불 끄고 소원 빌기" 버튼 래퍼 (WINDOW_GAP_Y 높이 유지) ========== */}
-                <div
-                    style={{
-                        width: '100%',
-                        height: WINDOW_GAP_Y,                      // 행 간격과 동일한 높이 확보
+                        position: 'absolute',              // 빌딩 내부 기준 배치
+                        top: WINDOW_TOP_START,             // 빌딩 상단에서 30% 위치
+                        left: '50%',                       // 빌딩 중앙 기준
+                        transform: 'translateX(-50%)',     // 수평 중앙 정렬
                         display: 'flex',
-                        alignItems: 'center',                      // 버튼을 세로 중앙 정렬
-                        justifyContent: 'center',
-                    }}
-                >
-                <button
-                    type="button"
-                    style={{
-                        position: 'relative',                      // 테두리 레이어 기준점
-                        width: '100%',                             // 창문 그리드 전체 너비
-                        padding: '0.8vh 1vw',                      // 내부 여백 (버튼 자연스러운 높이)
-                        background: 'linear-gradient(90deg, #1a1a2e, #2f295c, #1a1a2e)', // 어두운 배경
-                        border: 'none',                            // 버튼 자체 테두리 제거
-                        borderRadius: '4px',                       // 모서리 둥글기
-                        cursor: 'pointer',                         // 포인터 커서
-                        display: 'flex',
+                        flexDirection: 'column',           // 세로 배치: 상단창문 → 버튼 → 하단창문
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '0.8vw',                              // 별 아이콘과 텍스트 사이 간격
+                        gap: '0',                          // 간격 없음 - 버튼이 gap 자리를 차지
+                        zIndex: 2,
                     }}
                 >
-                    {/* 자글자글 테두리 전용 레이어 - 내용물과 분리하여 필터만 적용 */}
+                    {/* 상단 창문 4개 (2열 × 2행) */}
                     <div
                         style={{
-                            position: 'absolute',
-                            inset: 0,                              // 버튼 전체를 덮음
-                            border: '3px solid rgba(255, 255, 255, 0.5)',
-                            borderRadius: '4px',
-                            filter: 'url(#rough-border)',          // 테두리에만 자글자글 필터
-                            pointerEvents: 'none',                 // 클릭 이벤트 통과
-                        }}
-                    />
-
-                    {/* 왼쪽 별 (나중에 SVG로 교체 예정) */}
-                    <span style={{ fontSize: '1.4vw' }}>⭐</span>
-
-                    {/* 무지개 그라데이션 텍스트 */}
-                    <span
-                        style={{
-                            fontSize: '1.4vw',
-                            fontWeight: 700,
-                            background: 'linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff)',
-                            WebkitBackgroundClip: 'text',          // 텍스트에 그라데이션 적용
-                            WebkitTextFillColor: 'transparent',    // 텍스트 색상 투명 처리
-                            letterSpacing: '0.2vw',
+                            display: 'grid',
+                            gridTemplateColumns: `repeat(${WINDOW_COLS}, ${WINDOW_WIDTH})`,
+                            gridTemplateRows: `repeat(2, ${WINDOW_HEIGHT})`,
+                            gap: `${WINDOW_GAP_Y} ${WINDOW_GAP_X}`,
                         }}
                     >
-                        불 끄고 소원 빌기
-                    </span>
+                        {Array.from({ length: 4 }).map((_, i) => (
+                            <div
+                                key={`window-top-${i}`}
+                                style={{ width: WINDOW_WIDTH, height: WINDOW_HEIGHT }}
+                            >
+                                {/* 인덱스 1 = 첫 행 오른쪽 창문만 켜진 상태 (앰버색 + 사람 실루엣) */}
+                                <WindowBox isLit={i === 1} />
+                            </div>
+                        ))}
+                    </div>
 
-                    {/* 오른쪽 별 (나중에 SVG로 교체 예정) */}
-                    <span style={{ fontSize: '1.4vw' }}>⭐</span>
-                </button>
-                </div>
-
-                {/* 하단 창문 4개 (2열 × 2행) */}
-                <div
-                    style={{
-                        display: 'grid',
-                        gridTemplateColumns: `repeat(${WINDOW_COLS}, ${WINDOW_WIDTH})`,
-                        gridTemplateRows: `repeat(2, ${WINDOW_HEIGHT})`,
-                        gap: `${WINDOW_GAP_Y} ${WINDOW_GAP_X}`,
-                    }}
-                >
-                    {Array.from({ length: 4 }).map((_, i) => (
+                    {/* ========== "불 끄고 소원 빌기" 버튼 래퍼 (WINDOW_GAP_Y 높이 유지) ========== */}
+                    <div
+                        style={{
+                            width: '100%',
+                            height: WINDOW_GAP_Y,                      // 행 간격과 동일한 높이 확보
+                            display: 'flex',
+                            alignItems: 'center',                      // 버튼을 세로 중앙 정렬
+                            justifyContent: 'center',
+                            padding: '1.5vh 0',                        // 버튼 위아래 여백
+                            boxSizing: 'content-box',                  // padding이 height에 추가되도록
+                        }}
+                    >
+                    <button
+                        type="button"
+                        style={{
+                            position: 'relative',                      // 테두리 레이어 기준점
+                            width: '100%',                             // 창문 그리드 전체 너비
+                            padding: '0.8vh 1vw',                      // 내부 여백 (버튼 자연스러운 높이)
+                            background: 'linear-gradient(90deg, #1a1a2e, #2f295c, #1a1a2e)', // 어두운 배경
+                            border: 'none',                            // 버튼 자체 테두리 제거
+                            borderRadius: '4px',                       // 모서리 둥글기
+                            cursor: 'pointer',                         // 포인터 커서
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '0.8vw',                              // 별 아이콘과 텍스트 사이 간격
+                        }}
+                    >
+                        {/* 자글자글 테두리 전용 레이어 - 내용물과 분리하여 필터만 적용 */}
                         <div
-                            key={`window-bottom-${i}`}
-                            style={{ width: WINDOW_WIDTH, height: WINDOW_HEIGHT }}
+                            style={{
+                                position: 'absolute',
+                                inset: 0,                              // 버튼 전체를 덮음
+                                border: '3px solid rgba(255, 255, 255, 0.5)',
+                                borderRadius: '4px',
+                                filter: 'url(#rough-border)',          // 테두리에만 자글자글 필터
+                                pointerEvents: 'none',                 // 클릭 이벤트 통과
+                            }}
+                        />
+
+                        {/* 왼쪽 별 (나중에 SVG로 교체 예정) */}
+                        <span style={{ fontSize: '1.4vw' }}>⭐</span>
+
+                        {/* 무지개 그라데이션 텍스트 */}
+                        <span
+                            style={{
+                                fontSize: '1.4vw',
+                                fontWeight: 700,
+                                background: 'linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff)',
+                                WebkitBackgroundClip: 'text',          // 텍스트에 그라데이션 적용
+                                WebkitTextFillColor: 'transparent',    // 텍스트 색상 투명 처리
+                                letterSpacing: '0.2vw',
+                            }}
                         >
-                            <WindowBox />
-                        </div>
-                    ))}
+                            불 끄고 소원 빌기
+                        </span>
+
+                        {/* 오른쪽 별 (나중에 SVG로 교체 예정) */}
+                        <span style={{ fontSize: '1.4vw' }}>⭐</span>
+                    </button>
+                    </div>
+
+                    {/* 하단 창문 4개 (2열 × 2행) */}
+                    <div
+                        style={{
+                            display: 'grid',
+                            gridTemplateColumns: `repeat(${WINDOW_COLS}, ${WINDOW_WIDTH})`,
+                            gridTemplateRows: `repeat(2, ${WINDOW_HEIGHT})`,
+                            gap: `${WINDOW_GAP_Y} ${WINDOW_GAP_X}`,
+                        }}
+                    >
+                        {Array.from({ length: 4 }).map((_, i) => (
+                            <div
+                                key={`window-bottom-${i}`}
+                                style={{ width: WINDOW_WIDTH, height: WINDOW_HEIGHT }}
+                            >
+                                <WindowBox />
+                            </div>
+                        ))}
+                    </div>
                 </div>
-            </div>
+            </Building>
+            <KoalaBuilding />
+            <RealtimeWishes />
         </div>
     );
 }
