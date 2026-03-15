@@ -119,7 +119,7 @@ function Railing() {
   const postCount = 30;           // 기둥 개수 (많을수록 촘촘)
   const postWidthRatio = 0.45;    // 기둥 너비 비율 (0~1, 클수록 기둥이 두꺼워지고 간격이 좁아짐)
   const lastPostWidthRatio = 1;   // 마지막 기둥 너비 비율 (일반 기둥보다 굵게)
-  const thickLineSize = 5;        // 가로 바 & 마지막 기둥의 굵기 (px)
+  const thickLineSize = 10;        // 가로 바 & 마지막 기둥의 굵기 (px)
 
   return (
     <div style={{

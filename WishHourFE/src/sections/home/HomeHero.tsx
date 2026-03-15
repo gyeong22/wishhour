@@ -217,7 +217,7 @@ type BuildingData = {
  */
 const singleBuilding: BuildingData = {
     width: '25%',           // 화면 너비의 25%
-    height: '80%',          // 화면 높이의 50%
+    height: '70%',          // 화면 높이의 n%
     color: `linear-gradient(to bottom, ${COLOR_PURPLE_DARK}, ${COLOR_PURPLE_LIGHT})`, // 상하 그라데이션
     windows: {
         cols: 4,            // 가로 4개 열
@@ -272,8 +272,8 @@ function Building({ data, children }: { data: BuildingData; children?: React.Rea
 // 창문 배치 설정
 // ============================================
 /** 창문 하나의 크기 (vw 기준) */
-const WINDOW_WIDTH = '9vw';
-const WINDOW_HEIGHT = '11vh';
+const WINDOW_WIDTH = '8vw';
+const WINDOW_HEIGHT = '9.5vh';
 
 /**
  * 창문 8개의 위치 데이터 (2열 × 4행)
@@ -281,8 +281,8 @@ const WINDOW_HEIGHT = '11vh';
  * - row: 행 번호 (0~3, 위에서 아래로)
  */
 const WINDOW_COLS = 2;           // 열 개수
-const WINDOW_GAP_X = '2vw';     // 열 사이 가로 간격
-const WINDOW_GAP_Y = '9vh';   // 행 사이 세로 간격
+const WINDOW_GAP_X = '3vw';     // 열 사이 가로 간격
+const WINDOW_GAP_Y = '7.5vh';   // 행 사이 세로 간격
 const WINDOW_TOP_START = '10%';  // 첫 번째 행의 상단 시작 위치
 
 /**

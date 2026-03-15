@@ -1,3 +1,17 @@
+// ============================================
+// 색상 상수 정의
+// ============================================
+/** 빌딩 본체 색상 — 어두운 보라색 계열 (왼쪽→오른쪽 순) */
+const COLOR_BUILDING_1 = '#5A4F72';
+const COLOR_BUILDING_2 = '#4E4568';
+
+/** 빌딩 창문 색상 — 밝은 보라색 계열 (빌딩 본체보다 밝음) */
+const COLOR_WINDOW_1 = '#7d7191';
+const COLOR_WINDOW_2 = '#807895';
+
+/** 별 색상 */
+const COLOR_STAR = 'rgba(255,255,255,0.8)';
+
 /** 야경 배경에 표시될 빌딩의 속성을 정의하는 타입 */
 type BuildingData = {
   left?: string;          // 빌딩의 좌측 위치 (percentage)
@@ -9,11 +23,11 @@ type BuildingData = {
   windows?: {             // 빌딩의 창(윈도우) 설정
     cols: number;         // 열 개수 (가로)
     rows: number;         // 행 개수 (세로)
-    size: number;         // 각 창의 크기 (px)
-    gap: number;          // 창들 사이의 간격 (px)
+    size: string;         // 각 창의 크기 (vw 단위)
+    gap: string;          // 창들 사이의 간격 (vw 단위)
     color: string;        // 창의 색상
-    top: number;          // 창 그룹의 상단 위치 (px)
-    left: number;         // 창 그룹의 좌측 위치 (px)
+    top: string;          // 창 그룹의 상단 위치 (vw 단위)
+    left: string;         // 창 그룹의 좌측 위치 (vw 단위)
   };
   topBlock?: {            // 빌딩 위의 추가 블록 (지붕 같은)
     width: string;        // 상단 블록의 너비
@@ -24,104 +38,150 @@ type BuildingData = {
 
 /** 야경 배경에 배치될 빌딩들의 데이터 배열 (순서대로 좌측부터 우측으로 배치) */
 const backgroundBuildings: BuildingData[] = [
+  // ── 1번 빌딩: 왼쪽 끝 넓은 빌딩 (오른쪽 상단에 탑 블록) ──
+
+  {
+    left: '5%',
+    width: '12%',
+    height: '80%',
+    color: COLOR_BUILDING_1,
+
+    topBlock: {
+      width: '50%',
+      height: '20%',
+      offsetX: '30%',
+    },
+  },
+  {
+    left: '10%',
+    width: '12%',
+    height: '70%',
+    color: COLOR_BUILDING_1,
+    windows: {
+      cols: 4,
+      rows: 6,
+      size: '0.7vw',
+      gap: '0.7vw',
+      color: COLOR_WINDOW_1,
+      top: '1.2vw',
+      left: '1.1vw',
+    },
+    topBlock: {
+      width: '50%',
+      height: '20%',
+      offsetX: '30%',
+    },
+  },
   {
     left: '0%',
     width: '14%',
-    height: '46%',
-    color: '#74678B',
+    height: '73%',
+    color: COLOR_BUILDING_1,
     windows: {
       cols: 4,
-      rows: 5,
-      size: 10,
-      gap: 10,
-      color: '#9B8FAE',
-      top: 18,
-      left: 18,
+      rows: 6,
+      size: '0.7vw',
+      gap: '0.7vw',
+      color: COLOR_WINDOW_1,
+      top: '1.2vw',
+      left: '1.1vw',
     },
     topBlock: {
-      width: '58%',
-      height: '18%',
-      offsetX: '22%',
+      width: '50%',
+      height: '20%',
+      offsetX: '30%',
     },
   },
+  // ── 2번 빌딩: 왼쪽 두번째, 1번과 겹치는 좁은 빌딩 ──
   {
     left: '12%',
     width: '10%',
-    height: '38%',
-    color: '#6D6184',
+    height: '40%',
+    color: COLOR_BUILDING_1,
     windows: {
       cols: 3,
-      rows: 4,
-      size: 10,
-      gap: 10,
-      color: '#9387A8',
-      top: 22,
-      left: 18,
+      rows: 5,
+      size: '0.7vw',
+      gap: '0.7vw',
+      color: COLOR_WINDOW_1,
+      top: '1.4vw',
+      left: '1.1vw',
     },
   },
   {
-    left: '29%',
-    width: '13%',
-    height: '60%',
-    color: '#7B6E91',
+    left: '30%',
+    width: '11%',
+    height: '70%',
+    color: COLOR_BUILDING_1,
+
+  },
+  // ── 3번 빌딩: 중앙 왼쪽, 키가 큰 빌딩 ──
+  {
+    left: '33%',
+    width: '11%',
+    height: '84%',
+    color: COLOR_BUILDING_1,
     windows: {
-      cols: 5,
-      rows: 5,
-      size: 10,
-      gap: 10,
-      color: '#9D90B0',
-      top: 20,
-      left: 20,
+      cols: 4,
+      rows: 8,
+      size: '0.7vw',
+      gap: '0.7vw',
+      color: COLOR_WINDOW_1,
+      top: '1.4vw',
+      left: '1.2vw',
     },
   },
+  // ── 4번 빌딩: 중앙 오른쪽, 탑 블록 있는 빌딩 ──
   {
-    left: '64%',
-    width: '13%',
-    height: '60%',
-    color: '#75688C',
+    left: '66%',
+    width: '22%',
+    height: '80%',
+    color: COLOR_BUILDING_1,
     windows: {
-      cols: 5,
-      rows: 5,
-      size: 10,
-      gap: 10,
-      color: '#9C8FAF',
-      top: 22,
-      left: 18,
+      cols: 4,
+      rows: 7,
+      size: '0.7vw',
+      gap: '0.7vw',
+      color: COLOR_WINDOW_1,
+      top: '1.4vw',
+      left: '1.2vw',
     },
     topBlock: {
-      width: '60%',
+      width: '55%',
       height: '16%',
-      offsetX: '40%',
+      offsetX: '45%',
     },
   },
+  // ── 5번 빌딩: 오른쪽, 키가 큰 빌딩 ──
   {
-    left: '76%',
-    width: '13%',
-    height: '65%',
-    color: '#7F7396',
+    left: '74%',
+    width: '12%',
+    height: '90%',
+    color: COLOR_BUILDING_1,
     windows: {
       cols: 5,
-      rows: 6,
-      size: 10,
-      gap: 10,
-      color: '#A194B4',
-      top: 18,
-      left: 18,
+      rows: 8,
+      size: '0.7vw',
+      gap: '0.7vw',
+      color: COLOR_WINDOW_1,
+      top: '1.2vw',
+      left: '1.1vw',
     },
   },
+  // ── 6번 빌딩: 오른쪽 끝, 좁고 짧은 빌딩 ──
   {
     right: '-1%',
-    width: '6%',
-    height: '44%',
-    color: '#6F6386',
+    width: '7%',
+    height: '79%',
+    color: COLOR_BUILDING_1,
     windows: {
       cols: 2,
-      rows: 4,
-      size: 10,
-      gap: 10,
-      color: '#9589A8',
-      top: 22,
-      left: 16,
+      rows: 5,
+      size: '0.7vw',
+      gap: '0.7vw',
+      color: COLOR_WINDOW_1,
+      top: '1.4vw',
+      left: '1vw',
     },
   },
 ];
@@ -174,9 +234,9 @@ function Building({ data }: { data: BuildingData }) {
             left: windows.left,
             bottom: windows.top,       // 상단 여백과 동일하게 하단도 여백 확보
             display: 'grid',
-            gridTemplateColumns: `repeat(${windows.cols}, ${windows.size}px)`, // 열 개수 및 크기 지정
-            gridAutoRows: `${windows.size + 8}px`, // 행 높이 자동 반복
-            gap: `${windows.gap}px`,   // 창 사이의 간격
+            gridTemplateColumns: `repeat(${windows.cols}, ${windows.size})`,   // 열 개수 및 크기 (vw)
+            gridAutoRows: `calc(${windows.size} * 1.6)`,                       // 행 높이: 창 크기의 1.6배 (세로로 긴 창)
+            gap: windows.gap,          // 창 사이의 간격 (vw)
             alignContent: 'start',     // 창을 위에서부터 채움
             overflow: 'hidden',        // 넘치는 창 숨김
           }}
@@ -187,7 +247,7 @@ function Building({ data }: { data: BuildingData }) {
               key={index}
               style={{
                 width: windows.size,
-                height: windows.size + 8,
+                height: `calc(${windows.size} * 1.6)`,  // 세로로 긴 직사각형 창
                 background: windows.color,
               }}
             />
@@ -221,7 +281,7 @@ export default function CityBackground() {
           position: 'absolute',
           inset: 0,
           backgroundImage:
-            'radial-gradient(rgba(255,255,255,0.8) 1.3px, transparent 1.3px)', // 1.3px 크기의 하얀 점
+            `radial-gradient(${COLOR_STAR} 1.3px, transparent 1.3px)`, // 1.3px 크기의 하얀 점
           backgroundSize: '210px 210px', // 210px 간격으로 반복
           opacity: 0.75,     // 투명도 75%로 약한 별 표현
         }}
