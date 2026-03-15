@@ -199,7 +199,6 @@ function Building({ data }: { data: BuildingData }) {
  * 3개 레이어로 구성:
  * 1. 별 배경 (라디얼 그래디언트로 점들을 배치해 별처럼 보이게)
  * 2. 빌딩들 (여러 개의 Building 컴포넌트를 렌더링)
- * 3. 바닥 (화면 하단의 어두운 바닥)
  */
 export default function CityBackground() {
   return (
@@ -236,17 +235,7 @@ export default function CityBackground() {
         ))}
       </div>
 
-      {/* 🌑 바닥 레이어 - 화면 하단의 어두운 그라운드 */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          width: '100%',
-          height: '13%',     // 화면 하단 13% 높이
-          background: '#4B4460', // 짙은 보라색
-        }}
-      />
+
     </div>
   );
 }
