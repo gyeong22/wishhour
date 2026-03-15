@@ -50,10 +50,12 @@ export default function SideMenu() {
       {/*
         사이드 패널 - 메뉴 본체
         좌측에서 슬라이드로 나타나는 네비게이션 패널
+        주의: fixed와 relative를 동시에 쓰면 충돌하므로 fixed만 사용
+              (fixed 요소는 자체적으로 absolute 자식의 기준점 역할을 함)
       */}
       <nav
         className={`
-          fixed                        // 화면에 고정
+          fixed                        // 화면에 고정 (viewport 기준)
           top-0 left-0                 // 좌측 상단에 배치
           z-50                         // 오버레이(z-40)보다 위에 표시
           flex                         // flexbox 레이아웃
@@ -61,39 +63,27 @@ export default function SideMenu() {
           w-64                         // 너비: 256px
           flex-col                     // 세로 방향 배치
           gap-2                        // 자식 요소 간격
-          relative                     // 절대 위치 배경 레이어의 기준점
           px-5 pt-20                   // 패딩: 좌우 5px, 상단 20px
           transition-transform         // 위치 변화 애니메이션
           duration-300                 // 애니메이션 지속 시간 300ms
           ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}
         `}
       >
-        {/* 배경 레이어 - 투명도 적용 (화면 맨 위부터 시작) */}
+        {/* 배경 레이어 - nav 내부, 화면 맨 위부터 채움 */}
         <div
           className="
-            fixed                          // 화면에 고정
-            top-0 left-0                   // 화면 맨 위부터 시작
-            h-full w-64                    // 화면 높이 전체, 메뉴와 같은 너비
+            absolute                       // nav 기준 절대 위치
+            inset-0                        // nav 전체를 덮음 (상단부터 하단까지)
             bg-[var(--color-panel-bg)]     // 패널 배경색
             opacity-95                     // 95% 불투명도 (5% 투명도)
-            -z-10                          // 콘텐츠 뒤쪽에 배치
             pointer-events-none            // 마우스 이벤트 통과
           "
         />
 
-        {/* 메뉴 콘텐츠 레이어 - 투명도 없음 (배경보다 위에 배치) */}
-        <div
-          className="
-            relative                       // 절대 위치 배경의 기준점
-            z-10                           // 배경 레이어(-z-10)보다 위에 배치
-            flex                           // flexbox 레이아웃
-            flex-col                       // 세로 방향 배치
-            gap-2                          // 자식 요소 간격
-          "
-        >
         {/* 검색 입력창 */}
         <div
           className="
+            relative                      // 배경 레이어(absolute) 위에 표시
             mb-4                          // 하단 여백 4개 단위
             flex                           // flexbox 레이아웃
             items-center                   // 수직 중앙 정렬
@@ -138,9 +128,10 @@ export default function SideMenu() {
           />
         </div>
 
-        {/* 메뉴 항목 리스트 */}
+        {/* 메뉴 항목 리스트  */}
         <ul
           className="
+            relative                     // 배경 레이어(absolute) 위에 표시
             flex                         // flexbox 레이아웃
             flex-col                     // 세로 방향 배치
             gap-1                        // 항목 간격
@@ -174,7 +165,6 @@ export default function SideMenu() {
             </li>
           ))}
         </ul>
-        </div>
       </nav>
     </>
   );
