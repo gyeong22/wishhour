@@ -18,6 +18,15 @@ const COLOR_PURPLE_LIGHT = '#4f4a93';
 /** 창 색상 - 밝은 보라색 */
 const COLOR_WINDOW_LIGHT = '#9C8FAF';
 
+/** 켜진 창문 배경색 - 따뜻한 앰버색 */
+const COLOR_WINDOW_LIT = '#d39146';
+
+/** 켜진 창문 내부 패널 색상 */
+const COLOR_WINDOW_LIT_PANEL = '#d4a870';
+
+/** 사람 실루엣 색상 - 어두운 색 */
+const COLOR_PERSON = '#2a1f3d';
+
 // ============================================
 // 간격 상수 정의
 // ============================================
@@ -33,96 +42,144 @@ const SPACING_WINDOW = '12px';
 /** 모서리 둥글기 */
 const BORDER_RADIUS = '2px';
 
+/** 난간 선 굵기 */
+const RAIL_THICKNESS = '3px';
+
+// ============================================
+// WindowBox 컴포넌트
+// ============================================
 /**
  * 창문 박스 컴포넌트
- * 단순한 네모 상자와 그 안의 작은 사각형들 (윈도우 그리드)
+ *
+ * 3개 레이어로 구성 (아래에서 위로):
+ * 1. 유리 레이어 — 좌/우 유리 패널 2개 (가장 뒤)
+ * 2. 사람 레이어 — 실루엣 (isLit일 때만)
+ * 3. 난간 레이어 — 좌/우 난간 바 3개씩 (가장 앞, 사람을 가림)
+ *
+ *
+ * @param isLit - true면 켜진 창문 (앰버색 + 사람 실루엣)
  */
-function WindowBox() {
+function WindowBox({ isLit = false }: { isLit?: boolean }) {
+  // 켜진 창문 / 일반 창문에 따른 색상 설정
+  const glassColor = isLit ? COLOR_WINDOW_LIT_PANEL : COLOR_WINDOW_BOX;  // 유리 (#d4a870) — 사람 뒤 배경
+  const railColor = isLit ? COLOR_WINDOW_LIT : COLOR_DARK_BG;             // 난간 — 켜진 창: #ECC497, 어두운 창: 프레임색으로 유리와 구분
+  const frameBg = isLit ? COLOR_WINDOW_LIT : COLOR_DARK_BG;              // 프레임 배경
+
   return (
     <div
       style={{
-        width: '100%',              // 부모의 너비 전체 사용
-        height: '100%',             // 부모의 높이 전체 사용
-        background: COLOR_DARK_BG,  // 배경색: 어두운 회색
-        display: 'flex',            // flexbox 레이아웃으로 자식 정렬
-        gap: SPACING_MEDIUM,        // 자식들 사이의 간격
-        paddingTop: '10px',         // 상단 내부 여백
-        paddingLeft: '0px',         // 좌측 내부 여백
-        paddingRight: '0px',        // 우측 내부 여백
-        boxSizing: 'border-box',    // 테두리 포함해서 크기 계산
+        width: '100%',
+        height: '100%',
+        background: frameBg,
+        position: 'relative',          // 모든 레이어의 기준점
+        paddingTop: '10px',
+        boxSizing: 'border-box',
+        ...(isLit && {
+          boxShadow: '0 0 15px 5px rgba(236, 196, 151, 0.4), 0 0 30px 10px rgba(236, 196, 151, 0.2)',  // 노란 빛 glow
+        }),
       }}
     >
-      {/* 왼쪽 윈도우 섹션 */}
+      {/* ===== 레이어 1: 유리 영역 (좌/우 패널) ===== */}
       <div
         style={{
-          flex: 1,                           // 형제 div와 같은 비율로 공간 분배
-          background: COLOR_DARK_BG,        // 배경색: 어두운 회색
-          display: 'flex',                  // 내부 박스들을 flexbox로 정렬
-          flexDirection: 'column',          // 세로 방향 배열 (위/아래)
-          gap: SPACING_SMALL,               // 박스 사이 간격
-          padding: '0px',                   // 내부 여백 없음
+          position: 'absolute',
+          inset: 0,
+          top: '10px',                   // paddingTop과 동일
+          display: 'flex',
+          gap: SPACING_MEDIUM,
         }}
       >
-        {/* 왼쪽 위 - 큰 박스 */}
-        <div
-          style={{
-            flex: 5,
-            background: COLOR_WINDOW_BOX,
-            borderRadius: BORDER_RADIUS,
-          }}
-        />
+        {/* 왼쪽 유리 */}
+        <div style={{ flex: 1, background: glassColor, borderRadius: BORDER_RADIUS }} />
+        {/* 오른쪽 유리 */}
+        <div style={{ flex: 1, background: glassColor, borderRadius: BORDER_RADIUS }} />
+      </div>
 
-        {/* 왼쪽 아래 - 박스 3개 (가로 배열) */}
+      {/* ===== 레이어 2: 사람 실루엣 (isLit일 때만) ===== */}
+      {isLit && (
         <div
           style={{
-            flex: 1,
+            position: 'absolute',
+            bottom: '10%',               // 난간(18%) 영역과 일부만 겹침 → 난간이 하반신 일부만 가림
+            left: '25%',                 // 왼쪽 유리 패널의 중앙 부근
+            transform: 'translateX(-50%)',
+            zIndex: 1,
             display: 'flex',
-            flexDirection: 'row',
-            gap: SPACING_SMALL,
+            flexDirection: 'column',
+            alignItems: 'center',
           }}
         >
-          {[1, 2, 3].map((i) => (
-            <div
-              key={`left-${i}`}
-              style={{
-                flex: 1,
-                background: COLOR_WINDOW_BOX,
-                borderRadius: BORDER_RADIUS,
-              }}
-            />
-          ))}
+          {/* 머리 */}
+          <div
+            style={{
+              width: '1vw',
+              height: '1vw',
+              background: COLOR_PERSON,
+              borderRadius: '50%',
+            }}
+          />
+          {/* 몸통 */}
+          <div
+            style={{
+              width: '1.4vw',
+              height: '2vw',
+              background: COLOR_PERSON,
+              borderRadius: '2px 2px 0 0',
+            }}
+          />
         </div>
-      </div>
+      )}
 
-      {/* 오른쪽 윈도우 섹션 */}
+      {/* ===== 레이어 3: 난간 — 패널당 세로 선 3개씩 (사람 앞에 겹쳐서 비침) ===== */}
       <div
         style={{
-          flex: 1,                           // 형제 div와 같은 비율로 공간 분배
-          background: COLOR_DARK_BG,        // 배경색: 어두운 회색
-          display: 'flex',                  // 내부 박스들을 flexbox로 정렬
-          flexDirection: 'column',          // 세로 방향 배열 (위/아래)
-          gap: SPACING_SMALL,               // 박스 사이 간격
-          padding: '0px',                   // 내부 여백 없음
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: '18%',                 // 난간 영역 높이
+          zIndex: 2,                     // 사람보다 앞
+          display: 'flex',
+          gap: SPACING_MEDIUM,           // 좌/우 패널 사이 간격 (유리 패널과 동일)
         }}
       >
-        {/* 오른쪽 위 - 큰 박스 */}
-        <div style={{ flex: 5, background: COLOR_WINDOW_BOX, borderRadius: BORDER_RADIUS }} />
-
-        {/* 오른쪽 아래 - 박스 3개 (가로 배열) */}
-        <div style={{ flex: 1, display: 'flex', gap: SPACING_SMALL }}>
-          {[1, 2, 3].map((i) => (
-            <div
-              key={`right-${i}`}
-              style={{
-                flex: 1,                     // 형제 div와 같은 비율로 공간 분배
-                background: COLOR_WINDOW_BOX, // 배경색: 어두운 회색
-                borderRadius: BORDER_RADIUS   // 모서리 둥글기
-              }}
-            />
-          ))}
+        {/* 왼쪽 패널 난간 (가로 선 1개 + 세로 선 3개) */}
+        <div style={{ flex: 1, position: 'relative' }}>
+          {/* 상단 가로 선 — 세로 선들을 잇는 바 */}
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: RAIL_THICKNESS, background: railColor }} />
+          {/* 세로 선 3개 */}
+          <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'space-evenly' }}>
+            {[1, 2, 3].map((i) => (
+              <div
+                key={`rail-l-${i}`}
+                style={{
+                  width: RAIL_THICKNESS,
+                  height: '100%',
+                  background: railColor,
+                }}
+              />
+            ))}
+          </div>
+        </div>
+        {/* 오른쪽 패널 난간 (가로 선 1개 + 세로 선 3개) */}
+        <div style={{ flex: 1, position: 'relative' }}>
+          {/* 상단 가로 선 — 세로 선들을 잇는 바 */}
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: RAIL_THICKNESS, background: railColor }} />
+          {/* 세로 선 3개 */}
+          <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'space-evenly' }}>
+            {[1, 2, 3].map((i) => (
+              <div
+                key={`rail-r-${i}`}
+                style={{
+                  width: RAIL_THICKNESS,
+                  height: '100%',
+                  background: railColor,
+                }}
+              />
+            ))}
+          </div>
         </div>
       </div>
-
     </div>
   );
 }
@@ -296,7 +353,8 @@ export default function HomeHero() {
                             key={`window-top-${i}`}
                             style={{ width: WINDOW_WIDTH, height: WINDOW_HEIGHT }}
                         >
-                            <WindowBox />
+                            {/* 인덱스 1 = 첫 행 오른쪽 창문만 켜진 상태 (앰버색 + 사람 실루엣) */}
+                            <WindowBox isLit={i === 1} />
                         </div>
                     ))}
                 </div>
