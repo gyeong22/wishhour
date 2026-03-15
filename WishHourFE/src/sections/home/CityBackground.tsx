@@ -3,7 +3,7 @@
 // ============================================
 /** 빌딩 본체 색상 — 어두운 보라색 계열 (왼쪽→오른쪽 순) */
 const COLOR_BUILDING_1 = '#5A4F72';
-const COLOR_BUILDING_2 = '#4E4568';
+const COLOR_BUILDING_2 = '#3a2e5a';
 
 /** 빌딩 창문 색상 — 밝은 보라색 계열 (빌딩 본체보다 밝음) */
 const COLOR_WINDOW_1 = '#7d7191';
@@ -38,7 +38,6 @@ type BuildingData = {
 
 /** 야경 배경에 배치될 빌딩들의 데이터 배열 (순서대로 좌측부터 우측으로 배치) */
 const backgroundBuildings: BuildingData[] = [
-  // ── 1번 빌딩: 왼쪽 끝 넓은 빌딩 (오른쪽 상단에 탑 블록) ──
 
   {
     left: '5%',
@@ -52,19 +51,20 @@ const backgroundBuildings: BuildingData[] = [
       offsetX: '30%',
     },
   },
+    // 3
   {
     left: '10%',
     width: '12%',
     height: '70%',
     color: COLOR_BUILDING_1,
     windows: {
-      cols: 4,
-      rows: 6,
+      cols: 6,
+      rows: 5,
       size: '0.7vw',
-      gap: '0.7vw',
+      gap: '0.9vw',
       color: COLOR_WINDOW_1,
-      top: '1.2vw',
-      left: '1.1vw',
+      top: '1.4vw',
+      left: '1.8vw',
     },
     topBlock: {
       width: '50%',
@@ -74,17 +74,17 @@ const backgroundBuildings: BuildingData[] = [
   },
   {
     left: '0%',
-    width: '14%',
+    width: '10%',
     height: '73%',
     color: COLOR_BUILDING_1,
     windows: {
-      cols: 4,
-      rows: 6,
+      cols: 6,
+      rows: 5,
       size: '0.7vw',
-      gap: '0.7vw',
+      gap: '0.9vw',
       color: COLOR_WINDOW_1,
-      top: '1.2vw',
-      left: '1.1vw',
+      top: '1.4vw',
+      left: '2vw',
     },
     topBlock: {
       width: '50%',
@@ -92,22 +92,7 @@ const backgroundBuildings: BuildingData[] = [
       offsetX: '30%',
     },
   },
-  // ── 2번 빌딩: 왼쪽 두번째, 1번과 겹치는 좁은 빌딩 ──
-  {
-    left: '12%',
-    width: '10%',
-    height: '40%',
-    color: COLOR_BUILDING_1,
-    windows: {
-      cols: 3,
-      rows: 5,
-      size: '0.7vw',
-      gap: '0.7vw',
-      color: COLOR_WINDOW_1,
-      top: '1.4vw',
-      left: '1.1vw',
-    },
-  },
+
   {
     left: '30%',
     width: '11%',
@@ -115,36 +100,34 @@ const backgroundBuildings: BuildingData[] = [
     color: COLOR_BUILDING_1,
 
   },
-  // ── 3번 빌딩: 중앙 왼쪽, 키가 큰 빌딩 ──
   {
     left: '33%',
     width: '11%',
     height: '84%',
     color: COLOR_BUILDING_1,
     windows: {
-      cols: 4,
-      rows: 8,
+      cols: 5,
+      rows: 5,
       size: '0.7vw',
-      gap: '0.7vw',
+      gap: '0.8vw',
       color: COLOR_WINDOW_1,
       top: '1.4vw',
-      left: '1.2vw',
+      left: '3.2vw',
     },
   },
-  // ── 4번 빌딩: 중앙 오른쪽, 탑 블록 있는 빌딩 ──
   {
-    left: '66%',
+    left: '65.5%',
     width: '22%',
     height: '80%',
     color: COLOR_BUILDING_1,
     windows: {
-      cols: 4,
+      cols: 5,
       rows: 7,
       size: '0.7vw',
-      gap: '0.7vw',
+      gap: '0.9vw',
       color: COLOR_WINDOW_1,
-      top: '1.4vw',
-      left: '1.2vw',
+      top: '2.5vw',
+      left: '3.2vw',
     },
     topBlock: {
       width: '55%',
@@ -152,7 +135,26 @@ const backgroundBuildings: BuildingData[] = [
       offsetX: '45%',
     },
   },
-  // ── 5번 빌딩: 오른쪽, 키가 큰 빌딩 ──
+  {
+    left: '15.5%',
+    width: '20%',
+    height: '40%',
+    color: COLOR_BUILDING_2,
+    windows: {
+      cols: 9,
+      rows: 7,
+      size: '0.7vw',
+      gap: '1vw',
+      color: COLOR_WINDOW_1,
+      top: '1.7vw',
+      left: '2vw',
+    },
+    topBlock: {
+      width: '55%',
+      height: '16%',
+      offsetX: '45%',
+    },
+  },
   {
     left: '74%',
     width: '12%',
@@ -160,28 +162,47 @@ const backgroundBuildings: BuildingData[] = [
     color: COLOR_BUILDING_1,
     windows: {
       cols: 5,
-      rows: 8,
+      rows: 5,
       size: '0.7vw',
-      gap: '0.7vw',
+      gap: '0.9vw',
       color: COLOR_WINDOW_1,
-      top: '1.2vw',
-      left: '1.1vw',
+      top: '1.4vw',
+      left: '3.5vw',
     },
   },
-  // ── 6번 빌딩: 오른쪽 끝, 좁고 짧은 빌딩 ──
+  {
+    left: '64%',
+    width: '16%',
+    height: '29%',
+    color: COLOR_BUILDING_2,
+    windows: {
+      cols: 4,
+      rows: 10,
+      size: '0.7vw',
+      gap: '1vw',
+      color: COLOR_WINDOW_1,
+      top: '2.5vw',
+      left: '3vw',
+    },
+    topBlock: {
+      width: '55%',
+      height: '16%',
+      offsetX: '45%',
+    },
+  },
   {
     right: '-1%',
     width: '7%',
     height: '79%',
     color: COLOR_BUILDING_1,
     windows: {
-      cols: 2,
+      cols: 3,
       rows: 5,
       size: '0.7vw',
-      gap: '0.7vw',
+      gap: '0.9vw',
       color: COLOR_WINDOW_1,
       top: '1.4vw',
-      left: '1vw',
+      left: '2vw',
     },
   },
 ];
