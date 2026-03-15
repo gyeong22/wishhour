@@ -8,6 +8,7 @@ import type {
   VerifyEmailCodeResponse,
   SignupRequest,
   SignupResponse,
+  CheckEmailResponse,
 } from './types';
 
 export async function loginApi(loginData: LoginRequest): Promise<LoginResponse> {
@@ -51,5 +52,14 @@ export async function signupApi(
   const response = await apiClient.post('/api/v1/auth/signup', data, {
         withCredentials: false,
   });
+  return response.data;
+}
+
+export async function checkEmailApi(email: string): Promise<CheckEmailResponse> {
+  const response = await apiClient.get('/api/v1/auth/email/check', {
+    params: { email },
+    withCredentials: false,
+  });
+
   return response.data;
 }

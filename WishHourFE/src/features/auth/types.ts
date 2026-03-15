@@ -41,3 +41,10 @@ export interface SignupRequest {
   nickname: string;
 }
 export type SignupResponse = ApiResponse<null>;
+
+// 이메일 중복 검사
+export interface CheckEmailResponseData {
+  available?: boolean;
+  has_email?: boolean;
+}
+export type CheckEmailResponse = ApiResponse<CheckEmailResponseData | null>;
