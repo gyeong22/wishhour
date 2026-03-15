@@ -1,6 +1,8 @@
-﻿import axios from 'axios';
-import { useState } from 'react';
+import axios from 'axios';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './SignupPage.css';
+import CityBackground from '../components/common/CityBackground';
 import FormCard from '../components/ui/FormCard';
 import {
   checkEmailApi,
@@ -10,7 +12,10 @@ import {
 } from '../features/auth/api';
 import type { ApiResponse } from '../features/auth/types';
 
+const EMAIL_CODE_DURATION = 5 * 60;
+
 export default function SignupPage() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [emailCode, setEmailCode] = useState('');
   const [nickname, setNickname] = useState('');
@@ -20,6 +25,7 @@ export default function SignupPage() {
   const [isCodeSent, setIsCodeSent] = useState(false);
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [message, setMessage] = useState('');
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
 
   const [isEmailChecked, setIsEmailChecked] = useState(false);
   const [isEmailAvailable, setIsEmailAvailable] = useState(false);
@@ -33,6 +39,31 @@ export default function SignupPage() {
     password !== '' &&
     passwordConfirm !== '' &&
     password !== passwordConfirm;
+
+  useEffect(() => {
+    if (remainingSeconds === null || remainingSeconds <= 0) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setRemainingSeconds((prev) => {
+        if (prev === null || prev <= 1) {
+          window.clearInterval(timer);
+          return 0;
+        }
+
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [remainingSeconds]);
+
+  const formatRemainingTime = (seconds: number) => {
+    const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const secs = String(seconds % 60).padStart(2, '0');
+    return `${minutes}:${secs}`;
+  };
 
   const extractErrorMessage = (error: unknown, fallbackMessage: string) => {
     if (axios.isAxiosError<ApiResponse<null>>(error)) {
@@ -57,6 +88,7 @@ export default function SignupPage() {
       setMessage('사용할 수 없는 이메일입니다.');
       return;
     }
+
     if (!email) {
       setMessage('이메일을 입력해주세요.');
       return;
@@ -67,7 +99,8 @@ export default function SignupPage() {
 
       if (result.success) {
         setIsCodeSent(true);
-        setMessage('이메일 인증코드를 발송했습니다.');
+        setRemainingSeconds(EMAIL_CODE_DURATION);
+        setMessage('');
       } else {
         setMessage(result.message ?? '이메일 인증코드 발송에 실패했습니다.');
       }
@@ -93,15 +126,14 @@ export default function SignupPage() {
 
       if (result.success) {
         setIsEmailVerified(true);
-        setMessage('이메일 인증이 완료되었습니다.');
+        setRemainingSeconds(null);
+        setMessage('');
       } else {
         setMessage(result.message ?? '이메일 인증에 실패했습니다.');
       }
     } catch (error) {
       console.error('이메일 인증 실패:', error);
-      setMessage(
-        extractErrorMessage(error, '이메일 인증 중 오류가 발생했습니다.')
-      );
+      setMessage(extractErrorMessage(error, '이메일 인증 중 오류가 발생했습니다.'));
     }
   };
 
@@ -140,156 +172,193 @@ export default function SignupPage() {
       }
     } catch (error) {
       console.error('회원가입 실패:', error);
-      setMessage(
-        extractErrorMessage(error, '회원가입 중 오류가 발생했습니다.')
-      );
+      setMessage(extractErrorMessage(error, '회원가입 중 오류가 발생했습니다.'));
     }
   };
 
   const handleCheckEmail = async () => {
-  if (!email) {
-    setMessage('이메일을 입력해주세요.');
-    return;
-  }
-
-  try {
-    const result = await checkEmailApi(email);
-
-    if (result.success && result.data) {
-      const isAvailable =
-        result.data.available ?? (result.data.has_email !== undefined ? !result.data.has_email : false);
-      setIsEmailChecked(true);
-      setIsEmailAvailable(isAvailable);
-
-      if (isAvailable) {
-        setMessage('사용 가능한 이메일입니다.');
-      } else {
-        setMessage('이미 사용 중인 이메일입니다.');
-      }
-    } else {
-      setMessage(result.message ?? '이메일 중복확인에 실패했습니다.');
+    if (!email) {
+      setMessage('이메일을 입력해주세요.');
+      return;
     }
-  } catch (error) {
-    console.error('이메일 중복확인 실패:', error);
-    setMessage(
-      extractErrorMessage(error, '이메일 중복확인 중 오류가 발생했습니다.')
-    );
-  }
-};
+
+    try {
+      const result = await checkEmailApi(email);
+
+      if (result.success && result.data) {
+        const isAvailable =
+          result.data.available ??
+          (result.data.has_email !== undefined ? !result.data.has_email : false);
+        setIsEmailChecked(true);
+        setIsEmailAvailable(isAvailable);
+      } else {
+        setMessage(result.message ?? '이메일 중복확인에 실패했습니다.');
+      }
+    } catch (error) {
+      console.error('이메일 중복확인 실패:', error);
+      setMessage(extractErrorMessage(error, '이메일 중복확인 중 오류가 발생했습니다.'));
+    }
+  };
 
   return (
-    <div className="signup-page">
+    <CityBackground
+      fixedToViewport
+      contentClassName="flex min-h-screen flex-col px-4 pb-24 pt-0 sm:px-6 sm:pt-1"
+    >
+      <button
+        type="button"
+        aria-label="메뉴"
+        className="relative z-20 flex h-10 w-10 flex-col items-start justify-center gap-1.5 self-start pl-1"
+      >
+        <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
+        <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
+        <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
+      </button>
 
-      <FormCard className="signup-card">
-        <h2 className="signup-title">회원가입</h2>
+      <div className="relative z-10 mx-auto -mt-3 flex w-full flex-1 flex-col items-center pt-0 sm:-mt-4">
+        <h1
+          id="project-title"
+          className="mb-5 whitespace-nowrap text-center text-[96px] text-text-white sm:mb-7"
+        >
+          WISH HOUR
+        </h1>
 
-        <div className="signup-form-row">
-          <label htmlFor="email">이메일</label>
-          <div className="input-button-group">
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setIsEmailChecked(false);
-                setIsEmailAvailable(false);
-                setIsCodeSent(false);
-                setIsEmailVerified(false);
-                setEmailCode('');
-              }}
-              disabled={isEmailVerified}
-            />
-            <button type="button" onClick={handleCheckEmail} disabled={isEmailVerified}>
-              중복확인
-            </button>
-            <button type="button" onClick={handleSendEmailCode} disabled={isEmailVerified}>
-              인증 발송
-            </button>
+        <FormCard className="signup-card">
+          <h2 className="signup-title">회원가입</h2>
+
+          <div className="signup-form-row">
+            <label htmlFor="email">이메일</label>
+            <div className="embedded-input-group">
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setIsEmailChecked(false);
+                  setIsEmailAvailable(false);
+                  setIsCodeSent(false);
+                  setIsEmailVerified(false);
+                  setEmailCode('');
+                  setRemainingSeconds(null);
+                }}
+                disabled={isEmailVerified}
+              />
+              <div className="embedded-actions">
+                <button type="button" onClick={handleCheckEmail} disabled={isEmailVerified}>
+                  중복
+                  <br />
+                  확인
+                </button>
+                <button type="button" onClick={handleSendEmailCode} disabled={isEmailVerified}>
+                  인증
+                  <br />
+                  발송
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div className="signup-form-row">
-          <label htmlFor="emailCode">인증코드</label>
-          <div className="input-button-group">
+          <div className="signup-form-row">
+            <label htmlFor="emailCode">인증코드</label>
+            <div className="embedded-input-group code">
+              <input
+                id="emailCode"
+                type="text"
+                value={emailCode}
+                onChange={(e) => setEmailCode(e.target.value)}
+                disabled={!isCodeSent || isEmailVerified}
+              />
+              <div className="embedded-actions">
+                <button
+                  type="button"
+                  onClick={handleVerifyEmailCode}
+                  disabled={!isCodeSent || isEmailVerified}
+                  className={isEmailVerified ? 'is-complete' : ''}
+                >
+                  {isEmailVerified ? '완료' : '확인'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="verification-status-row">
+            {isCodeSent && !isEmailVerified && remainingSeconds !== null ? (
+              <>
+                <span className="verification-timer">
+                  {remainingSeconds > 0 ? formatRemainingTime(remainingSeconds) : '만료됨'}
+                </span>
+                <button type="button" className="resend-button" onClick={handleSendEmailCode}>
+                  재발송
+                </button>
+              </>
+            ) : (
+              <span className="verification-placeholder" />
+            )}
+          </div>
+
+          <div className="signup-form-row">
+            <label htmlFor="nickname">닉네임</label>
             <input
-              id="emailCode"
+              id="nickname"
               type="text"
-              value={emailCode}
-              onChange={(e) => setEmailCode(e.target.value)}
-              disabled={!isCodeSent || isEmailVerified}
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
             />
-            <button
-              type="button"
-              onClick={handleVerifyEmailCode}
-              disabled={!isCodeSent || isEmailVerified}
-            >
-              인증 확인
+          </div>
+
+          <div className="signup-form-row">
+            <label htmlFor="password">비밀번호</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+
+          <div className="signup-form-row">
+            <label htmlFor="passwordConfirm">비밀번호 확인</label>
+            <input
+              id="passwordConfirm"
+              type="password"
+              value={passwordConfirm}
+              onChange={(e) => setPasswordConfirm(e.target.value)}
+            />
+          </div>
+
+          {isPasswordMatched && (
+            <p className="password-message success">비밀번호가 일치합니다.</p>
+          )}
+
+          {isPasswordMismatched && (
+            <p className="password-message error">비밀번호가 일치하지 않습니다.</p>
+          )}
+
+          {isEmailChecked && isEmailAvailable && (
+            <p className="password-message success">사용 가능한 이메일입니다.</p>
+          )}
+
+          {isEmailChecked && !isEmailAvailable && (
+            <p className="password-message error">이미 사용 중인 이메일입니다.</p>
+          )}
+
+          {isEmailVerified && (
+            <p className="password-message success">이메일 인증이 완료되었습니다.</p>
+          )}
+
+          {message && <p className="password-message">{message}</p>}
+
+          <div className="signup-button-group">
+            <button type="button" className="sub-button" onClick={() => navigate('/login')}>
+              돌아가기
+            </button>
+            <button type="button" className="main-button" onClick={handleSignup}>
+              회원가입
             </button>
           </div>
-        </div>
-
-        <div className="signup-form-row">
-          <label htmlFor="nickname">닉네임</label>
-          <input
-            id="nickname"
-            type="text"
-            value={nickname}
-            onChange={(e) => setNickname(e.target.value)}
-          />
-        </div>
-
-        <div className="signup-form-row">
-          <label htmlFor="password">비밀번호</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
-
-        <div className="signup-form-row">
-          <label htmlFor="passwordConfirm">비밀번호 확인</label>
-          <input
-            id="passwordConfirm"
-            type="password"
-            value={passwordConfirm}
-            onChange={(e) => setPasswordConfirm(e.target.value)}
-          />
-        </div>
-
-        {isPasswordMatched && (
-          <p className="password-message success">비밀번호가 일치합니다.</p>
-        )}
-
-        {isPasswordMismatched && (
-          <p className="password-message error">비밀번호가 일치하지 않습니다.</p>
-        )}
-
-        {isEmailChecked && isEmailAvailable && (
-          <p className="password-message success">사용 가능한 이메일입니다.</p>
-        )}
-
-        {isEmailChecked && !isEmailAvailable && (
-          <p className="password-message error">이미 사용 중인 이메일입니다.</p>
-        )}
-
-        {isEmailVerified && (
-          <p className="password-message success">이메일 인증이 완료되었습니다.</p>
-        )}
-
-        {message && <p className="password-message">{message}</p>}
-
-        <div className="signup-button-group">
-          <button type="button" className="sub-button">
-            돌아가기
-          </button>
-          <button type="button" className="main-button" onClick={handleSignup}>
-            회원가입
-          </button>
-        </div>
-      </FormCard>
-    </div>
+        </FormCard>
+      </div>
+    </CityBackground>
   );
 }

@@ -1,69 +1,144 @@
-import './LoginPage.css';
 import { useState } from 'react';
-import { loginApi } from '../features/auth/api';
+import { useNavigate } from 'react-router-dom';
+import CityBackground from '../components/common/CityBackground';
 import FormCard from '../components/ui/FormCard';
+import Input from '../components/ui/Input';
+import { loginApi } from '../features/auth/api';
 
 export default function LoginPage() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
 
   const handleLogin = async () => {
     try {
       const result = await loginApi({ email, password });
 
-      console.log('로그인 응답:', result);
-
       if (result.success && result.data) {
-        console.log('accessToken:', result.data.access_token);
-      } else {
-        console.log('로그인 실패:', result.message);
+        setMessage('로그인에 성공했습니다.');
+        return;
       }
+
+      setMessage(result.message ?? '로그인에 실패했습니다.');
     } catch (error) {
       console.error('로그인 요청 실패:', error);
+      setMessage('로그인 중 오류가 발생했습니다.');
     }
   };
 
   return (
-    <div className="login-page">
-      <button className="menu-button" aria-label="메뉴">
-        ☰
+    <CityBackground
+      fixedToViewport
+      contentClassName="flex min-h-screen flex-col px-4 pb-44 pt-1 sm:px-6 sm:pt-2"
+    >
+      <button
+        type="button"
+        aria-label="메뉴"
+        className="relative z-20 flex h-10 w-10 flex-col items-start justify-center gap-1.5 self-start pl-1"
+      >
+        <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
+        <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
+        <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
       </button>
 
-      <h1 className="login-logo">WISH HOUR</h1>
+      <div className="relative z-10 mx-auto -mt-1 flex w-full flex-1 flex-col items-center pt-0 sm:-mt-2">
+        <h1
+          id="project-title"
+          className="mb-5 whitespace-nowrap text-center text-[96px] text-text-white sm:mb-7"
+        >
+          WISH HOUR
+        </h1>
 
-      <FormCard className="login-card">
-        <h2 className="login-title">로그인</h2>
+        <FormCard className="w-full max-w-[320px] border border-white/70 bg-white/55 px-5 py-8 sm:px-6 sm:py-9">
+          <h2 className="mb-8 text-center font-ui text-billboard text-text-main">로그인</h2>
 
-        <div className="login-form-row">
-          <label htmlFor="email">이메일</label>
-          <input
+          <Input
             id="email"
+            label="이메일"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={setEmail}
+            className="gap-1.5 sm:gap-2"
+            labelClassName="w-14 text-left sm:w-16"
+            inputClassName="w-[190px]"
           />
-        </div>
-
-        <div className="login-form-row">
-          <label htmlFor="password">비밀번호</label>
-          <input
+          <Input
             id="password"
+            label="비밀번호"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={setPassword}
+            className="gap-1.5 sm:gap-2"
+            labelClassName="w-14 whitespace-nowrap text-left sm:w-16"
+            inputClassName="w-[190px]"
           />
-        </div>
 
-        <div className="login-button-group">
-          <button type="button" className="sub-button">
-            회원가입
-          </button>
+          <div className="mb-6 flex items-center justify-end gap-3 text-xs text-window-mid sm:mb-7">
+            <label className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                className="h-3 w-3 appearance-none rounded-[1px] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
+              />
+              아이디 기억하기
+            </label>
+            <label className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                className="h-3 w-3 appearance-none rounded-[1px] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
+              />
+              자동로그인
+            </label>
+          </div>
 
-          <button type="button" className="main-button" onClick={handleLogin}>
-            로그인
-          </button>
-        </div>
-      </FormCard>
-    </div>
+          <div className="flex justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/signup')}
+              className="h-11 w-[100px] rounded bg-[#D9D9D9] font-ui text-base text-text-main transition hover:brightness-95"
+            >
+              회원가입
+            </button>
+            <button
+              type="button"
+              onClick={handleLogin}
+              className="h-11 w-[100px] rounded bg-window-center font-ui text-base text-text-main transition hover:brightness-105"
+            >
+              로그인
+            </button>
+          </div>
+
+          <div className="my-5 border-t border-white/70" />
+
+          <div className="flex items-center justify-center gap-6">
+            <button
+              type="button"
+              aria-label="네이버 로그인"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25c322] text-sm font-bold text-white"
+            >
+              N
+            </button>
+            <button
+              type="button"
+              aria-label="카카오 로그인"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fee500] text-sm font-bold text-[#3c1e1e]"
+            >
+              K
+            </button>
+            <button
+              type="button"
+              aria-label="구글 로그인"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-sm font-bold text-[#4285f4]"
+            >
+              G
+            </button>
+          </div>
+
+          {message ? (
+            <p className="mt-5 text-center font-ui text-sm text-text-main">{message}</p>
+          ) : null}
+        </FormCard>
+      </div>
+    </CityBackground>
   );
 }
