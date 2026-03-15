@@ -2,6 +2,7 @@ package com.star.wishhourbe.common.exception;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.graphql.GraphQlProperties;
 import org.springframework.http.HttpStatus;
 
 @Getter
@@ -29,7 +30,7 @@ public enum ErrorCode {
     WISH_NOT_FOUND(HttpStatus.NOT_FOUND, "WISH_NOT_FOUND", "존재하지 않는 소원입니다."),
     WISH_CONTAINS_PROFANITY(HttpStatus.BAD_REQUEST, "WISH_CONTAINS_PROFANITY", "비속어가 포함된 소원입니다."),
     WISH_DELETED(HttpStatus.GONE, "WISH_DELETED", "삭제된 소원입니다."),
-
+    SHARE_LINK_EXPIRED(HttpStatus.GONE, "SHARE_LINK_EXPIRED", "만료된 링크입니다."),
     // 유저
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "존재하지 않는 사용자입니다."),
     DUPLICATED_USER(HttpStatus.CONFLICT, "DUPLICATED_USER", "이미 존재하는 사용자입니다."),
