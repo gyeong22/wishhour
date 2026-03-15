@@ -55,6 +55,14 @@ const COLOR_GRADIENT_3 = '#6bcb77';   // 초록
 const COLOR_GRADIENT_4 = '#4d96ff';   // 파랑
 
 // ============================================
+// 특수 창문 (1열 3행) 그라데이션 색상
+// ============================================
+const COLOR_SPECIAL_WINDOW_FROM = '#a1998d';  // 패널 그라데이션 시작색
+const COLOR_SPECIAL_WINDOW_TO = '#615a51';    // 패널 그라데이션 끝색
+const COLOR_SPECIAL_FRAME = '#504436';        // 프레임(외곽) 배경색
+const COLOR_SPECIAL_RAIL = '#504436';         // 난간 색상
+
+// ============================================
 // WindowBox 컴포넌트
 // ============================================
 /**
@@ -68,11 +76,16 @@ const COLOR_GRADIENT_4 = '#4d96ff';   // 파랑
  *
  * @param isLit - true면 켜진 창문 (앰버색 + 사람 실루엣)
  */
-function WindowBox({ isLit = false }: { isLit?: boolean }) {
-  // 켜진 창문 / 일반 창문에 따른 색상 설정
-  const glassColor = isLit ? COLOR_WINDOW_LIT_PANEL : COLOR_WINDOW_BOX;  // 유리 (#d4a870) — 사람 뒤 배경
-  const railColor = isLit ? COLOR_WINDOW_LIT : COLOR_DARK_BG;             // 난간 — 켜진 창: #ECC497, 어두운 창: 프레임색으로 유리와 구분
-  const frameBg = isLit ? COLOR_WINDOW_LIT : COLOR_DARK_BG;              // 프레임 배경
+function WindowBox({ isLit = false, customBg, customFrame, customRail }: {
+  isLit?: boolean;
+  customBg?: string;      // 내부 패널(유리) 색상/그라데이션
+  customFrame?: string;   // 프레임(외곽) 배경색
+  customRail?: string;    // 난간 색상
+}) {
+  // custom 값이 있으면 우선 적용
+  const glassColor = customBg ?? (isLit ? COLOR_WINDOW_LIT_PANEL : COLOR_WINDOW_BOX);
+  const railColor = customRail ?? (isLit ? COLOR_WINDOW_LIT : COLOR_DARK_BG);
+  const frameBg = customFrame ?? (isLit ? COLOR_WINDOW_LIT : COLOR_DARK_BG);
 
   return (
     <div
@@ -448,7 +461,12 @@ export default function HomeHero() {
                                 key={`window-bottom-${i}`}
                                 style={{ width: WINDOW_WIDTH, height: WINDOW_HEIGHT }}
                             >
-                                <WindowBox />
+                                {/* i===0: 1열 3행 — 특수 색상 창문 */}
+                                <WindowBox
+                                    customBg={i === 0 ? `linear-gradient(to bottom, ${COLOR_SPECIAL_WINDOW_FROM}, ${COLOR_SPECIAL_WINDOW_TO})` : undefined}
+                                    customFrame={i === 0 ? COLOR_SPECIAL_FRAME : undefined}
+                                    customRail={i === 0 ? COLOR_SPECIAL_RAIL : undefined}
+                                />
                             </div>
                         ))}
                     </div>
