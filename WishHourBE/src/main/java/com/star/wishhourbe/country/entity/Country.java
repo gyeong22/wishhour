@@ -1,6 +1,7 @@
 package com.star.wishhourbe.country.entity;
 
 import com.star.wishhourbe.common.entity.BaseEntity;
+import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -16,14 +17,15 @@ import lombok.NoArgsConstructor;
 @Table(name = "country")
 @Getter
 @NoArgsConstructor
+@AttributeOverride(name = "id", column = @Column(name = "country_id"))
 public class Country extends BaseEntity {
 
-    @Column(name = "country_name")
+    @Column(name = "country_name", nullable = false, length = 100)
     private String countryName;
 
-    @Column(name = "continent")
+    @Column(name = "continent", nullable = false, length = 50)
     private String continent;
 
-    @Column(name = "country_code")
+    @Column(name = "country_code", nullable = false, length = 2)
     private String countryCode;
 }
