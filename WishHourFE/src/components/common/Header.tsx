@@ -1,4 +1,8 @@
+import { useUIStore } from '../../stores/uiStore';
+
 export default function Header() {
+  const toggleMenu = useUIStore((s) => s.toggleMenu);
+
   return (
     <header
       style={{
@@ -12,6 +16,7 @@ export default function Header() {
     >
       <button
         type="button"
+        onClick={toggleMenu}
         style={{
           background: 'transparent',
           border: 'none',
@@ -23,7 +28,8 @@ export default function Header() {
         ☰
       </button>
 
-      <div id="project-title" 
+      <div
+        id="project-title"
         style={{
           position: 'absolute',
           left: '50%',
