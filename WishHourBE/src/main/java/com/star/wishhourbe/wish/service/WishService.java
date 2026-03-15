@@ -22,4 +22,6 @@ public interface WishService {
     List<RealtimeWishDto> getRealtimeWishes(int size);
 
     WishStatusUpdateResponse patchWishStatus(Long wishId, @Valid WishStatusUpdateRequest request, Long userId);
+
+    Long createWishByLink(String token, WishCreateByLinkRequest request);
 }

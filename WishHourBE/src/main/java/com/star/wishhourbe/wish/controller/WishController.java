@@ -30,7 +30,7 @@ public class WishController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<WishCreateResponse>> createWish(@Valid @RequestBody WishCreateRequest request) {
+    public ResponseEntity<ApiResponse<WishCreateResponse>> createWish(@Valid @RequestBody WishCreateRequest request) {// TODO LoginUserId
         System.out.println("=== controller 진입 ===");
         log.info("소원 생성합니다. request={}", request);
 
@@ -38,6 +38,15 @@ public class WishController {
 
         System.out.println("=== controller wishId = " + wishId + " ===");
         log.info("controller wishId={}", wishId);
+
+        return ResponseEntity.ok(ApiResponse.success("소원 생성 완료", new WishCreateResponse(wishId)));
+    }
+
+    @PostMapping("/share/{token}")
+    public ResponseEntity<ApiResponse<?>> creatWishByLink(@PathVariable String token,
+                                                          @Valid @RequestBody WishCreateByLinkRequest request) { // TODO LoginUserId
+
+        Long wishId = wishService.createWishByLink(token, request);
 
         return ResponseEntity.ok(ApiResponse.success("소원 생성 완료", new WishCreateResponse(wishId)));
     }
