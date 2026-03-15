@@ -148,6 +148,7 @@ function Building({ data }: { data: BuildingData }) {
         width: data.width,            // 빌딩 너비
         height: data.height,          // 빌딩 높이
         background: data.color,       // 빌딩 색상
+        overflow: 'hidden',           // 창이 빌딩 밖으로 넘치지 않도록 클리핑
       }}
     >
       {/* 빌딩 상단 블록 렌더링 (있을 경우만) */}
@@ -171,18 +172,22 @@ function Building({ data }: { data: BuildingData }) {
             position: 'absolute',
             top: windows.top,
             left: windows.left,
+            bottom: windows.top,       // 상단 여백과 동일하게 하단도 여백 확보
             display: 'grid',
             gridTemplateColumns: `repeat(${windows.cols}, ${windows.size}px)`, // 열 개수 및 크기 지정
+            gridAutoRows: `${windows.size + 8}px`, // 행 높이 자동 반복
             gap: `${windows.gap}px`,   // 창 사이의 간격
+            alignContent: 'start',     // 창을 위에서부터 채움
+            overflow: 'hidden',        // 넘치는 창 숨김
           }}
         >
-          {/* 행 * 열 개수만큼 창 생성 */}
-          {Array.from({ length: windows.cols * windows.rows }).map((_, index) => (
+          {/* 빌딩을 가득 채울 만큼 창 생성 (overflow: hidden으로 클리핑) */}
+          {Array.from({ length: windows.cols * 30 }).map((_, index) => (
             <div
               key={index}
               style={{
                 width: windows.size,
-                height: windows.size + 8,  // 높이를 조금 더 길게 해서 창 같은 모양
+                height: windows.size + 8,
                 background: windows.color,
               }}
             />

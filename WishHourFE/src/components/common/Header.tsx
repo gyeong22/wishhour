@@ -22,7 +22,7 @@ export default function Header() {
     <header
       style={{
         position: 'relative',        // 자식 요소의 절대 위치 기준점
-        zIndex: 3,                   // 다른 요소 위에 표시
+        zIndex: 60,                  // 네비게이션바(z-50)보다 위에 표시
         display: 'flex',             // flexbox 레이아웃
         alignItems: 'center',        // 수직 중앙 정렬
         justifyContent: 'space-between', // 양쪽 끝에 배치
@@ -51,7 +51,7 @@ export default function Header() {
           position: 'absolute',      // 부모(header)를 기준으로 절대 위치
           left: '50%',               // 좌측에서 50% (화면 중앙)
           transform: 'translateX(-50%)', // X축 -50%로 이동하여 정확한 중앙 정렬
-          fontSize: '96px',          // 제목 크기
+          fontSize: '6vw',           // 제목 크기 (화면 너비에 비례)
           letterSpacing: '6px',      // 글자 간격
           fontWeight: 300,           // 얇은 굵기 (라이트)
         }}
