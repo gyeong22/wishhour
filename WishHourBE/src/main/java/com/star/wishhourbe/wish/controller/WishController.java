@@ -30,7 +30,7 @@ public class WishController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<WishCreateResponse>> createWish(@Valid @RequestBody WishCreateRequest request) {
+    public ResponseEntity<ApiResponse<WishCreateResponse>> createWish(@Valid @RequestBody WishCreateRequest request) {// TODO LoginUserId
         System.out.println("=== controller 진입 ===");
         log.info("소원 생성합니다. request={}", request);
 
@@ -38,6 +38,15 @@ public class WishController {
 
         System.out.println("=== controller wishId = " + wishId + " ===");
         log.info("controller wishId={}", wishId);
+
+        return ResponseEntity.ok(ApiResponse.success("소원 생성 완료", new WishCreateResponse(wishId)));
+    }
+
+    @PostMapping("/share/{token}")
+    public ResponseEntity<ApiResponse<?>> creatWishByLink(@PathVariable String token,
+                                                          @Valid @RequestBody WishCreateByLinkRequest request) { // TODO LoginUserId
+
+        Long wishId = wishService.createWishByLink(token, request);
 
         return ResponseEntity.ok(ApiResponse.success("소원 생성 완료", new WishCreateResponse(wishId)));
     }
@@ -58,6 +67,16 @@ public class WishController {
     @DeleteMapping("/{wishId}")
     public ResponseEntity<ApiResponse<?>> deleteWish(@PathVariable Long wishId) {
         return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    @PatchMapping("/{wishId}/status")
+    public ResponseEntity<ApiResponse<?>> patchWishStatus(@PathVariable Long wishId,
+                                                          @Valid @RequestBody WishStatusUpdateRequest request
+                                                          // TODO UserPrincipal에서 userId 꺼내서 함께 전달
+                                                          ) {
+        WishStatusUpdateResponse res = wishService.patchWishStatus(wishId, request, 1L);
+        
+        return ResponseEntity.ok(ApiResponse.success(res));
     }
 
     @GetMapping("/realtime")
