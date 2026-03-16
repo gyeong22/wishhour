@@ -36,6 +36,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if ("/api/v1/auth/login".equals(requestURI) ||
                 "/api/v1/auth/signup".equals(requestURI) ||
                 "/api/v1/auth/token/refresh".equals(requestURI) ||
+                requestURI.startsWith("/api/v1/wishes") ||
+                requestURI.startsWith("/api/v1/events") ||
+                requestURI.startsWith("/api/v1/share-links") ||
+                "/api/v1/auth/email-verifications".equals(requestURI) ||
+                "/api/v1/auth/email-verifications/confirm".equals(requestURI) ||
+                "/api/v1/auth/password-resets/email-verifications".equals(requestURI) ||
                 requestURI.startsWith("/api-docs") // 기존 api-docs 경로
         ) {
             log.debug("JwtAuthentication 스킵: {}", requestURI);
@@ -68,9 +74,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UserDetails userDetails = userDetailsService.loadUserByUsername(email);
 
             Authentication authentication = new UsernamePasswordAuthenticationToken(
-                userDetails,
-                null,
-                userDetails.getAuthorities()
+                    userDetails,
+                    null,
+                    userDetails.getAuthorities()
             );
 
             SecurityContextHolder.getContext().setAuthentication(authentication);

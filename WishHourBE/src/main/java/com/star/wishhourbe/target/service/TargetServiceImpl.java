@@ -3,10 +3,14 @@ package com.star.wishhourbe.target.service;
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.CursorPageResponse;
+import com.star.wishhourbe.target.dto.TargetCreateRequest;
+import com.star.wishhourbe.target.dto.TargetDetailResponse;
 import com.star.wishhourbe.target.dto.TargetDto;
 import com.star.wishhourbe.target.dto.TargetSearchRequest;
+import com.star.wishhourbe.target.dto.TargetUpdateRequest;
 import com.star.wishhourbe.target.entity.Target;
 import com.star.wishhourbe.target.repository.TargetRepository;
+import com.star.wishhourbe.wish.repository.WishRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +30,89 @@ public class TargetServiceImpl implements TargetService {
     private static final Set<String> ALLOWED_SORT_TYPES = Set.of("ASC", "DESC");
 
     private final TargetRepository targetRepository;
+    private final WishRepository wishRepository;
+
+    @Override
+    @Transactional
+    public Long createTarget(TargetCreateRequest request) {
+        String normalizedName = normalizeName(request.getName());
+
+        Target target = Target.of(normalizedName);
+        return targetRepository.save(target).getId();
+    }
+
+    @Override
+    public TargetDetailResponse getTarget(Long targetId) {
+        Target target = findTargetOrThrow(targetId);
+        return TargetDetailResponse.from(target);
+    }
+
+    @Override
+    public CursorPageResponse<TargetDetailResponse> getTargetByName(String name, String cursor, int size) {
+        if (name == null || name.isBlank()) {
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+        if (size < 1 || size > 50) {
+            throw new CustomException(ErrorCode.INVALID_SIZE);
+        }
+
+        String normalizedName = normalizeName(name);
+        Pageable pageable = PageRequest.of(0, size + 1);
+
+        List<Target> targets;
+        if (cursor == null || cursor.isBlank()) {
+            targets = targetRepository.findByNameOrderByIdAsc(normalizedName, pageable);
+        } else {
+            Long cursorId;
+            try {
+                cursorId = Long.parseLong(cursor);
+            } catch (NumberFormatException e) {
+                throw new CustomException(ErrorCode.INVALID_CURSOR);
+            }
+            targets = targetRepository.findByNameAndIdGreaterThanOrderByIdAsc(normalizedName, cursorId, pageable);
+        }
+
+        boolean hasNext = targets.size() > size;
+        if (hasNext) {
+            targets = targets.subList(0, size);
+        }
+
+        List<TargetDetailResponse> items = targets.stream()
+                .map(TargetDetailResponse::from)
+                .toList();
+
+        String nextCursor = null;
+        if (hasNext && !items.isEmpty()) {
+            nextCursor = String.valueOf(items.get(items.size() - 1).getTargetId());
+        }
+
+        return CursorPageResponse.of(items, nextCursor, hasNext);
+    }
+
+    @Override
+    @Transactional
+    public TargetDetailResponse updateTarget(Long targetId, TargetUpdateRequest request) {
+        Target target = findTargetOrThrow(targetId);
+        String normalizedName = normalizeName(request.getName());
+
+        if (!target.getName().equals(normalizedName)) {
+            target.updateName(normalizedName);
+        }
+
+        return TargetDetailResponse.from(target);
+    }
+
+    @Override
+    @Transactional
+    public void deleteTarget(Long targetId) {
+        Target target = findTargetOrThrow(targetId);
+
+        if (wishRepository.existsByRecipientTargetId(targetId)) {
+            throw new CustomException(ErrorCode.TARGET_IN_USE);
+        }
+
+        targetRepository.delete(target);
+    }
 
     @Override
     public CursorPageResponse<TargetDto> searchTargets(TargetSearchRequest request) {
@@ -112,5 +199,14 @@ public class TargetServiceImpl implements TargetService {
 
     private Long parseCursorId(String cursor) {
         return Long.parseLong(cursor.substring(cursor.lastIndexOf("_") + 1));
+    }
+
+    private Target findTargetOrThrow(Long targetId) {
+        return targetRepository.findById(targetId)
+                .orElseThrow(() -> new CustomException(ErrorCode.TARGET_NOT_FOUND));
+    }
+
+    private String normalizeName(String name) {
+        return name.trim();
     }
 }

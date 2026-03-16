@@ -19,6 +19,8 @@ import java.util.List;
 @Repository
 public interface WishRepository extends JpaRepository<Wish, Long> {
 
+    boolean existsByRecipientTargetId(Long recipientTargetId);
+
     // ===== 첫 페이지 (cursor 없음) =====
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +

@@ -1,9 +1,16 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
 import SideMenu from './SideMenu';
 import CityBackground from '../../sections/home/CityBackground';
 
 export default function Layout() {
+  const { pathname } = useLocation();
+  const isStandalonePage = pathname === '/login' || pathname === '/signup' || pathname === '/mypage';
+
+  if (isStandalonePage) {
+    return <Outlet />;
+  }
+
   return (
     <div
       style={{
