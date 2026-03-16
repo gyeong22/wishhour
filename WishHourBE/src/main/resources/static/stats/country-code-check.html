@@ -107,7 +107,7 @@
 
   <div class="card">
     <h1>국가코드 확인 플로우</h1>
-    <p class="desc">Cloudflare의 <code>CF-IPCountry</code> 값을 API에 전달해 국가 한글명/대륙명을 검증하고, 기존 country-mvp 흐름까지 한 화면에서 확인합니다.</p>
+    <p class="desc">Cloudflare의 <code>CF-IPCountry</code> 값을 API에 전달해 국가 한글명/대륙명을 검증하고, 기존 country-api 흐름까지 한 화면에서 확인합니다.</p>
     <div>
       <span class="badge" id="lastIso2">마지막 CF-IPCountry: -</span>
       <span class="badge" id="lastNameKo">국가명(한글): -</span>
@@ -144,7 +144,7 @@
   </div>
 
   <div class="card">
-    <h2>2) 기존 country-mvp 흐름 확인</h2>
+    <h2>2) 기존 country-api 흐름 확인</h2>
     <p class="desc">IP 기반 컨텍스트 API와 기존 랭킹 API 동작도 함께 확인합니다.</p>
     <div class="row">
       <div>
@@ -240,9 +240,9 @@
 
   async function callClientContext() {
     try {
-      const res = await fetch("/api/v1/country-mvp/client-context");
+      const res = await fetch("/api/v1/country-api/client-context");
       const data = await res.json();
-      rawEl.textContent = `GET /api/v1/country-mvp/client-context (status=${res.status})\n\n` + JSON.stringify(data, null, 2);
+      rawEl.textContent = `GET /api/v1/country-api/client-context (status=${res.status})\n\n` + JSON.stringify(data, null, 2);
       const detectedId = data.detectedCountryId;
       if (detectedId) {
         const select = document.getElementById("countryId");
@@ -262,7 +262,7 @@
       categoryCode: document.getElementById("categoryCode").value
     };
     try {
-      const createRes = await fetch("/api/v1/country-mvp/wishes", {
+      const createRes = await fetch("/api/v1/country-api/wishes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
@@ -272,13 +272,13 @@
       try { createData = JSON.parse(createText); } catch (_) {}
 
       const countryId = document.getElementById("countryId").value;
-      const topUrl = `/api/v1/country-mvp/top-targets?countryId=${encodeURIComponent(countryId)}&categoryCode=${encodeURIComponent(body.categoryCode)}&limit=3`;
+      const topUrl = `/api/v1/country-api/top-targets?countryId=${encodeURIComponent(countryId)}&categoryCode=${encodeURIComponent(body.categoryCode)}&limit=3`;
       const topRes = await fetch(topUrl);
       const topData = await topRes.json();
       renderTop(topData.items || []);
 
       rawEl.textContent =
-        `POST /api/v1/country-mvp/wishes (status=${createRes.status})\n` +
+        `POST /api/v1/country-api/wishes (status=${createRes.status})\n` +
         `${typeof createData === "string" ? createData : JSON.stringify(createData, null, 2)}\n\n` +
         `GET ${topUrl} (status=${topRes.status})\n` +
         JSON.stringify(topData, null, 2);

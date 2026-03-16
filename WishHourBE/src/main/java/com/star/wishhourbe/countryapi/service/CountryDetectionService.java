@@ -1,6 +1,6 @@
-package com.star.wishhourbe.countrymvp.service;
+package com.star.wishhourbe.countryapi.service;
 
-import com.star.wishhourbe.countrymvp.dto.DetectedCountry;
+import com.star.wishhourbe.countryapi.dto.DetectedCountry;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;

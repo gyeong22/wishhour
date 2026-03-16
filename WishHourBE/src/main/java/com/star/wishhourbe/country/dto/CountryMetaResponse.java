@@ -1,4 +1,4 @@
-package com.star.wishhourbe.countrymeta.dto;
+package com.star.wishhourbe.country.dto;
 
 public record CountryMetaResponse(
         String iso2,

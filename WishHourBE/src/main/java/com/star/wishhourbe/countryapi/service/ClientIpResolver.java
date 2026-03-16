@@ -1,4 +1,4 @@
-package com.star.wishhourbe.countrymvp.service;
+package com.star.wishhourbe.countryapi.service;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;

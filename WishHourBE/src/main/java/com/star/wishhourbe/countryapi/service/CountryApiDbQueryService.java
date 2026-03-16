@@ -1,8 +1,8 @@
-package com.star.wishhourbe.countrymvp.service;
+package com.star.wishhourbe.countryapi.service;
 
-import com.star.wishhourbe.countrymvp.dto.DbTableCountsResponse;
-import com.star.wishhourbe.countrymvp.dto.DbTopTargetItem;
-import com.star.wishhourbe.countrymvp.dto.DbTopTargetsResponse;
+import com.star.wishhourbe.countryapi.dto.DbTableCountsResponse;
+import com.star.wishhourbe.countryapi.dto.DbTopTargetItem;
+import com.star.wishhourbe.countryapi.dto.DbTopTargetsResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -16,7 +16,7 @@ import java.util.Set;
  * DB direct query service for TEST schema/seed verification.
  */
 @Service
-public class CountryMvpDbQueryService {
+public class CountryApiDbQueryService {
 
     private static final Set<String> ALLOWED_CATEGORY_CODES = Set.of(
             "PERSON",
@@ -33,7 +33,7 @@ public class CountryMvpDbQueryService {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public CountryMvpDbQueryService(JdbcTemplate jdbcTemplate) {
+    public CountryApiDbQueryService(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 

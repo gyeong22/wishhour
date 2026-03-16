@@ -1,4 +1,4 @@
-package com.star.wishhourbe.countrymvp.dto;
+package com.star.wishhourbe.countryapi.dto;
 
 /**
  * DB seed verification counts.

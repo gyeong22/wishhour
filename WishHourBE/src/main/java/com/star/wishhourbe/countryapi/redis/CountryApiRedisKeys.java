@@ -1,10 +1,10 @@
-package com.star.wishhourbe.countrymvp.redis;
+package com.star.wishhourbe.countryapi.redis;
 
 /**
  * Redis key naming for country/category top-target MVP.
  */
-public final class CountryMvpRedisKeys {
-    private CountryMvpRedisKeys() {
+public final class CountryApiRedisKeys {
+    private CountryApiRedisKeys() {
     }
 
     public static final String TARGET_SEQ = "mvp:target:seq";

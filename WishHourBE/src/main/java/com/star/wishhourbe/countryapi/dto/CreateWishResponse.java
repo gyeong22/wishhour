@@ -1,4 +1,4 @@
-package com.star.wishhourbe.countrymvp.dto;
+package com.star.wishhourbe.countryapi.dto;
 
 import java.time.OffsetDateTime;
 

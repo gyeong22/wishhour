@@ -232,7 +232,7 @@
 
   async function loadClientContext() {
     try {
-      const res = await fetch("/api/v1/country-mvp/client-context");
+      const res = await fetch("/api/v1/country-api/client-context");
       const data = await res.json();
       detectedCountry.textContent = `감지 국가: ${data.detectedCountryId} (${data.detectedCountryName})`;
       countrySource.textContent = `국가 출처: ${data.countrySource}`;
@@ -251,7 +251,7 @@
     };
 
     try {
-      const res = await fetch("/api/v1/country-mvp/wishes", {
+      const res = await fetch("/api/v1/country-api/wishes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
@@ -269,7 +269,7 @@
   async function getTopTargets() {
     const categoryCode = document.getElementById("categoryCodeQuery").value;
     const limit = Number(document.getElementById("limitQuery").value || 3);
-    const url = `/api/v1/country-mvp/top-targets?countryId=${encodeURIComponent(countryIdQuery.value)}&categoryCode=${encodeURIComponent(categoryCode)}&limit=${encodeURIComponent(limit)}`;
+    const url = `/api/v1/country-api/top-targets?countryId=${encodeURIComponent(countryIdQuery.value)}&categoryCode=${encodeURIComponent(categoryCode)}&limit=${encodeURIComponent(limit)}`;
 
     try {
       const res = await fetch(url);
