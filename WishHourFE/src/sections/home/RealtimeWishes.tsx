@@ -68,7 +68,7 @@ export default function RealtimeWishes() {
       {/* 슬라이드 진입 애니메이션 정의 */}
       <style>{`
         @keyframes wishSlideIn {
-          from { opacity: 0; transform: translateY(16px); }
+          from { opacity: 0; transform: translateY(1vh); }
           to   { opacity: 1; transform: translateY(0); }
         }
       `}</style>
@@ -77,7 +77,7 @@ export default function RealtimeWishes() {
       <div
         style={{
           position: 'fixed',
-          top: '80px',               // 헤더 아래에서 시작
+          top: '7vh',                // 헤더 아래에서 시작
           left: '7vw',
           width: '22vw',             // 햄버거 버튼 오른쪽 영역
           height: '70vh',            // 화면 높이의 70%
@@ -85,11 +85,11 @@ export default function RealtimeWishes() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-end', // 소원을 아래부터 쌓음
-          gap: '12px',
+          gap: '0.8vh',
           zIndex: 2,
           background: 'rgba(255, 255, 255, 0.05)', // 반투명 배경 박스
-          borderRadius: '8px',
-          padding: '12px 16px',
+          borderRadius: '0.5vw',
+          padding: '0.8vh 1vw',
           // 상단으로 갈수록 투명해지는 마스크
           maskImage: 'linear-gradient(to bottom, transparent 0%, black 40%)',
           WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 40%)',

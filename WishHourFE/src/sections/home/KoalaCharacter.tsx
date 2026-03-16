@@ -1,109 +1,21 @@
-// ============================================
-// 색상 상수 정의
-// ============================================
-/** 건물 벽체, 난간 색상 */
+/** 건물 벽체 / 난간 색상 */
 const COLOR_WALL = '#33303c';
 
-/** 코알라 몸통/귀 색상 */
-const COLOR_KOALA_BODY = '#8e8b96';
-
-/** 코알라 귀 안쪽 / 배 색상 */
-const COLOR_KOALA_LIGHT = '#c0b8c8';
-
-/** 코알라 코 색상 */
-const COLOR_KOALA_NOSE = '#3d3448';
+/** 코알라 이미지 크기 */
+const KOALA_WIDTH = '12vw';
+/** 코알라가 난간 뒤로 겹치는 양 (클수록 더 많이 가려짐) */
+const KOALA_BEHIND_RAILING = '9.4vh';
 
 /**
- * 코알라 캐릭터
- * 외부 크기: vw 기반 / 내부 요소: 부모 기준 %
+ * 코알라 캐릭터 이미지
  */
 function Koala() {
   return (
-    // 코알라 전체 컨테이너 - 원본 비율 120:100 유지
-    <div style={{ position: 'relative', width: '8vw', height: '6.7vw' }}>
-
-      {/* 왼쪽 귀 바깥 - 32% × 38% */}
-      <div style={{
-        position: 'absolute', top: 0, left: 0,
-        width: '32%', height: '38%',
-        borderRadius: '50%',
-        background: COLOR_KOALA_BODY,
-      }} />
-      {/* 왼쪽 귀 안쪽 */}
-      <div style={{
-        position: 'absolute', top: '7%', left: '6%',
-        width: '18%', height: '22%',
-        borderRadius: '50%',
-        background: COLOR_KOALA_LIGHT,
-      }} />
-
-      {/* 오른쪽 귀 바깥 */}
-      <div style={{
-        position: 'absolute', top: 0, right: 0,
-        width: '32%', height: '38%',
-        borderRadius: '50%',
-        background: COLOR_KOALA_BODY,
-      }} />
-      {/* 오른쪽 귀 안쪽 */}
-      <div style={{
-        position: 'absolute', top: '7%', right: '6%',
-        width: '18%', height: '22%',
-        borderRadius: '50%',
-        background: COLOR_KOALA_LIGHT,
-      }} />
-
-      {/* 머리/몸통 - 75% × 80% */}
-      <div style={{
-        position: 'absolute', bottom: 0, left: '50%',
-        transform: 'translateX(-50%)',
-        width: '75%', height: '80%',
-        borderRadius: '46% 46% 42% 42%',
-        background: COLOR_KOALA_BODY,
-      }}>
-        {/* 배 */}
-        <div style={{
-          position: 'absolute', bottom: '12%', left: '50%',
-          transform: 'translateX(-50%)',
-          width: '53%', height: '43%',
-          borderRadius: '50%',
-          background: COLOR_KOALA_LIGHT,
-        }} />
-
-        {/* 왼쪽 눈 */}
-        <div style={{
-          position: 'absolute', top: '22%', left: '20%',
-          width: '11%', height: '13%',
-          borderRadius: '50%', background: '#1e1a28',
-        }} />
-        {/* 왼쪽 눈 하이라이트 */}
-        <div style={{
-          position: 'absolute', top: '24%', left: '27%',
-          width: '3%', height: '4%',
-          borderRadius: '50%', background: 'rgba(255,255,255,0.8)',
-        }} />
-
-        {/* 오른쪽 눈 */}
-        <div style={{
-          position: 'absolute', top: '22%', right: '20%',
-          width: '11%', height: '13%',
-          borderRadius: '50%', background: '#1e1a28',
-        }} />
-        {/* 오른쪽 눈 하이라이트 */}
-        <div style={{
-          position: 'absolute', top: '24%', right: '23%',
-          width: '3%', height: '4%',
-          borderRadius: '50%', background: 'rgba(255,255,255,0.8)',
-        }} />
-
-        {/* 코 */}
-        <div style={{
-          position: 'absolute', top: '40%', left: '50%',
-          transform: 'translateX(-50%)',
-          width: '20%', height: '15%',
-          borderRadius: '50%', background: COLOR_KOALA_NOSE,
-        }} />
-      </div>
-    </div>
+    <img
+      src="/src/assets/images/koala.svg"
+      alt="koala"
+      style={{ width: KOALA_WIDTH, height: 'auto' }}
+    />
   );
 }
 
@@ -120,6 +32,7 @@ const thickLineSize = '0.5vw';    // 가로 바 & 마지막 기둥의 굵기 (vw
   return (
     <div style={{
       position: 'relative',
+      zIndex: 1,
       width: '100%',
       height: '7vh',       // 난간 높이
     }}>
@@ -174,15 +87,17 @@ export default function KoalaBuilding() {
       {/* 코알라 + 말풍선 */}
       <div style={{
         position: 'relative',
+        zIndex: 0,
         display: 'flex',
         alignItems: 'flex-end',
-        paddingLeft: '6%',
+        paddingLeft: '45%',
+        marginBottom: `-${KOALA_BEHIND_RAILING}`,
       }}>
         {/* 말풍선 */}
         <div style={{
           position: 'absolute',
-          bottom: '105%',
-          left: '65%',
+          bottom: '115%',
+          left: '53%',
           whiteSpace: 'nowrap',
         }}>
           {/* 자글자글한 배경 레이어 (filter는 여기에만 적용) */}
@@ -207,11 +122,11 @@ export default function KoalaBuilding() {
           {/* 말풍선 꼬리 */}
           <div style={{
             position: 'absolute',
-            bottom: '-0.4vw', left: '1vw',
+            bottom: '-0.8vw', left: '5.6vw',
             width: 0, height: 0,
-            borderLeft: '0.4vw solid transparent',
-            borderRight: '0.4vw solid transparent',
-            borderTop: '0.7vw solid white',
+            borderLeft: '0.5vw solid transparent',
+            borderRight: '0.5vw solid transparent',
+            borderTop: '0.9vw solid white',
           }} />
         </div>
 

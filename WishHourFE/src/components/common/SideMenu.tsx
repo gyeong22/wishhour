@@ -11,8 +11,6 @@ const COLOR_PANEL_BG = 'var(--color-panel-bg)';
 const COLOR_PANEL_OPACITY = 0.95;
 /** 메뉴 텍스트 색상 */
 const COLOR_TEXT = 'rgba(255,255,255,0.9)';
-/** 강조 아이콘 색상 */
-const COLOR_ACCENT = 'var(--color-text-accent)';
 /** 검색창 배경 */
 const COLOR_SEARCH_BG = 'rgba(255,255,255,1)';
 /** 검색창 테두리 */
@@ -101,7 +99,7 @@ function MenuItem({ label, to, onClick }: { label: string; to: string; onClick: 
           transition: `background ${TRANSITION_DURATION}`,
         }}
       >
-        <span style={{ color: COLOR_ACCENT }}>✦</span>
+        <img src="/src/assets/images/nav_star.svg" alt="star" style={{ width: '2em', height: 'auto' }} />
         {label}
       </Link>
     </li>

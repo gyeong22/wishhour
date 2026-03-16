@@ -92,7 +92,7 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: {
         paddingTop: '1vh',
         boxSizing: 'border-box',
         ...(isLit && {
-          boxShadow: '0 0 6px 2px rgba(236, 196, 151, 0.5), 0 0 30px 10px rgba(236, 196, 151, 0.2)',  // 노란 빛 glow
+          boxShadow: '0 0 0.4vw 0.15vw rgba(236, 196, 151, 0.5), 0 0 2vw 0.7vw rgba(236, 196, 151, 0.2)',  // 노란 빛 glow
         }),
       }}
     >
@@ -129,19 +129,21 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: {
           {/* 머리 */}
           <div
             style={{
-              width: '1vw',
-              height: '1vw',
+              width: '1.2vw',
+              height: '1.2vw',
               background: COLOR_PERSON,
               borderRadius: '50%',
             }}
           />
-          {/* 몸통 */}
+          {/* 몸통 (삼각형) */}
           <div
             style={{
-              width: '1.4vw',
-              height: '2vw',
-              background: COLOR_PERSON,
-              borderRadius: '2px 2px 0 0',
+              width: 0,
+              height: 0,
+              borderLeft: '0.9vw solid transparent',
+              borderRight: '0.9vw solid transparent',
+              borderBottom: `2.5vw solid ${COLOR_PERSON}`,
+              marginTop: '-0.8vw',
             }}
           />
         </div>
@@ -264,7 +266,7 @@ function Building({ data, children }: { data: BuildingData; children?: React.Rea
                 width: data.width,            // 빌딩 너비
                 height: data.height,          // 빌딩 높이 (singleBuilding에서 설정)
                 background: data.color,       // 빌딩 색상
-                borderRadius: '0.5vw 0.5vw 0 0', // 상단 모서리 둥글게
+                borderRadius: '0.2vw 0.2vw 0 0', // 상단 모서리 둥글게
             }}
         >
             {/* 빌딩 상단 블록 렌더링 (있을 경우만) */}
@@ -276,7 +278,7 @@ function Building({ data, children }: { data: BuildingData; children?: React.Rea
                         left: data.topBlock.offsetX,
                         width: data.topBlock.width,
                         height: data.topBlock.height,
-                        borderRadius: '0.3vw 0.3vw 0 0',
+                        borderRadius: '0.2vw 0.2vw 0 0',
                         background: COLOR_PURPLE_DARK, // 상단 블록 색상: 보라색
                     }}
                 />
@@ -396,7 +398,7 @@ export default function HomeHero() {
                             padding: '0.8vh 1vw',                      // 내부 여백 (버튼 자연스러운 높이)
                             background: `linear-gradient(90deg, ${COLOR_GRADIENT_1}, ${COLOR_GRADIENT_2}, ${COLOR_GRADIENT_3}, ${COLOR_GRADIENT_4})`, // 4색 그라데이션 배경
                             border: 'none',                            // 버튼 자체 테두리 제거
-                            borderRadius: '4px',                       // 모서리 둥글기
+                            borderRadius: '0.3vw',                     // 모서리 둥글기
                             cursor: 'pointer',                         // 포인터 커서
                             display: 'flex',
                             alignItems: 'center',
@@ -409,8 +411,8 @@ export default function HomeHero() {
                             style={{
                                 position: 'absolute',
                                 inset: 0,                              // 버튼 전체를 덮음
-                                border: '3px solid rgba(255, 255, 255)',
-                                borderRadius: '4px',
+                                border: '0.2vw solid rgba(255, 255, 255)',
+                                borderRadius: '0.3vw',
                                 filter: 'url(#rough-border)',          // 테두리에만 자글자글 필터
                                 pointerEvents: 'none',                 // 클릭 이벤트 통과
                             }}
@@ -419,7 +421,7 @@ export default function HomeHero() {
                         {/* 왼쪽 별 (나중에 SVG로 교체 예정) */}
                         <span style={{
                             fontSize: '1.4vw',
-                            textShadow: '-1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff',
+                            textShadow: '-0.07vw -0.07vw 0 #fff, 0.07vw -0.07vw 0 #fff, -0.07vw 0.07vw 0 #fff, 0.07vw 0.07vw 0 #fff',
                         }}>⭐</span>
 
                         {/* 버튼 텍스트 */}
@@ -430,7 +432,7 @@ export default function HomeHero() {
                                 color: '#000000',                      // 블랙 텍스트
                                 letterSpacing: '-0.05vw',
                                 whiteSpace: 'nowrap',                  // 줄바꿈 방지
-                                textShadow: '-1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff', // 하얀 테두리
+                                textShadow: '-0.07vw -0.07vw 0 #fff, 0.07vw -0.07vw 0 #fff, -0.07vw 0.07vw 0 #fff, 0.07vw 0.07vw 0 #fff', // 하얀 테두리
                             }}
                         >
                             불 끄고 소원 빌기
@@ -439,7 +441,7 @@ export default function HomeHero() {
                         {/* 오른쪽 별 (나중에 SVG로 교체 예정) */}
                         <span style={{
                             fontSize: '1.4vw',
-                            textShadow: '-1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff',
+                            textShadow: '-0.07vw -0.07vw 0 #fff, 0.07vw -0.07vw 0 #fff, -0.07vw 0.07vw 0 #fff, 0.07vw 0.07vw 0 #fff',
                         }}>⭐</span>
                     </button>
                     </div>

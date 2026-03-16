@@ -23,7 +23,7 @@ const COLOR_WINDOW_2 = '#71688a';
 const COLOR_STAR = 'rgba(255,255,255,0.8)';
 
 /** 빌딩 상단 모서리 둥글기 */
-const BUILDING_BORDER_RADIUS = '0.4vw 0.4vw 0 0';
+const BUILDING_BORDER_RADIUS = '0.2vw 0.2vw 0 0';
 
 /** 야경 배경에 표시될 빌딩의 속성을 정의하는 타입 */
 type BuildingData = {

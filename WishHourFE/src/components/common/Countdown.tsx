@@ -66,22 +66,22 @@ const COLOR_SEARCH_BG = '#782478';
 // 바깥 카운트다운 박스 크기 설정
 // ============================================
 /** 카운트다운 바깥 박스 높이 (숫자 박스와 독립적으로 제어) */
-const COUNTDOWN_BOX_HEIGHT = '19vw';
+const COUNTDOWN_BOX_HEIGHT = '17vw';
 /** 카운트다운 박스 좌우 여백 */
-const COUNTDOWN_BOX_PADDING = '0 4vw';
+const COUNTDOWN_BOX_PADDING = '0 3vw';
 /** 카운트다운 박스 내부 요소 간격 (라벨 ↔ 타이머) */
 const COUNTDOWN_BOX_GAP = '0.8vw';
 /** 카운트다운 타이머 박스들 사이 간격 */
 const COUNTDOWN_TIMER_GAP = '0.67vw';
 
 /** 숫자 박스 최소 너비 */
-const TIMEBOX_MIN_WIDTH = '4.9vw';
+const TIMEBOX_MIN_WIDTH = '4.3vw';
 /** 숫자 박스 높이 */
-const TIMEBOX_HEIGHT = '7vw';
+const TIMEBOX_HEIGHT = '5.5vw';
 /** 숫자 박스 좌우 여백 (상하는 TIMEBOX_HEIGHT로 제어) */
 const TIMEBOX_PADDING = '0.4vw';
 /** 숫자 폰트 크기 */
-const TIMEBOX_FONT_SIZE = '3.3vw';
+const TIMEBOX_FONT_SIZE = '3vw';
 /** 숫자 박스 모서리 둥글기 */
 const TIMEBOX_BORDER_RADIUS = '0.4vw';
 
@@ -177,7 +177,7 @@ export default function Countdown() {
       <div
         style={{
           background: COLOR_BG,                               // 배경 박스
-          padding: '0.8vw 0.9vw',                            // 내부 여백
+          padding: '0.8vw 0.7vw',                            // 내부 여백
           paddingRight: '0vw',
           display: 'flex',
           flexDirection: 'column',                           // 세로 배치
@@ -189,7 +189,7 @@ export default function Countdown() {
           style={{
             border: `0.3vw solid ${COLOR_BADGE_BORDER}`,        // 보라색 네온 테두리
               borderRight: '0px',
-            padding: '2vw 1.4vw',                           // 내부 여백
+            padding: '1.7vw 1.4vw',                           // 내부 여백
             background: COLOR_BADGE_BG,                       // 어두운 반투명 배경
             display: 'flex',
             flexDirection: 'column',                          // 세로 배치
@@ -198,45 +198,48 @@ export default function Countdown() {
             minWidth: '14vw',                                 // 최소 너비
           }}
         >
-          {/* 이벤트 타이틀 (아이콘 + 텍스트) */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',                           // 수직 가운데 정렬
-              gap: '0.5vw',                                   // 아이콘과 텍스트 사이 간격
+          {/* 가로 배치: 토끼 아이콘(왼쪽) + 텍스트·버튼(오른쪽) */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.2vw' }}>
+            {/* 토끼 아이콘 */}
+            <img
+              src="/src/assets/images/billboard_rabbit.svg"
+              style={{ width: '3.7vw', height: 'auto' }}
+              alt="rabbit"
+            />
 
-            }}
-          >
-            {/* TODO: 왼쪽 SVG 아이콘 자리 */}
-            <span
-              style={{
-                fontSize: '1vw',
-                fontWeight: 700,
-                color: COLOR_BADGE_TITLE,
-                letterSpacing: '0.2vw',                       // 넓은 자간
-              }}
-            >
-              더 많은 소원을 원해?
-            </span>
+            {/* 텍스트 + SEARCH 버튼 세로 배치 */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3vw' }}>
+              <span
+                style={{
+                  fontSize: '1.4vw',
+                  fontWeight: 700,
+                  color: COLOR_BADGE_TITLE,
+                  letterSpacing: '0.1vw',
+                }}
+              >
+                더 많은 소원을 원해?
+              </span>
+
+              {/* SEARCH 버튼 */}
+              <button
+                type="button"
+                style={{
+                  border: `0.17vw solid ${COLOR_SEARCH_BORDER}`,
+                  borderRadius: '0.4vw',
+                  background: COLOR_SEARCH_BG,
+                  color: COLOR_SEARCH_TEXT,
+                  fontSize: '1vw',
+                  fontWeight: 700,
+                  marginTop: '0.3vw',
+                  padding: '0vw 1.5vw',
+                  letterSpacing: '0.1vw',
+                  cursor: 'pointer',
+                }}
+              >
+                SEARCH
+              </button>
+            </div>
           </div>
-
-          {/* SEARCH 버튼 */}
-          <button
-            type="button"
-            style={{
-              border: `0.17vw solid ${COLOR_SEARCH_BORDER}`,      // 핑크/마젠타 테두리
-              borderRadius: '0.4vw',                          // 모서리 둥글기
-              background: COLOR_SEARCH_BG,                    // 버튼 배경색
-              color: COLOR_SEARCH_TEXT,                       // 버튼 텍스트 색상
-              fontSize: '0.8vw',
-              fontWeight: 700,
-              padding: '0vw 1.5vw',                         // 내부 여백
-              letterSpacing: '0.1vw',                        // 자간
-              cursor: 'pointer',                              // 마우스 커서 포인터
-            }}
-          >
-            SEARCH
-          </button>
         </div>
       </div>
 
