@@ -2,6 +2,7 @@ import { useState } from 'react';
 import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble from '../../components/common/SpeechBubble';
+import WishPage from '../../pages/WishPage';
 
 // ============================================
 // 색상 상수 정의
@@ -315,8 +316,26 @@ const WINDOW_TOP_START = '10%';  // 첫 번째 행의 상단 시작 위치
 /** 오늘까지 접수된 소원 총 개수 (추후 API로 교체) */
 const TOTAL_WISH_COUNT = 0;
 
+/** 말풍선 퇴장 애니메이션 시간 (SpeechBubble의 BUBBLE_APPEAR_DURATION과 동일) */
+const BUBBLE_TOGGLE_DELAY_MS = 350;
+
 export default function HomeHero() {
     const [showWishes, setShowWishes] = useState(false);
+    const [showWishForm, setShowWishForm] = useState(false);
+    const [koalaBubbleVisible, setKoalaBubbleVisible] = useState(true);
+    const [koalaBubbleText, setKoalaBubbleText] = useState('실시간 소원이 궁금해...?');
+
+    const handleKoalaClick = () => {
+        // 1. 말풍선 퇴장 애니메이션 시작
+        setKoalaBubbleVisible(false);
+        // 2. 애니메이션 완료 후 텍스트 변경 + 재등장
+        setTimeout(() => {
+            const next = !showWishes;
+            setShowWishes(next);
+            setKoalaBubbleText(next ? '그만 볼래...?' : '실시간 소원이 궁금해...?');
+            setKoalaBubbleVisible(true);
+        }, BUBBLE_TOGGLE_DELAY_MS);
+    };
 
     return (
         <div
@@ -389,7 +408,7 @@ export default function HomeHero() {
                                         left: '25%',
                                         transform: 'translateX(-50%)',
                                     }}>
-                                        <SpeechBubble text={<>오늘까지 빈 소원은<br /><span style={{ fontSize: '1.7vw', fontWeight: 900 }}>{TOTAL_WISH_COUNT}</span> 개야 ...</>} />
+                                        <SpeechBubble text={<>오늘까지 빈 소원은<br /><span style={{ fontSize: '1.7vw', fontWeight: 900 }}>{TOTAL_WISH_COUNT}</span> 개야 ...</>} isVisible={!showWishForm} />
                                     </div>
                                 )}
                                 {/* 세 번째 창문 위 말풍선 */}
@@ -401,7 +420,7 @@ export default function HomeHero() {
                                         transform: 'translateX(-50%)',
                                         zIndex: 100,
                                     }}>
-                                        <SpeechBubble text={<>불을 끄면 별에게<br />소원을 빌 수 있어 ...</>} />
+                                        <SpeechBubble text={<>불을 끄면 별에게<br />소원을 빌 수 있어 ...</>} isVisible={!showWishForm} />
                                     </div>
                                 )}
                             </div>
@@ -422,6 +441,7 @@ export default function HomeHero() {
                     >
                     <button
                         type="button"
+                        onClick={() => setShowWishForm(true)}
                         style={{
                             position: 'relative',                      // 테두리 레이어 기준점
                             width: '100%',                             // 창문 그리드 전체 너비
@@ -501,8 +521,9 @@ export default function HomeHero() {
                     </div>
                 </div>
             </Building>
-            <KoalaBuilding text="그만 볼래...?" isBubbleVisible={showWishes} onClick={() => setShowWishes(v => !v)} />
+            <KoalaBuilding text={koalaBubbleText} isBubbleVisible={koalaBubbleVisible && !showWishForm} onClick={handleKoalaClick} />
             {showWishes && <RealtimeWishes />}
+            {showWishForm && <WishPage onClose={() => setShowWishForm(false)} />}
         </div>
     );
 }
