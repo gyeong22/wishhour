@@ -471,7 +471,7 @@ export default function HomeHero() {
                     </div>
                 </div>
             </Building>
-            <KoalaBuilding />
+            <KoalaBuilding text="실시간 소원이 궁금해...?" />
             <RealtimeWishes />
         </div>
     );
