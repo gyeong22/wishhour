@@ -81,6 +81,7 @@ public class SecurityConfig {
                         // 인증 (로그인, 회원가입, 토큰 갱신)
                         .requestMatchers("/api/v1/auth/login", "/api/v1/auth/signup", "/api/v1/auth/token/refresh").permitAll()
                         .requestMatchers("/api/v1/wishes/**").permitAll()
+                        .requestMatchers("/api/v1/events/**", "/api/v1/share-links/**").permitAll()
 
 
                         // 나머지는 인증 필요
