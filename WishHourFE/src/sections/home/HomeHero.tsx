@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble from '../../components/common/SpeechBubble';
@@ -315,6 +316,8 @@ const WINDOW_TOP_START = '10%';  // 첫 번째 행의 상단 시작 위치
 const TOTAL_WISH_COUNT = 0;
 
 export default function HomeHero() {
+    const [showWishes, setShowWishes] = useState(false);
+
     return (
         <div
             style={{
@@ -498,8 +501,8 @@ export default function HomeHero() {
                     </div>
                 </div>
             </Building>
-            <KoalaBuilding text="실시간 소원이 궁금해...?" />
-            <RealtimeWishes />
+            <KoalaBuilding text={showWishes ? "그만 볼래...?" : "실시간 소원이 궁금해...?"} onClick={() => setShowWishes(v => !v)} />
+            {showWishes && <RealtimeWishes />}
         </div>
     );
 }

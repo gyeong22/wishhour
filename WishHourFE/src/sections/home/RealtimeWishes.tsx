@@ -34,6 +34,13 @@ const WISH_INTERVAL_MS = 2500;
 /** 화면에 표시할 최대 소원 개수 */
 const MAX_VISIBLE = 10;
 
+/** 상단 페이드 끝 위치 — 이 지점까지 투명 → 불투명으로 전환 */
+const MASK_FADE_TOP_END = '30%';
+/** 하단 페이드 시작 위치 — 이 지점부터 불투명 → 투명으로 전환 */
+const MASK_FADE_BOTTOM_START = '40%';
+/** 상하 페이드 마스크 그라데이션 */
+const MASK_GRADIENT = `linear-gradient(to bottom, transparent 0%, black ${MASK_FADE_TOP_END}, black ${MASK_FADE_BOTTOM_START}, transparent 100%)`;
+
 // ============================================
 // RealtimeWishes 컴포넌트
 // ============================================
@@ -77,33 +84,36 @@ export default function RealtimeWishes() {
       <div
         style={{
           position: 'fixed',
-          top: '7vh',                // 헤더 아래에서 시작
+          top: '0vh',                // 헤더 아래에서 시작
           left: '7vw',
           width: '22vw',             // 햄버거 버튼 오른쪽 영역
-          height: '70vh',            // 화면 높이의 70%
+          height: '80vh',            // 화면 높이의 70%
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-end', // 소원을 아래부터 쌓음
           gap: '0.8vh',
-          zIndex: 2,
-          background: 'rgba(255, 255, 255, 0.05)', // 반투명 배경 박스
+          zIndex: 1,
+          background: 'rgba(255, 255, 255, 0.1)', // 반투명 배경 박스
           borderRadius: '0.5vw',
-          padding: '0.8vh 1vw',
+          padding: '54.5vh 2.5vw',
           // 상단으로 갈수록 투명해지는 마스크
-          maskImage: 'linear-gradient(to bottom, transparent 0%, black 40%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 40%)',
+          maskImage: MASK_GRADIENT,
+          WebkitMaskImage: MASK_GRADIENT,
         }}
       >
-        {wishes.map((wish) => (
+        {wishes.map((wish, index) => (
           <div
             key={wish.id}
             style={{
               animation: 'wishSlideIn 0.4s ease-out',
               color: 'rgba(255, 255, 255, 0.85)',
-              fontSize: '0.8vw',
-              lineHeight: 1.6,
+              fontSize: '0.9vw',
+              lineHeight: 1.2,
               flexShrink: 0,         // 새 소원 추가 시 찌그러지지 않도록
+              borderTop: index !== 0 ? '0.05vw solid rgba(255, 255, 255, 0.2)' : 'none',
+              paddingTop: '1.3vh',
+              marginTop: index !== 0 ? '0.5vh' : '0',
             }}
           >
             {/* 닉네임 */}

@@ -73,7 +73,7 @@ const thickLineSize = '0.5vw';    // 가로 바 & 마지막 기둥의 굵기 (vw
  * 2. 난간 (세로 기둥 + 가로 바)
  * 3. 건물 벽체 (단색 박스)
  */
-export default function KoalaBuilding({ text }: { text?: string }) {
+export default function KoalaBuilding({ text, onClick }: { text?: string; onClick?: () => void }) {
   return (
     <div style={{
       position: 'fixed',
@@ -86,15 +86,19 @@ export default function KoalaBuilding({ text }: { text?: string }) {
       alignItems: 'flex-start',
     }}>
 
-      {/* 코알라 + 말풍선 */}
-      <div style={{
-        position: 'relative',
-        zIndex: 0,
-        display: 'flex',
-        alignItems: 'flex-end',
-        paddingLeft: '45%',
-        marginBottom: `-${KOALA_BEHIND_RAILING}`,
-      }}>
+      {/* 코알라 + 말풍선 — 클릭 시 onClick 호출 */}
+      <div
+        onClick={onClick}
+        style={{
+          position: 'relative',
+          zIndex: 0,
+          display: 'flex',
+          alignItems: 'flex-end',
+          paddingLeft: '45%',
+          marginBottom: `-${KOALA_BEHIND_RAILING}`,
+          cursor: onClick ? 'pointer' : 'default',
+        }}
+      >
         {/* 말풍선 — 코알라 중심 x에 정렬 */}
         {text && (
           <div style={{

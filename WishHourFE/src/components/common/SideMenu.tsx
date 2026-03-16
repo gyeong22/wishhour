@@ -47,8 +47,6 @@ const SEARCH_ICON_SIZE = '1vw';
 // ============================================
 /** 메뉴 항목 상하/좌우 여백 */
 const ITEM_PADDING = '0.6vw 0.75vw';
-/** 메뉴 항목 모서리 둥글기 */
-const ITEM_BORDER_RADIUS = '0.4vw';
 /** 메뉴 항목 폰트 크기 */
 const ITEM_FONT_SIZE = '1vw';
 /** 메뉴 항목 간격 */
@@ -91,7 +89,6 @@ function MenuItem({ label, to, onClick }: { label: string; to: string; onClick: 
           alignItems: 'center',
           gap: ITEM_ICON_GAP,
           padding: ITEM_PADDING,
-          borderRadius: ITEM_BORDER_RADIUS,
           fontSize: ITEM_FONT_SIZE,
           color: COLOR_TEXT,
           textDecoration: 'none',
