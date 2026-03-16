@@ -14,6 +14,6 @@ public class UserInfoResponse {
     private String nickname;
     private Role role;
     private Boolean allowAnonymousWish;
-    private Instant craetedAt;
+    private Instant createdAt;
     private Instant updatedAt;
 }
