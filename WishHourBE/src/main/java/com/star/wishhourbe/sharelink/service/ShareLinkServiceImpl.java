@@ -49,7 +49,7 @@ public class ShareLinkServiceImpl implements ShareLinkService {
 
         ShareLink shareLink = ShareLink.builder()
                 .token(token)
-                .expireAt(Instant.now()) // TODO event.getEndsAt()
+                .expireAt(event.getEndsAt())
                 .userId(userId)
                 .eventId(eventId)
                 .build();
