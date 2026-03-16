@@ -88,11 +88,14 @@ if (-not (Test-Path -Path $MAVEN_M2_PATH)) {
     New-Item -Path $MAVEN_M2_PATH -ItemType Directory | Out-Null
 }
 
-$MAVEN_WRAPPER_DISTS = $null
-if ((Get-Item $MAVEN_M2_PATH).Target[0] -eq $null) {
+$mavenUserHomeItem = Get-Item $MAVEN_M2_PATH
+$mavenUserHomeTarget = $mavenUserHomeItem.Target
+
+if ($null -eq $mavenUserHomeTarget -or $mavenUserHomeTarget.Count -eq 0) {
   $MAVEN_WRAPPER_DISTS = "$MAVEN_M2_PATH/wrapper/dists"
 } else {
-  $MAVEN_WRAPPER_DISTS = (Get-Item $MAVEN_M2_PATH).Target[0] + "/wrapper/dists"
+  $resolvedTarget = if ($mavenUserHomeTarget -is [array]) { $mavenUserHomeTarget[0] } else { $mavenUserHomeTarget }
+  $MAVEN_WRAPPER_DISTS = "$resolvedTarget/wrapper/dists"
 }
 
 $MAVEN_HOME_PARENT = "$MAVEN_WRAPPER_DISTS/$distributionUrlNameMain"
