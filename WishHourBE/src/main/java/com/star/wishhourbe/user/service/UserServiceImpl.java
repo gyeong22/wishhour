@@ -5,6 +5,7 @@ import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.global.auth.request.SignupRequestDto;
 import com.star.wishhourbe.global.auth.response.EmailCheckResponseDto;
 import com.star.wishhourbe.global.auth.service.RefreshTokenService;
+import com.star.wishhourbe.user.dto.*;
 import com.star.wishhourbe.user.entity.User;
 import com.star.wishhourbe.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -55,5 +56,52 @@ public class UserServiceImpl implements UserService{
         refreshTokenService.deleteRefreshToken(user.getEmail());
 
         userRepository.delete(user);
+    }
+
+    @Override
+    public UserInfoResponse getUserInfo(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        return UserInfoResponse.builder()
+                .userId(user.getId())
+                .email(user.getEmail())
+                .nickname(user.getNickname())
+                .role(user.getRole())
+                .allowAnonymousWish(user.getAllowAnonymousWish())
+                .craetedAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .build();
+    }
+
+    @Override
+    public UserPasswordUpdateResponse updatePassword(Long userId, UserPasswordUpdateRequest request) {
+        User user = userRepository.getUserById(userId);
+
+        user.updatePassword(passwordEncoder.encode(request.getNewPassword()));
+
+        return UserPasswordUpdateResponse.builder()
+                .userId(user.getId())
+                .updatedAt(user.getUpdatedAt())
+                .build();
+    }
+
+    @Override
+    public UserUpdateResponse updateUserInfo(Long userId, UserUpdateRequest request) {
+        User user = userRepository.getUserById(userId);
+
+        if (request.getNickname() != null) {
+            user.updateNickname(request.getNickname());
+        }
+        if (request.getAllowAnonymousWish() != null) {
+            user.updateAllowAnonymousWish(request.getAllowAnonymousWish());
+        }
+
+        return UserUpdateResponse.builder()
+                .userId(user.getId())
+                .nickname(user.getNickname())
+                .allowAnonymousWish(user.getAllowAnonymousWish())
+                .updatedAt(user.getUpdatedAt())
+                .build();
     }
 }
