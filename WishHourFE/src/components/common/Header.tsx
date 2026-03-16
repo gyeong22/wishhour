@@ -23,6 +23,8 @@ const TITLE_FONT_SIZE = '6vw';
 const TITLE_LETTER_SPACING = '0.2vw';
 /** 타이틀 폰트 굵기 */
 const TITLE_FONT_WEIGHT = 300;
+/** 타이틀 상단 위치 (뷰포트 기준) */
+const TITLE_TOP = '2.5vh';
 
 // ============================================
 // 햄버거 아이콘 설정
@@ -121,7 +123,8 @@ export default function Header() {
       <div
         id="project-title"
         style={{
-          position: 'absolute',      // 부모(header)를 기준으로 절대 위치
+          position: 'fixed',         // 뷰포트 기준으로 자유 배치
+          top: TITLE_TOP,            // 상단에서 내려오는 위치 (TITLE_TOP으로 조절)
           left: '50%',               // 좌측에서 50% (화면 중앙)
           transform: 'translateX(-50%)', // X축 -50%로 이동하여 정확한 중앙 정렬
           fontSize: TITLE_FONT_SIZE,

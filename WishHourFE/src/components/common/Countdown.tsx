@@ -63,6 +63,20 @@ const COLOR_SEARCH_TEXT = '#ffffff';
 const COLOR_SEARCH_BG = '#782478';
 
 // ============================================
+// 네온 펄스 애니메이션 설정
+// ============================================
+/** 애니메이션 한 사이클 시간 — 짧을수록 빠르게 깜빡임 */
+const NEON_DURATION = '2s';
+/** 네온 빛 — 밝은 상태 (box-shadow / text-shadow용) */
+const neonBright = (color: string) => `0 0 0.8vw ${color}, 0 0 1vw ${color}, 0 0 0.1vw ${color}`;
+/** 네온 빛 — 어두운 상태 (box-shadow / text-shadow용) */
+const neonDim = (color: string) => `0 0 0.3vw ${color}, 0 0 0.5vw ${color}`;
+/** 네온 빛 — 밝은 상태 (filter: drop-shadow용 — 이미지 윤곽선에 번짐 적용) */
+const neonDropBright = (color: string) => `drop-shadow(0 0 0.2vw ${color}) drop-shadow(0 0 0.4vw ${color})`;
+/** 네온 빛 — 어두운 상태 (filter: drop-shadow용) */
+const neonDropDim = (color: string) => `drop-shadow(0 0 0.3vw ${color})`;
+
+// ============================================
 // 바깥 카운트다운 박스 크기 설정
 // ============================================
 /** 카운트다운 바깥 박스 높이 (숫자 박스와 독립적으로 제어) */
@@ -159,8 +173,26 @@ export default function Countdown() {
     return () => clearInterval(timer); // 컴포넌트 언마운트 시 타이머 정리
   }, []);
 
+  const neonPulseCSS = `
+    @keyframes neonPulse {
+      0%, 100% { box-shadow: ${neonBright(COLOR_BADGE_BORDER)}; }
+      50%       { box-shadow: ${neonDim(COLOR_BADGE_BORDER)}; }
+    }
+    @keyframes neonTextPulse {
+      0%, 100% { text-shadow: ${neonBright(COLOR_BADGE_TITLE)}; }
+      50%       { text-shadow: ${neonDim(COLOR_BADGE_TITLE)}; }
+    }
+    @keyframes neonImagePulse {
+      0%, 100% { filter: ${neonDropBright(COLOR_SEARCH_BORDER)}; }
+      50%       { filter: ${neonDropDim(COLOR_SEARCH_BORDER)}; }
+    }
+  `;
+
   return (
-    // 전체 컨테이너: 화면 우하단 고정
+    <>
+    {/* 네온 펄스 애니메이션 */}
+    <style>{neonPulseCSS}</style>
+    {/* 전체 컨테이너: 화면 우하단 고정 */}
     <div
       style={{
         position: 'fixed',            // 뷰포트 기준 고정
@@ -196,6 +228,7 @@ export default function Countdown() {
             alignItems: 'center',                             // 가운데 정렬
             gap: '0.3vw',                                     // 텍스트 사이 간격
             minWidth: '14vw',                                 // 최소 너비
+            animation: `neonPulse ${NEON_DURATION} ease-in-out infinite`, // 네온 테두리 펄스
           }}
         >
           {/* 가로 배치: 토끼 아이콘(왼쪽) + 텍스트·버튼(오른쪽) */}
@@ -203,7 +236,7 @@ export default function Countdown() {
             {/* 토끼 아이콘 */}
             <img
               src="/src/assets/images/billboard_rabbit.svg"
-              style={{ width: '3.7vw', height: 'auto' }}
+              style={{ width: '3.7vw', height: 'auto', animation: `neonImagePulse ${NEON_DURATION} ease-in-out infinite` }}
               alt="rabbit"
             />
 
@@ -215,6 +248,8 @@ export default function Countdown() {
                   fontWeight: 700,
                   color: COLOR_BADGE_TITLE,
                   letterSpacing: '0.1vw',
+                  animation: `neonTextPulse ${NEON_DURATION} ease-in-out infinite`,
+
                 }}
               >
                 더 많은 소원을 원해?
@@ -312,5 +347,6 @@ export default function Countdown() {
         </div>
       </div>
     </div>
+    </>
   );
 }

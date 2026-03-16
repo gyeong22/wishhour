@@ -389,6 +389,18 @@ export default function HomeHero() {
                                         <SpeechBubble text={<>오늘까지 빈 소원은<br /><span style={{ fontSize: '1.7vw', fontWeight: 900 }}>{TOTAL_WISH_COUNT}</span> 개야 ...</>} />
                                     </div>
                                 )}
+                                {/* 세 번째 창문 위 말풍선 */}
+                                {i === 2 && (
+                                    <div style={{
+                                        position: 'absolute',
+                                        bottom: '130%',
+                                        left: '50%',
+                                        transform: 'translateX(-50%)',
+                                        zIndex: 100,
+                                    }}>
+                                        <SpeechBubble text={<>불을 끄면 별에게<br />소원을 빌 수 있어 ...</>} />
+                                    </div>
+                                )}
                             </div>
                         ))}
                     </div>
