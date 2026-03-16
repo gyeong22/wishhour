@@ -12,6 +12,7 @@ export interface LoginRequest {
 
 export interface LoginData {
   access_token: string;
+  accessToken?: string;
 }
 
 export interface LoginResponse {
@@ -26,6 +27,11 @@ export interface SendEmailCodeRequest {
   email: string;
 }
 export type SendEmailCodeResponse = ApiResponse<null>;
+
+export interface SendPasswordResetEmailVerificationRequest {
+  email: string;
+}
+export type SendPasswordResetEmailVerificationResponse = ApiResponse<null>;
 
 // 이메일 인증번호 확인
 export interface VerifyEmailCodeRequest {

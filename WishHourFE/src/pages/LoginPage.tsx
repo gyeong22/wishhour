@@ -4,6 +4,7 @@ import CityBackground from '../components/common/CityBackground';
 import FormCard from '../components/ui/FormCard';
 import Input from '../components/ui/Input';
 import { loginApi } from '../features/auth/api';
+import { ACCESS_TOKEN_KEY } from '../lib/axios';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -16,7 +17,17 @@ export default function LoginPage() {
       const result = await loginApi({ email, password });
 
       if (result.success && result.data) {
+        const accessToken =
+          'accessToken' in result.data
+            ? result.data.accessToken
+            : result.data.access_token;
+
+        if (accessToken) {
+          window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+        }
+
         setMessage('로그인에 성공했습니다.');
+        navigate('/mypage');
         return;
       }
 

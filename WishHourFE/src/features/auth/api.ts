@@ -4,6 +4,8 @@ import type {
     LoginResponse,
   SendEmailCodeRequest,
   SendEmailCodeResponse,
+  SendPasswordResetEmailVerificationRequest,
+  SendPasswordResetEmailVerificationResponse,
   VerifyEmailCodeRequest,
   VerifyEmailCodeResponse,
   SignupRequest,
@@ -33,6 +35,17 @@ export async function sendEmailCodeApi(
   const response = await apiClient.post('/api/v1/auth/email-verifications', data, {
         withCredentials: false
     });
+  return response.data;
+}
+
+export async function sendPasswordResetEmailVerificationApi(
+  data: SendPasswordResetEmailVerificationRequest
+): Promise<SendPasswordResetEmailVerificationResponse> {
+  const response = await apiClient.post(
+    '/api/v1/auth/password-resets/email-verifications',
+    data
+  );
+
   return response.data;
 }
 
