@@ -1,6 +1,6 @@
 package com.star.wishhourbe.country.service;
 
-import com.star.wishhourbe.country.dto.CountryMetaResponse;
+import com.star.wishhourbe.country.dto.CountryInfoResponse;
 import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.country.repository.CountryRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,16 +16,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class CountryMetaServiceTest {
+class CountryInfoServiceTest {
 
     @Mock
     private CountryRepository countryRepository;
 
-    private CountryMetaService countryMetaService;
+    private CountryInfoService countryInfoService;
 
     @BeforeEach
     void setUp() {
-        countryMetaService = new CountryMetaService(countryRepository);
+        countryInfoService = new CountryInfoService(countryRepository);
     }
 
     @Test
@@ -34,11 +34,11 @@ class CountryMetaServiceTest {
         request.addHeader("CF-IPCountry", "kr");
         when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(mockCountry("KR", "대한민국", "아시아")));
 
-        CountryMetaResponse response = countryMetaService.resolve(request);
+        CountryInfoResponse response = countryInfoService.resolve(request);
 
-        assertThat(response.iso2()).isEqualTo("KR");
-        assertThat(response.nameKo()).isEqualTo("대한민국");
-        assertThat(response.continentKo()).isEqualTo("아시아");
+        assertThat(response.countryCode()).isEqualTo("KR");
+        assertThat(response.countryName()).isEqualTo("대한민국");
+        assertThat(response.continent()).isEqualTo("아시아");
         assertThat(response.unknown()).isFalse();
     }
 
@@ -48,11 +48,11 @@ class CountryMetaServiceTest {
         request.addHeader("CF-IPCountry", "US");
         when(countryRepository.findByCountryCode("US")).thenReturn(Optional.of(mockCountry("US", "미합중국", "북아메리카")));
 
-        CountryMetaResponse response = countryMetaService.resolve(request);
+        CountryInfoResponse response = countryInfoService.resolve(request);
 
-        assertThat(response.iso2()).isEqualTo("US");
-        assertThat(response.nameKo()).isIn("미합중국", "미국");
-        assertThat(response.continentKo()).isEqualTo("북아메리카");
+        assertThat(response.countryCode()).isEqualTo("US");
+        assertThat(response.countryName()).isIn("미합중국", "미국");
+        assertThat(response.continent()).isEqualTo("북아메리카");
         assertThat(response.unknown()).isFalse();
     }
 
@@ -61,10 +61,12 @@ class CountryMetaServiceTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("CF-IPCountry", "XX");
 
-        CountryMetaResponse response = countryMetaService.resolve(request);
+        CountryInfoResponse response = countryInfoService.resolve(request);
 
         assertThat(response.unknown()).isTrue();
-        assertThat(response.iso2()).isNull();
+        assertThat(response.countryCode()).isEqualTo("KR");
+        assertThat(response.countryName()).isEqualTo("대한민국");
+        assertThat(response.continent()).isEqualTo("아시아");
         verifyNoInteractions(countryRepository);
     }
 
@@ -73,10 +75,12 @@ class CountryMetaServiceTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("CF-IPCountry", "T1");
 
-        CountryMetaResponse response = countryMetaService.resolve(request);
+        CountryInfoResponse response = countryInfoService.resolve(request);
 
         assertThat(response.unknown()).isTrue();
-        assertThat(response.iso2()).isNull();
+        assertThat(response.countryCode()).isEqualTo("KR");
+        assertThat(response.countryName()).isEqualTo("대한민국");
+        assertThat(response.continent()).isEqualTo("아시아");
         verifyNoInteractions(countryRepository);
     }
 
@@ -84,18 +88,20 @@ class CountryMetaServiceTest {
     void returnsUnknownWhenHeaderMissing() {
         MockHttpServletRequest request = new MockHttpServletRequest();
 
-        CountryMetaResponse response = countryMetaService.resolve(request);
+        CountryInfoResponse response = countryInfoService.resolve(request);
 
         assertThat(response.unknown()).isTrue();
-        assertThat(response.iso2()).isNull();
+        assertThat(response.countryCode()).isEqualTo("KR");
+        assertThat(response.countryName()).isEqualTo("대한민국");
+        assertThat(response.continent()).isEqualTo("아시아");
         verifyNoInteractions(countryRepository);
     }
 
-    private Country mockCountry(String iso2, String countryNameKo, String continentKo) {
+    private Country mockCountry(String countryCode, String countryName, String continent) {
         Country country = mock(Country.class);
-        when(country.getCountryCode()).thenReturn(iso2);
-        when(country.getCountryName()).thenReturn(countryNameKo);
-        when(country.getContinent()).thenReturn(continentKo);
+        when(country.getCountryCode()).thenReturn(countryCode);
+        when(country.getCountryName()).thenReturn(countryName);
+        when(country.getContinent()).thenReturn(continent);
         return country;
     }
 }

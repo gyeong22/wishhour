@@ -8,6 +8,7 @@ import java.time.OffsetDateTime;
 public record ClientContextResponse(
         long detectedCountryId,
         String detectedCountryName,
+        String detectedCountryCode,
         String countrySource,
         String clientIp,
         OffsetDateTime detectedAt
