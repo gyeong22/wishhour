@@ -1,7 +1,7 @@
-package com.star.wishhourbe.countrymeta.controller;
+package com.star.wishhourbe.country.controller;
 
-import com.star.wishhourbe.countrymeta.dto.CountryMetaResponse;
-import com.star.wishhourbe.countrymeta.service.CountryMetaService;
+import com.star.wishhourbe.country.dto.CountryMetaResponse;
+import com.star.wishhourbe.country.service.CountryMetaService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

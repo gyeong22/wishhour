@@ -1,7 +1,12 @@
-package com.star.wishhourbe.countrymvp.service;
+package com.star.wishhourbe.countryapi.service;
 
-import com.star.wishhourbe.countrymvp.dto.*;
-import com.star.wishhourbe.countrymvp.redis.CountryMvpRedisKeys;
+import com.star.wishhourbe.countryapi.dto.ClientContextResponse;
+import com.star.wishhourbe.countryapi.dto.CreateWishRequest;
+import com.star.wishhourbe.countryapi.dto.CreateWishResponse;
+import com.star.wishhourbe.countryapi.dto.DetectedCountry;
+import com.star.wishhourbe.countryapi.dto.TopTargetItem;
+import com.star.wishhourbe.countryapi.dto.TopTargetsResponse;
+import com.star.wishhourbe.countryapi.redis.CountryApiRedisKeys;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
@@ -18,7 +23,7 @@ import java.util.*;
  * - country/category top target ranking
  */
 @Service
-public class WishCountryMvpService {
+public class WishCountryApiService {
 
     private static final Set<String> ALLOWED_CATEGORY_CODES = Set.of(
             "PERSON",
@@ -36,7 +41,7 @@ public class WishCountryMvpService {
     private final StringRedisTemplate redis;
     private final CountryDetectionService countryDetectionService;
 
-    public WishCountryMvpService(
+    public WishCountryApiService(
             StringRedisTemplate redis,
             CountryDetectionService countryDetectionService
     ) {
@@ -63,10 +68,10 @@ public class WishCountryMvpService {
         DetectedCountry detectedCountry = countryDetectionService.detect(servletRequest);
 
         long targetId = resolveTargetId(displayName, normalizedName, categoryCode);
-        String topKey = CountryMvpRedisKeys.countryCategoryTopKey(detectedCountry.countryId(), categoryCode);
+        String topKey = CountryApiRedisKeys.countryCategoryTopKey(detectedCountry.countryId(), categoryCode);
 
         Double newScore = redis.opsForZSet().incrementScore(topKey, String.valueOf(targetId), 1.0d);
-        Long wishEventId = redis.opsForValue().increment(CountryMvpRedisKeys.WISH_EVENT_SEQ);
+        Long wishEventId = redis.opsForValue().increment(CountryApiRedisKeys.WISH_EVENT_SEQ);
 
         return new CreateWishResponse(
                 wishEventId == null ? 0L : wishEventId,
@@ -84,7 +89,7 @@ public class WishCountryMvpService {
     public TopTargetsResponse getTopTargets(long countryId, String categoryCodeInput, int limit) {
         int clampedLimit = Math.max(1, Math.min(limit, 50));
         String categoryCode = normalizeCategoryCode(categoryCodeInput);
-        String topKey = CountryMvpRedisKeys.countryCategoryTopKey(countryId, categoryCode);
+        String topKey = CountryApiRedisKeys.countryCategoryTopKey(countryId, categoryCode);
 
         Set<ZSetOperations.TypedTuple<String>> tuples =
                 redis.opsForZSet().reverseRangeWithScores(topKey, 0, clampedLimit - 1);
@@ -100,7 +105,7 @@ public class WishCountryMvpService {
             }
 
             long targetId = parseTargetId(tuple.getValue());
-            Map<Object, Object> meta = redis.opsForHash().entries(CountryMvpRedisKeys.targetMetaKey(targetId));
+            Map<Object, Object> meta = redis.opsForHash().entries(CountryApiRedisKeys.targetMetaKey(targetId));
             String name = (String) meta.getOrDefault("name", "target-" + targetId);
             String categoryFromMeta = (String) meta.getOrDefault("categoryCode", categoryCode);
 
@@ -115,13 +120,13 @@ public class WishCountryMvpService {
     }
 
     private long resolveTargetId(String displayName, String normalizedName, String categoryCode) {
-        String lookupKey = CountryMvpRedisKeys.targetLookupKey(categoryCode);
+        String lookupKey = CountryApiRedisKeys.targetLookupKey(categoryCode);
         Object existing = redis.opsForHash().get(lookupKey, normalizedName);
         if (existing != null) {
             return parseTargetId(existing.toString());
         }
 
-        Long seq = redis.opsForValue().increment(CountryMvpRedisKeys.TARGET_SEQ);
+        Long seq = redis.opsForValue().increment(CountryApiRedisKeys.TARGET_SEQ);
         if (seq == null) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "failed to allocate target id");
         }
@@ -138,7 +143,7 @@ public class WishCountryMvpService {
         meta.put("name", displayName);
         meta.put("categoryCode", categoryCode);
         meta.put("normalizedName", normalizedName);
-        redis.opsForHash().putAll(CountryMvpRedisKeys.targetMetaKey(seq), meta);
+        redis.opsForHash().putAll(CountryApiRedisKeys.targetMetaKey(seq), meta);
         return seq;
     }
 

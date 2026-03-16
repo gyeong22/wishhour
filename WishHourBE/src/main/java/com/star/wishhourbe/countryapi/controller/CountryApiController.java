@@ -1,13 +1,13 @@
-package com.star.wishhourbe.countrymvp.controller;
+package com.star.wishhourbe.countryapi.controller;
 
-import com.star.wishhourbe.countrymvp.dto.ClientContextResponse;
-import com.star.wishhourbe.countrymvp.dto.CreateWishRequest;
-import com.star.wishhourbe.countrymvp.dto.CreateWishResponse;
-import com.star.wishhourbe.countrymvp.dto.DbTableCountsResponse;
-import com.star.wishhourbe.countrymvp.dto.DbTopTargetsResponse;
-import com.star.wishhourbe.countrymvp.dto.TopTargetsResponse;
-import com.star.wishhourbe.countrymvp.service.CountryMvpDbQueryService;
-import com.star.wishhourbe.countrymvp.service.WishCountryMvpService;
+import com.star.wishhourbe.countryapi.dto.ClientContextResponse;
+import com.star.wishhourbe.countryapi.dto.CreateWishRequest;
+import com.star.wishhourbe.countryapi.dto.CreateWishResponse;
+import com.star.wishhourbe.countryapi.dto.DbTableCountsResponse;
+import com.star.wishhourbe.countryapi.dto.DbTopTargetsResponse;
+import com.star.wishhourbe.countryapi.dto.TopTargetsResponse;
+import com.star.wishhourbe.countryapi.service.CountryApiDbQueryService;
+import com.star.wishhourbe.countryapi.service.WishCountryApiService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -17,13 +17,13 @@ import org.springframework.web.bind.annotation.*;
  * 국가는 항상 BE가 클라이언트 IP를 기준으로 결정한다.
  */
 @RestController
-@RequestMapping("/api/v1/country-mvp")
-public class CountryMvpController {
+@RequestMapping("/api/v1/country-api")
+public class CountryApiController {
 
-    private final WishCountryMvpService service;
-    private final CountryMvpDbQueryService dbQueryService;
+    private final WishCountryApiService service;
+    private final CountryApiDbQueryService dbQueryService;
 
-    public CountryMvpController(WishCountryMvpService service, CountryMvpDbQueryService dbQueryService) {
+    public CountryApiController(WishCountryApiService service, CountryApiDbQueryService dbQueryService) {
         this.service = service;
         this.dbQueryService = dbQueryService;
     }

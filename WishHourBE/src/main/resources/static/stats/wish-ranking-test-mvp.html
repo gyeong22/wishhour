@@ -133,7 +133,7 @@
 
   <div class="card">
     <h1>소원 입력 + 랭킹 테스트 MVP</h1>
-    <p class="muted">현재 BE API(`/api/v1/country-mvp`) 기준으로 동작합니다. 국가는 BE가 IP 기준으로 강제 결정합니다.</p>
+    <p class="muted">현재 BE API(`/api/v1/country-api`) 기준으로 동작합니다. 국가는 BE가 IP 기준으로 강제 결정합니다.</p>
     <div>
       <span class="badge" id="ctxCountry">감지 국가: -</span>
       <span class="badge" id="ctxSource">출처: -</span>
@@ -234,7 +234,7 @@
 
   async function loadContext() {
     try {
-      const res = await fetch("/api/v1/country-mvp/client-context");
+      const res = await fetch("/api/v1/country-api/client-context");
       const data = await res.json();
       document.getElementById("ctxCountry").textContent = `감지 국가: ${data.detectedCountryId} (${data.detectedCountryName})`;
       document.getElementById("ctxSource").textContent = `출처: ${data.countrySource}`;
@@ -252,7 +252,7 @@
       categoryCode: document.getElementById("categoryCode").value
     };
     try {
-      const res = await fetch("/api/v1/country-mvp/wishes", {
+      const res = await fetch("/api/v1/country-api/wishes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
@@ -272,7 +272,7 @@
     const countryId = document.getElementById("countryId").value;
     const categoryCode = document.getElementById("categoryCodeRank").value;
     const limit = document.getElementById("limit").value || 3;
-    const path = dataSource === "db" ? "/api/v1/country-mvp/db/top-targets" : "/api/v1/country-mvp/top-targets";
+    const path = dataSource === "db" ? "/api/v1/country-api/db/top-targets" : "/api/v1/country-api/top-targets";
     const url = `${path}?countryId=${encodeURIComponent(countryId)}&categoryCode=${encodeURIComponent(categoryCode)}&limit=${encodeURIComponent(limit)}`;
     try {
       const res = await fetch(url);
@@ -306,7 +306,7 @@
 
   async function loadDbCounts() {
     try {
-      const res = await fetch("/api/v1/country-mvp/db/counts");
+      const res = await fetch("/api/v1/country-api/db/counts");
       const data = await res.json();
       elRaw.textContent = JSON.stringify(data, null, 2);
     } catch (e) {

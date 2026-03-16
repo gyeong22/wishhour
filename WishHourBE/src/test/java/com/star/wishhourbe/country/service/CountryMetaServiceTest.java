@@ -1,8 +1,8 @@
-package com.star.wishhourbe.countrymeta.service;
+package com.star.wishhourbe.country.service;
 
-import com.star.wishhourbe.countrymeta.dto.CountryMetaResponse;
-import com.star.wishhourbe.countrymeta.entity.Country;
-import com.star.wishhourbe.countrymeta.repository.CountryRepository;
+import com.star.wishhourbe.country.dto.CountryMetaResponse;
+import com.star.wishhourbe.country.entity.Country;
+import com.star.wishhourbe.country.repository.CountryRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,7 +32,7 @@ class CountryMetaServiceTest {
     void resolvesKrFromCfIpCountryHeader() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("CF-IPCountry", "kr");
-        when(countryRepository.findByIso2("KR")).thenReturn(Optional.of(mockCountry("KR", "대한민국", "아시아")));
+        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(mockCountry("KR", "대한민국", "아시아")));
 
         CountryMetaResponse response = countryMetaService.resolve(request);
 
@@ -46,7 +46,7 @@ class CountryMetaServiceTest {
     void resolvesUsFromCfIpCountryHeader() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("CF-IPCountry", "US");
-        when(countryRepository.findByIso2("US")).thenReturn(Optional.of(mockCountry("US", "미합중국", "북아메리카")));
+        when(countryRepository.findByCountryCode("US")).thenReturn(Optional.of(mockCountry("US", "미합중국", "북아메리카")));
 
         CountryMetaResponse response = countryMetaService.resolve(request);
 
@@ -93,8 +93,8 @@ class CountryMetaServiceTest {
 
     private Country mockCountry(String iso2, String countryNameKo, String continentKo) {
         Country country = mock(Country.class);
-        when(country.getIso2()).thenReturn(iso2);
-        when(country.getCountryNameKo()).thenReturn(countryNameKo);
+        when(country.getCountryCode()).thenReturn(iso2);
+        when(country.getCountryName()).thenReturn(countryNameKo);
         when(country.getContinent()).thenReturn(continentKo);
         return country;
     }
