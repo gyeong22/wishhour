@@ -20,4 +20,6 @@ public class WishCreateRequest {
     private String nickname;
 
     private Long recipientTargetId;
+
+    private Long eventId;
 }

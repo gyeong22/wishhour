@@ -4,10 +4,9 @@ import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
-import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.country.repository.CountryRepository;
-import com.star.wishhourbe.shareLink.entity.ShareLink;
-import com.star.wishhourbe.shareLink.repository.ShareLinkRepository;
+import com.star.wishhourbe.sharelink.entity.ShareLink;
+import com.star.wishhourbe.sharelink.repository.ShareLinkRepository;
 import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.entity.*;
@@ -79,6 +78,7 @@ public class WishServiceImpl implements WishService {
                 .status(WishStatus.ACTIVE)
                 .recipientTargetId(request.getRecipientTargetId())
                 .recipientType(RecipientType.TARGET)
+                .eventId(request.getEventId())
                 .build();
 
         Wish savedWish = wishRepository.save(wish);
@@ -119,17 +119,17 @@ public class WishServiceImpl implements WishService {
 
 
         // 1. 토큰으로 링크 조회
-//        ShareLink shareLink = shareLinkRepository.findByToken(token)
-//                .orElseThrow(() -> new CustomException(ErrorCode.NOT_FOUND));
+        ShareLink shareLink = shareLinkRepository.findByToken(token)
+                .orElseThrow(() -> new CustomException(ErrorCode.SHARE_LINK_NOT_FOUND));
 
         // 2. 링크 상태 검증
-//        if (!shareLink.isActive()) {
-//            throw new CustomException(ErrorCode.SHARE_LINK_INACTIVE);
-//        }
+        if (!shareLink.isActive()) {
+            throw new CustomException(ErrorCode.SHARE_LINK_INACTIVE);
+        }
 
-//        if (shareLink.getExpireAt().isBefore(Instant.now())) {
-//            throw new CustomException(ErrorCode.SHARE_LINK_EXPIRED);
-//        }
+        if (shareLink.isExpired()) {
+            throw new CustomException(ErrorCode.SHARE_LINK_EXPIRED);
+        }
 
         // 3. Wish 생성
         Wish wish = Wish.builder()
@@ -138,9 +138,10 @@ public class WishServiceImpl implements WishService {
                 .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
-                .recipientUserId(1L) //shareLink.getUserId()
+                .recipientUserId(shareLink.getUserId()) //shareLink.getUserId()
                 .recipientType(RecipientType.USER)
-                .shareLinkId(null) // shareLink.getUserId()
+                .shareLinkId(shareLink.getId())
+                .eventId(shareLink.getEventId())
                 .build();
 
         // 4. 저장
@@ -169,6 +170,7 @@ public class WishServiceImpl implements WishService {
                 .recipientTargetId(wish.getRecipientTargetId()) // TODO Target으로
                 .createdAt(wish.getCreatedAt())
                 .updatedAt(wish.getUpdatedAt())
+                .eventId(wish.getEvent_id())
                 .build();
 
         return wishDetail;
