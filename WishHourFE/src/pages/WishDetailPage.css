@@ -1,0 +1,167 @@
+.wish-detail-layout {
+  position: relative;
+  z-index: 10;
+  margin: -4px auto 0;
+  display: flex;
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wish-detail-logo {
+  margin: 0 0 42px;
+  white-space: nowrap;
+  text-align: center;
+  font-size: clamp(52px, 9vw, 96px);
+  color: #f7f4ff;
+}
+
+.wish-detail-board {
+  display: flex;
+  width: min(100%, 480px);
+  flex-direction: column;
+}
+
+.wish-detail-tabs {
+  display: flex;
+  width: 100%;
+  gap: 2px;
+  padding: 0 8px;
+}
+
+.wish-detail-tab {
+  min-width: 0;
+  flex: 1;
+  height: 42px;
+  border: 1px solid #746a8e;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  background: rgba(125, 116, 141, 0.82);
+  color: #f5efff;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.wish-detail-tab.is-active {
+  background: #e4c28f;
+  color: #3e3959;
+}
+
+.wish-detail-panel {
+  min-height: 620px;
+  border-color: rgba(255, 255, 255, 0.88);
+  background: rgba(248, 247, 251, 0.84);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 18px rgba(34, 27, 54, 0.12);
+  padding: 22px 24px 28px;
+}
+
+.wish-detail-back {
+  border: none;
+  background: transparent;
+  color: #4a4666;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 20px;
+}
+
+.wish-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.wish-detail-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.wish-detail-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wish-detail-label {
+  color: #756f92;
+  font-size: 13px;
+}
+
+.wish-detail-value {
+  color: #4a4666;
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.wish-detail-body {
+  border-top: 1px dashed rgba(73, 68, 97, 0.45);
+  padding-top: 24px;
+}
+
+.wish-detail-body-title {
+  margin: 0 0 16px;
+  color: #4a4666;
+  font-size: 24px;
+  letter-spacing: 0.02em;
+}
+
+.wish-detail-body-text {
+  margin: 0;
+  color: #4a4666;
+  font-size: 18px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.wish-detail-message {
+  margin: 80px 0 0;
+  text-align: center;
+  color: #4a4666;
+  font-size: 15px;
+}
+
+@media (max-width: 640px) {
+  .wish-detail-logo {
+    margin-bottom: 28px;
+  }
+
+  .wish-detail-panel {
+    min-height: 540px;
+    padding: 18px 16px 24px;
+  }
+
+  .wish-detail-tabs {
+    padding: 0 4px;
+  }
+
+  .wish-detail-tab {
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .wish-detail-meta-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .wish-detail-back,
+  .wish-detail-value,
+  .wish-detail-message {
+    font-size: 13px;
+  }
+
+  .wish-detail-body-title {
+    font-size: 20px;
+  }
+
+  .wish-detail-body-text {
+    font-size: 15px;
+  }
+}
