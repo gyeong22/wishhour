@@ -40,4 +40,6 @@ public class WishDetailResponse {
     private Instant createdAt; // TODO offset쓸지 확인
 
     private Instant updatedAt;
+
+    private Long eventId;
 }
