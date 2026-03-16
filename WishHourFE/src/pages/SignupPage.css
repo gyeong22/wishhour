@@ -123,6 +123,10 @@
   color: #b14a2f;
 }
 
+.verification-message {
+  margin: 0;
+}
+
 .signup-button-group {
   display: flex;
   justify-content: center;
