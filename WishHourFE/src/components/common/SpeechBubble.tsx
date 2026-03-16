@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 // ============================================
 // 말풍선 필터 설정
@@ -28,15 +28,59 @@ const BUBBLE_PADDING = '1.3vw 1.5vw';
 /** 말풍선 모서리 둥글기 */
 const BUBBLE_BORDER_RADIUS = '1.5vw';
 
+// ============================================
+// 등장 / 퇴장 애니메이션 설정
+// ============================================
+/** 등장·퇴장 애니메이션 재생 시간 */
+const BUBBLE_APPEAR_DURATION = '0.35s';
+/** 등장 easing — 끝에서 살짝 튀는 느낌 */
+const BUBBLE_APPEAR_EASING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+/** 퇴장 easing — 빠르게 오므라드는 느낌 */
+const BUBBLE_DISAPPEAR_EASING = 'cubic-bezier(0.36, 0, 0.66, -0.56)';
+
+const bubbleAnimCSS = `
+  @keyframes bubbleAppear {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  @keyframes bubbleDisappear {
+    from { transform: scale(1); opacity: 1; }
+    to   { transform: scale(0); opacity: 0; }
+  }
+`;
+
 /**
  * 자글자글하게 움직이는 말풍선 컴포넌트
  *
  * 위치 지정은 부모가 담당 (position: absolute 등)
- * @param text - 말풍선 안에 표시할 텍스트
+ * @param text      - 말풍선 안에 표시할 텍스트
+ * @param isVisible - false로 바뀌면 줄어들면서 사라지는 퇴장 애니메이션 재생
  */
-export default function SpeechBubble({ text }: { text: React.ReactNode }) {
+export default function SpeechBubble({ text, isVisible = true }: { text: React.ReactNode; isVisible?: boolean }) {
+  // isVisible이 false가 되어도 퇴장 애니메이션이 끝날 때까지 DOM에 유지
+  const [shouldRender, setShouldRender] = useState(isVisible);
+  // 'appear' | 'disappear'
+  const [phase, setPhase] = useState<'appear' | 'disappear'>(isVisible ? 'appear' : 'disappear');
+
+  useEffect(() => {
+    if (isVisible) {
+      setShouldRender(true);
+      setPhase('appear');
+    } else {
+      setPhase('disappear');
+    }
+  }, [isVisible]);
+
+  if (!shouldRender) return null;
+
+  const animation =
+    phase === 'appear'
+      ? `bubbleAppear ${BUBBLE_APPEAR_DURATION} ${BUBBLE_APPEAR_EASING} both`
+      : `bubbleDisappear ${BUBBLE_APPEAR_DURATION} ${BUBBLE_DISAPPEAR_EASING} forwards`;
+
   return (
     <>
+      <style>{bubbleAnimCSS}</style>
       {/* 자글자글 애니메이션 필터 정의 */}
       <svg style={{ position: 'absolute', width: 0, height: 0 }}>
         <defs>
@@ -65,7 +109,19 @@ export default function SpeechBubble({ text }: { text: React.ReactNode }) {
         </defs>
       </svg>
 
-      <div style={{ position: 'relative', whiteSpace: 'nowrap' }}>
+      {/* 꼬리 기준(하단 중앙)에서 scale 0 ↔ 1로 등장·퇴장 */}
+      <div
+        style={{
+          position: 'relative',
+          whiteSpace: 'nowrap',
+          transformOrigin: 'bottom center',
+          animation,
+        }}
+        onAnimationEnd={() => {
+          // 퇴장 애니메이션 완료 후 DOM에서 제거
+          if (phase === 'disappear') setShouldRender(false);
+        }}
+      >
         {/* 자글자글한 배경 레이어 */}
         <div style={{
           position: 'absolute',

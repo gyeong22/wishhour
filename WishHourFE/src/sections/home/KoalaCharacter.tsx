@@ -73,7 +73,7 @@ const thickLineSize = '0.5vw';    // 가로 바 & 마지막 기둥의 굵기 (vw
  * 2. 난간 (세로 기둥 + 가로 바)
  * 3. 건물 벽체 (단색 박스)
  */
-export default function KoalaBuilding({ text, onClick }: { text?: string; onClick?: () => void }) {
+export default function KoalaBuilding({ text, onClick, isBubbleVisible }: { text?: string; onClick?: () => void; isBubbleVisible?: boolean }) {
   return (
     <div style={{
       position: 'fixed',
@@ -107,7 +107,7 @@ export default function KoalaBuilding({ text, onClick }: { text?: string; onClic
             left: `calc(52% + ${KOALA_WIDTH} / 2)`,
             transform: 'translateX(-50%)',
           }}>
-            <SpeechBubble text={text} />
+            <SpeechBubble text={text} isVisible={isBubbleVisible} />
           </div>
         )}
 

@@ -501,7 +501,7 @@ export default function HomeHero() {
                     </div>
                 </div>
             </Building>
-            <KoalaBuilding text={showWishes ? "그만 볼래...?" : "실시간 소원이 궁금해...?"} onClick={() => setShowWishes(v => !v)} />
+            <KoalaBuilding text="그만 볼래...?" isBubbleVisible={showWishes} onClick={() => setShowWishes(v => !v)} />
             {showWishes && <RealtimeWishes />}
         </div>
     );
