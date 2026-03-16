@@ -1,10 +1,10 @@
-package com.star.wishhourbe.shareLink.controller;
+package com.star.wishhourbe.sharelink.controller;
 
 import com.star.wishhourbe.common.response.ApiResponse;
 import com.star.wishhourbe.global.auth.UserDetailsImpl;
-import com.star.wishhourbe.shareLink.dto.ShareLinkCreateResponse;
-import com.star.wishhourbe.shareLink.dto.ShareLinkDetailResponse;
-import com.star.wishhourbe.shareLink.service.ShareLinkService;
+import com.star.wishhourbe.sharelink.dto.ShareLinkCreateResponse;
+import com.star.wishhourbe.sharelink.dto.ShareLinkDetailResponse;
+import com.star.wishhourbe.sharelink.service.ShareLinkService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -21,11 +21,11 @@ public class ShareLinkController {
 
     @PostMapping("/{eventId}/share-links")
     public ResponseEntity<ApiResponse<ShareLinkCreateResponse>> createShareLink(
-            @PathVariable Long eventId,
-            @AuthenticationPrincipal UserDetailsImpl userPrincipal
+            @PathVariable Long eventId
+//            @AuthenticationPrincipal UserDetailsImpl userPrincipal TODO userID로 연결
             ) {
-        Long userId = userPrincipal.getUserId();
-        ShareLinkCreateResponse res = shareLinkService.createShareLink(eventId, userId);
+//        Long userId = userPrincipal.getUserId();
+        ShareLinkCreateResponse res = shareLinkService.createShareLink(eventId, 1L);
 
         return ResponseEntity.ok(ApiResponse.success(res));
     }
