@@ -1,16 +1,29 @@
 // ============================================
 // 색상 상수 정의
 // ============================================
-/** 빌딩 본체 색상 — 어두운 보라색 계열 (왼쪽→오른쪽 순) */
-const COLOR_BUILDING_1 = '#5A4F72';
-const COLOR_BUILDING_2 = '#3a2e5a';
+/** 빌딩 본체 그라디언트 — 상단 (밝은 보라) */
+const COLOR_BUILDING_1_TOP = '#4a416a';
+/** 빌딩 본체 그라디언트 — 하단 (어두운 보라) */
+const COLOR_BUILDING_1_BOTTOM = '#75698e';
+/** 빌딩 본체 색상 — 어두운 보라색 계열 (위→아래 그라디언트) */
+const COLOR_BUILDING_1 = `linear-gradient(to bottom, ${COLOR_BUILDING_1_TOP}, ${COLOR_BUILDING_1_BOTTOM})`;
+
+/** 빌딩 본체 그라디언트 — 상단 (밝은 보라) */
+const COLOR_BUILDING_2_TOP = '#373150';
+/** 빌딩 본체 그라디언트 — 하단 (어두운 보라) */
+const COLOR_BUILDING_2_BOTTOM = '#494267';
+/** 빌딩 본체 색상 — 어두운 보라색 계열 (위→아래 그라디언트) */
+const COLOR_BUILDING_2 = `linear-gradient(to bottom, ${COLOR_BUILDING_2_TOP}, ${COLOR_BUILDING_2_BOTTOM})`;
 
 /** 빌딩 창문 색상 — 밝은 보라색 계열 (빌딩 본체보다 밝음) */
-const COLOR_WINDOW_1 = '#7d7191';
-const COLOR_WINDOW_2 = '#807895';
+const COLOR_WINDOW_1 = '#7e768a';
+const COLOR_WINDOW_2 = '#71688a';
 
 /** 별 색상 */
 const COLOR_STAR = 'rgba(255,255,255,0.8)';
+
+/** 빌딩 상단 모서리 둥글기 */
+const BUILDING_BORDER_RADIUS = '0.4vw 0.4vw 0 0';
 
 /** 야경 배경에 표시될 빌딩의 속성을 정의하는 타입 */
 type BuildingData = {
@@ -33,25 +46,22 @@ type BuildingData = {
     width: string;        // 상단 블록의 너비
     height: string;       // 상단 블록의 높이
     offsetX: string;      // 상단 블록의 좌측 오프셋
+    color: string;        // 창의 색상
   };
 };
 
 /** 야경 배경에 배치될 빌딩들의 데이터 배열 (순서대로 좌측부터 우측으로 배치) */
 const backgroundBuildings: BuildingData[] = [
 
+  // 2
   {
     left: '5%',
     width: '12%',
     height: '80%',
     color: COLOR_BUILDING_1,
 
-    topBlock: {
-      width: '50%',
-      height: '20%',
-      offsetX: '30%',
-    },
   },
-    // 3
+  // 3
   {
     left: '10%',
     width: '12%',
@@ -66,12 +76,8 @@ const backgroundBuildings: BuildingData[] = [
       top: '1.4vw',
       left: '1.8vw',
     },
-    topBlock: {
-      width: '50%',
-      height: '20%',
-      offsetX: '30%',
-    },
   },
+
   {
     left: '0%',
     width: '10%',
@@ -86,11 +92,8 @@ const backgroundBuildings: BuildingData[] = [
       top: '1.4vw',
       left: '2vw',
     },
-    topBlock: {
-      width: '50%',
-      height: '20%',
-      offsetX: '30%',
-    },
+
+  // 1
   },
 
   {
@@ -129,12 +132,8 @@ const backgroundBuildings: BuildingData[] = [
       top: '2.5vw',
       left: '3.2vw',
     },
-    topBlock: {
-      width: '55%',
-      height: '16%',
-      offsetX: '45%',
-    },
   },
+
   {
     left: '15.5%',
     width: '20%',
@@ -145,14 +144,15 @@ const backgroundBuildings: BuildingData[] = [
       rows: 7,
       size: '0.7vw',
       gap: '1vw',
-      color: COLOR_WINDOW_1,
+      color: COLOR_WINDOW_2,
       top: '1.7vw',
       left: '2vw',
     },
     topBlock: {
-      width: '55%',
-      height: '16%',
-      offsetX: '45%',
+      width: '70%',
+      height: '6%',
+      offsetX:  '0%',
+      color: COLOR_BUILDING_2_TOP,
     },
   },
   {
@@ -173,21 +173,22 @@ const backgroundBuildings: BuildingData[] = [
   {
     left: '64%',
     width: '16%',
-    height: '29%',
+    height: '25%',
     color: COLOR_BUILDING_2,
     windows: {
-      cols: 4,
+      cols: 5,
       rows: 10,
       size: '0.7vw',
       gap: '1vw',
-      color: COLOR_WINDOW_1,
-      top: '2.5vw',
+      color: COLOR_WINDOW_2,
+      top: '2.1vw',
       left: '3vw',
     },
     topBlock: {
-      width: '55%',
-      height: '16%',
-      offsetX: '45%',
+      width: '90%',
+      height: '8%',
+      offsetX: '10%',
+      color: COLOR_BUILDING_2_TOP,
     },
   },
   {
@@ -229,7 +230,7 @@ function Building({ data }: { data: BuildingData }) {
         width: data.width,            // 빌딩 너비
         height: data.height,          // 빌딩 높이
         background: data.color,       // 빌딩 색상
-        overflow: 'hidden',           // 창이 빌딩 밖으로 넘치지 않도록 클리핑
+        borderRadius: BUILDING_BORDER_RADIUS, // 상단 모서리 둥글게
       }}
     >
       {/* 빌딩 상단 블록 렌더링 (있을 경우만) */}
@@ -241,7 +242,8 @@ function Building({ data }: { data: BuildingData }) {
             left: data.topBlock.offsetX,
             width: data.topBlock.width,
             height: data.topBlock.height,
-            background: data.color,
+            background: data.topBlock.color,
+            borderRadius: BUILDING_BORDER_RADIUS, // 상단 모서리 둥글게
           }}
         />
       )}

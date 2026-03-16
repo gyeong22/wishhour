@@ -20,31 +20,27 @@ const COLOR_PURPLE_LIGHT = '#4f4a93';
 const COLOR_WINDOW_LIGHT = '#9C8FAF';
 
 /** 켜진 창문 배경색 - 따뜻한 앰버색 */
-const COLOR_WINDOW_LIT = '#d39146';
+const COLOR_WINDOW_LIT = '#bf9568';
 
 /** 켜진 창문 내부 패널 색상 */
-const COLOR_WINDOW_LIT_PANEL = '#d4a870';
+const COLOR_WINDOW_LIT_PANEL = '#d1b593';
 
 /** 사람 실루엣 색상 - 어두운 색 */
-const COLOR_PERSON = '#2a1f3d';
+const COLOR_PERSON = '#3c3843';
 
 // ============================================
 // 간격 상수 정의
 // ============================================
-/** 작은 간격 */
-const SPACING_SMALL = '4px';
 
 /** 중간 간격 */
-const SPACING_MEDIUM = '5px';
+const SPACING_MEDIUM = '0.35vw';
 
-/** 창 간격 */
-const SPACING_WINDOW = '12px';
 
 /** 모서리 둥글기 */
-const BORDER_RADIUS = '2px';
+const BORDER_RADIUS = '0.15vw';
 
 /** 난간 선 굵기 */
-const RAIL_THICKNESS = '3px';
+const RAIL_THICKNESS = '0.2vw';
 
 // ============================================
 // 버튼 텍스트 그라데이션 색상 (4색)
@@ -57,10 +53,9 @@ const COLOR_GRADIENT_4 = '#4d96ff';   // 파랑
 // ============================================
 // 특수 창문 (1열 3행) 그라데이션 색상
 // ============================================
-const COLOR_SPECIAL_WINDOW_FROM = '#a1998d';  // 패널 그라데이션 시작색
-const COLOR_SPECIAL_WINDOW_TO = '#615a51';    // 패널 그라데이션 끝색
+const COLOR_SPECIAL_WINDOW_FROM = '#b6aea2';  // 패널 그라데이션 시작색
+const COLOR_SPECIAL_WINDOW_TO = '#545161';    // 패널 그라데이션 끝색
 const COLOR_SPECIAL_FRAME = '#504436';        // 프레임(외곽) 배경색
-const COLOR_SPECIAL_RAIL = '#504436';         // 난간 색상
 
 // ============================================
 // WindowBox 컴포넌트
@@ -94,7 +89,7 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: {
         height: '100%',
         background: frameBg,
         position: 'relative',          // 모든 레이어의 기준점
-        paddingTop: '10px',
+        paddingTop: '1vh',
         boxSizing: 'border-box',
         ...(isLit && {
           boxShadow: '0 0 15px 5px rgba(236, 196, 151, 0.4), 0 0 30px 10px rgba(236, 196, 151, 0.2)',  // 노란 빛 glow
@@ -106,7 +101,7 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: {
         style={{
           position: 'absolute',
           inset: 0,
-          top: '10px',                   // paddingTop과 동일
+          top: '1vh',                    // paddingTop과 동일
           display: 'flex',
           gap: SPACING_MEDIUM,
         }}
@@ -122,7 +117,7 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: {
         <div
           style={{
             position: 'absolute',
-            bottom: '10%',               // 난간(18%) 영역과 일부만 겹침 → 난간이 하반신 일부만 가림
+            bottom: '0%',               // 난간(18%) 영역과 일부만 겹침 → 난간이 하반신 일부만 가림
             left: '25%',                 // 왼쪽 유리 패널의 중앙 부근
             transform: 'translateX(-50%)',
             zIndex: 1,
@@ -251,7 +246,7 @@ const singleBuilding: BuildingData = {
     },
     topBlock: {
         width: '80%',       // 상단 블록 너비 80%
-        height: '3%',       // 상단 블록 높이 3% (백분율 사용)
+        height: '4%',       // 상단 블록 높이 3% (백분율 사용)
         offsetX: '10%',     // 중앙 정렬을 위한 10% 오프셋
     },
 };
@@ -269,6 +264,7 @@ function Building({ data, children }: { data: BuildingData; children?: React.Rea
                 width: data.width,            // 빌딩 너비
                 height: data.height,          // 빌딩 높이 (singleBuilding에서 설정)
                 background: data.color,       // 빌딩 색상
+                borderRadius: '0.5vw 0.5vw 0 0', // 상단 모서리 둥글게
             }}
         >
             {/* 빌딩 상단 블록 렌더링 (있을 경우만) */}
@@ -280,6 +276,7 @@ function Building({ data, children }: { data: BuildingData; children?: React.Rea
                         left: data.topBlock.offsetX,
                         width: data.topBlock.width,
                         height: data.topBlock.height,
+                        borderRadius: '0.3vw 0.3vw 0 0',
                         background: COLOR_PURPLE_DARK, // 상단 블록 색상: 보라색
                     }}
                 />
@@ -412,7 +409,7 @@ export default function HomeHero() {
                             style={{
                                 position: 'absolute',
                                 inset: 0,                              // 버튼 전체를 덮음
-                                border: '3px solid rgba(255, 255, 255, 0.5)',
+                                border: '3px solid rgba(255, 255, 255)',
                                 borderRadius: '4px',
                                 filter: 'url(#rough-border)',          // 테두리에만 자글자글 필터
                                 pointerEvents: 'none',                 // 클릭 이벤트 통과
@@ -465,7 +462,7 @@ export default function HomeHero() {
                                 <WindowBox
                                     customBg={i === 0 ? `linear-gradient(to bottom, ${COLOR_SPECIAL_WINDOW_FROM}, ${COLOR_SPECIAL_WINDOW_TO})` : undefined}
                                     customFrame={i === 0 ? COLOR_SPECIAL_FRAME : undefined}
-                                    customRail={i === 0 ? COLOR_SPECIAL_RAIL : undefined}
+                                    customRail={i === 0 ? COLOR_SPECIAL_FRAME : undefined}
                                 />
                             </div>
                         ))}

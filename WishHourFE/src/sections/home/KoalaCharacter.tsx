@@ -1,11 +1,8 @@
 // ============================================
 // 색상 상수 정의
 // ============================================
-/** 건물 벽체 색상 */
-const COLOR_WALL = '#312c42';
-
-/** 난간 기둥/바 색상 */
-const COLOR_RAILING = '#4a4460';
+/** 건물 벽체, 난간 색상 */
+const COLOR_WALL = '#23212b';
 
 /** 코알라 몸통/귀 색상 */
 const COLOR_KOALA_BODY = '#8e8b96';
@@ -115,11 +112,10 @@ function Koala() {
  * 부모 너비 기준 100% / 기둥 위치는 % 균등 분배
  */
 function Railing() {
-  const barWidth = 85;            // 가로 바 길이 (%, 0~100)
-  const postCount = 30;           // 기둥 개수 (많을수록 촘촘)
-  const postWidthRatio = 0.45;    // 기둥 너비 비율 (0~1, 클수록 기둥이 두꺼워지고 간격이 좁아짐)
-  const lastPostWidthRatio = 1;   // 마지막 기둥 너비 비율 (일반 기둥보다 굵게)
-  const thickLineSize = 10;        // 가로 바 & 마지막 기둥의 굵기 (px)
+  const barWidth = 85;              // 가로 바 길이 (%, 0~100)
+  const postCount = 30;             // 기둥 개수 (많을수록 촘촘)
+  const postWidthRatio = 0.45;      // 기둥 너비 비율 (0~1, 클수록 기둥이 두꺼워지고 간격이 좁아짐)
+const thickLineSize = '0.5vw';    // 가로 바 & 마지막 기둥의 굵기 (vw 기준, 화면 크기에 비례)
 
   return (
     <div style={{
@@ -130,8 +126,8 @@ function Railing() {
       {/* 상단 가로 바 */}
       <div style={{
         position: 'absolute', top: 0, left: 0,
-        width: `${barWidth}%`, height: `${thickLineSize}px`,
-        background: COLOR_RAILING,
+        width: `${barWidth}%`, height: thickLineSize,
+        background: COLOR_WALL,
       }} />
 
       {/* 세로 기둥들 - 가로 바(85%) 범위 안에 균등 분배 */}
@@ -142,9 +138,9 @@ function Railing() {
             position: 'absolute',
             top: 0,
             left: `${(i / postCount) * barWidth + (barWidth / postCount) * postWidthRatio}%`,
-            width: isLast ? `${thickLineSize}px` : `${barWidth / postCount * postWidthRatio}%`,
+            width: isLast ? thickLineSize : `${barWidth / postCount * postWidthRatio}%`,
             height: '100%',
-            background: COLOR_RAILING,
+            background: COLOR_WALL,
           }} />
         );
       })}
