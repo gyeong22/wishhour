@@ -189,7 +189,7 @@ export default function Countdown() {
           style={{
             border: `0.3vw solid ${COLOR_BADGE_BORDER}`,        // 보라색 네온 테두리
               borderRight: '0px',
-            padding: '0.8vw 1.4vw',                           // 내부 여백
+            padding: '2vw 1.4vw',                           // 내부 여백
             background: COLOR_BADGE_BG,                       // 어두운 반투명 배경
             display: 'flex',
             flexDirection: 'column',                          // 세로 배치
@@ -204,15 +204,16 @@ export default function Countdown() {
               display: 'flex',
               alignItems: 'center',                           // 수직 가운데 정렬
               gap: '0.5vw',                                   // 아이콘과 텍스트 사이 간격
+
             }}
           >
             {/* TODO: 왼쪽 SVG 아이콘 자리 */}
             <span
               style={{
-                fontSize: '0.9vw',
+                fontSize: '1vw',
                 fontWeight: 700,
                 color: COLOR_BADGE_TITLE,
-                letterSpacing: '0.3vw',                       // 넓은 자간
+                letterSpacing: '0.2vw',                       // 넓은 자간
               }}
             >
               더 많은 소원을 원해?
@@ -224,7 +225,7 @@ export default function Countdown() {
             type="button"
             style={{
               border: `0.17vw solid ${COLOR_SEARCH_BORDER}`,      // 핑크/마젠타 테두리
-              borderRadius: '0.6vw',                          // 모서리 둥글기
+              borderRadius: '0.4vw',                          // 모서리 둥글기
               background: COLOR_SEARCH_BG,                    // 버튼 배경색
               color: COLOR_SEARCH_TEXT,                       // 버튼 텍스트 색상
               fontSize: '0.8vw',

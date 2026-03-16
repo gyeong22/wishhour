@@ -1,13 +1,72 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useUIStore } from '../../stores/uiStore';
 
 // ============================================
-// 메뉴 설정 및 상수
+// 색상 정의
 // ============================================
-/**
- * 사이드 메뉴에 표시될 네비게이션 항목들
- * 각 항목은 레이블과 이동할 경로(to)를 가짐
- */
+/** 패널 배경색 */
+const COLOR_PANEL_BG = 'var(--color-panel-bg)';
+/** 패널 배경 불투명도 */
+const COLOR_PANEL_OPACITY = 0.95;
+/** 메뉴 텍스트 색상 */
+const COLOR_TEXT = 'rgba(255,255,255,0.9)';
+/** 강조 아이콘 색상 */
+const COLOR_ACCENT = 'var(--color-text-accent)';
+/** 검색창 배경 */
+const COLOR_SEARCH_BG = 'rgba(255,255,255,1)';
+/** 검색창 테두리 */
+const COLOR_SEARCH_BORDER = 'rgba(255,255,255,1)';
+/** 검색 아이콘 / placeholder 색상 */
+const COLOR_SEARCH_ICON_TEXT = 'rgb(147,147,147)';
+/** 메뉴 항목 호버 배경 */
+const COLOR_ITEM_HOVER = 'rgba(255,255,255,0.1)';
+
+// ============================================
+// 레이아웃 설정
+// ============================================
+/** 사이드 패널 너비 */
+const PANEL_WIDTH = '16vw';
+/** 패널 상단 여백 */
+const PANEL_PADDING_TOP = '5vw';
+/** 패널 내부 요소 간격 */
+const PANEL_GAP = '0.5vw';
+
+// ============================================
+// 검색창 설정
+// ============================================
+/** 검색창 하단 여백 */
+const SEARCH_MARGIN_BOTTOM = '1vw';
+/** 검색창 내부 여백 */
+const SEARCH_PADDING = '0.5vw 0.75vw';
+/** 검색창 폰트 크기 */
+const SEARCH_FONT_SIZE = '0.9vw';
+/** 검색 아이콘 크기 */
+const SEARCH_ICON_SIZE = '1vw';
+
+// ============================================
+// 메뉴 항목 설정
+// ============================================
+/** 메뉴 항목 상하/좌우 여백 */
+const ITEM_PADDING = '0.6vw 0.75vw';
+/** 메뉴 항목 모서리 둥글기 */
+const ITEM_BORDER_RADIUS = '0.4vw';
+/** 메뉴 항목 폰트 크기 */
+const ITEM_FONT_SIZE = '1vw';
+/** 메뉴 항목 간격 */
+const ITEM_GAP = '0.3vw';
+/** 아이콘 ↔ 텍스트 간격 */
+const ITEM_ICON_GAP = '0.6vw';
+
+// ============================================
+// 애니메이션 설정
+// ============================================
+/** 슬라이드 / 페이드 지속 시간 */
+const TRANSITION_DURATION = '300ms';
+
+// ============================================
+// 메뉴 항목 데이터
+// ============================================
 const menuItems = [
   { label: '프로젝트 소개', to: '/' },
   { label: '실시간 소원', to: '/' },
@@ -16,6 +75,42 @@ const menuItems = [
   { label: '회원가입', to: '/signup' },
 ];
 
+// ============================================
+// MenuItem 컴포넌트 (호버 상태 관리)
+// ============================================
+function MenuItem({ label, to, onClick }: { label: string; to: string; onClick: () => void }) {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <li>
+      <Link
+        to={to}
+        onClick={onClick}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: ITEM_ICON_GAP,
+          padding: ITEM_PADDING,
+          borderRadius: ITEM_BORDER_RADIUS,
+          fontSize: ITEM_FONT_SIZE,
+          color: COLOR_TEXT,
+          textDecoration: 'none',
+          background: hovered ? COLOR_ITEM_HOVER : 'transparent',
+          transition: `background ${TRANSITION_DURATION}`,
+        }}
+      >
+        <span style={{ color: COLOR_ACCENT }}>✦</span>
+        {label}
+      </Link>
+    </li>
+  );
+}
+
+// ============================================
+// SideMenu 컴포넌트
+// ============================================
 /**
  * 사이드 메뉴 컴포넌트
  * 햄버거 메뉴 아이콘 클릭 시 좌측에서 나타나는 네비게이션 패널
@@ -26,82 +121,73 @@ const menuItems = [
  * 3. 메뉴 항목 리스트 - 프로젝트 정보, 통계, 로그인 등
  */
 export default function SideMenu() {
-  // UI 스토어에서 메뉴 상태(열림/닫힘) 및 제어 함수 가져오기
   const { isMenuOpen, closeMenu } = useUIStore();
 
   return (
     <>
-      {/*
-        오버레이 - 메뉴 활성화 시 화면을 어둡게 처리
-        클릭 시 메뉴를 닫음
-      */}
+      {/* placeholder 색상 — inline style로 설정 불가하여 style 태그 사용 */}
+      <style>{`
+        .sidemenu-search-input::placeholder { color: ${COLOR_SEARCH_ICON_TEXT}; }
+      `}</style>
+
+      {/* 오버레이 */}
       <div
-        className={`
-          fixed                        // 고정 위치 배치
-          inset-0                      // 전체 화면 덮음
-          z-40                         // 오버레이 z-index
-          transition-opacity           // 투명도 변화 애니메이션
-          duration-300                 // 애니메이션 지속 시간 300ms
-          ${isMenuOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}
-        `}
         onClick={closeMenu}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 40,
+          opacity: isMenuOpen ? 1 : 0,
+          pointerEvents: isMenuOpen ? 'auto' : 'none',
+          transition: `opacity ${TRANSITION_DURATION}`,
+        }}
       />
 
-      {/*
-        사이드 패널 - 메뉴 본체
-        좌측에서 슬라이드로 나타나는 네비게이션 패널
-        주의: fixed와 relative를 동시에 쓰면 충돌하므로 fixed만 사용
-              (fixed 요소는 자체적으로 absolute 자식의 기준점 역할을 함)
-      */}
+      {/* 사이드 패널 */}
       <nav
-        className={`
-          fixed                        // 화면에 고정 (viewport 기준)
-          top-0 left-0                 // 좌측 상단에 배치
-          z-50                         // 오버레이(z-40)보다 위에 표시
-          flex                         // flexbox 레이아웃
-          h-full                       // 높이: 화면 전체
-          w-64                         // 너비: 256px
-          flex-col                     // 세로 방향 배치
-          gap-2                        // 자식 요소 간격
-          px-5 pt-20                   // 패딩: 좌우 5px, 상단 20px
-          transition-transform         // 위치 변화 애니메이션
-          duration-300                 // 애니메이션 지속 시간 300ms
-          ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}
-        `}
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          zIndex: 50,
+          width: PANEL_WIDTH,
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: PANEL_GAP,
+          paddingTop: PANEL_PADDING_TOP,
+          transform: isMenuOpen ? 'translateX(0)' : 'translateX(-100%)',
+          transition: `transform ${TRANSITION_DURATION}`,
+        }}
       >
-        {/* 배경 레이어 - nav 내부, 화면 맨 위부터 채움 */}
+        {/* 배경 레이어 */}
         <div
-          className="
-            absolute                       // nav 기준 절대 위치
-            inset-0                        // nav 전체를 덮음 (상단부터 하단까지)
-            bg-[var(--color-panel-bg)]     // 패널 배경색
-            opacity-95                     // 95% 불투명도 (5% 투명도)
-            pointer-events-none            // 마우스 이벤트 통과
-          "
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: COLOR_PANEL_BG,
+            opacity: COLOR_PANEL_OPACITY,
+            pointerEvents: 'none',
+          }}
         />
 
-        {/* 검색 입력창 */}
+        {/* 검색창 */}
         <div
-          className="
-            relative                      // 배경 레이어(absolute) 위에 표시
-            mb-4                          // 하단 여백 4개 단위
-            flex                           // flexbox 레이아웃
-            items-center                   // 수직 중앙 정렬
-            gap-2                          // 자식 요소 간격
-            rounded-md                     // 모서리 둥글기
-            border                         // 테두리
-            border-white/20                // 테두리 색: 흰색 20% 투명도
-            bg-white/10                    // 배경: 흰색 10% 투명도
-            px-3 py-2                      // 패딩: 좌우 3px, 상하 2px
-          "
+          style={{
+            position: 'relative',
+            marginBottom: SEARCH_MARGIN_BOTTOM,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5vw',
+            border: `1px solid ${COLOR_SEARCH_BORDER}`,
+            background: COLOR_SEARCH_BG,
+            padding: SEARCH_PADDING,
+              marginTop: '0.9vw'
+          }}
         >
-          {/* 돋보기 검색 아이콘 */}
+          {/* 돋보기 아이콘 */}
           <svg
-            className="
-              h-4 w-4                     // 크기: 16x16px
-              shrink-0                    // 축소 불가
-              text-white/60               // 색상: 흰색 60% 투명도
-            "
+            style={{ width: SEARCH_ICON_SIZE, height: SEARCH_ICON_SIZE, flexShrink: 0, color: COLOR_SEARCH_ICON_TEXT }}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -113,56 +199,36 @@ export default function SideMenu() {
               d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
             />
           </svg>
-          {/* 검색 텍스트 입력 필드 */}
+          {/* 검색 입력 */}
           <input
             type="text"
             placeholder="검색"
-            className="
-              w-full                     // 너비: 전체
-              bg-transparent             // 배경: 투명
-              text-sm                    // 글자 크기: small
-              text-white                 // 글자 색: 흰색
-              placeholder-white/50       // placeholder 색: 흰색 50% 투명도
-              outline-none               // 포커스 테두리 제거
-            "
+            className="sidemenu-search-input"
+            style={{
+              width: '100%',
+              background: 'transparent',
+              fontSize: SEARCH_FONT_SIZE,
+              color: COLOR_SEARCH_ICON_TEXT,
+              outline: 'none',
+              border: 'none',
+            }}
           />
         </div>
 
-        {/* 메뉴 항목 리스트  */}
+        {/* 메뉴 항목 리스트 */}
         <ul
-          className="
-            relative                     // 배경 레이어(absolute) 위에 표시
-            flex                         // flexbox 레이아웃
-            flex-col                     // 세로 방향 배치
-            gap-1                        // 항목 간격
-          "
+          style={{
+            position: 'relative',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: ITEM_GAP,
+            listStyle: 'none',
+            margin: 0,
+            padding: 0,
+          }}
         >
-          {/* 각 메뉴 항목을 반복 렌더링 */}
           {menuItems.map((item) => (
-            <li key={item.label}>
-              {/* 메뉴 링크 항목 */}
-              <Link
-                to={item.to}
-                onClick={closeMenu}      // 항목 클릭 시 메뉴 닫기
-                className="
-                  flex                   // flexbox 레이아웃
-                  items-center           // 수직 중앙 정렬
-                  gap-3                  // 자식 요소 간격
-                  rounded-md             // 모서리 둥글기
-                  px-3 py-3              // 패딩: 좌우 3px, 상하 3px
-                  text-base              // 글자 크기
-                  text-white/90          // 글자 색: 흰색 90% 투명도
-                  transition-colors      // 색상 변화 애니메이션
-                  hover:bg-white/10      // 호버 시: 배경색 흰색 10% 투명도
-                "
-              >
-                {/* 항목 왼쪽 별 아이콘 (향후 SVG로 교체 예정) */}
-                <span className="text-[var(--color-text-accent)]">  {/* 강조 색상 */}
-                  ✦
-                </span>
-                {item.label}
-              </Link>
-            </li>
+            <MenuItem key={item.label} label={item.label} to={item.to} onClick={closeMenu} />
           ))}
         </ul>
       </nav>
