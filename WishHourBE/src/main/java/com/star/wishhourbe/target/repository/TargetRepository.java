@@ -18,12 +18,14 @@ import java.util.Optional;
 @Repository
 public interface TargetRepository extends JpaRepository<Target, Long> {
 
-    Optional<Target> findByName(String name);
+    List<Target> findByNameOrderByIdAsc(String name, Pageable pageable);
 
-    boolean existsByName(String name);
+    List<Target> findByNameAndIdGreaterThanOrderByIdAsc(String name, Long cursorId, Pageable pageable);
 
     @Query("SELECT t.categoryCode FROM Target t WHERE t.id = :targetId")
     Optional<String> findCategoryCodeByTargetId(@Param("targetId") Long targetId);
+
+    List<Target> findAllByCategoryCodeOrderByNameAscIdAsc(String categoryCode);
 
     /**
      * 커서 없이 첫 페이지 조회 (ASC)

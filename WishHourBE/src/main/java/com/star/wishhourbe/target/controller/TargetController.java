@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -33,13 +34,22 @@ public class TargetController {
     public ResponseEntity<ApiResponse<TargetCreateResponse>> createTarget(
             @Valid @RequestBody TargetCreateRequest request) {
         Long targetId = targetService.createTarget(request);
-        return ResponseEntity.ok(ApiResponse.success("소원 대상 생성 성공", new TargetCreateResponse(targetId)));
+        return ResponseEntity.ok(ApiResponse.success("target create success", new TargetCreateResponse(targetId)));
     }
 
     @GetMapping("/{targetId}")
     public ResponseEntity<ApiResponse<TargetDetailResponse>> getTarget(@PathVariable Long targetId) {
         TargetDetailResponse result = targetService.getTarget(targetId);
-        return ResponseEntity.ok(ApiResponse.success("소원 대상 조회 성공", result));
+        return ResponseEntity.ok(ApiResponse.success("target get success", result));
+    }
+
+    @GetMapping(params = "name")
+    public ResponseEntity<ApiResponse<CursorPageResponse<TargetDetailResponse>>> getTargetByName(
+            @RequestParam String name,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "10") int size) {
+        CursorPageResponse<TargetDetailResponse> result = targetService.getTargetByName(name, cursor, size);
+        return ResponseEntity.ok(ApiResponse.success("target name lookup success", result));
     }
 
     @PatchMapping("/{targetId}")
@@ -47,21 +57,19 @@ public class TargetController {
             @PathVariable Long targetId,
             @Valid @RequestBody TargetUpdateRequest request) {
         TargetDetailResponse result = targetService.updateTarget(targetId, request);
-        return ResponseEntity.ok(ApiResponse.success("소원 대상 수정 성공", result));
+        return ResponseEntity.ok(ApiResponse.success("target update success", result));
     }
 
     @DeleteMapping("/{targetId}")
     public ResponseEntity<ApiResponse<Void>> deleteTarget(@PathVariable Long targetId) {
         targetService.deleteTarget(targetId);
-        return ResponseEntity.ok(ApiResponse.successWithoutData("소원 대상 삭제 성공"));
+        return ResponseEntity.ok(ApiResponse.successWithoutData("target delete success"));
     }
 
-    // TODO 현재 엘라스틱서치를 이용한 TargetAlias 자동완성 기능을 구현하지 않은 상태로, 이후 타겟 다건조회 관련 기능 전반 수정 필요
-    @GetMapping
+    @GetMapping(params = "!name")
     public ResponseEntity<ApiResponse<CursorPageResponse<TargetDto>>> searchTargets(
             @ModelAttribute TargetSearchRequest request) {
-
         CursorPageResponse<TargetDto> result = targetService.searchTargets(request);
-        return ResponseEntity.ok(ApiResponse.success("소원 대상 검색 성공", result));
+        return ResponseEntity.ok(ApiResponse.success("target search success", result));
     }
 }

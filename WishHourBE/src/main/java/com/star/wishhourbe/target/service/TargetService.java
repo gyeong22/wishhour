@@ -13,6 +13,8 @@ public interface TargetService {
 
     TargetDetailResponse getTarget(Long targetId);
 
+    CursorPageResponse<TargetDetailResponse> getTargetByName(String name, String cursor, int size);
+
     TargetDetailResponse updateTarget(Long targetId, TargetUpdateRequest request);
 
     void deleteTarget(Long targetId);

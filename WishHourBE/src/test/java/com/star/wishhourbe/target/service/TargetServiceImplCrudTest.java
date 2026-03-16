@@ -2,6 +2,7 @@ package com.star.wishhourbe.target.service;
 
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
+import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.target.dto.TargetCreateRequest;
 import com.star.wishhourbe.target.dto.TargetDetailResponse;
 import com.star.wishhourbe.target.dto.TargetUpdateRequest;
@@ -15,15 +16,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -52,9 +54,8 @@ class TargetServiceImplCrudTest {
         @Test
         void create_success() {
             TargetCreateRequest request = new TargetCreateRequest();
-            request.setName("  나무  ");
+            request.setName("  tree  ");
 
-            when(targetRepository.existsByName("나무")).thenReturn(false);
             when(targetRepository.save(any(Target.class))).thenAnswer(invocation -> {
                 Target saved = invocation.getArgument(0);
                 ReflectionTestUtils.setField(saved, "id", 10L);
@@ -64,19 +65,6 @@ class TargetServiceImplCrudTest {
             Long createdId = targetService.createTarget(request);
 
             assertThat(createdId).isEqualTo(10L);
-            verify(targetRepository).existsByName("나무");
-        }
-
-        @Test
-        void create_duplicated() {
-            TargetCreateRequest request = new TargetCreateRequest();
-            request.setName("나무");
-
-            when(targetRepository.existsByName("나무")).thenReturn(true);
-
-            assertThatThrownBy(() -> targetService.createTarget(request))
-                    .isInstanceOf(CustomException.class)
-                    .satisfies(e -> assertThat(((CustomException) e).getErrorCode()).isEqualTo(ErrorCode.DUPLICATED_TARGET));
         }
     }
 
@@ -85,12 +73,12 @@ class TargetServiceImplCrudTest {
 
         @Test
         void get_success() {
-            when(targetRepository.findById(1L)).thenReturn(Optional.of(target(1L, "바다")));
+            when(targetRepository.findById(1L)).thenReturn(Optional.of(target(1L, "sea")));
 
             TargetDetailResponse result = targetService.getTarget(1L);
 
             assertThat(result.getTargetId()).isEqualTo(1L);
-            assertThat(result.getName()).isEqualTo("바다");
+            assertThat(result.getName()).isEqualTo("sea");
         }
 
         @Test
@@ -101,6 +89,62 @@ class TargetServiceImplCrudTest {
                     .isInstanceOf(CustomException.class)
                     .satisfies(e -> assertThat(((CustomException) e).getErrorCode()).isEqualTo(ErrorCode.TARGET_NOT_FOUND));
         }
+
+        @Test
+        void get_by_name_returns_cursor_page() {
+            when(targetRepository.findByNameOrderByIdAsc(eq("pear"), any(Pageable.class)))
+                    .thenReturn(List.of(
+                            target(10L, "pear"),
+                            target(11L, "pear"),
+                            target(12L, "pear")
+                    ));
+
+            CursorPageResponse<TargetDetailResponse> result = targetService.getTargetByName("pear", null, 2);
+
+            assertThat(result.getItems()).hasSize(2);
+            assertThat(result.getItems().get(0).getTargetId()).isEqualTo(10L);
+            assertThat(result.getItems().get(1).getTargetId()).isEqualTo(11L);
+            assertThat(result.isHasNext()).isTrue();
+            assertThat(result.getNextCursor()).isEqualTo("11");
+        }
+
+        @Test
+        void get_by_name_next_page() {
+            when(targetRepository.findByNameAndIdGreaterThanOrderByIdAsc(eq("pear"), eq(11L), any(Pageable.class)))
+                    .thenReturn(List.of(target(12L, "pear")));
+
+            CursorPageResponse<TargetDetailResponse> result = targetService.getTargetByName("pear", "11", 2);
+
+            assertThat(result.getItems()).hasSize(1);
+            assertThat(result.getItems().get(0).getTargetId()).isEqualTo(12L);
+            assertThat(result.isHasNext()).isFalse();
+            assertThat(result.getNextCursor()).isNull();
+        }
+
+        @Test
+        void get_by_name_empty_returns_empty_page() {
+            when(targetRepository.findByNameOrderByIdAsc(eq("unknown"), any(Pageable.class))).thenReturn(List.of());
+
+            CursorPageResponse<TargetDetailResponse> result = targetService.getTargetByName("unknown", null, 10);
+
+            assertThat(result.getItems()).isEmpty();
+            assertThat(result.isHasNext()).isFalse();
+            assertThat(result.getNextCursor()).isNull();
+        }
+
+        @Test
+        void get_by_name_blank_throws_invalid_input() {
+            assertThatThrownBy(() -> targetService.getTargetByName(" ", null, 10))
+                    .isInstanceOf(CustomException.class)
+                    .satisfies(e -> assertThat(((CustomException) e).getErrorCode()).isEqualTo(ErrorCode.INVALID_INPUT));
+        }
+
+        @Test
+        void get_by_name_invalid_cursor() {
+            assertThatThrownBy(() -> targetService.getTargetByName("pear", "bad", 10))
+                    .isInstanceOf(CustomException.class)
+                    .satisfies(e -> assertThat(((CustomException) e).getErrorCode()).isEqualTo(ErrorCode.INVALID_CURSOR));
+        }
     }
 
     @Nested
@@ -108,46 +152,29 @@ class TargetServiceImplCrudTest {
 
         @Test
         void update_success() {
-            Target target = target(2L, "하늘");
+            Target target = target(2L, "sky");
             TargetUpdateRequest request = new TargetUpdateRequest();
-            request.setName("  밤하늘 ");
-
-            when(targetRepository.findById(2L)).thenReturn(Optional.of(target));
-            when(targetRepository.existsByName("밤하늘")).thenReturn(false);
-
-            TargetDetailResponse result = targetService.updateTarget(2L, request);
-
-            assertThat(result.getName()).isEqualTo("밤하늘");
-            assertThat(target.getName()).isEqualTo("밤하늘");
-            verify(targetRepository).existsByName("밤하늘");
-        }
-
-        @Test
-        void update_same_name_skips_duplicate_check() {
-            Target target = target(2L, "하늘");
-            TargetUpdateRequest request = new TargetUpdateRequest();
-            request.setName(" 하늘 ");
+            request.setName("  night sky");
 
             when(targetRepository.findById(2L)).thenReturn(Optional.of(target));
 
             TargetDetailResponse result = targetService.updateTarget(2L, request);
 
-            assertThat(result.getName()).isEqualTo("하늘");
-            verify(targetRepository, never()).existsByName(any());
+            assertThat(result.getName()).isEqualTo("night sky");
+            assertThat(target.getName()).isEqualTo("night sky");
         }
 
         @Test
-        void update_duplicated() {
-            Target target = target(2L, "하늘");
+        void update_same_name() {
+            Target target = target(2L, "sky");
             TargetUpdateRequest request = new TargetUpdateRequest();
-            request.setName("별");
+            request.setName(" sky ");
 
             when(targetRepository.findById(2L)).thenReturn(Optional.of(target));
-            when(targetRepository.existsByName("별")).thenReturn(true);
 
-            assertThatThrownBy(() -> targetService.updateTarget(2L, request))
-                    .isInstanceOf(CustomException.class)
-                    .satisfies(e -> assertThat(((CustomException) e).getErrorCode()).isEqualTo(ErrorCode.DUPLICATED_TARGET));
+            TargetDetailResponse result = targetService.updateTarget(2L, request);
+
+            assertThat(result.getName()).isEqualTo("sky");
         }
     }
 
@@ -156,7 +183,7 @@ class TargetServiceImplCrudTest {
 
         @Test
         void delete_success() {
-            Target target = target(3L, "바람");
+            Target target = target(3L, "wind");
             when(targetRepository.findById(3L)).thenReturn(Optional.of(target));
             when(wishRepository.existsByRecipientTargetId(3L)).thenReturn(false);
 
@@ -167,7 +194,7 @@ class TargetServiceImplCrudTest {
 
         @Test
         void delete_target_in_use() {
-            Target target = target(3L, "바람");
+            Target target = target(3L, "wind");
             when(targetRepository.findById(3L)).thenReturn(Optional.of(target));
             when(wishRepository.existsByRecipientTargetId(3L)).thenReturn(true);
 
