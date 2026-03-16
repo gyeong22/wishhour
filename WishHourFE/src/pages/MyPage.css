@@ -1,0 +1,268 @@
+.mypage-layout {
+  position: relative;
+  z-index: 10;
+  margin: -4px auto 0;
+  display: flex;
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mypage-logo {
+  margin: 0 0 42px;
+  white-space: nowrap;
+  text-align: center;
+  font-size: clamp(52px, 9vw, 96px);
+  color: #f7f4ff;
+}
+
+.mypage-board {
+  display: flex;
+  width: min(100%, 480px);
+  flex-direction: column;
+  align-items: center;
+}
+
+.mypage-tabs {
+  display: flex;
+  width: 100%;
+  gap: 2px;
+  padding: 0 8px;
+}
+
+.mypage-tab {
+  min-width: 0;
+  flex: 1;
+  height: 42px;
+  border: 1px solid #746a8e;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  background: rgba(125, 116, 141, 0.82);
+  color: #f5efff;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.mypage-tab.is-active {
+  background: #e4c28f;
+  color: #3e3959;
+}
+
+.mypage-panel {
+  width: 100%;
+  min-height: 620px;
+  border: 1px solid rgba(109, 102, 138, 0.95);
+  border-radius: 8px;
+  background: rgba(243, 242, 245, 0.96);
+  box-shadow: 0 8px 18px rgba(34, 27, 54, 0.12);
+  padding: 24px 26px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mypage-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+}
+
+.mypage-letter {
+  padding: 16px 6px 18px;
+  border-bottom: 1px dashed rgba(73, 68, 97, 0.45);
+}
+
+.mypage-letter:last-child {
+  border-bottom: none;
+}
+
+.mypage-letter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #4a4666;
+  font-size: 15px;
+}
+
+.mypage-letter-message {
+  margin: 0;
+  color: #4a4666;
+  font-size: 15px;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.mypage-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 26px;
+  color: #3e3959;
+}
+
+.mypage-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.mypage-settings-section {
+  border-bottom: 1px dashed rgba(73, 68, 97, 0.45);
+  padding-bottom: 20px;
+}
+
+.mypage-settings-section:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.mypage-section-title {
+  margin: 0 0 16px;
+  color: #4a4666;
+  font-size: 18px;
+}
+
+.mypage-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.mypage-profile-label {
+  width: 96px;
+  color: #4a4666;
+  font-size: 15px;
+}
+
+.mypage-profile-value {
+  color: #4a4666;
+  font-size: 15px;
+  word-break: break-all;
+}
+
+.mypage-input-row {
+  margin-bottom: 14px;
+}
+
+.mypage-settings-description {
+  margin: 0 0 16px;
+  color: #4a4666;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mypage-action-button {
+  min-width: 132px;
+  height: 42px;
+  border: none;
+  border-radius: 8px;
+  background: #e4c28f;
+  color: #3e3959;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.mypage-action-button:hover {
+  filter: brightness(0.97);
+}
+
+.mypage-action-button:disabled {
+  cursor: default;
+  opacity: 0.7;
+  filter: none;
+}
+
+.mypage-empty {
+  margin: auto 0;
+  text-align: center;
+  color: #4a4666;
+  font-size: 15px;
+}
+
+.mypage-list-footer {
+  min-height: 28px;
+  padding-top: 16px;
+}
+
+.mypage-feedback {
+  margin: 0;
+  text-align: center;
+  color: #4a4666;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mypage-page,
+.mypage-page-arrow {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.mypage-page.is-current {
+  display: inline-flex;
+  height: 22px;
+  width: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #e4c28f;
+}
+
+@media (max-width: 640px) {
+  .mypage-layout {
+    margin-top: 0;
+  }
+
+  .mypage-logo {
+    margin-bottom: 28px;
+  }
+
+  .mypage-tabs {
+    padding: 0 4px;
+  }
+
+  .mypage-tab {
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .mypage-panel {
+    min-height: 540px;
+    padding: 18px 16px 22px;
+  }
+
+  .mypage-letter {
+    padding: 14px 2px 16px;
+  }
+
+  .mypage-letter-header,
+  .mypage-letter-message,
+  .mypage-profile-label,
+  .mypage-profile-value,
+  .mypage-page,
+  .mypage-page-arrow {
+    font-size: 13px;
+  }
+
+  .mypage-section-title {
+    font-size: 16px;
+  }
+
+  .mypage-settings-description,
+  .mypage-feedback,
+  .mypage-empty,
+  .mypage-action-button {
+    font-size: 13px;
+  }
+}
