@@ -1,6 +1,6 @@
-package com.star.wishhourbe.shareLink.repository;
+package com.star.wishhourbe.sharelink.repository;
 
-import com.star.wishhourbe.shareLink.entity.ShareLink;
+import com.star.wishhourbe.sharelink.entity.ShareLink;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
