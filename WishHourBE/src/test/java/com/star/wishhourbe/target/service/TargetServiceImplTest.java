@@ -7,6 +7,7 @@ import com.star.wishhourbe.target.dto.TargetDto;
 import com.star.wishhourbe.target.dto.TargetSearchRequest;
 import com.star.wishhourbe.target.entity.Target;
 import com.star.wishhourbe.target.repository.TargetRepository;
+import com.star.wishhourbe.wish.repository.WishRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,9 @@ class TargetServiceImplTest {
 
     @Mock
     private TargetRepository targetRepository;
+
+    @Mock
+    private WishRepository wishRepository;
 
     @InjectMocks
     private TargetServiceImpl targetService;

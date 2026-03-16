@@ -41,6 +41,11 @@ public class WishServiceImpl implements WishService {
     private final ShareLinkRepository shareLinkRepository;
     // TYPE: user: 존재하는 유저에게 보내는지, 자기 자신과 동일한지
 
+    private static final int WISH_CONTENT_MAX_LENGTH = 500;
+    private static final Long DUMMY_COUNTRY_ID = 1L;
+    private static final Long DUMMY_TARGET_ID = 1L;
+
+
 
     @Override
     @Transactional
