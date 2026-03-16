@@ -69,7 +69,7 @@ public class UserServiceImpl implements UserService{
                 .nickname(user.getNickname())
                 .role(user.getRole())
                 .allowAnonymousWish(user.getAllowAnonymousWish())
-                .craetedAt(user.getCreatedAt())
+                .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .build();
     }
