@@ -79,6 +79,9 @@ public class SecurityConfig {
                         // Static 파일 (테스트 페이지)
                         .requestMatchers("/", "/index.html", "/*.html", "/*.js", "/*.css").permitAll()
                         // 인증 (로그인, 회원가입, 토큰 갱신)
+                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/signup", "/api/v1/auth/token/refresh").permitAll()
+                        .requestMatchers("/api/v1/wishes/**").permitAll()
+                        .requestMatchers("/api/v1/events/**", "/api/v1/share-links/**").permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/signup",

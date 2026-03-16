@@ -22,7 +22,7 @@ public class Wish extends BaseEntity {
     private Long writerUserId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "country_id", nullable = true) // TODO nullable
+    @JoinColumn(name = "country_id", nullable = true) // TODO nullable false
     private Country country;
 
     @Column(name = "nickname")
@@ -45,6 +45,12 @@ public class Wish extends BaseEntity {
     @Column(name = "recipient_type", nullable = false)
     private RecipientType recipientType;
 
+    @Column(name = "share_link_id", nullable = true)
+    private Long shareLinkId;
+
+    @Column(name = "event_id", nullable = false)
+    private Long event_id;
+
     @Builder
     public Wish(
             Long writerUserId,
@@ -54,7 +60,9 @@ public class Wish extends BaseEntity {
             WishStatus status,
             Long recipientTargetId,
             Long recipientUserId,
-            RecipientType recipientType
+            RecipientType recipientType,
+            Long shareLinkId,
+            Long eventId
     ) {
         this.writerUserId = writerUserId;
         this.country = country;
@@ -64,6 +72,8 @@ public class Wish extends BaseEntity {
         this.recipientTargetId = recipientTargetId;
         this.recipientUserId = recipientUserId;
         this.recipientType = recipientType;
+        this.shareLinkId = shareLinkId;
+        this.event_id = eventId;
         validateRecipient();
     }
 
