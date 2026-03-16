@@ -1,3 +1,5 @@
+import React from 'react';
+
 // ============================================
 // 말풍선 필터 설정
 // ============================================
@@ -20,11 +22,11 @@ const COLOR_BUBBLE_BG = 'white';
 /** 말풍선 텍스트 색상 */
 const COLOR_BUBBLE_TEXT = '#2a2535';
 /** 말풍선 텍스트 크기 */
-const BUBBLE_FONT_SIZE = '0.8vw';
+const BUBBLE_FONT_SIZE = '1vw';
 /** 말풍선 내부 여백 */
-const BUBBLE_PADDING = '1vw 1.3vw';
+const BUBBLE_PADDING = '1.3vw 1.5vw';
 /** 말풍선 모서리 둥글기 */
-const BUBBLE_BORDER_RADIUS = '2vw';
+const BUBBLE_BORDER_RADIUS = '1.5vw';
 
 /**
  * 자글자글하게 움직이는 말풍선 컴포넌트
@@ -32,7 +34,7 @@ const BUBBLE_BORDER_RADIUS = '2vw';
  * 위치 지정은 부모가 담당 (position: absolute 등)
  * @param text - 말풍선 안에 표시할 텍스트
  */
-export default function SpeechBubble({ text }: { text: string }) {
+export default function SpeechBubble({ text }: { text: React.ReactNode }) {
   return (
     <>
       {/* 자글자글 애니메이션 필터 정의 */}

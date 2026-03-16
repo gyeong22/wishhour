@@ -1,5 +1,6 @@
 import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
+import SpeechBubble from '../../components/common/SpeechBubble';
 
 // ============================================
 // 색상 상수 정의
@@ -310,6 +311,9 @@ const WINDOW_TOP_START = '10%';  // 첫 번째 행의 상단 시작 위치
  * 화면 정중앙에 건물과 8개의 창문(2열 × 4행), 중간 버튼을 렌더링
  * 구조: 상단 창문 4개 → "불 끄고 소원 빌기" 버튼 → 하단 창문 4개
  */
+/** 오늘까지 접수된 소원 총 개수 (추후 API로 교체) */
+const TOTAL_WISH_COUNT = 0;
+
 export default function HomeHero() {
     return (
         <div
@@ -370,10 +374,21 @@ export default function HomeHero() {
                         {Array.from({ length: 4 }).map((_, i) => (
                             <div
                                 key={`window-top-${i}`}
-                                style={{ width: WINDOW_WIDTH, height: WINDOW_HEIGHT }}
+                                style={{ position: 'relative', width: WINDOW_WIDTH, height: WINDOW_HEIGHT }}
                             >
                                 {/* 인덱스 1 = 첫 행 오른쪽 창문만 켜진 상태 (앰버색 + 사람 실루엣) */}
                                 <WindowBox isLit={i === 1} />
+                                {/* 켜진 창문 위 말풍선 */}
+                                {i === 1 && (
+                                    <div style={{
+                                        position: 'absolute',
+                                        bottom: '130%',
+                                        left: '25%',
+                                        transform: 'translateX(-50%)',
+                                    }}>
+                                        <SpeechBubble text={<>오늘까지 빈 소원은<br /><span style={{ fontSize: '1.7vw', fontWeight: 900 }}>{TOTAL_WISH_COUNT}</span> 개야 ...</>} />
+                                    </div>
+                                )}
                             </div>
                         ))}
                     </div>
