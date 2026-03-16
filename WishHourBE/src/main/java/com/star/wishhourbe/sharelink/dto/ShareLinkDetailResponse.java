@@ -1,4 +1,4 @@
-package com.star.wishhourbe.shareLink.dto;
+package com.star.wishhourbe.sharelink.dto;
 
 import lombok.Builder;
 import lombok.Getter;

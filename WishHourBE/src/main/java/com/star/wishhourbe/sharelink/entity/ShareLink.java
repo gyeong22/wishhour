@@ -1,4 +1,4 @@
-package com.star.wishhourbe.shareLink.entity;
+package com.star.wishhourbe.sharelink.entity;
 
 import com.star.wishhourbe.common.entity.BaseEntity;
 import jakarta.persistence.*;
@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(
