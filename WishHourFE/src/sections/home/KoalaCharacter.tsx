@@ -2,7 +2,7 @@
 // 색상 상수 정의
 // ============================================
 /** 건물 벽체, 난간 색상 */
-const COLOR_WALL = '#23212b';
+const COLOR_WALL = '#33303c';
 
 /** 코알라 몸통/귀 색상 */
 const COLOR_KOALA_BODY = '#8e8b96';
@@ -190,8 +190,7 @@ export default function KoalaBuilding() {
             position: 'absolute',
             inset: 0,
             background: 'white',
-            borderRadius: '0.5vw',
-            boxShadow: '0 2px 6px rgba(0,0,0,0.25)',
+            borderRadius: '1.3vw',
             filter: 'url(#rough-border)',
           }} />
           {/* 텍스트 레이어 (filter 없음) */}
@@ -199,8 +198,8 @@ export default function KoalaBuilding() {
             position: 'relative',
             color: '#2a2535',
             fontSize: '0.8vw',
-            fontWeight: 600,
-            padding: '0.4vw 0.7vw',
+            fontWeight: 800,
+            padding: '1vw 1.3vw',
             lineHeight: 1.4,
           }}>
             실시간 소원이 궁금해...?
@@ -212,7 +211,7 @@ export default function KoalaBuilding() {
             width: 0, height: 0,
             borderLeft: '0.4vw solid transparent',
             borderRight: '0.4vw solid transparent',
-            borderTop: '0.4vw solid white',
+            borderTop: '0.7vw solid white',
           }} />
         </div>
 

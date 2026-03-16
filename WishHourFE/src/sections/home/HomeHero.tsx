@@ -45,10 +45,10 @@ const RAIL_THICKNESS = '0.2vw';
 // ============================================
 // 버튼 텍스트 그라데이션 색상 (4색)
 // ============================================
-const COLOR_GRADIENT_1 = '#ff6b6b';   // 빨강
-const COLOR_GRADIENT_2 = '#ffd93d';   // 노랑
-const COLOR_GRADIENT_3 = '#6bcb77';   // 초록
-const COLOR_GRADIENT_4 = '#4d96ff';   // 파랑
+const COLOR_GRADIENT_1 = '#7e68df';   // 빨강
+const COLOR_GRADIENT_2 = '#b8faae';   // 노랑
+const COLOR_GRADIENT_3 = '#ff7c7c';   // 초록
+const COLOR_GRADIENT_4 = '#fff2a1';   // 파랑
 
 // ============================================
 // 특수 창문 (1열 3행) 그라데이션 색상
@@ -92,7 +92,7 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: {
         paddingTop: '1vh',
         boxSizing: 'border-box',
         ...(isLit && {
-          boxShadow: '0 0 15px 5px rgba(236, 196, 151, 0.4), 0 0 30px 10px rgba(236, 196, 151, 0.2)',  // 노란 빛 glow
+          boxShadow: '0 0 6px 2px rgba(236, 196, 151, 0.5), 0 0 30px 10px rgba(236, 196, 151, 0.2)',  // 노란 빛 glow
         }),
       }}
     >

@@ -35,6 +35,57 @@ function pad(n: number) {
 }
 
 // ============================================
+// 색상 정의
+// ============================================
+/** 배경 박스 / 기둥 색상 */
+const COLOR_BG = '#33303c';
+/** 숫자 박스 배경 */
+const COLOR_TIMEBOX_BG = 'rgba(255,255,255,0.9)';
+/** 숫자 박스 테두리 */
+const COLOR_TIMEBOX_BORDER = 'rgba(255, 255, 255, 0.15)';
+/** 숫자 텍스트 색상 */
+const COLOR_TIMEBOX_TEXT = '#3a334c';
+/** 라벨 텍스트 색상 */
+const COLOR_LABEL = 'rgba(255, 255, 255, 0.8)';
+/** 일반 흰색 텍스트 */
+const COLOR_WHITE = '#ffffff';
+/** 배지 타이틀 텍스트 색상 */
+const COLOR_BADGE_TITLE = '#1dffed';
+/** 배지 내부 배경 */
+const COLOR_BADGE_BG = 'rgba(49,35,90,0.88)';
+/** 배지 네온 테두리 색상 */
+const COLOR_BADGE_BORDER = '#7139ff';
+/** SEARCH 버튼 테두리 색상 */
+const COLOR_SEARCH_BORDER = '#d36fd3';
+/** SEARCH 버튼 텍스트 색상 */
+const COLOR_SEARCH_TEXT = '#ffffff';
+/** SEARCH 버튼 배경색 */
+const COLOR_SEARCH_BG = '#782478';
+
+// ============================================
+// 바깥 카운트다운 박스 크기 설정
+// ============================================
+/** 카운트다운 바깥 박스 높이 (숫자 박스와 독립적으로 제어) */
+const COUNTDOWN_BOX_HEIGHT = '19vw';
+/** 카운트다운 박스 좌우 여백 */
+const COUNTDOWN_BOX_PADDING = '0 4vw';
+/** 카운트다운 박스 내부 요소 간격 (라벨 ↔ 타이머) */
+const COUNTDOWN_BOX_GAP = '0.8vw';
+/** 카운트다운 타이머 박스들 사이 간격 */
+const COUNTDOWN_TIMER_GAP = '0.67vw';
+
+/** 숫자 박스 최소 너비 */
+const TIMEBOX_MIN_WIDTH = '4.9vw';
+/** 숫자 박스 높이 */
+const TIMEBOX_HEIGHT = '7vw';
+/** 숫자 박스 좌우 여백 (상하는 TIMEBOX_HEIGHT로 제어) */
+const TIMEBOX_PADDING = '0.4vw';
+/** 숫자 폰트 크기 */
+const TIMEBOX_FONT_SIZE = '3.3vw';
+/** 숫자 박스 모서리 둥글기 */
+const TIMEBOX_BORDER_RADIUS = '0.4vw';
+
+// ============================================
 // TimeBox 컴포넌트
 // ============================================
 /**
@@ -55,16 +106,18 @@ function TimeBox({ value, label }: { value: number; label: string }) {
       {/* 숫자 박스 */}
       <div
         style={{
-          background: 'rgba(255,255,255,0.9)',             // 흰 배경
-          border: '1px solid rgba(255, 255, 255, 0.15)',   // 은은한 흰색 테두리
-          borderRadius: '0.4vw',                            // 모서리 둥글기
-          padding: '0.5vw 0.8vw',                           // 내부 여백
-          minWidth: '3.9vw',                                // 최소 너비
-          textAlign: 'center',                              // 텍스트 가운데 정렬
-          fontSize: '3.3vw',                                // 카운트다운 폰트 크기
+          background: COLOR_TIMEBOX_BG,                    // 흰 배경
+          border: `1px solid ${COLOR_TIMEBOX_BORDER}`,     // 은은한 흰색 테두리
+          borderRadius: TIMEBOX_BORDER_RADIUS,              // 모서리 둥글기
+          padding: TIMEBOX_PADDING,                         // 좌우 여백 (상하는 height로 제어)
+          height: TIMEBOX_HEIGHT,                           // 박스 높이 (독립 제어)
+          minWidth: TIMEBOX_MIN_WIDTH,                      // 최소 너비
+          display: 'flex',                                  // flex로 수직 중앙 정렬
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: TIMEBOX_FONT_SIZE,                      // 카운트다운 폰트 크기
           fontWeight: 700,                                  // 굵은 글씨
-          color: '#3a334c',                                 // 어두운 보라색 텍스트
-          lineHeight: 1,                                    // 줄 높이 (숫자 밀착)
+          color: COLOR_TIMEBOX_TEXT,                        // 어두운 보라색 텍스트
         }}
       >
         {pad(value)}
@@ -73,8 +126,8 @@ function TimeBox({ value, label }: { value: number; label: string }) {
       {/* 라벨 (day, hours, minutes, seconds) */}
       <span
         style={{
-          fontSize: '0.8vw',                                // 작은 글씨
-          color: 'rgba(255, 255, 255, 0.6)',               // 반투명 흰색
+          fontSize: '1vw',                                // day, hours, minutes, seconds
+          color: COLOR_LABEL,                               // 반투명 흰색
           letterSpacing: '0.07vw',                          // 자간
         }}
       >
@@ -123,9 +176,9 @@ export default function Countdown() {
       {/* ========== EARTH HOUR 배지 박스 ========== */}
       <div
         style={{
-          background: '#3a334c',                             // 배경 박스
-          padding: '1.1vw 1vw',                            // 내부 여백
-        paddingRight: '0vw',
+          background: COLOR_BG,                               // 배경 박스
+          padding: '0.8vw 0.9vw',                            // 내부 여백
+          paddingRight: '0vw',
           display: 'flex',
           flexDirection: 'column',                           // 세로 배치
           alignItems: 'center',                              // 가운데 정렬
@@ -134,10 +187,10 @@ export default function Countdown() {
         {/* EARTH HOUR 배지 (네온 테두리) */}
         <div
           style={{
-            border: '2px solid #8D2DFF',                     // 보라색 네온 테두리
+            border: `0.3vw solid ${COLOR_BADGE_BORDER}`,        // 보라색 네온 테두리
               borderRight: '0px',
             padding: '0.8vw 1.4vw',                           // 내부 여백
-            background: 'rgba(25, 18, 45, 0.88)',            // 어두운 반투명 배경
+            background: COLOR_BADGE_BG,                       // 어두운 반투명 배경
             display: 'flex',
             flexDirection: 'column',                          // 세로 배치
             alignItems: 'center',                             // 가운데 정렬
@@ -156,9 +209,9 @@ export default function Countdown() {
             {/* TODO: 왼쪽 SVG 아이콘 자리 */}
             <span
               style={{
-                fontSize: '1.4vw',
+                fontSize: '0.9vw',
                 fontWeight: 700,
-                color: '#ffffff',
+                color: COLOR_BADGE_TITLE,
                 letterSpacing: '0.3vw',                       // 넓은 자간
               }}
             >
@@ -170,14 +223,14 @@ export default function Countdown() {
           <button
             type="button"
             style={{
-              border: '2px solid #ff40ff',                    // 핑크/마젠타 테두리
-              borderRadius: '0.3vw',                          // 모서리 둥글기
-              background: 'transparent',                      // 투명 배경
-              color: '#ffffff',                               // 흰색 텍스트
-              fontSize: '1.1vw',
+              border: `0.17vw solid ${COLOR_SEARCH_BORDER}`,      // 핑크/마젠타 테두리
+              borderRadius: '0.6vw',                          // 모서리 둥글기
+              background: COLOR_SEARCH_BG,                    // 버튼 배경색
+              color: COLOR_SEARCH_TEXT,                       // 버튼 텍스트 색상
+              fontSize: '0.8vw',
               fontWeight: 700,
-              padding: '0.3vw 1.2vw',                         // 내부 여백
-              letterSpacing: '0.15vw',                        // 자간
+              padding: '0vw 1.5vw',                         // 내부 여백
+              letterSpacing: '0.1vw',                        // 자간
               cursor: 'pointer',                              // 마우스 커서 포인터
             }}
           >
@@ -201,7 +254,7 @@ export default function Countdown() {
             left: '35%',                                     // ← 이 값을 바꾸면 좌우 이동
             width: '1.5vw',                                  // 기둥 너비
             height: '100%',                                  // 기둥 높이 (영역 전체)
-            background: '#3a334c',                           // 배경색 (박스와 동일)
+            background: COLOR_BG,                            // 배경색 (박스와 동일)
           }}
         />
         {/* 오른쪽 기둥 — right 값을 조절하여 좌우 위치 변경 가능 */}
@@ -211,7 +264,7 @@ export default function Countdown() {
             right: '15%',                                    // ← 이 값을 바꾸면 좌우 이동
             width: '1.5vw',                                  // 기둥 너비
             height: '100%',                                  // 기둥 높이 (영역 전체)
-            background: '#3a334c',                           // 배경색 (박스와 동일)
+            background: COLOR_BG,                            // 배경색 (박스와 동일)
           }}
         />
       </div>
@@ -219,19 +272,23 @@ export default function Countdown() {
       {/* ========== 카운트다운 박스 ========== */}
       <div
         style={{
-          background: '#3a334c',                             // 배경 박스
-          padding: '1.1vw 1.4vw',                            // 내부 여백
+          background: COLOR_BG,                              // 배경 박스
+          height: COUNTDOWN_BOX_HEIGHT,                      // 바깥 박스 높이 (독립 제어)
+          padding: COUNTDOWN_BOX_PADDING,                    // 좌우 여백
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',                           // 세로 배치 (라벨 → 타이머)
           alignItems: 'center',                              // 가운데 정렬
-          gap: '0.8vw',                                      // 라벨과 타이머 사이 간격
+          justifyContent: 'center',                          // 세로 중앙 정렬
+          gap: COUNTDOWN_BOX_GAP,                            // 라벨과 타이머 사이 간격
+          borderRadius: '0.4vw',                            // 모서리 둥글기
         }}
       >
         {/* 카운트다운 라벨 */}
         <div
           style={{
-            fontSize: '1.1vw',
-            color: '#ffffff',
+            fontSize: '1.6vw',
+            color: COLOR_WHITE,
           }}
         >
           3월 28일 (토) 오후 8:30 까지
@@ -241,7 +298,7 @@ export default function Countdown() {
         <div
           style={{
             display: 'flex',
-            gap: '0.55vw',                                   // 박스 사이 간격
+            gap: COUNTDOWN_TIMER_GAP,                        // 박스 사이 간격
           }}
         >
           <TimeBox value={timeLeft.days} label="day" />
