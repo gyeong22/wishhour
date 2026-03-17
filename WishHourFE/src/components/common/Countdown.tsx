@@ -1,0 +1,352 @@
+import { useState, useEffect } from 'react';
+
+// ============================================
+// Earth Hour 목표 시간 설정
+// ============================================
+/** Earth Hour 이벤트 목표 시간: 2026년 3월 28일 오후 8:30 */
+const TARGET_DATE = new Date('2026-03-28T20:30:00');
+
+/**
+ * 현재 시간과 목표 시간의 차이를 계산하여
+ * 남은 일/시/분/초를 반환하는 함수
+ */
+function getTimeLeft() {
+  const now = new Date();
+  const diff = TARGET_DATE.getTime() - now.getTime(); // 밀리초 단위 차이
+
+  // 목표 시간이 지났으면 모두 0 반환
+  if (diff <= 0) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+  }
+
+  return {
+    days: Math.floor(diff / (1000 * 60 * 60 * 24)),       // 남은 일수
+    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),    // 남은 시간 (24시간 기준)
+    minutes: Math.floor((diff / (1000 * 60)) % 60),        // 남은 분 (60분 기준)
+    seconds: Math.floor((diff / 1000) % 60),               // 남은 초 (60초 기준)
+  };
+}
+
+/**
+ * 숫자를 2자리 문자열로 변환 (ex: 2 → "02")
+ */
+function pad(n: number) {
+  return String(n).padStart(2, '0');
+}
+
+// ============================================
+// 색상 정의
+// ============================================
+/** 배경 박스 / 기둥 색상 */
+const COLOR_BG = '#33303c';
+/** 숫자 박스 배경 */
+const COLOR_TIMEBOX_BG = 'rgba(255,255,255,0.9)';
+/** 숫자 박스 테두리 */
+const COLOR_TIMEBOX_BORDER = 'rgba(255, 255, 255, 0.15)';
+/** 숫자 텍스트 색상 */
+const COLOR_TIMEBOX_TEXT = '#3a334c';
+/** 라벨 텍스트 색상 */
+const COLOR_LABEL = 'rgba(255, 255, 255, 0.8)';
+/** 일반 흰색 텍스트 */
+const COLOR_WHITE = '#ffffff';
+/** 배지 타이틀 텍스트 색상 */
+const COLOR_BADGE_TITLE = '#1dffed';
+/** 배지 내부 배경 */
+const COLOR_BADGE_BG = 'rgba(49,35,90,0.88)';
+/** 배지 네온 테두리 색상 */
+const COLOR_BADGE_BORDER = '#7139ff';
+/** SEARCH 버튼 테두리 색상 */
+const COLOR_SEARCH_BORDER = '#d36fd3';
+/** SEARCH 버튼 텍스트 색상 */
+const COLOR_SEARCH_TEXT = '#ffffff';
+/** SEARCH 버튼 배경색 */
+const COLOR_SEARCH_BG = '#782478';
+
+// ============================================
+// 네온 펄스 애니메이션 설정
+// ============================================
+/** 애니메이션 한 사이클 시간 — 짧을수록 빠르게 깜빡임 */
+const NEON_DURATION = '2s';
+/** 네온 빛 — 밝은 상태 (box-shadow / text-shadow용) */
+const neonBright = (color: string) => `0 0 0.8vw ${color}, 0 0 1vw ${color}, 0 0 0.1vw ${color}`;
+/** 네온 빛 — 어두운 상태 (box-shadow / text-shadow용) */
+const neonDim = (color: string) => `0 0 0.3vw ${color}, 0 0 0.5vw ${color}`;
+/** 네온 빛 — 밝은 상태 (filter: drop-shadow용 — 이미지 윤곽선에 번짐 적용) */
+const neonDropBright = (color: string) => `drop-shadow(0 0 0.2vw ${color}) drop-shadow(0 0 0.4vw ${color})`;
+/** 네온 빛 — 어두운 상태 (filter: drop-shadow용) */
+const neonDropDim = (color: string) => `drop-shadow(0 0 0.3vw ${color})`;
+
+// ============================================
+// 바깥 카운트다운 박스 크기 설정
+// ============================================
+/** 카운트다운 바깥 박스 높이 (숫자 박스와 독립적으로 제어) */
+const COUNTDOWN_BOX_HEIGHT = '17vw';
+/** 카운트다운 박스 좌우 여백 */
+const COUNTDOWN_BOX_PADDING = '0 3vw';
+/** 카운트다운 박스 내부 요소 간격 (라벨 ↔ 타이머) */
+const COUNTDOWN_BOX_GAP = '0.8vw';
+/** 카운트다운 타이머 박스들 사이 간격 */
+const COUNTDOWN_TIMER_GAP = '0.67vw';
+
+/** 숫자 박스 최소 너비 */
+const TIMEBOX_MIN_WIDTH = '4.3vw';
+/** 숫자 박스 높이 */
+const TIMEBOX_HEIGHT = '5.5vw';
+/** 숫자 박스 좌우 여백 (상하는 TIMEBOX_HEIGHT로 제어) */
+const TIMEBOX_PADDING = '0.4vw';
+/** 숫자 폰트 크기 */
+const TIMEBOX_FONT_SIZE = '3vw';
+/** 숫자 박스 모서리 둥글기 */
+const TIMEBOX_BORDER_RADIUS = '0.4vw';
+
+// ============================================
+// TimeBox 컴포넌트
+// ============================================
+/**
+ * 카운트다운 숫자 박스 하나를 렌더링하는 컴포넌트
+ * @param value - 표시할 숫자 (일/시/분/초)
+ * @param label - 숫자 아래에 표시할 라벨 (day, hours, minutes, seconds)
+ */
+function TimeBox({ value, label }: { value: number; label: string }) {
+  return (
+    <div
+      style={{
+        display: 'flex',              // 세로 정렬 (숫자 + 라벨)
+        flexDirection: 'column',
+        alignItems: 'center',         // 가운데 정렬
+        gap: '0.3vw',                 // 숫자와 라벨 사이 간격
+      }}
+    >
+      {/* 숫자 박스 */}
+      <div
+        style={{
+          background: COLOR_TIMEBOX_BG,                    // 흰 배경
+          border: `1px solid ${COLOR_TIMEBOX_BORDER}`,     // 은은한 흰색 테두리
+          borderRadius: TIMEBOX_BORDER_RADIUS,              // 모서리 둥글기
+          padding: TIMEBOX_PADDING,                         // 좌우 여백 (상하는 height로 제어)
+          height: TIMEBOX_HEIGHT,                           // 박스 높이 (독립 제어)
+          minWidth: TIMEBOX_MIN_WIDTH,                      // 최소 너비
+          display: 'flex',                                  // flex로 수직 중앙 정렬
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: TIMEBOX_FONT_SIZE,                      // 카운트다운 폰트 크기
+          fontWeight: 700,                                  // 굵은 글씨
+          color: COLOR_TIMEBOX_TEXT,                        // 어두운 보라색 텍스트
+        }}
+      >
+        {pad(value)}
+      </div>
+
+      {/* 라벨 (day, hours, minutes, seconds) */}
+      <span
+        style={{
+          fontSize: '1vw',                                // day, hours, minutes, seconds
+          color: COLOR_LABEL,                               // 반투명 흰색
+          letterSpacing: '0.07vw',                          // 자간
+        }}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}
+
+// ============================================
+// Countdown 메인 컴포넌트
+// ============================================
+/**
+ * 홈페이지 우하단에 고정되는 카운트다운 컴포넌트
+ * - EARTH HOUR 배지 (이벤트 정보)
+ * - 카운트다운 타이머 (day / hours / minutes / seconds)
+ * - 1초마다 자동 갱신
+ * - 모든 사이즈는 vw 단위로 화면 비율에 따라 반응형 조절
+ */
+export default function Countdown() {
+  // 남은 시간 상태 관리
+  const [timeLeft, setTimeLeft] = useState(getTimeLeft);
+
+  // 1초마다 남은 시간 갱신하는 타이머 설정
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(getTimeLeft());
+    }, 1000);
+    return () => clearInterval(timer); // 컴포넌트 언마운트 시 타이머 정리
+  }, []);
+
+  const neonPulseCSS = `
+    @keyframes neonPulse {
+      0%, 100% { box-shadow: ${neonBright(COLOR_BADGE_BORDER)}; }
+      50%       { box-shadow: ${neonDim(COLOR_BADGE_BORDER)}; }
+    }
+    @keyframes neonTextPulse {
+      0%, 100% { text-shadow: ${neonBright(COLOR_BADGE_TITLE)}; }
+      50%       { text-shadow: ${neonDim(COLOR_BADGE_TITLE)}; }
+    }
+    @keyframes neonImagePulse {
+      0%, 100% { filter: ${neonDropBright(COLOR_SEARCH_BORDER)}; }
+      50%       { filter: ${neonDropDim(COLOR_SEARCH_BORDER)}; }
+    }
+  `;
+
+  return (
+    <>
+    {/* 네온 펄스 애니메이션 */}
+    <style>{neonPulseCSS}</style>
+    {/* 전체 컨테이너: 화면 우하단 고정 */}
+    <div
+      style={{
+        position: 'fixed',            // 뷰포트 기준 고정
+        bottom: '0px',                // 하단에 밀착
+        right: '0px',                 // 우측에 밀착
+        zIndex: 10,                   // 다른 요소 위에 표시
+        display: 'flex',
+        flexDirection: 'column',      // 세로 배치 (배지 → 카운트다운)
+        alignItems: 'flex-end',       // 우측 정렬
+        gap: '0px',                   // 간격 없음 (기둥으로 연결)
+      }}
+    >
+      {/* ========== EARTH HOUR 배지 박스 ========== */}
+      <div
+        style={{
+          background: COLOR_BG,                               // 배경 박스
+          padding: '0.8vw 0.7vw',                            // 내부 여백
+          paddingRight: '0vw',
+          display: 'flex',
+          flexDirection: 'column',                           // 세로 배치
+          alignItems: 'center',                              // 가운데 정렬
+        }}
+      >
+        {/* EARTH HOUR 배지 (네온 테두리) */}
+        <div
+          style={{
+            border: `0.3vw solid ${COLOR_BADGE_BORDER}`,        // 보라색 네온 테두리
+              borderRight: '0px',
+            padding: '1.7vw 1.4vw',                           // 내부 여백
+            background: COLOR_BADGE_BG,                       // 어두운 반투명 배경
+            display: 'flex',
+            flexDirection: 'column',                          // 세로 배치
+            alignItems: 'center',                             // 가운데 정렬
+            gap: '0.3vw',                                     // 텍스트 사이 간격
+            minWidth: '14vw',                                 // 최소 너비
+            animation: `neonPulse ${NEON_DURATION} ease-in-out infinite`, // 네온 테두리 펄스
+          }}
+        >
+          {/* 가로 배치: 토끼 아이콘(왼쪽) + 텍스트·버튼(오른쪽) */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.2vw' }}>
+            {/* 토끼 아이콘 */}
+            <img
+              src="/src/assets/images/billboard_rabbit.svg"
+              style={{ width: '3.7vw', height: 'auto', animation: `neonImagePulse ${NEON_DURATION} ease-in-out infinite` }}
+              alt="rabbit"
+            />
+
+            {/* 텍스트 + SEARCH 버튼 세로 배치 */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3vw' }}>
+              <span
+                style={{
+                  fontSize: '1.4vw',
+                  fontWeight: 700,
+                  color: COLOR_BADGE_TITLE,
+                  letterSpacing: '0.1vw',
+                  animation: `neonTextPulse ${NEON_DURATION} ease-in-out infinite`,
+
+                }}
+              >
+                더 많은 소원을 원해?
+              </span>
+
+              {/* SEARCH 버튼 */}
+              <button
+                type="button"
+                style={{
+                  border: `0.17vw solid ${COLOR_SEARCH_BORDER}`,
+                  borderRadius: '0.4vw',
+                  background: COLOR_SEARCH_BG,
+                  color: COLOR_SEARCH_TEXT,
+                  fontSize: '1vw',
+                  fontWeight: 700,
+                  marginTop: '0.3vw',
+                  padding: '0vw 1.5vw',
+                  letterSpacing: '0.1vw',
+                  cursor: 'pointer',
+                }}
+              >
+                SEARCH
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ========== 기둥 (배지 박스와 카운트다운 박스를 잇는 두 개의 세로 기둥) ========== */}
+      <div
+        style={{
+          position: 'relative',                              // 자식 기둥의 절대 위치 기준점
+          width: '100%',                                     // 부모 너비 전체 사용
+          height: '1.3vw',                                     // 기둥 영역 높이
+        }}
+      >
+        {/* 왼쪽 기둥 — left 값을 조절하여 좌우 위치 변경 가능 */}
+        <div
+          style={{
+            position: 'absolute',                            // 절대 위치로 자유 배치
+            left: '35%',                                     // ← 이 값을 바꾸면 좌우 이동
+            width: '1.5vw',                                  // 기둥 너비
+            height: '100%',                                  // 기둥 높이 (영역 전체)
+            background: COLOR_BG,                            // 배경색 (박스와 동일)
+          }}
+        />
+        {/* 오른쪽 기둥 — right 값을 조절하여 좌우 위치 변경 가능 */}
+        <div
+          style={{
+            position: 'absolute',                            // 절대 위치로 자유 배치
+            right: '15%',                                    // ← 이 값을 바꾸면 좌우 이동
+            width: '1.5vw',                                  // 기둥 너비
+            height: '100%',                                  // 기둥 높이 (영역 전체)
+            background: COLOR_BG,                            // 배경색 (박스와 동일)
+          }}
+        />
+      </div>
+
+      {/* ========== 카운트다운 박스 ========== */}
+      <div
+        style={{
+          background: COLOR_BG,                              // 배경 박스
+          height: COUNTDOWN_BOX_HEIGHT,                      // 바깥 박스 높이 (독립 제어)
+          padding: COUNTDOWN_BOX_PADDING,                    // 좌우 여백
+          boxSizing: 'border-box',
+          display: 'flex',
+          flexDirection: 'column',                           // 세로 배치 (라벨 → 타이머)
+          alignItems: 'center',                              // 가운데 정렬
+          justifyContent: 'center',                          // 세로 중앙 정렬
+          gap: COUNTDOWN_BOX_GAP,                            // 라벨과 타이머 사이 간격
+          borderRadius: '0.4vw',                            // 모서리 둥글기
+        }}
+      >
+        {/* 카운트다운 라벨 */}
+        <div
+          style={{
+            fontSize: '1.6vw',
+            color: COLOR_WHITE,
+          }}
+        >
+          3월 28일 (토) 오후 8:30 까지
+        </div>
+
+        {/* 카운트다운 타이머 (4개 박스 가로 배치) */}
+        <div
+          style={{
+            display: 'flex',
+            gap: COUNTDOWN_TIMER_GAP,                        // 박스 사이 간격
+          }}
+        >
+          <TimeBox value={timeLeft.days} label="day" />
+          <TimeBox value={timeLeft.hours} label="hours" />
+          <TimeBox value={timeLeft.minutes} label="minutes" />
+          <TimeBox value={timeLeft.seconds} label="seconds" />
+        </div>
+      </div>
+    </div>
+    </>
+  );
+}

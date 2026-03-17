@@ -1,0 +1,538 @@
+import { useMemo, useState, type CSSProperties } from 'react';
+import FormCard from '../components/ui/FormCard';
+
+// ============================================
+// 카테고리 목록
+// ============================================
+const CATEGORIES = [
+    { code: 'PERSON', label: '사람' },
+    { code: 'ANIMAL', label: '동물' },
+    { code: 'PLANT_NATURE', label: '식물/자연' },
+    { code: 'COUNTRY_REGION', label: '국가/지역' },
+    { code: 'ORGANIZATION_GROUP', label: '조직/집단' },
+    { code: 'TEAM_SPORTS', label: '팀/스포츠' },
+    { code: 'EARTH_ENVIRONMENT', label: '지구/환경' },
+    { code: 'VIRTUAL_CHARACTER', label: '가상 인물/캐릭터' },
+    { code: 'OBJECT_CONCEPT', label: '사물/개념' },
+    { code: 'ETC', label: '기타' },
+] as const;
+
+// CATEGORIES의 code 필드만 추출하여 타입 생성
+// 예: 'PERSON' | 'ANIMAL' | 'PLANT_NATURE' | ...
+type CategoryCode = (typeof CATEGORIES)[number]['code'];
+
+// ============================================
+// Props 타입
+// ============================================
+type WishPageProps = {
+    onClose: () => void;
+};
+
+type Step1Props = {
+    target: string;
+    category: CategoryCode | '';
+    onChangeTarget: (value: string) => void;
+    onChangeCategory: (value: CategoryCode | '') => void;
+};
+
+type Step2Props = {
+    nickname: string;
+    wish: string;
+    onChangeNickname: (value: string) => void;
+    onChangeWish: (value: string) => void;
+};
+
+// ============================================
+// 디자인 토큰
+// ============================================
+const TOKENS = {
+    zIndex: {
+        overlay: 100, // 모달 오버레이가 다른 요소 위에 표시되는 우선순위
+    },
+
+    color: {
+        text: '#2a2535', // 기본 텍스트 색상
+        placeholder: 'rgba(61,57,74,0.5)', // input/textarea placeholder 텍스트 색상
+        cardBackground: 'rgba(255, 255, 255, 0.6)', // 폼 카드 배경 (반투명 흰색)
+        inputBackground: 'rgba(255,255,255,0.6)', // input/textarea/select 배경 색상
+        inputBorder: 'rgba(255, 255, 255, 0.8)', // input/textarea/select 테두리 색상
+        submitButton: '#efc598', // "위하여!" 버튼 배경 색상
+        submitButtonText: '#4c2d1f', // "위하여!" 버튼 텍스트 색상
+        closeButtonText: 'rgba(42, 37, 53, 0.5)', // "이전" / "돌아가기" 버튼 텍스트 색상
+    },
+
+    size: {
+        cardMaxWidth: '18vw', // 폼 카드의 최대 너비
+        cardPadding: '3vh 2vw', // 카드 내부 여백 (위아래 3vh, 좌우 2vw)
+        cardGap: '1.2vh', // 카드 내 요소들 사이의 간격
+
+        inputHeight: '5vh', // input/select의 높이
+        textareaHeight: '16vh', // textarea의 높이
+
+        inputPaddingX: '1.3vw', // input 좌우 내부 여백
+        inputPaddingY: '1vh', // input 위아래 내부 여백
+
+        borderRadius: '0.3vw', // input/textarea/select/button의 모서리 둥글기
+        borderWidth: '0.15vw', // input/textarea/select의 테두리 두께
+
+        titleFontSize: '1.5vw', // 페이지 제목 폰트 크기
+        inputFontSize: '0.9vw', // input/textarea 폰트 크기
+        submitButtonFontSize: '1vw', // 제출 버튼 폰트 크기
+        closeButtonFontSize: '0.8vw', // 닫기/이전 버튼 폰트 크기
+
+        submitButtonWidth: '50%', // 제출 버튼의 너비 (카드 너비의 50%)
+    },
+
+    spacing: {
+        titlePaddingBottom: '2vh', // 제목 하단 여백
+        submitButtonMarginTop: '3vh', // 제출 버튼 상단 여백
+        closeButtonMarginTop: '0vh', // 닫기/이전 버튼 상단 여백 (없음)
+    },
+
+    typo: {
+        titleLineHeight: 1.1, // 제목 줄 높이 (글자 간 세로 거리)
+        textareaLineHeight: 1.5, // textarea 줄 높이
+        bold: 700, // 굵은 폰트 두께 (font-weight)
+    },
+} as const;
+
+// ============================================
+// 공통 스타일 조립
+// ============================================
+// 모든 input 필드 공통 스타일 (DRY: input/textarea/select가 공유)
+const baseFieldStyle: CSSProperties = {
+    width: '100%',
+    borderRadius: TOKENS.size.borderRadius,
+    border: `${TOKENS.size.borderWidth} solid ${TOKENS.color.inputBorder}`,
+    background: TOKENS.color.inputBackground,
+    fontSize: TOKENS.size.inputFontSize,
+    color: TOKENS.color.text,
+    outline: 'none', // focus 시 기본 outline 제거
+    boxSizing: 'border-box',
+};
+
+// input 태그 전용 스타일
+const inputStyle: CSSProperties = {
+    ...baseFieldStyle,
+    height: TOKENS.size.inputHeight,
+    padding: `0 ${TOKENS.size.inputPaddingX}`, // 좌우만 패딩 (높이 조절을 위해 위아래 패딩 없음)
+};
+
+// select 태그 전용 스타일 (드롭다운 화살표 커스터마이징)
+const selectStyle: CSSProperties = {
+    ...inputStyle,
+    cursor: 'pointer',
+    appearance: 'none', // 기본 select 스타일 제거
+    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232a2535' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")`, // 드롭다운 화살표 SVG
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: `right ${TOKENS.size.inputPaddingX} center`, // 우측에 화살표 배치
+    backgroundColor: TOKENS.color.inputBackground,
+};
+
+// textarea 태그 전용 스타일
+const textareaStyle: CSSProperties = {
+    ...baseFieldStyle,
+    height: TOKENS.size.textareaHeight,
+    padding: `${TOKENS.size.inputPaddingY} ${TOKENS.size.inputPaddingX}`, // 상하좌우 패딩
+    resize: 'none', // 사용자가 크기 조절 불가
+    lineHeight: TOKENS.typo.textareaLineHeight,
+};
+
+const styles = {
+    overlay: {
+        position: 'fixed',
+        inset: 0,
+        zIndex: TOKENS.zIndex.overlay,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+    } satisfies CSSProperties,
+
+    cardContainer: {
+        position: 'relative',
+    } satisfies CSSProperties,
+
+    card: {
+        width: '100%',
+        maxWidth: TOKENS.size.cardMaxWidth,
+        background: TOKENS.color.cardBackground,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: TOKENS.size.cardGap,
+        padding: TOKENS.size.cardPadding,
+        boxSizing: 'border-box',
+    } satisfies CSSProperties,
+
+    // 제출 완료 카드 - 폼 카드와 동일한 배경, 좌측 정렬
+    completionCard: {
+        width: '100%',
+        maxWidth: TOKENS.size.cardMaxWidth,
+        background: TOKENS.color.cardBackground,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: '1.5vh',
+        padding: TOKENS.size.cardPadding,
+        boxSizing: 'border-box',
+    } satisfies CSSProperties,
+
+    // 별 아이콘 - 카드 위쪽에 겹치게 배치
+    completionStar: {
+        position: 'absolute',
+        top: '-2.2vw',
+        left: '-2.2vw',
+        width: '6vw',
+        height: 'auto',
+        zIndex: 1,
+    } satisfies CSSProperties,
+
+    // 완료 제목 - 중앙 정렬, 굵은 폰트
+    completionTitle: {
+        width: '100%',
+        textAlign: 'center',
+        color: TOKENS.color.text,
+        fontWeight: TOKENS.typo.bold,
+        fontSize: '1.5vw',
+        lineHeight: 1,
+        paddingBottom: '1vh',
+    } satisfies CSSProperties,
+
+    // 완료 본문 텍스트 - 좌측 정렬
+    completionBody: {
+        color: TOKENS.color.text,
+        fontSize: '0.9vw',
+        lineHeight: 1,
+    } satisfies CSSProperties,
+
+    // 완료 본문 내 굵은 텍스트
+    completionBodyBold: {
+        fontWeight: TOKENS.typo.bold,
+        fontSize: '1vw',
+    } satisfies CSSProperties,
+
+    // "Earth Hour" 강조 텍스트
+    completionHighlight: {
+        color: TOKENS.color.submitButton,
+        fontWeight: TOKENS.typo.bold,
+        fontSize: '2.3vw',
+    } satisfies CSSProperties,
+
+    title: {
+        textAlign: 'center',
+        color: TOKENS.color.text,
+        fontWeight: TOKENS.typo.bold,
+        fontSize: TOKENS.size.titleFontSize,
+        lineHeight: TOKENS.typo.titleLineHeight,
+        paddingBottom: TOKENS.spacing.titlePaddingBottom,
+    } satisfies CSSProperties,
+
+    input: inputStyle,
+    select: selectStyle,
+    textarea: textareaStyle,
+
+    submitButton: {
+        width: TOKENS.size.submitButtonWidth,
+        height: TOKENS.size.inputHeight,
+        marginTop: TOKENS.spacing.submitButtonMarginTop,
+        borderRadius: TOKENS.size.borderRadius,
+        border: 'none',
+        background: TOKENS.color.submitButton,
+        color: TOKENS.color.submitButtonText,
+        fontWeight: TOKENS.typo.bold,
+        fontSize: TOKENS.size.submitButtonFontSize,
+        position: 'relative',
+        transition: 'opacity 0.2s ease',
+    } satisfies CSSProperties,
+
+    closeButton: {
+        marginTop: TOKENS.spacing.closeButtonMarginTop,
+        background: 'none',
+        border: 'none',
+        color: TOKENS.color.closeButtonText,
+        fontSize: TOKENS.size.closeButtonFontSize,
+        cursor: 'pointer',
+        position: 'relative',
+    } satisfies CSSProperties,
+} as const;
+
+// ============================================
+// 동적 스타일
+// ============================================
+// disabled 상태에 따라 버튼의 커서와 투명도를 동적으로 조정
+const getSubmitButtonStyle = (disabled: boolean): CSSProperties => ({
+    ...styles.submitButton,
+    cursor: disabled ? 'not-allowed' : 'pointer', // disabled일 때 커서를 금지 아이콘으로 변경
+    opacity: disabled ? 0.4 : 1, // disabled일 때 40% 투명도로 비활성화 표현
+});
+
+// ============================================
+// Step 1: 소원 대상과 카테고리 입력
+// ============================================
+function WishStep1({
+                       target,
+                       category,
+                       onChangeTarget,
+                       onChangeCategory,
+                   }: Step1Props) {
+    return (
+        <>
+            <h2 style={styles.title}>
+                무엇을 위한
+                <br />
+                소원이야...?
+            </h2>
+
+            {/* 소원 대상 입력 필드 */}
+            <input
+                type="text"
+                placeholder="대상을 입력해줘"
+                value={target}
+                onChange={(e) => onChangeTarget(e.target.value)}
+                className="wish-placeholder"
+                style={styles.input}
+            />
+
+            {/* 카테고리 선택 드롭다운 */}
+            <select
+                value={category}
+                onChange={(e) => onChangeCategory(e.target.value as CategoryCode | '')}
+                style={styles.select}
+            >
+                <option value="" disabled>
+                    카테고리
+                </option>
+
+                {CATEGORIES.map((categoryItem) => (
+                    <option key={categoryItem.code} value={categoryItem.code}>
+                        {categoryItem.label}
+                    </option>
+                ))}
+            </select>
+        </>
+    );
+}
+
+// ============================================
+// Step 2: 닉네임과 소원 내용 입력
+// ============================================
+function WishStep2({
+                       nickname,
+                       wish,
+                       onChangeNickname,
+                       onChangeWish,
+                   }: Step2Props) {
+    return (
+        <>
+            <h2 style={styles.title}>소원을 빌어봐...</h2>
+
+            {/* 사용자 닉네임 입력 필드 */}
+            <input
+                type="text"
+                placeholder="닉네임을 입력해줘"
+                value={nickname}
+                onChange={(e) => onChangeNickname(e.target.value)}
+                className="wish-placeholder"
+                style={styles.input}
+            />
+
+            {/* 소원 내용 입력 필드 (여러 줄) */}
+            <textarea
+                placeholder="소원을 입력해줘"
+                value={wish}
+                onChange={(e) => onChangeWish(e.target.value)}
+                className="wish-placeholder"
+                style={styles.textarea}
+            />
+        </>
+    );
+}
+
+// ============================================
+// 메인 컴포넌트
+// ============================================
+export default function WishPage({ onClose }: WishPageProps) {
+    // ===== 상태 관리 =====
+    const [step, setStep] = useState<1 | 2>(1); // 현재 단계 (1단계: 대상/카테고리 입력, 2단계: 닉네임/소원 입력)
+    const [isSubmitted, setIsSubmitted] = useState(false); // 제출 완료 여부 (완료 이미지 표시용)
+
+    const [target, setTarget] = useState(''); // 소원 대상 (예: "엄마", "지구")
+    const [category, setCategory] = useState<CategoryCode | ''>(''); // 소원 대상 카테고리
+    const [nickname, setNickname] = useState(''); // 사용자 닉네임
+    const [wish, setWish] = useState(''); // 소원 내용
+
+    // ===== 유효성 검사 (useMemo로 최적화) =====
+    // step이 바뀔 때마다 모든 필드의 유효성을 재검사하지 않도록 메모이제이션
+    const isStep1Valid = useMemo(() => {
+        return target.trim() !== '' && category !== '';
+    }, [target, category]);
+
+    const isStep2Valid = useMemo(() => {
+        return nickname.trim() !== '' && wish.trim() !== '';
+    }, [nickname, wish]);
+
+    // 현재 단계의 유효성에 따라 버튼 disabled 여부 결정
+    const isSubmitDisabled = step === 1 ? !isStep1Valid : !isStep2Valid;
+
+    // ===== 핸들러 함수들 =====
+    const goToPreviousStep = () => {
+        setStep(1);
+    };
+
+    // Step 1에서 "위하여!" 버튼 클릭 시 → Step 2로 이동
+    const handleStep1Submit = () => {
+        if (!isStep1Valid) return;
+        setStep(2);
+    };
+
+    // Step 2에서 "위하여!" 버튼 클릭 시 → 완료 상태로 변경 후 자동으로 모달 닫음
+    const handleStep2Submit = async () => {
+        if (!isStep2Valid) return;
+
+        // TODO: API 연결 후 try/catch 복원
+        // await createWish({
+        //     content: wish.trim(),
+        //     nickname: nickname.trim(),
+        //     recipientTargetId: null,
+        //     eventId: null,
+        // });
+
+        // 제출 완료 상태로 변경 후 2초 뒤 모달 닫음
+        setIsSubmitted(true);
+    };
+
+    // "위하여!" 버튼 클릭 시 → 현재 단계에 맞는 제출 함수 실행
+    const handleSubmit = async () => {
+        if (step === 1) {
+            handleStep1Submit();
+            return;
+        }
+
+        await handleStep2Submit();
+    };
+
+    // "이전" 또는 "돌아가기" 버튼 클릭 시
+    // - Step 2에서는 Step 1로 돌아감
+    // - Step 1에서는 모달 닫음
+    const handleSecondaryButtonClick = () => {
+        if (step === 2) {
+            goToPreviousStep();
+            return;
+        }
+
+        onClose();
+    };
+
+    return (
+        // 배경 영역 (오버레이) - 클릭하면 모달 닫음
+        <div onClick={onClose} style={styles.overlay}>
+            {/* 폼 카드 컨테이너 - 클릭 이벤트가 부모(overlay)로 전파되지 않도록 차단 */}
+            <div onClick={(e) => e.stopPropagation()} style={styles.cardContainer}>
+                <FormCard style={isSubmitted ? styles.completionCard : styles.card}>
+                    {/* placeholder 색상을 동적으로 주입 */}
+                    <style>{`
+            .wish-placeholder::placeholder {
+              color: ${TOKENS.color.placeholder};
+            }
+          `}</style>
+
+                    {/* 제출 완료 화면 */}
+                    {isSubmitted ? (
+                        <>
+                            {/* 별 아이콘 - 카드 위에 겹치게 배치 */}
+                            <img
+                                src="/src/assets/images/wish_complete_star.svg"
+                                alt="star"
+                                style={styles.completionStar}
+                            />
+
+                            {/* 완료 제목 */}
+                            <div style={styles.completionTitle}>
+                                별에게 보내는<br />
+                                소원이 접수됐어...
+                            </div>
+
+                            {/* 본문: 대상 안내 */}
+                            <div style={styles.completionBody}>
+                                <span style={styles.completionBodyBold}>
+                                    친구에게 보내는 소원은
+                                </span>
+                                <br />
+                                <span style={styles.completionHighlight}>
+                                    Earth Hour
+                                </span>
+                                가<br />
+                                끝난 뒤 전달돼...
+                            </div>
+
+                            {/* 본문: Earth Hour 안내 */}
+                            <div style={styles.completionBody}>
+                                별이 더 밝게 빛날 수 있도록<br />
+                                3/28 오후 8시 반부터<br />
+                                1시간 동안 전등을 꺼줄래...?
+                            </div>
+
+                            {/* 본문: p.s. */}
+                            <div style={styles.completionBody}>
+                                p.s. 만약 너를 위한 소원을 받고 싶다면 로그인 후 친구들에게 링크를 공유해줘...
+                            </div>
+
+                            {/* 오케이! 버튼 */}
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                style={{
+                                    ...styles.submitButton,
+                                    cursor: 'pointer',
+                                    alignSelf: 'center',
+                                }}
+                            >
+                                오케이!
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            {/* 현재 단계에 따라 다른 폼 렌더링 */}
+                            {step === 1 ? (
+                                // Step 1: 소원 대상과 카테고리 입력
+                                <WishStep1
+                                    target={target}
+                                    category={category}
+                                    onChangeTarget={setTarget}
+                                    onChangeCategory={setCategory}
+                                />
+                            ) : (
+                                // Step 2: 닉네임과 소원 내용 입력
+                                <WishStep2
+                                    nickname={nickname}
+                                    wish={wish}
+                                    onChangeNickname={setNickname}
+                                    onChangeWish={setWish}
+                                />
+                            )}
+
+                            {/* 제출 버튼 */}
+                            <button
+                                type="button"
+                                onClick={handleSubmit}
+                                disabled={isSubmitDisabled}
+                                style={getSubmitButtonStyle(isSubmitDisabled)}
+                            >
+                                위하여!
+                            </button>
+
+                            {/* 보조 버튼 (이전/돌아가기) */}
+                            <button
+                                type="button"
+                                onClick={handleSecondaryButtonClick}
+                                style={styles.closeButton}
+                            >
+                                {step === 2 ? '이전' : '돌아가기'}
+                            </button>
+                        </>
+                    )}
+                </FormCard>
+            </div>
+        </div>
+    );
+}

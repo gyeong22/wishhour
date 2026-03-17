@@ -1,0 +1,257 @@
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+
+// ============================================
+// 디자인 토큰
+// ============================================
+/**
+ * 말풍선 컴포넌트 전반에서 사용하는 시각적 값을 구조적으로 관리한다.
+ * 필터 / 색상 / 타이포그래피 / 애니메이션 / 크기 값을 한곳에 모아 유지보수를 쉽게 한다.
+ */
+const TOKENS = {
+  filter: {
+    baseFrequency: '0.06',
+    octaves: 2,
+    seedValues: '1;20;1',
+    duration: '8s',
+    scale: 6,
+    id: 'speech-bubble-filter',
+  },
+  color: {
+    bubbleBackground: 'white',
+    bubbleText: '#2a2535',
+  },
+  typography: {
+    fontSize: '1vw',
+    fontWeight: 800,
+    lineHeight: 1.4,
+  },
+  spacing: {
+    padding: '1.3vw 1.5vw',
+  },
+  size: {
+    borderRadius: '1.5vw',
+    tailWidth: '1vw',
+    tailHeight: '1.4vw',
+    tailBottomOffset: '-0.9vw',
+  },
+  animation: {
+    duration: '0.35s',
+    appearEasing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+    disappearEasing: 'cubic-bezier(0.36, 0, 0.66, -0.56)',
+  },
+} as const;
+
+// ============================================
+// 애니메이션 CSS
+// ============================================
+/**
+ * 말풍선 등장/퇴장 애니메이션을 전역 keyframes 문자열로 정의한다.
+ * 말풍선은 꼬리 기준 하단 중앙을 축으로 scale 애니메이션을 수행한다.
+ */
+const BUBBLE_ANIMATION_CSS = `
+  @keyframes bubbleAppear {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes bubbleDisappear {
+    from { transform: scale(1); opacity: 1; }
+    to   { transform: scale(0); opacity: 0; }
+  }
+`;
+
+// ============================================
+// 타입 정의
+// ============================================
+/**
+ * 말풍선 표시 상태를 나타내는 내부 phase 타입
+ */
+type BubblePhase = 'appear' | 'disappear';
+
+/**
+ * SpeechBubble 컴포넌트 props 타입
+ */
+type SpeechBubbleProps = {
+  text: ReactNode;
+  isVisible?: boolean;
+};
+
+// ============================================
+// 정적 스타일
+// ============================================
+/**
+ * 상태값과 무관하게 고정으로 사용하는 스타일들
+ * JSX 내부 인라인 스타일 난립을 줄이기 위해 별도 객체로 분리한다.
+ */
+const styles = {
+  hiddenFilterSvg: {
+    position: 'absolute',
+    width: 0,
+    height: 0,
+  } satisfies CSSProperties,
+
+  bubbleRoot: {
+    position: 'relative',
+    whiteSpace: 'nowrap',
+    transformOrigin: 'bottom center',
+  } satisfies CSSProperties,
+
+  bubbleBackground: {
+    position: 'absolute',
+    inset: 0,
+    background: TOKENS.color.bubbleBackground,
+    borderRadius: TOKENS.size.borderRadius,
+    filter: `url(#${TOKENS.filter.id})`,
+  } satisfies CSSProperties,
+
+  bubbleText: {
+    position: 'relative',
+    color: TOKENS.color.bubbleText,
+    fontSize: TOKENS.typography.fontSize,
+    fontWeight: TOKENS.typography.fontWeight,
+    padding: TOKENS.spacing.padding,
+    lineHeight: TOKENS.typography.lineHeight,
+  } satisfies CSSProperties,
+
+  tail: {
+    position: 'absolute',
+    bottom: TOKENS.size.tailBottomOffset,
+    left: '50%',
+    transform: 'translateX(-50%)',
+    width: TOKENS.size.tailWidth,
+    height: TOKENS.size.tailHeight,
+    overflow: 'visible',
+    filter: `url(#${TOKENS.filter.id})`,
+  } satisfies CSSProperties,
+} as const;
+
+// ============================================
+// 동적 스타일 생성 함수
+// ============================================
+/**
+ * 현재 phase에 따라 등장/퇴장 애니메이션 문자열을 생성한다.
+ */
+function getBubbleAnimation(phase: BubblePhase): string {
+  if (phase === 'appear') {
+    return `bubbleAppear ${TOKENS.animation.duration} ${TOKENS.animation.appearEasing} both`;
+  }
+
+  return `bubbleDisappear ${TOKENS.animation.duration} ${TOKENS.animation.disappearEasing} forwards`;
+}
+
+/**
+ * 루트 컨테이너에 현재 애니메이션 상태를 적용한 스타일을 생성한다.
+ */
+function getBubbleRootStyle(phase: BubblePhase): CSSProperties {
+  return {
+    ...styles.bubbleRoot,
+    animation: getBubbleAnimation(phase),
+  };
+}
+
+// ============================================
+// SpeechBubble 컴포넌트
+// ============================================
+/**
+ * 자글자글하게 움직이는 말풍선 컴포넌트
+ *
+ * 특징:
+ * 1. SVG turbulence + displacement filter로 유기적인 표면 질감을 만든다.
+ * 2. isVisible이 false가 되어도 퇴장 애니메이션이 끝날 때까지 DOM에 유지된다.
+ * 3. 실제 위치 배치는 부모 컴포넌트가 담당한다.
+ */
+export default function SpeechBubble({ text, isVisible = true }: SpeechBubbleProps) {
+  /**
+   * 렌더링 유지 여부
+   * 퇴장 애니메이션 중에는 isVisible이 false여도 DOM을 유지하기 위해 사용한다.
+   */
+  const [shouldRender, setShouldRender] = useState(isVisible);
+
+  /**
+   * 현재 애니메이션 단계
+   * appear: 등장 애니메이션
+   * disappear: 퇴장 애니메이션
+   */
+  const [phase, setPhase] = useState<BubblePhase>(isVisible ? 'appear' : 'disappear');
+
+  /**
+   * 외부 표시 상태가 바뀌면 내부 렌더링 상태와 phase를 조정한다.
+   * - true  → 다시 렌더링하고 등장 애니메이션 실행
+   * - false → 퇴장 애니메이션만 먼저 실행
+   */
+  useEffect(() => {
+    if (isVisible) {
+      setShouldRender(true);
+      setPhase('appear');
+      return;
+    }
+
+    setPhase('disappear');
+  }, [isVisible]);
+
+  /**
+   * 퇴장 애니메이션이 끝난 뒤에만 실제 DOM에서 제거한다.
+   */
+  const handleAnimationEnd = () => {
+    if (phase === 'disappear') {
+      setShouldRender(false);
+    }
+  };
+
+  if (!shouldRender) {
+    return null;
+  }
+
+  return (
+      <>
+        {/* 말풍선 등장/퇴장 keyframes 정의 */}
+        <style>{BUBBLE_ANIMATION_CSS}</style>
+
+        {/* 자글자글한 외곽 질감을 만들기 위한 SVG 필터 정의 */}
+        <svg style={styles.hiddenFilterSvg} aria-hidden="true">
+          <defs>
+            <filter id={TOKENS.filter.id}>
+              <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency={TOKENS.filter.baseFrequency}
+                  numOctaves={TOKENS.filter.octaves}
+                  result="noise"
+              >
+                <animate
+                    attributeName="seed"
+                    values={TOKENS.filter.seedValues}
+                    dur={TOKENS.filter.duration}
+                    repeatCount="indefinite"
+                />
+              </feTurbulence>
+
+              <feDisplacementMap
+                  in="SourceGraphic"
+                  in2="noise"
+                  scale={TOKENS.filter.scale}
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+              />
+            </filter>
+          </defs>
+        </svg>
+
+        {/* 말풍선 본체
+          꼬리 기준 하단 중앙을 축으로 등장/퇴장 애니메이션이 적용된다. */}
+        <div style={getBubbleRootStyle(phase)} onAnimationEnd={handleAnimationEnd}>
+          {/* 필터가 적용되는 배경 레이어 */}
+          <div style={styles.bubbleBackground} />
+
+          {/* 텍스트 레이어
+            텍스트 가독성을 위해 filter는 적용하지 않는다. */}
+          <div style={styles.bubbleText}>{text}</div>
+
+          {/* 말풍선 꼬리
+            배경과 동일한 필터를 적용해 본체와 시각적으로 연결한다. */}
+          <svg style={styles.tail} viewBox="0 0 10 9" aria-hidden="true">
+            <polygon points="0,0 10,0 5,9" fill={TOKENS.color.bubbleBackground} />
+          </svg>
+        </div>
+      </>
+  );
+}
