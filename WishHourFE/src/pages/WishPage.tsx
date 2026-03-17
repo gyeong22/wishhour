@@ -5,14 +5,17 @@ import FormCard from '../components/ui/FormCard';
 // 카테고리 목록
 // ============================================
 const CATEGORIES = [
-  '나 자신을 위해',
-  '가족을 위해',
-  '친구를 위해',
-  '연인을 위해',
-  '세상을 위해',
-  '기타',
-  // TODO 카테고리 불러오기 API 만든 후 수정
-];
+  { code: "PERSON", label: "사람" },
+  { code: "ANIMAL", label: "동물" },
+  { code: "PLANT_NATURE", label: "식물/자연" },
+  { code: "COUNTRY_REGION", label: "국가/지역" },
+  { code: "ORGANIZATION_GROUP", label: "조직/집단" },
+  { code: "TEAM_SPORTS", label: "팀/스포츠" },
+  { code: "EARTH_ENVIRONMENT", label: "지구/환경" },
+  { code: "VIRTUAL_CHARACTER", label: "가상 인물/캐릭터" },
+  { code: "OBJECT_CONCEPT", label: "사물/개념" },
+  { code: "ETC", label: "기타" },
+] as const;
 
 // ============================================
 // 오버레이 설정
@@ -205,7 +208,7 @@ export default function WishPage({ onClose }: WishPageProps) {
               >
                 <option value="" disabled>카테고리</option>
                 {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
+                  <option key={cat.code} value={cat.code}>{cat.label}</option>
                 ))}
               </select>
             </>
