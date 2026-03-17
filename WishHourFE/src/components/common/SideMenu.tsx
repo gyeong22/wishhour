@@ -1,232 +1,301 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useUIStore } from '../../stores/uiStore';
 
 // ============================================
-// 색상 정의
+// 디자인 토큰
 // ============================================
-/** 패널 배경색 */
-const COLOR_PANEL_BG = 'var(--color-panel-bg)';
-/** 패널 배경 불투명도 */
-const COLOR_PANEL_OPACITY = 0.95;
-/** 메뉴 텍스트 색상 */
-const COLOR_TEXT = 'rgba(255,255,255,0.9)';
-/** 검색창 배경 */
-const COLOR_SEARCH_BG = 'rgba(255,255,255,1)';
-/** 검색창 테두리 */
-const COLOR_SEARCH_BORDER = 'rgba(255,255,255,1)';
-/** 검색 아이콘 / placeholder 색상 */
-const COLOR_SEARCH_ICON_TEXT = 'rgb(147,147,147)';
-/** 메뉴 항목 호버 배경 */
-const COLOR_ITEM_HOVER = 'rgba(255,255,255,0.1)';
-
-// ============================================
-// 레이아웃 설정
-// ============================================
-/** 사이드 패널 너비 */
-const PANEL_WIDTH = '16vw';
-/** 패널 상단 여백 */
-const PANEL_PADDING_TOP = '5vw';
-/** 패널 내부 요소 간격 */
-const PANEL_GAP = '0.5vw';
-
-// ============================================
-// 검색창 설정
-// ============================================
-/** 검색창 하단 여백 */
-const SEARCH_MARGIN_BOTTOM = '1vw';
-/** 검색창 내부 여백 */
-const SEARCH_PADDING = '0.5vw 0.75vw';
-/** 검색창 폰트 크기 */
-const SEARCH_FONT_SIZE = '0.9vw';
-/** 검색 아이콘 크기 */
-const SEARCH_ICON_SIZE = '1vw';
-
-// ============================================
-// 메뉴 항목 설정
-// ============================================
-/** 메뉴 항목 상하/좌우 여백 */
-const ITEM_PADDING = '0.6vw 0.75vw';
-/** 메뉴 항목 폰트 크기 */
-const ITEM_FONT_SIZE = '1vw';
-/** 메뉴 항목 간격 */
-const ITEM_GAP = '0.3vw';
-/** 아이콘 ↔ 텍스트 간격 */
-const ITEM_ICON_GAP = '0.6vw';
-
-// ============================================
-// 애니메이션 설정
-// ============================================
-/** 슬라이드 / 페이드 지속 시간 */
-const TRANSITION_DURATION = '300ms';
+/**
+ * 사이드 메뉴 전반에서 사용하는 디자인 값을 구조적으로 관리한다.
+ * 색상 / 크기 / 간격 / 애니메이션 값을 한곳에 모아 유지보수를 쉽게 한다.
+ */
+const TOKENS = {
+    color: {
+        panelBackground: 'var(--color-panel-bg)',
+        panelOpacity: 0.95,
+        text: 'rgba(255,255,255,0.9)',
+        searchBackground: 'rgba(255,255,255,1)',
+        searchBorder: 'rgba(255,255,255,1)',
+        searchText: 'rgb(147,147,147)',
+        itemHover: 'rgba(255,255,255,0.1)',
+        transparent: 'transparent',
+    },
+    size: {
+        panelWidth: '16vw',
+        panelHeight: '100%',
+        searchIconSize: '1vw',
+        menuIconWidth: '2em',
+        menuIconHeight: 'auto',
+    },
+    spacing: {
+        panelPaddingTop: '5vw',
+        panelGap: '0.5vw',
+        panelContentPaddingX: '0vw',
+        searchMarginTop: '0.9vw',
+        searchMarginBottom: '1vw',
+        searchPadding: '0.5vw 0.75vw',
+        searchInnerGap: '0.5vw',
+        itemPadding: '0.6vw 0.75vw',
+        itemGap: '0.3vw',
+        itemIconGap: '0.6vw',
+    },
+    typography: {
+        searchFontSize: '0.9vw',
+        itemFontSize: '1vw',
+    },
+    animation: {
+        transitionDuration: '300ms',
+    },
+    zIndex: {
+        overlay: 40,
+        panel: 50,
+    },
+} as const;
 
 // ============================================
 // 메뉴 항목 데이터
 // ============================================
-const menuItems = [
-  { label: '프로젝트 소개', to: '/' },
-  { label: '실시간 소원', to: '/' },
-  { label: '전세계 통계', to: '/' },
-  { label: '로그인', to: '/login' },
-  { label: '회원가입', to: '/signup' },
-];
+/**
+ * 사이드 메뉴에서 렌더링할 정적 메뉴 목록
+ */
+const MENU_ITEMS = [
+    { label: '프로젝트 소개', to: '/' },
+    { label: '실시간 소원', to: '/' },
+    { label: '전세계 통계', to: '/' },
+    { label: '로그인', to: '/login' },
+    { label: '회원가입', to: '/signup' },
+] as const;
 
 // ============================================
-// MenuItem 컴포넌트 (호버 상태 관리)
+// 정적 스타일
 // ============================================
-function MenuItem({ label, to, onClick }: { label: string; to: string; onClick: () => void }) {
-  const [hovered, setHovered] = useState(false);
+/**
+ * 상태값과 무관하게 고정으로 사용하는 스타일들
+ * JSX 내부의 즉석 style 객체 사용을 최소화하기 위해 분리한다.
+ */
+const styles = {
+    overlay: {
+        position: 'fixed',
+        inset: 0,
+        zIndex: TOKENS.zIndex.overlay,
+    } satisfies CSSProperties,
 
-  return (
-    <li>
-      <Link
-        to={to}
-        onClick={onClick}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: ITEM_ICON_GAP,
-          padding: ITEM_PADDING,
-          fontSize: ITEM_FONT_SIZE,
-          color: COLOR_TEXT,
-          textDecoration: 'none',
-          background: hovered ? COLOR_ITEM_HOVER : 'transparent',
-          transition: `background ${TRANSITION_DURATION}`,
-        }}
-      >
-        <img src="/src/assets/images/nav_star.svg" alt="star" style={{ width: '2em', height: 'auto' }} />
-        {label}
-      </Link>
-    </li>
-  );
+    nav: {
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        zIndex: TOKENS.zIndex.panel,
+        width: TOKENS.size.panelWidth,
+        height: TOKENS.size.panelHeight,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: TOKENS.spacing.panelGap,
+        paddingTop: TOKENS.spacing.panelPaddingTop,
+        paddingLeft: TOKENS.spacing.panelContentPaddingX,
+        paddingRight: TOKENS.spacing.panelContentPaddingX,
+    } satisfies CSSProperties,
+
+    panelBackground: {
+        position: 'absolute',
+        inset: 0,
+        background: TOKENS.color.panelBackground,
+        opacity: TOKENS.color.panelOpacity,
+        pointerEvents: 'none',
+    } satisfies CSSProperties,
+
+    searchContainer: {
+        position: 'relative',
+        marginTop: TOKENS.spacing.searchMarginTop,
+        marginBottom: TOKENS.spacing.searchMarginBottom,
+        display: 'flex',
+        alignItems: 'center',
+        gap: TOKENS.spacing.searchInnerGap,
+        border: `1px solid ${TOKENS.color.searchBorder}`,
+        background: TOKENS.color.searchBackground,
+        padding: TOKENS.spacing.searchPadding,
+    } satisfies CSSProperties,
+
+    searchIcon: {
+        width: TOKENS.size.searchIconSize,
+        height: TOKENS.size.searchIconSize,
+        flexShrink: 0,
+        color: TOKENS.color.searchText,
+    } satisfies CSSProperties,
+
+    searchInput: {
+        width: '100%',
+        background: TOKENS.color.transparent,
+        fontSize: TOKENS.typography.searchFontSize,
+        color: TOKENS.color.searchText,
+        outline: 'none',
+        border: 'none',
+    } satisfies CSSProperties,
+
+    menuList: {
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: TOKENS.spacing.itemGap,
+        listStyle: 'none',
+        margin: 0,
+        padding: 0,
+    } satisfies CSSProperties,
+
+    menuLinkBase: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: TOKENS.spacing.itemIconGap,
+        padding: TOKENS.spacing.itemPadding,
+        fontSize: TOKENS.typography.itemFontSize,
+        color: TOKENS.color.text,
+        textDecoration: 'none',
+        transition: `background ${TOKENS.animation.transitionDuration}`,
+    } satisfies CSSProperties,
+
+    menuIcon: {
+        width: TOKENS.size.menuIconWidth,
+        height: TOKENS.size.menuIconHeight,
+    } satisfies CSSProperties,
+} as const;
+
+// ============================================
+// 동적 스타일 생성 함수
+// ============================================
+/**
+ * 오버레이의 열림/닫힘 상태에 따라 표시 여부를 결정한다.
+ */
+function getOverlayStyle(isMenuOpen: boolean): CSSProperties {
+    return {
+        ...styles.overlay,
+        opacity: isMenuOpen ? 1 : 0,
+        pointerEvents: isMenuOpen ? 'auto' : 'none',
+        transition: `opacity ${TOKENS.animation.transitionDuration}`,
+    };
+}
+
+/**
+ * 사이드 패널의 슬라이드 진입/퇴장 상태를 결정한다.
+ */
+function getNavStyle(isMenuOpen: boolean): CSSProperties {
+    return {
+        ...styles.nav,
+        transform: isMenuOpen ? 'translateX(0)' : 'translateX(-100%)',
+        transition: `transform ${TOKENS.animation.transitionDuration}`,
+    };
+}
+
+/**
+ * 메뉴 항목의 hover 상태에 따른 배경색을 적용한다.
+ */
+function getMenuLinkStyle(hovered: boolean): CSSProperties {
+    return {
+        ...styles.menuLinkBase,
+        background: hovered ? TOKENS.color.itemHover : TOKENS.color.transparent,
+    };
+}
+
+// ============================================
+// 타입 정의
+// ============================================
+/**
+ * 개별 메뉴 항목 컴포넌트에서 사용하는 props 타입
+ */
+type MenuItemProps = {
+    label: string;
+    to: string;
+    onClick: () => void;
+};
+
+// ============================================
+// MenuItem 컴포넌트
+// ============================================
+/**
+ * 개별 메뉴 항목을 렌더링한다.
+ * 마우스 hover 상태를 내부에서 관리하여 배경 강조를 적용한다.
+ */
+function MenuItem({ label, to, onClick }: MenuItemProps) {
+    const [hovered, setHovered] = useState(false);
+
+    return (
+        <li>
+            <Link
+                to={to}
+                onClick={onClick}
+                onMouseEnter={() => setHovered(true)}
+                onMouseLeave={() => setHovered(false)}
+                style={getMenuLinkStyle(hovered)}
+            >
+                <img src="/src/assets/images/nav_star.svg" alt="" aria-hidden="true" style={styles.menuIcon} />
+                {label}
+            </Link>
+        </li>
+    );
 }
 
 // ============================================
 // SideMenu 컴포넌트
 // ============================================
 /**
- * 사이드 메뉴 컴포넌트
- * 햄버거 메뉴 아이콘 클릭 시 좌측에서 나타나는 네비게이션 패널
+ * 햄버거 메뉴 클릭 시 좌측에서 슬라이드되어 나타나는 사이드 메뉴 컴포넌트
  *
  * 구성:
- * 1. 반투명 오버레이 - 메뉴 활성화 시 배경을 어둡게 처리
- * 2. 사이드 패널 - 검색창과 메뉴 항목들을 포함
- * 3. 메뉴 항목 리스트 - 프로젝트 정보, 통계, 로그인 등
+ * 1. 오버레이 - 메뉴가 열렸을 때 배경 클릭으로 닫기 가능
+ * 2. 사이드 패널 - 반투명 배경 위에 검색창과 메뉴 목록 표시
+ * 3. 메뉴 리스트 - 주요 페이지 이동 링크 제공
  */
 export default function SideMenu() {
-  const { isMenuOpen, closeMenu } = useUIStore();
+    /**
+     * 전역 UI 스토어에서 메뉴 열림 상태와 닫기 함수를 가져온다.
+     */
+    const { isMenuOpen, closeMenu } = useUIStore();
 
-  return (
-    <>
-      {/* placeholder 색상 — inline style로 설정 불가하여 style 태그 사용 */}
-      <style>{`
-        .sidemenu-search-input::placeholder { color: ${COLOR_SEARCH_ICON_TEXT}; }
+    return (
+        <>
+            {/* placeholder는 inline style만으로 제어할 수 없어 style 태그로 별도 정의 */}
+            <style>{`
+        .sidemenu-search-input::placeholder {
+          color: ${TOKENS.color.searchText};
+        }
       `}</style>
 
-      {/* 오버레이 */}
-      <div
-        onClick={closeMenu}
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 40,
-          opacity: isMenuOpen ? 1 : 0,
-          pointerEvents: isMenuOpen ? 'auto' : 'none',
-          transition: `opacity ${TRANSITION_DURATION}`,
-        }}
-      />
+            {/* 배경 오버레이
+          메뉴가 열렸을 때만 클릭 가능하며, 클릭 시 메뉴를 닫는다. */}
+            <div onClick={closeMenu} style={getOverlayStyle(isMenuOpen)} />
 
-      {/* 사이드 패널 */}
-      <nav
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          zIndex: 50,
-          width: PANEL_WIDTH,
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: PANEL_GAP,
-          paddingTop: PANEL_PADDING_TOP,
-          transform: isMenuOpen ? 'translateX(0)' : 'translateX(-100%)',
-          transition: `transform ${TRANSITION_DURATION}`,
-        }}
-      >
-        {/* 배경 레이어 */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: COLOR_PANEL_BG,
-            opacity: COLOR_PANEL_OPACITY,
-            pointerEvents: 'none',
-          }}
-        />
+            {/* 좌측 사이드 패널
+          transform 기반 슬라이드 애니메이션으로 진입/퇴장한다. */}
+            <nav style={getNavStyle(isMenuOpen)}>
+                {/* 패널 반투명 배경 레이어 */}
+                <div style={styles.panelBackground} />
 
-        {/* 검색창 */}
-        <div
-          style={{
-            position: 'relative',
-            marginBottom: SEARCH_MARGIN_BOTTOM,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5vw',
-            border: `1px solid ${COLOR_SEARCH_BORDER}`,
-            background: COLOR_SEARCH_BG,
-            padding: SEARCH_PADDING,
-              marginTop: '0.9vw'
-          }}
-        >
-          {/* 돋보기 아이콘 */}
-          <svg
-            style={{ width: SEARCH_ICON_SIZE, height: SEARCH_ICON_SIZE, flexShrink: 0, color: COLOR_SEARCH_ICON_TEXT }}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-          {/* 검색 입력 */}
-          <input
-            type="text"
-            placeholder="검색"
-            className="sidemenu-search-input"
-            style={{
-              width: '100%',
-              background: 'transparent',
-              fontSize: SEARCH_FONT_SIZE,
-              color: COLOR_SEARCH_ICON_TEXT,
-              outline: 'none',
-              border: 'none',
-            }}
-          />
-        </div>
+                {/* 검색 영역 */}
+                <div style={styles.searchContainer}>
+                    {/* 돋보기 아이콘 */}
+                    <svg style={styles.searchIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                        />
+                    </svg>
 
-        {/* 메뉴 항목 리스트 */}
-        <ul
-          style={{
-            position: 'relative',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: ITEM_GAP,
-            listStyle: 'none',
-            margin: 0,
-            padding: 0,
-          }}
-        >
-          {menuItems.map((item) => (
-            <MenuItem key={item.label} label={item.label} to={item.to} onClick={closeMenu} />
-          ))}
-        </ul>
-      </nav>
-    </>
-  );
+                    {/* 검색 입력창 */}
+                    <input
+                        type="text"
+                        placeholder="검색"
+                        className="sidemenu-search-input"
+                        style={styles.searchInput}
+                    />
+                </div>
+
+                {/* 메뉴 항목 리스트 */}
+                <ul style={styles.menuList}>
+                    {MENU_ITEMS.map((item) => (
+                        <MenuItem key={item.label} label={item.label} to={item.to} onClick={closeMenu} />
+                    ))}
+                </ul>
+            </nav>
+        </>
+    );
 }

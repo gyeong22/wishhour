@@ -1,140 +1,190 @@
+import { type CSSProperties } from 'react';
 import { useUIStore } from '../../stores/uiStore';
 
 // ============================================
-// 색상 상수 정의
+// 디자인 토큰
 // ============================================
-/** 햄버거 아이콘 선 색상 */
-const ICON_COLOR = '#f7d9a7';
-/** 타이틀 텍스트 색상 */
-const TITLE_COLOR = 'inherit';
+/**
+ * 컴포넌트 전반에서 사용하는 디자인 값을 한곳에 모아둔 토큰 객체
+ * 색상 / 간격 / 크기 / 타이포그래피 값을 구조적으로 관리한다.
+ */
+const TOKENS = {
+    color: {
+        icon: '#f7d9a7',
+        title: 'inherit',
+        transparent: 'transparent',
+    },
+    spacing: {
+        headerPadding: '1.5vw 1.5vw',
+    },
+    typography: {
+        titleFontSize: '6vw',
+        titleLetterSpacing: '0.2vw',
+        titleFontWeight: 300,
+    },
+    size: {
+        hamburgerWidth: '2vw',
+        hamburgerHeight: '2vw',
+        lineThickness: '0.28vw',
+        lineGap: '0.4vw',
+        lineRadius: '1vw',
+    },
+    position: {
+        titleTop: '2.5vh',
+    },
+    zIndex: {
+        header: 60,
+    },
+} as const;
 
 // ============================================
-// 헤더 레이아웃 설정
+// 햄버거 라인 배치값
 // ============================================
-/** 헤더 상하/좌우 여백 */
-const HEADER_PADDING = '1.5vw 1.5vw';
+/**
+ * 각 라인의 길이와 좌측 시작 위치를 정의한다.
+ * width와 left를 따로 관리해 라인 길이 차이를 자연스럽게 만든다.
+ */
+const HAMBURGER_LINE_LAYOUT = {
+    top: {
+        top: '0',
+        left: '0%',
+        width: '100%',
+    },
+    middle: {
+        top: `calc(${TOKENS.size.lineThickness} + ${TOKENS.size.lineGap})`,
+        left: '15%',
+        width: '100%',
+    },
+    bottom: {
+        top: `calc((${TOKENS.size.lineThickness} * 2) + (${TOKENS.size.lineGap} * 2))`,
+        left: '5%',
+        width: '100%',
+    },
+} as const;
 
 // ============================================
-// 타이틀 설정
+// 정적 스타일
 // ============================================
-/** 타이틀 폰트 크기 */
-const TITLE_FONT_SIZE = '6vw';
-/** 타이틀 자간 */
-const TITLE_LETTER_SPACING = '0.2vw';
-/** 타이틀 폰트 굵기 */
-const TITLE_FONT_WEIGHT = 300;
-/** 타이틀 상단 위치 (뷰포트 기준) */
-const TITLE_TOP = '2.5vh';
+/**
+ * 상태 변화와 관계없이 고정으로 사용되는 스타일들
+ * JSX 내부 인라인 스타일 난립을 막기 위해 별도 객체로 분리한다.
+ */
+const styles = {
+    header: {
+        position: 'relative',
+        zIndex: TOKENS.zIndex.header,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: TOKENS.spacing.headerPadding,
+    } satisfies CSSProperties,
+
+    menuButton: {
+        background: TOKENS.color.transparent,
+        border: 'none',
+        cursor: 'pointer',
+        padding: 0,
+        width: TOKENS.size.hamburgerWidth,
+        height: TOKENS.size.hamburgerHeight,
+        position: 'relative',
+    } satisfies CSSProperties,
+
+    title: {
+        position: 'fixed',
+        top: TOKENS.position.titleTop,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        fontSize: TOKENS.typography.titleFontSize,
+        letterSpacing: TOKENS.typography.titleLetterSpacing,
+        fontWeight: TOKENS.typography.titleFontWeight,
+        color: TOKENS.color.title,
+    } satisfies CSSProperties,
+
+    hamburgerLineBase: {
+        position: 'absolute',
+        height: TOKENS.size.lineThickness,
+        background: TOKENS.color.icon,
+        borderRadius: TOKENS.size.lineRadius,
+    } satisfies CSSProperties,
+} as const;
 
 // ============================================
-// 햄버거 아이콘 설정
+// 동적 스타일 생성 함수
 // ============================================
-/** 아이콘 전체 컨테이너 크기 */
-const HAMBURGER_WIDTH = '2vw';
-const HAMBURGER_HEIGHT = '2vw';
-
-/** 선 공통 높이(굵기) */
-const LINE_THICKNESS = '0.28vw';
-/** 선 사이 간격 */
-const LINE_GAP = '0.4vw';
-/** 선 공통 모서리 둥글기 */
-const LINE_RADIUS = '1px';
-
-/** 위 선 너비 / 왼쪽 오프셋 */
-const LINE_TOP_WIDTH = '100%';
-const LINE_TOP_LEFT = '0%';
-/** 가운데 선 너비 / 왼쪽 오프셋 */
-const LINE_MID_WIDTH = '100%';
-const LINE_MID_LEFT = '15%';
-/** 아래 선 너비 / 왼쪽 오프셋 */
-const LINE_BOT_WIDTH = '100%';
-const LINE_BOT_LEFT = '5%';
+/**
+ * 햄버거 아이콘의 각 선 스타일을 생성한다.
+ * 공통 스타일은 base에서 가져오고, 위치/길이만 개별적으로 주입한다.
+ */
+function getHamburgerLineStyle(
+    top: string,
+    left: string,
+    width: string,
+): CSSProperties {
+    return {
+        ...styles.hamburgerLineBase,
+        top,
+        left,
+        width,
+    };
+}
 
 /**
  * 헤더 컴포넌트
- * 페이지 상단에 위치하며 메뉴 토글 버튼과 프로젝트 제목을 표시
+ * 페이지 상단에 위치하며 좌측 메뉴 버튼과 중앙 프로젝트 타이틀을 표시한다.
  *
  * 구성:
- * 1. 메뉴 토글 버튼 (좌측)
- * 2. 프로젝트 제목 "WISH HOUR" (중앙)
+ * 1. 좌측 햄버거 메뉴 버튼
+ * 2. 화면 상단 중앙에 고정되는 프로젝트 제목
  */
 export default function Header() {
-  // UI 스토어에서 메뉴 토글 함수 가져오기
-  const toggleMenu = useUIStore((s) => s.toggleMenu);
+    /**
+     * 전역 UI 스토어에서 메뉴 토글 함수를 가져온다.
+     * 버튼 클릭 시 사이드 메뉴 열기/닫기를 전환한다.
+     */
+    const toggleMenu = useUIStore((state) => state.toggleMenu);
 
-  return (
-    <header
-      style={{
-        position: 'relative',        // 자식 요소의 절대 위치 기준점
-        zIndex: 60,                  // 네비게이션바(z-50)보다 위에 표시
-        display: 'flex',             // flexbox 레이아웃
-        alignItems: 'center',        // 수직 중앙 정렬
-        justifyContent: 'space-between', // 양쪽 끝에 배치
-        padding: HEADER_PADDING,
-      }}
-    >
-      {/* 메뉴 토글 버튼 - 햄버거 메뉴 아이콘 */}
-      <button
-        type="button"
-        onClick={toggleMenu}         // 클릭 시 메뉴 표시/숨기기
-        style={{
-          background: 'transparent', // 배경 제거
-          border: 'none',            // 테두리 제거
-          cursor: 'pointer',         // 마우스 커서를 포인터로 변경
-          padding: 0,
-          width: HAMBURGER_WIDTH,
-          height: HAMBURGER_HEIGHT,
-          position: 'relative',      // 선들의 절대 위치 기준점
-        }}
-      >
-        {/* 위 선 */}
-        <div style={{
-          position: 'absolute',
-          top: 0,
-          left: LINE_TOP_LEFT,
-          width: LINE_TOP_WIDTH,
-          height: LINE_THICKNESS,
-          background: ICON_COLOR,
-          borderRadius: LINE_RADIUS,
-        }} />
-        {/* 가운데 선 */}
-        <div style={{
-          position: 'absolute',
-          top: `calc(${LINE_THICKNESS} + ${LINE_GAP})`,
-          left: LINE_MID_LEFT,
-          width: LINE_MID_WIDTH,
-          height: LINE_THICKNESS,
-          background: ICON_COLOR,
-          borderRadius: LINE_RADIUS,
-        }} />
-        {/* 아래 선 */}
-        <div style={{
-          position: 'absolute',
-          top: `calc(${LINE_THICKNESS} + ${LINE_GAP} + ${LINE_THICKNESS} + ${LINE_GAP})`,
-          left: LINE_BOT_LEFT,
-          width: LINE_BOT_WIDTH,
-          height: LINE_THICKNESS,
-          background: ICON_COLOR,
-          borderRadius: LINE_RADIUS,
-        }} />
-      </button>
+    return (
+        <header style={styles.header}>
+            {/* 메뉴 토글 버튼 */}
+            <button
+                type="button"
+                onClick={toggleMenu}
+                aria-label="메뉴 열기"
+                style={styles.menuButton}
+            >
+                {/* 위 선 */}
+                <div
+                    style={getHamburgerLineStyle(
+                        HAMBURGER_LINE_LAYOUT.top.top,
+                        HAMBURGER_LINE_LAYOUT.top.left,
+                        HAMBURGER_LINE_LAYOUT.top.width,
+                    )}
+                />
 
-      {/* 프로젝트 제목 - 화면 중앙에 절대 위치 */}
-      <div
-        id="project-title"
-        style={{
-          position: 'fixed',         // 뷰포트 기준으로 자유 배치
-          top: TITLE_TOP,            // 상단에서 내려오는 위치 (TITLE_TOP으로 조절)
-          left: '50%',               // 좌측에서 50% (화면 중앙)
-          transform: 'translateX(-50%)', // X축 -50%로 이동하여 정확한 중앙 정렬
-          fontSize: TITLE_FONT_SIZE,
-          letterSpacing: TITLE_LETTER_SPACING,
-          fontWeight: TITLE_FONT_WEIGHT,
-          color: TITLE_COLOR,
-        }}
-      >
-        WISH HOUR
-      </div>
-    </header>
-  );
+                {/* 가운데 선 */}
+                <div
+                    style={getHamburgerLineStyle(
+                        HAMBURGER_LINE_LAYOUT.middle.top,
+                        HAMBURGER_LINE_LAYOUT.middle.left,
+                        HAMBURGER_LINE_LAYOUT.middle.width,
+                    )}
+                />
+
+                {/* 아래 선 */}
+                <div
+                    style={getHamburgerLineStyle(
+                        HAMBURGER_LINE_LAYOUT.bottom.top,
+                        HAMBURGER_LINE_LAYOUT.bottom.left,
+                        HAMBURGER_LINE_LAYOUT.bottom.width,
+                    )}
+                />
+            </button>
+
+            {/* 프로젝트 제목
+          헤더 내부에 선언되어 있지만, 화면 중앙 고정을 위해 fixed 배치를 사용한다. */}
+            <div id="project-title" style={styles.title}>
+                WISH HOUR
+            </div>
+        </header>
+    );
 }
