@@ -349,8 +349,6 @@ export default function MyPage() {
   }, [
     activeTab,
     currentSentCursor,
-    hasLoadedInboxOnce,
-    hasLoadedSentOnce,
     inboxPage,
     receivedRevealCountdown.totalMs,
     sentPageIndex,
