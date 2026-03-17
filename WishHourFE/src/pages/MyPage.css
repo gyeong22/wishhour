@@ -26,15 +26,16 @@
 
 .mypage-tabs {
   display: flex;
-  width: 100%;
+  width: auto;
   gap: 2px;
+  align-self: flex-start;
   padding: 0 8px;
+  margin-bottom: -1px;
 }
 
 .mypage-tab {
-  min-width: 0;
-  flex: 1;
-  height: 36px;
+  width: 110px;
+  height: 32px;
   border: 1px solid #59506f;
   border-bottom: none;
   border-radius: 10px 10px 0 0;
@@ -43,13 +44,13 @@
   font-family: 'DungGeunMo', system-ui, sans-serif;
   font-size: var(--text-xs);
   cursor: pointer;
-  transform: translateY(6px);
+  transform: translateY(10px);
 }
 
 .mypage-tab.is-active {
   background: #e4c28f;
   color: var(--color-text-main);
-  height: 42px;
+  height: 44px;
   border-color: #59506f;
   transform: translateY(0);
 }
@@ -65,6 +66,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  margin-top: 0;
 }
 
 .mypage-list {
@@ -165,6 +167,32 @@
   color: #4a4666;
   font-size: 15px;
   word-break: break-all;
+}
+
+.mypage-toggle-group {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.mypage-toggle-button {
+  min-width: 68px;
+  height: 30px;
+  border: 1px solid #59506f;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--color-text-main);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.mypage-toggle-button.is-active {
+  background: #e4c28f;
+}
+
+.mypage-toggle-button:disabled {
+  cursor: default;
+  opacity: 0.65;
 }
 
 .mypage-input-row {
@@ -270,16 +298,18 @@
 
   .mypage-tabs {
     padding: 0 4px;
+    margin-bottom: -1px;
   }
 
   .mypage-tab {
-    height: 32px;
+    width: 92px;
+    height: 28px;
     font-size: var(--text-xs);
-    transform: translateY(4px);
+    transform: translateY(8px);
   }
 
   .mypage-tab.is-active {
-    height: 36px;
+    height: 38px;
     transform: translateY(0);
   }
 
@@ -299,6 +329,11 @@
   .mypage-page,
   .mypage-page-arrow {
     font-size: var(--text-xs);
+  }
+
+  .mypage-toggle-button {
+    min-width: 60px;
+    height: 28px;
   }
 
   .mypage-section-title {

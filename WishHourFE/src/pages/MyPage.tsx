@@ -1,19 +1,19 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './MyPage.css';
 import CityBackground from '../components/common/CityBackground';
 import Input from '../components/ui/Input';
-import { sendPasswordResetEmailVerificationApi } from '../features/auth/api';
 import type { ApiResponse } from '../features/auth/types';
 import {
   getInboxWishesApi,
   getMyProfileApi,
   getSentWishesApi,
-  updateNicknameApi,
+  updateMyPasswordApi,
+  updateMyProfileApi,
   type InboxWishItem,
   type SentWishItem,
 } from '../features/users/api';
+import './MyPage.css';
 
 type TabKey = 'sent' | 'inbox' | 'settings';
 
@@ -122,14 +122,16 @@ export default function MyPage() {
   const [receivedWishes, setReceivedWishes] = useState<NormalizedWish[]>([]);
   const [nickname, setNickname] = useState('');
   const [email, setEmail] = useState('');
+  const [allowAnonymousWish, setAllowAnonymousWish] = useState<boolean | null>(null);
   const [nicknameDraft, setNicknameDraft] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
   const [listMessage, setListMessage] = useState('');
   const [settingsMessage, setSettingsMessage] = useState('');
   const [isListLoading, setIsListLoading] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [isUpdatingNickname, setIsUpdatingNickname] = useState(false);
-  const [isSendingPasswordMail, setIsSendingPasswordMail] = useState(false);
-  const [hasLoadedProfile, setHasLoadedProfile] = useState(false);
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
   const [sentPageIndex, setSentPageIndex] = useState(() => {
     const savedPage = Number(window.sessionStorage.getItem(MYPAGE_SENT_PAGE_STORAGE_KEY));
@@ -237,7 +239,7 @@ export default function MyPage() {
           }
 
           if (wishes.length === 0) {
-            setListMessage('보낸 소원이 아직 없습니다.');
+            setListMessage('보낸 소원이 없습니다.');
           }
 
           return;
@@ -261,7 +263,7 @@ export default function MyPage() {
         setInboxTotalPages(result.data?.totalPages ?? 0);
 
         if (wishes.length === 0) {
-          setListMessage('받은 소원이 아직 없습니다.');
+          setListMessage('받은 소원이 없습니다.');
         }
       } catch (error) {
         setListMessage(extractErrorMessage(error, '소원 목록을 불러오지 못했습니다.'));
@@ -274,7 +276,7 @@ export default function MyPage() {
   }, [activeTab, inboxPage, sentCursorByPage, sentPageIndex]);
 
   useEffect(() => {
-    if (activeTab !== 'settings' || hasLoadedProfile) {
+    if (activeTab !== 'settings') {
       return;
     }
 
@@ -287,17 +289,22 @@ export default function MyPage() {
         const profile = result.data;
 
         if (!result.success || !profile) {
-          setSettingsMessage(result.message ?? '프로필 API가 아직 준비되지 않았습니다.');
+          setSettingsMessage(result.message ?? '프로필 정보를 불러오지 못했습니다.');
           return;
         }
 
-        setNickname(profile.nickname ?? '');
-        setNicknameDraft(profile.nickname ?? '');
-        setEmail(profile.email ?? '');
-        setHasLoadedProfile(true);
+        const nextEmail = typeof profile.email === 'string' ? profile.email : '';
+        const nextNickname = typeof profile.nickname === 'string' ? profile.nickname : '';
+        const nextAllowAnonymousWish =
+          typeof profile.allowAnonymousWish === 'boolean' ? profile.allowAnonymousWish : null;
+
+        setEmail(nextEmail);
+        setNickname(nextNickname);
+        setNicknameDraft(nextNickname);
+        setAllowAnonymousWish(nextAllowAnonymousWish);
       } catch (error) {
         if (axios.isAxiosError(error) && error.response?.status === 404) {
-          setSettingsMessage('프로필 조회 API가 아직 백엔드에 구현되지 않았습니다.');
+          setSettingsMessage('프로필 조회 API를 찾을 수 없습니다.');
         } else {
           setSettingsMessage(extractErrorMessage(error, '프로필 정보를 불러오지 못했습니다.'));
         }
@@ -307,11 +314,13 @@ export default function MyPage() {
     };
 
     void loadProfile();
-  }, [activeTab, hasLoadedProfile]);
+  }, [activeTab]);
 
   const handleNicknameUpdate = async () => {
-    if (!nicknameDraft.trim()) {
-      setSettingsMessage('닉네임을 입력해주세요.');
+    const nextNickname = nicknameDraft.trim();
+
+    if (!nextNickname) {
+      setSettingsMessage('닉네임을 입력해 주세요.');
       return;
     }
 
@@ -319,52 +328,96 @@ export default function MyPage() {
     setSettingsMessage('');
 
     try {
-      const result = await updateNicknameApi({ nickname: nicknameDraft.trim() });
+      const result = await updateMyProfileApi({ nickname: nextNickname });
 
       if (!result.success) {
-        setSettingsMessage(result.message ?? '닉네임 변경에 실패했습니다.');
+        setSettingsMessage(result.message ?? '닉네임을 수정하지 못했습니다.');
         return;
       }
 
-      const nextNickname = result.data?.nickname ?? nicknameDraft.trim();
-      setNickname(nextNickname);
-      setNicknameDraft(nextNickname);
-      setSettingsMessage(result.message ?? '닉네임이 변경되었습니다.');
+      setNickname(result.data?.nickname ?? nextNickname);
+      setNicknameDraft(result.data?.nickname ?? nextNickname);
+      setSettingsMessage(result.message ?? '닉네임을 수정했습니다.');
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 404) {
-        setSettingsMessage('닉네임 변경 API가 아직 백엔드에 구현되지 않았습니다.');
+        setSettingsMessage('닉네임 수정 API를 찾을 수 없습니다.');
       } else {
-        setSettingsMessage(extractErrorMessage(error, '닉네임 변경에 실패했습니다.'));
+        setSettingsMessage(extractErrorMessage(error, '닉네임을 수정하지 못했습니다.'));
       }
     } finally {
       setIsUpdatingNickname(false);
     }
   };
 
-  const handleSendPasswordResetMail = async () => {
-    if (!email) {
-      setSettingsMessage('이메일 정보가 없어 인증 메일을 보낼 수 없습니다.');
+  const handleAllowAnonymousWishChange = async (nextValue: boolean) => {
+    if (allowAnonymousWish === nextValue) {
       return;
     }
 
-    setIsSendingPasswordMail(true);
+    setIsUpdatingNickname(true);
     setSettingsMessage('');
 
     try {
-      const result = await sendPasswordResetEmailVerificationApi({ email });
+      const result = await updateMyProfileApi({ allowAnonymousWish: nextValue });
 
       if (!result.success) {
-        setSettingsMessage(result.message ?? '비밀번호 재설정 인증 메일 발송에 실패했습니다.');
+        setSettingsMessage(result.message ?? '익명 수신 설정을 수정하지 못했습니다.');
         return;
       }
 
-      setSettingsMessage(result.message ?? '비밀번호 재설정 인증 메일을 보냈습니다.');
+      setAllowAnonymousWish(result.data?.allowAnonymousWish ?? nextValue);
+      setSettingsMessage(result.message ?? '익명 수신 설정을 수정했습니다.');
     } catch (error) {
-      setSettingsMessage(
-        extractErrorMessage(error, '비밀번호 재설정 인증 메일 발송에 실패했습니다.')
-      );
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        setSettingsMessage('프로필 수정 API를 찾을 수 없습니다.');
+      } else {
+        setSettingsMessage(extractErrorMessage(error, '익명 수신 설정을 수정하지 못했습니다.'));
+      }
     } finally {
-      setIsSendingPasswordMail(false);
+      setIsUpdatingNickname(false);
+    }
+  };
+
+  const handlePasswordUpdate = async () => {
+    const trimmedCurrentPassword = currentPassword.trim();
+    const trimmedNewPassword = newPassword.trim();
+
+    if (!trimmedCurrentPassword) {
+      setSettingsMessage('현재 비밀번호를 입력해 주세요.');
+      return;
+    }
+
+    if (!trimmedNewPassword) {
+      setSettingsMessage('새 비밀번호를 입력해 주세요.');
+      return;
+    }
+
+    if (trimmedCurrentPassword === trimmedNewPassword) {
+      setSettingsMessage('새 비밀번호는 현재 비밀번호와 달라야 합니다.');
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    setSettingsMessage('');
+
+    try {
+      const result = await updateMyPasswordApi({
+        currentPassword: trimmedCurrentPassword,
+        newPassword: trimmedNewPassword,
+      });
+
+      if (!result.success) {
+        setSettingsMessage(result.message ?? '비밀번호를 수정하지 못했습니다.');
+        return;
+      }
+
+      setCurrentPassword('');
+      setNewPassword('');
+      setSettingsMessage(result.message ?? '비밀번호를 수정했습니다.');
+    } catch (error) {
+      setSettingsMessage(extractErrorMessage(error, '비밀번호를 수정하지 못했습니다.'));
+    } finally {
+      setIsUpdatingPassword(false);
     }
   };
 
@@ -387,6 +440,7 @@ export default function MyPage() {
   const wishesToShow = activeTab === 'sent' ? sentWishes : receivedWishes;
   const sentPageLabels = buildSentPageLabels(sentPageIndex, sentHasNext);
   const visibleInboxPages = getVisibleInboxPages(inboxPage, inboxTotalPages);
+  const isUpdatingProfile = isProfileLoading || isUpdatingNickname;
 
   return (
     <CityBackground
@@ -409,7 +463,7 @@ export default function MyPage() {
         </h1>
 
         <section className="mypage-board" aria-label="마이페이지">
-          <div className="mypage-tabs" role="tablist" aria-label="마이페이지 메뉴">
+          <div className="mypage-tabs" role="tablist" aria-label="마이페이지 탭">
             {tabs.map((tab) => (
               <button
                 key={tab.key}
@@ -434,8 +488,29 @@ export default function MyPage() {
                     <span className="mypage-profile-value">{email || '-'}</span>
                   </div>
                   <div className="mypage-profile-row">
-                    <span className="mypage-profile-label">현재 닉네임</span>
+                    <span className="mypage-profile-label">닉네임</span>
                     <span className="mypage-profile-value">{nickname || '-'}</span>
+                  </div>
+                  <div className="mypage-profile-row">
+                    <span className="mypage-profile-label">익명 수신</span>
+                    <div className="mypage-toggle-group" role="group" aria-label="익명 수신 설정">
+                      <button
+                        type="button"
+                        className={`mypage-toggle-button ${allowAnonymousWish === true ? 'is-active' : ''}`}
+                        onClick={() => handleAllowAnonymousWishChange(true)}
+                        disabled={isUpdatingProfile}
+                      >
+                        허용
+                      </button>
+                      <button
+                        type="button"
+                        className={`mypage-toggle-button ${allowAnonymousWish === false ? 'is-active' : ''}`}
+                        onClick={() => handleAllowAnonymousWishChange(false)}
+                        disabled={isUpdatingProfile}
+                      >
+                        비허용
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -446,7 +521,7 @@ export default function MyPage() {
                     label="닉네임"
                     value={nicknameDraft}
                     onChange={setNicknameDraft}
-                    disabled={isProfileLoading || isUpdatingNickname}
+                    disabled={isUpdatingProfile}
                     className="mypage-input-row"
                     labelClassName="w-16 sm:w-20"
                   />
@@ -454,24 +529,41 @@ export default function MyPage() {
                     type="button"
                     className="mypage-action-button"
                     onClick={handleNicknameUpdate}
-                    disabled={isProfileLoading || isUpdatingNickname}
+                    disabled={isUpdatingProfile}
                   >
-                    {isUpdatingNickname ? '변경 중...' : '닉네임 변경'}
+                    {isUpdatingNickname ? '수정 중...' : '닉네임 수정'}
                   </button>
                 </div>
 
                 <div className="mypage-settings-section">
                   <h2 className="mypage-section-title">비밀번호 수정</h2>
-                  <p className="mypage-settings-description">
-                    가입한 이메일로 비밀번호 재설정 인증 메일을 보냅니다.
-                  </p>
+                  <Input
+                    id="current-password"
+                    label="현재 비번"
+                    type="password"
+                    value={currentPassword}
+                    onChange={setCurrentPassword}
+                    disabled={isProfileLoading || isUpdatingPassword}
+                    className="mypage-input-row"
+                    labelClassName="w-16 sm:w-20"
+                  />
+                  <Input
+                    id="new-password"
+                    label="새 비번"
+                    type="password"
+                    value={newPassword}
+                    onChange={setNewPassword}
+                    disabled={isProfileLoading || isUpdatingPassword}
+                    className="mypage-input-row"
+                    labelClassName="w-16 sm:w-20"
+                  />
                   <button
                     type="button"
                     className="mypage-action-button"
-                    onClick={handleSendPasswordResetMail}
-                    disabled={isProfileLoading || isSendingPasswordMail}
+                    onClick={handlePasswordUpdate}
+                    disabled={isProfileLoading || isUpdatingPassword}
                   >
-                    {isSendingPasswordMail ? '메일 발송 중...' : '인증 메일 보내기'}
+                    {isUpdatingPassword ? '수정 중...' : '비밀번호 수정'}
                   </button>
                 </div>
 
@@ -499,19 +591,19 @@ export default function MyPage() {
                             <span>{wish.targetLabel}</span>
                             <time>{wish.dateLabel}</time>
                           </header>
-                          <p className="mypage-letter-message">{wish.message || '내용이 없습니다.'}</p>
+                          <p className="mypage-letter-message">{wish.message || '소원 내용이 없습니다.'}</p>
                           <span className="mypage-letter-divider" aria-hidden="true" />
                         </article>
                       </button>
                     ))
                   ) : (
-                    <p className="mypage-empty">{listMessage || '표시할 소원이 없습니다.'}</p>
+                    <p className="mypage-empty">{listMessage || '소원이 없습니다.'}</p>
                   )}
                 </div>
 
                 <div className="mypage-list-footer">
                   {activeTab === 'sent' ? (
-                    <nav className="mypage-pagination" aria-label="보낸 소원 페이지 이동">
+                    <nav className="mypage-pagination" aria-label="보낸 소원 페이지네이션">
                       <button
                         type="button"
                         className="mypage-page-arrow"
@@ -548,7 +640,7 @@ export default function MyPage() {
                       </button>
                     </nav>
                   ) : (
-                    <nav className="mypage-pagination" aria-label="받은 소원 페이지 이동">
+                    <nav className="mypage-pagination" aria-label="받은 소원 페이지네이션">
                       <button
                         type="button"
                         className="mypage-page-arrow"
