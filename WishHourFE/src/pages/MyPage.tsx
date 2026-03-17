@@ -1,5 +1,5 @@
-import axios from 'axios';
-import { useEffect, useState } from 'react';
+﻿import axios from 'axios';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
@@ -26,12 +26,21 @@ type NormalizedWish = {
   message: string;
 };
 
+type CountdownState = {
+  totalMs: number;
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+};
+
 const MYPAGE_TAB_STORAGE_KEY = 'myPageActiveTab';
 const MYPAGE_SENT_PAGE_STORAGE_KEY = 'myPageSentPage';
 const MYPAGE_SENT_CURSOR_STORAGE_KEY = 'myPageSentCursorMap';
 const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
 const MAX_NICKNAME_LENGTH = 10;
+const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
 
 const tabs: Array<{ key: TabKey; label: string }> = [
   { key: 'sent', label: '보낸 소원' },
@@ -110,6 +119,32 @@ function getVisibleInboxPages(currentPage: number, totalPages: number) {
   return Array.from({ length: 5 }, (_, index) => startPage + index);
 }
 
+function getReceivedRevealCountdown(): CountdownState {
+  const diff = RECEIVED_WISHES_OPEN_DATE.getTime() - Date.now();
+
+  if (diff <= 0) {
+    return {
+      totalMs: 0,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+    };
+  }
+
+  return {
+    totalMs: diff,
+    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((diff / (1000 * 60)) % 60),
+    seconds: Math.floor((diff / 1000) % 60),
+  };
+}
+
+function padCountdownUnit(value: number) {
+  return String(value).padStart(2, '0');
+}
+
 export default function MyPage() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabKey>(() => {
@@ -135,6 +170,11 @@ export default function MyPage() {
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [isUpdatingProfileRequest, setIsUpdatingProfileRequest] = useState(false);
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const [hasLoadedSentOnce, setHasLoadedSentOnce] = useState(false);
+  const [hasLoadedInboxOnce, setHasLoadedInboxOnce] = useState(false);
+  const [receivedRevealCountdown, setReceivedRevealCountdown] = useState<CountdownState>(
+    getReceivedRevealCountdown
+  );
 
   const [sentPageIndex, setSentPageIndex] = useState(() => {
     const savedPage = Number(window.sessionStorage.getItem(MYPAGE_SENT_PAGE_STORAGE_KEY));
@@ -175,6 +215,10 @@ export default function MyPage() {
     return Number.isInteger(savedPage) && savedPage >= 0 ? savedPage : 0;
   });
   const [inboxTotalPages, setInboxTotalPages] = useState(0);
+  const currentSentCursor = useMemo(
+    () => sentCursorByPage[sentPageIndex] ?? null,
+    [sentCursorByPage, sentPageIndex]
+  );
 
   useEffect(() => {
     window.sessionStorage.setItem(MYPAGE_TAB_STORAGE_KEY, activeTab);
@@ -202,18 +246,39 @@ export default function MyPage() {
   }, [sentCursorByPage, sentPageIndex]);
 
   useEffect(() => {
+    const timer = window.setInterval(() => {
+      setReceivedRevealCountdown(getReceivedRevealCountdown());
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
     if (activeTab === 'settings') {
       return;
     }
 
-    const loadWishes = async () => {
-      setIsListLoading(true);
+    if (activeTab === 'inbox' && receivedRevealCountdown.totalMs > 0) {
+      setReceivedWishes([]);
       setListMessage('');
+      setIsListLoading(false);
+      return;
+    }
+
+    const loadWishes = async () => {
+      const isFirstListLoad =
+        (activeTab === 'sent' && !hasLoadedSentOnce) || (activeTab === 'inbox' && !hasLoadedInboxOnce);
+
+      setIsListLoading(true);
+
+      if (isFirstListLoad) {
+        setListMessage('');
+      }
 
       try {
         if (activeTab === 'sent') {
           const result = await getSentWishesApi({
-            cursor: sentCursorByPage[sentPageIndex] ?? undefined,
+            cursor: currentSentCursor ?? undefined,
             size: PAGE_SIZE,
             sortField: 'createdAt',
           });
@@ -271,12 +336,25 @@ export default function MyPage() {
       } catch (error) {
         setListMessage(extractErrorMessage(error, '소원 목록을 불러오지 못했습니다.'));
       } finally {
+        if (activeTab === 'sent') {
+          setHasLoadedSentOnce(true);
+        } else if (activeTab === 'inbox') {
+          setHasLoadedInboxOnce(true);
+        }
         setIsListLoading(false);
       }
     };
 
     void loadWishes();
-  }, [activeTab, inboxPage, sentCursorByPage, sentPageIndex]);
+  }, [
+    activeTab,
+    currentSentCursor,
+    hasLoadedInboxOnce,
+    hasLoadedSentOnce,
+    inboxPage,
+    receivedRevealCountdown.totalMs,
+    sentPageIndex,
+  ]);
 
   useEffect(() => {
     if (activeTab !== 'settings') {
@@ -374,7 +452,7 @@ export default function MyPage() {
       }
 
       setAllowAnonymousWish(result.data?.allowAnonymousWish ?? nextValue);
-      setSettingsMessage(result.message ?? '익명 수신 설정을 수정했습니다.');
+      setSettingsMessage('');
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 404) {
         setSettingsMessage('프로필 수정 API를 찾을 수 없습니다.');
@@ -450,6 +528,10 @@ export default function MyPage() {
   const visibleInboxPages = getVisibleInboxPages(inboxPage, inboxTotalPages);
   const isUpdatingNickname = isUpdatingProfileRequest;
   const isUpdatingProfile = isProfileLoading || isUpdatingProfileRequest;
+  const isInboxOpen = receivedRevealCountdown.totalMs <= 0;
+  const shouldShowInboxCountdown = activeTab === 'inbox' && !isInboxOpen;
+  const shouldShowListLoading =
+    isListLoading && ((activeTab === 'sent' && !hasLoadedSentOnce) || (activeTab === 'inbox' && !hasLoadedInboxOnce));
 
   return (
     <CityBackground
@@ -493,7 +575,7 @@ export default function MyPage() {
             {activeTab === 'settings' ? (
               <div className="mypage-settings">
                 <div className="mypage-settings-section">
-                  <h2 className="mypage-section-title">내 프로필</h2>
+                  <h2 className="mypage-section-title">내 정보</h2>
                   <div className="mypage-profile-row">
                     <span className="mypage-profile-label">이메일</span>
                     <span className="mypage-profile-value">{email || '-'}</span>
@@ -502,8 +584,12 @@ export default function MyPage() {
                     <span className="mypage-profile-label">닉네임</span>
                     <span className="mypage-profile-value">{nickname || '-'}</span>
                   </div>
+                </div>
+
+                <div className="mypage-settings-section">
+                  <h2 className="mypage-section-title">내 정보 수정</h2>
                   <div className="mypage-profile-row">
-                    <span className="mypage-profile-label">익명 수신</span>
+                    <span className="mypage-profile-label">익명 수신 여부</span>
                     <div className="mypage-toggle-group" role="group" aria-label="익명 수신 설정">
                       <button
                         type="button"
@@ -519,75 +605,117 @@ export default function MyPage() {
                         onClick={() => handleAllowAnonymousWishChange(false)}
                         disabled={isUpdatingProfile}
                       >
-                        비허용
+                        거부
                       </button>
                     </div>
                   </div>
-                </div>
-
-                <div className="mypage-settings-section">
-                  <h2 className="mypage-section-title">닉네임 수정</h2>
-                  <Input
-                    id="nickname"
-                    label="닉네임"
-                    value={nicknameDraft}
-                    onChange={setNicknameDraft}
-                    disabled={isUpdatingProfile}
-                    className="mypage-input-row"
-                    labelClassName="w-16 sm:w-20"
-                  />
-                  <button
-                    type="button"
-                    className="mypage-action-button"
-                    onClick={handleNicknameUpdate}
-                    disabled={isUpdatingProfile}
-                  >
-                    {isUpdatingNickname ? '수정 중...' : '닉네임 수정'}
-                  </button>
-                </div>
-
-                <div className="mypage-settings-section">
-                  <h2 className="mypage-section-title">비밀번호 수정</h2>
+                  <div className="mypage-inline-field mypage-input-row">
+                    <label htmlFor="nickname" className="mypage-inline-label">
+                      수정할 닉네임
+                    </label>
+                    <div className="mypage-inline-control">
+                      <input
+                        id="nickname"
+                        type="text"
+                        value={nicknameDraft}
+                        onChange={(event) => setNicknameDraft(event.target.value)}
+                        disabled={isUpdatingProfile}
+                        className="mypage-inline-input"
+                      />
+                      <button
+                        type="button"
+                        className="mypage-inline-button"
+                        onClick={handleNicknameUpdate}
+                        disabled={isUpdatingProfile}
+                      >
+                        {isUpdatingNickname ? '수정 중...' : '수정'}
+                      </button>
+                    </div>
+                  </div>
                   <Input
                     id="current-password"
-                    label="현재 비번"
+                    label="현재 비밀번호"
                     type="password"
                     value={currentPassword}
                     onChange={setCurrentPassword}
                     disabled={isProfileLoading || isUpdatingPassword}
                     className="mypage-input-row"
-                    labelClassName="w-16 sm:w-20"
+                    labelClassName="w-28 whitespace-nowrap text-xs"
+                    inputClassName="w-[168px] flex-none"
                   />
-                  <Input
-                    id="new-password"
-                    label="새 비번"
-                    type="password"
-                    value={newPassword}
-                    onChange={setNewPassword}
-                    disabled={isProfileLoading || isUpdatingPassword}
-                    className="mypage-input-row"
-                    labelClassName="w-16 sm:w-20"
-                  />
-                  <button
-                    type="button"
-                    className="mypage-action-button"
-                    onClick={handlePasswordUpdate}
-                    disabled={isProfileLoading || isUpdatingPassword}
-                  >
-                    {isUpdatingPassword ? '수정 중...' : '비밀번호 수정'}
-                  </button>
+                  <div className="mypage-inline-field mypage-input-row">
+                    <label htmlFor="new-password" className="mypage-inline-label">
+                      새로운 비밀번호
+                    </label>
+                    <div className="mypage-inline-control">
+                      <input
+                        id="new-password"
+                        type="password"
+                        value={newPassword}
+                        onChange={(event) => setNewPassword(event.target.value)}
+                        disabled={isProfileLoading || isUpdatingPassword}
+                        className="mypage-inline-input"
+                      />
+                      <button
+                        type="button"
+                        className="mypage-inline-button"
+                        onClick={handlePasswordUpdate}
+                        disabled={isProfileLoading || isUpdatingPassword}
+                      >
+                        {isUpdatingPassword ? '수정 중...' : '수정'}
+                      </button>
+                    </div>
+                  </div>
                 </div>
-
                 {settingsMessage ? (
                   <p className="mypage-feedback">{settingsMessage}</p>
                 ) : isProfileLoading ? (
-                  <p className="mypage-feedback">프로필 정보를 불러오는 중입니다.</p>
+                  <p className="mypage-feedback">내 정보를 불러오는 중입니다.</p>
                 ) : null}
+              </div>
+            ) : shouldShowInboxCountdown ? (
+              <div className="mypage-countdown-panel" aria-live="polite">
+                <p className="mypage-countdown-date">3월 28일</p>
+                <p className="mypage-countdown-title">오후 9시 반 공개</p>
+                <div className="mypage-countdown-grid">
+                  <div className="mypage-countdown-item">
+                    <div className="mypage-countdown-box">
+                      <span className="mypage-countdown-value">
+                        {padCountdownUnit(receivedRevealCountdown.days)}
+                      </span>
+                    </div>
+                    <span className="mypage-countdown-label">day</span>
+                  </div>
+                  <div className="mypage-countdown-item">
+                    <div className="mypage-countdown-box">
+                      <span className="mypage-countdown-value">
+                        {padCountdownUnit(receivedRevealCountdown.hours)}
+                      </span>
+                    </div>
+                    <span className="mypage-countdown-label">hours</span>
+                  </div>
+                  <div className="mypage-countdown-item">
+                    <div className="mypage-countdown-box">
+                      <span className="mypage-countdown-value">
+                        {padCountdownUnit(receivedRevealCountdown.minutes)}
+                      </span>
+                    </div>
+                    <span className="mypage-countdown-label">minutes</span>
+                  </div>
+                  <div className="mypage-countdown-item">
+                    <div className="mypage-countdown-box">
+                      <span className="mypage-countdown-value">
+                        {padCountdownUnit(receivedRevealCountdown.seconds)}
+                      </span>
+                    </div>
+                    <span className="mypage-countdown-label">seconds</span>
+                  </div>
+                </div>
               </div>
             ) : (
               <>
                 <div className="mypage-list">
-                  {isListLoading ? (
+                  {shouldShowListLoading ? (
                     <p className="mypage-empty">소원 목록을 불러오는 중입니다.</p>
                   ) : wishesToShow.length > 0 ? (
                     wishesToShow.map((wish) => (

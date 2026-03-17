@@ -36,8 +36,6 @@ export default function LoginPage() {
         if (accessToken) {
           window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
         }
-
-        setMessage('로그인에 성공했습니다.');
         navigate('/');
         return;
       }

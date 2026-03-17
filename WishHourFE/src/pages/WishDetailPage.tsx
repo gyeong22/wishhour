@@ -1,11 +1,12 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import './WishDetailPage.css';
+import Header from '../components/common/Header';
+import SideMenu from '../components/common/SideMenu';
 import CityBackground from '../components/common/CityBackground';
-import FormCard from '../components/ui/FormCard';
 import type { ApiResponse } from '../features/auth/types';
 import { getWishDetailApi, type WishDetail } from '../features/users/api';
+import './WishDetailPage.css';
 
 type TabKey = 'sent' | 'inbox' | 'settings';
 
@@ -34,6 +35,7 @@ function formatDateTime(value?: string | null) {
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
+    hour12: false,
   });
 }
 
@@ -48,7 +50,7 @@ function extractErrorMessage(error: unknown, fallbackMessage: string) {
 export default function WishDetailPage() {
   const navigate = useNavigate();
   const { wishId } = useParams();
-  const [activeTab, setActiveTab] = useState<TabKey>(() => {
+  const [activeTab] = useState<TabKey>(() => {
     const savedTab = window.sessionStorage.getItem(MYPAGE_TAB_STORAGE_KEY);
 
     if (savedTab === 'sent' || savedTab === 'inbox' || savedTab === 'settings') {
@@ -78,13 +80,13 @@ export default function WishDetailPage() {
         const result = await getWishDetailApi(numericWishId);
 
         if (!result.success || !result.data) {
-          setMessage(result.message ?? '소원 상세 정보를 불러오지 못했습니다.');
+          setMessage(result.message ?? '소원 정보를 불러오지 못했습니다.');
           return;
         }
 
         setWishDetail(result.data);
       } catch (error) {
-        setMessage(extractErrorMessage(error, '소원 상세 정보를 불러오지 못했습니다.'));
+        setMessage(extractErrorMessage(error, '소원 정보를 불러오지 못했습니다.'));
       } finally {
         setIsLoading(false);
       }
@@ -96,25 +98,27 @@ export default function WishDetailPage() {
   return (
     <CityBackground
       fixedToViewport
-      contentClassName="flex min-h-screen flex-col px-4 pb-44 pt-1 sm:px-6 sm:pt-2"
+      contentClassName="flex min-h-screen flex-col pb-44"
     >
+      <Header showTitle={false} />
+      <SideMenu />
       <button
         type="button"
-        aria-label="메뉴"
-        className="relative z-20 flex h-10 w-10 flex-col items-start justify-center gap-1.5 self-start pl-1"
+        aria-label="메뉴 버튼"
+        className="hidden"
       >
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
       </button>
 
-      <div className="wish-detail-layout">
+      <div className="wish-detail-layout px-4 sm:px-6">
         <h1 id="project-title" className="wish-detail-logo">
           WISH HOUR
         </h1>
 
-        <section className="wish-detail-board" aria-label="소원 상세 보기">
-          <div className="wish-detail-tabs" role="tablist" aria-label="마이페이지 메뉴">
+        <section className="wish-detail-board" aria-label="소원 상세 조회">
+          <div className="wish-detail-tabs" role="tablist" aria-label="마이페이지 탭">
             {tabs.map((tab) => (
               <button
                 key={tab.key}
@@ -124,7 +128,6 @@ export default function WishDetailPage() {
                 className={`wish-detail-tab ${activeTab === tab.key ? 'is-active' : ''}`}
                 onClick={() => {
                   window.sessionStorage.setItem(MYPAGE_TAB_STORAGE_KEY, tab.key);
-                  setActiveTab(tab.key);
                   navigate('/mypage');
                 }}
               >
@@ -133,9 +136,9 @@ export default function WishDetailPage() {
             ))}
           </div>
 
-          <FormCard className="wish-detail-panel">
+          <div className="wish-detail-panel">
             <button type="button" className="wish-detail-back" onClick={() => navigate(-1)}>
-              &lt;- 목록으로
+              &lt;- 뒤로가기
             </button>
 
             {isLoading ? (
@@ -156,7 +159,7 @@ export default function WishDetailPage() {
                     </span>
                   </div>
                   <div className="wish-detail-meta-item">
-                    <span className="wish-detail-label">생성 시각</span>
+                    <span className="wish-detail-label">작성 시각</span>
                     <span className="wish-detail-value">{formatDateTime(wishDetail.createdAt)}</span>
                   </div>
                   <div className="wish-detail-meta-item">
@@ -166,14 +169,13 @@ export default function WishDetailPage() {
                 </div>
 
                 <div className="wish-detail-body">
-                  <h2 className="wish-detail-body-title">소원 내용</h2>
                   <p className="wish-detail-body-text">{wishDetail.content}</p>
                 </div>
               </div>
             ) : (
               <p className="wish-detail-message">{message || '소원 정보를 찾을 수 없습니다.'}</p>
             )}
-          </FormCard>
+          </div>
         </section>
       </div>
     </CityBackground>
