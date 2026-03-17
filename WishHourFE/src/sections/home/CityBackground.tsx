@@ -65,7 +65,7 @@ const backgroundBuildings: BuildingData[] = [
     width: '10%',
     height: '73%',
     color: COLOR_BUILDING_1,
-    windows: { cols: 6, rows: 5, size: '0.7vw', gap: '0.9vw', color: COLOR_WINDOW_1, top: '1.4vw', left: '2vw' },
+    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.9vw', color: COLOR_WINDOW_1, top: '1.4vw', left: '2vw' },
   },
   {
     left: '30%',

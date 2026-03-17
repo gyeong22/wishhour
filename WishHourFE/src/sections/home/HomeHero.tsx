@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble from '../../components/common/SpeechBubble';
@@ -61,6 +61,25 @@ const COLOR_SPECIAL_WINDOW_TO = '#545161';    // 패널 그라데이션 끝색
 const COLOR_SPECIAL_FRAME = '#504436';        // 프레임(외곽) 배경색
 
 // ============================================
+// RailPanel 컴포넌트 (WindowBox 내부 난간 패널 1개)
+// ============================================
+function RailPanel({ id, railColor }: { id: string; railColor: string }) {
+  return (
+    <div style={{ flex: 1, position: 'relative' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: RAIL_THICKNESS, background: railColor }} />
+      <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'space-evenly' }}>
+        {[1, 2, 3].map((i) => (
+          <div
+            key={`${id}-${i}`}
+            style={{ width: RAIL_THICKNESS, height: '100%', background: railColor }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================
 // WindowBox 컴포넌트
 // ============================================
 /**
@@ -72,7 +91,10 @@ const COLOR_SPECIAL_FRAME = '#504436';        // 프레임(외곽) 배경색
  * 3. 난간 레이어 — 좌/우 난간 바 3개씩 (가장 앞, 사람을 가림)
  *
  *
- * @param isLit - true면 켜진 창문 (앰버색 + 사람 실루엣)
+ * @param isLit       - true면 켜진 창문 (앰버색 + 사람 실루엣)
+ * @param customBg    - 내부 패널(유리) 색상/그라데이션 오버라이드
+ * @param customFrame - 프레임(외곽) 배경색 오버라이드
+ * @param customRail  - 난간 색상 오버라이드
  */
 function WindowBox({ isLit = false, customBg, customFrame, customRail }: {
   isLit?: boolean;
@@ -152,55 +174,21 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: {
         </div>
       )}
 
-      {/* ===== 레이어 3: 난간 — 패널당 세로 선 3개씩 (사람 앞에 겹쳐서 비침) ===== */}
+      {/* ===== 레이어 3: 난간 — 좌/우 패널 각 3개 세로 선 (사람 앞에 겹쳐서 비침) ===== */}
       <div
         style={{
           position: 'absolute',
           bottom: 0,
           left: 0,
           right: 0,
-          height: '18%',                 // 난간 영역 높이
-          zIndex: 2,                     // 사람보다 앞
+          height: '18%',
+          zIndex: 2,
           display: 'flex',
-          gap: SPACING_MEDIUM,           // 좌/우 패널 사이 간격 (유리 패널과 동일)
+          gap: SPACING_MEDIUM,
         }}
       >
-        {/* 왼쪽 패널 난간 (가로 선 1개 + 세로 선 3개) */}
-        <div style={{ flex: 1, position: 'relative' }}>
-          {/* 상단 가로 선 — 세로 선들을 잇는 바 */}
-          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: RAIL_THICKNESS, background: railColor }} />
-          {/* 세로 선 3개 */}
-          <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'space-evenly' }}>
-            {[1, 2, 3].map((i) => (
-              <div
-                key={`rail-l-${i}`}
-                style={{
-                  width: RAIL_THICKNESS,
-                  height: '100%',
-                  background: railColor,
-                }}
-              />
-            ))}
-          </div>
-        </div>
-        {/* 오른쪽 패널 난간 (가로 선 1개 + 세로 선 3개) */}
-        <div style={{ flex: 1, position: 'relative' }}>
-          {/* 상단 가로 선 — 세로 선들을 잇는 바 */}
-          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: RAIL_THICKNESS, background: railColor }} />
-          {/* 세로 선 3개 */}
-          <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'space-evenly' }}>
-            {[1, 2, 3].map((i) => (
-              <div
-                key={`rail-r-${i}`}
-                style={{
-                  width: RAIL_THICKNESS,
-                  height: '100%',
-                  background: railColor,
-                }}
-              />
-            ))}
-          </div>
-        </div>
+        <RailPanel id="rail-l" railColor={railColor} />
+        <RailPanel id="rail-r" railColor={railColor} />
       </div>
     </div>
   );
@@ -256,9 +244,7 @@ const singleBuilding: BuildingData = {
     },
 };
 
-function Building({ data, children }: { data: BuildingData; children?: React.ReactNode }) {
-    const windows = data.windows;
-
+function Building({ data, children }: { data: BuildingData; children?: ReactNode }) {
     return (
         <div
             style={{
@@ -276,13 +262,13 @@ function Building({ data, children }: { data: BuildingData; children?: React.Rea
             {data.topBlock && (
                 <div
                     style={{
-                        position: 'fixed',
+                        position: 'absolute',
                         top: `-${data.topBlock.height}`,  // 빌딩 위쪽에 배치
                         left: data.topBlock.offsetX,
                         width: data.topBlock.width,
                         height: data.topBlock.height,
                         borderRadius: '0.2vw 0.2vw 0 0',
-                        background: COLOR_PURPLE_DARK, // 상단 블록 색상: 보라색
+                        background: COLOR_PURPLE_DARK,
                     }}
                 />
             )}
@@ -298,24 +284,69 @@ function Building({ data, children }: { data: BuildingData; children?: React.Rea
 const WINDOW_WIDTH = '8vw';
 const WINDOW_HEIGHT = '9.5vh';
 
-/**
- * 창문 8개의 위치 데이터 (2열 × 4행)
- * - col: 열 번호 (0 = 왼쪽, 1 = 오른쪽)
- * - row: 행 번호 (0~3, 위에서 아래로)
- */
 const WINDOW_COLS = 2;           // 열 개수
 const WINDOW_GAP_X = '3vw';     // 열 사이 가로 간격
 const WINDOW_GAP_Y = '7.5vh';   // 행 사이 세로 간격
 const WINDOW_TOP_START = '10%';  // 첫 번째 행의 상단 시작 위치
+
+/** 오늘까지 접수된 소원 총 개수 (추후 API로 교체) */
+const TOTAL_WISH_COUNT = 0;
+
+// ============================================
+// 창문 데이터 타입 & 정의
+// ============================================
+type WindowConfig = {
+    id: string;
+    windowBoxProps?: {
+        isLit?: boolean;
+        customBg?: string;
+        customFrame?: string;
+        customRail?: string;
+    };
+    bubble?: ReactNode;
+    bubbleStyle?: CSSProperties;
+};
+
+const TOP_WINDOWS: WindowConfig[] = [
+    { id: 'top-tl' },
+    {
+        id: 'top-tr',
+        windowBoxProps: { isLit: true },
+        bubble: (
+            <>
+                오늘까지 빈 소원은<br />
+                <span style={{ fontSize: '1.7vw', fontWeight: 900 }}>{TOTAL_WISH_COUNT}</span> 개야 ...
+            </>
+        ),
+        bubbleStyle: { bottom: '130%', left: '25%', transform: 'translateX(-50%)' },
+    },
+    {
+        id: 'top-bl',
+        bubble: <>불을 끄면 별에게<br />소원을 빌 수 있어 ...</>,
+        bubbleStyle: { bottom: '130%', left: '50%', transform: 'translateX(-50%)', zIndex: 100 },
+    },
+    { id: 'top-br' },
+];
+
+const BOTTOM_WINDOWS: WindowConfig[] = [
+    {
+        id: 'bot-tl',
+        windowBoxProps: {
+            customBg: `linear-gradient(to bottom, ${COLOR_SPECIAL_WINDOW_FROM}, ${COLOR_SPECIAL_WINDOW_TO})`,
+            customFrame: COLOR_SPECIAL_FRAME,
+            customRail: COLOR_SPECIAL_FRAME,
+        },
+    },
+    { id: 'bot-tr' },
+    { id: 'bot-bl' },
+    { id: 'bot-br' },
+];
 
 /**
  * 홈페이지의 히어로 섹션
  * 화면 정중앙에 건물과 8개의 창문(2열 × 4행), 중간 버튼을 렌더링
  * 구조: 상단 창문 4개 → "불 끄고 소원 빌기" 버튼 → 하단 창문 4개
  */
-/** 오늘까지 접수된 소원 총 개수 (추후 API로 교체) */
-const TOTAL_WISH_COUNT = 0;
-
 /** 말풍선 퇴장 애니메이션 시간 (SpeechBubble의 BUBBLE_APPEAR_DURATION과 동일) */
 const BUBBLE_TOGGLE_DELAY_MS = 350;
 
@@ -326,14 +357,14 @@ export default function HomeHero() {
     const [koalaBubbleText, setKoalaBubbleText] = useState('실시간 소원이 궁금해...?');
 
     const handleKoalaClick = () => {
-        // 1. 말풍선 퇴장 애니메이션 시작
         setKoalaBubbleVisible(false);
-        // 2. 애니메이션 완료 후 텍스트 변경 + 재등장
         setTimeout(() => {
-            const next = !showWishes;
-            setShowWishes(next);
-            setKoalaBubbleText(next ? '그만 볼래...?' : '실시간 소원이 궁금해...?');
-            setKoalaBubbleVisible(true);
+            setShowWishes(prev => {
+                const next = !prev;
+                setKoalaBubbleText(next ? '그만 볼래...?' : '실시간 소원이 궁금해...?');
+                setKoalaBubbleVisible(true);
+                return next;
+            });
         }, BUBBLE_TOGGLE_DELAY_MS);
     };
 
@@ -393,34 +424,15 @@ export default function HomeHero() {
                             gap: `${WINDOW_GAP_Y} ${WINDOW_GAP_X}`,
                         }}
                     >
-                        {Array.from({ length: 4 }).map((_, i) => (
+                        {TOP_WINDOWS.map(({ id, windowBoxProps, bubble, bubbleStyle }) => (
                             <div
-                                key={`window-top-${i}`}
+                                key={id}
                                 style={{ position: 'relative', width: WINDOW_WIDTH, height: WINDOW_HEIGHT }}
                             >
-                                {/* 인덱스 1 = 첫 행 오른쪽 창문만 켜진 상태 (앰버색 + 사람 실루엣) */}
-                                <WindowBox isLit={i === 1} />
-                                {/* 켜진 창문 위 말풍선 */}
-                                {i === 1 && (
-                                    <div style={{
-                                        position: 'absolute',
-                                        bottom: '130%',
-                                        left: '25%',
-                                        transform: 'translateX(-50%)',
-                                    }}>
-                                        <SpeechBubble text={<>오늘까지 빈 소원은<br /><span style={{ fontSize: '1.7vw', fontWeight: 900 }}>{TOTAL_WISH_COUNT}</span> 개야 ...</>} isVisible={!showWishForm} />
-                                    </div>
-                                )}
-                                {/* 세 번째 창문 위 말풍선 */}
-                                {i === 2 && (
-                                    <div style={{
-                                        position: 'absolute',
-                                        bottom: '130%',
-                                        left: '50%',
-                                        transform: 'translateX(-50%)',
-                                        zIndex: 100,
-                                    }}>
-                                        <SpeechBubble text={<>불을 끄면 별에게<br />소원을 빌 수 있어 ...</>} isVisible={!showWishForm} />
+                                <WindowBox {...(windowBoxProps ?? {})} />
+                                {bubble && (
+                                    <div style={{ position: 'absolute', ...bubbleStyle }}>
+                                        <SpeechBubble text={bubble} isVisible={!showWishForm} />
                                     </div>
                                 )}
                             </div>
@@ -505,17 +517,12 @@ export default function HomeHero() {
                             gap: `${WINDOW_GAP_Y} ${WINDOW_GAP_X}`,
                         }}
                     >
-                        {Array.from({ length: 4 }).map((_, i) => (
+                        {BOTTOM_WINDOWS.map(({ id, windowBoxProps }) => (
                             <div
-                                key={`window-bottom-${i}`}
+                                key={id}
                                 style={{ width: WINDOW_WIDTH, height: WINDOW_HEIGHT }}
                             >
-                                {/* i===0: 1열 3행 — 특수 색상 창문 */}
-                                <WindowBox
-                                    customBg={i === 0 ? `linear-gradient(to bottom, ${COLOR_SPECIAL_WINDOW_FROM}, ${COLOR_SPECIAL_WINDOW_TO})` : undefined}
-                                    customFrame={i === 0 ? COLOR_SPECIAL_FRAME : undefined}
-                                    customRail={i === 0 ? COLOR_SPECIAL_FRAME : undefined}
-                                />
+                                <WindowBox {...(windowBoxProps ?? {})} />
                             </div>
                         ))}
                     </div>
