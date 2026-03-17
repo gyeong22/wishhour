@@ -54,6 +54,7 @@ public class WishCountryApiService {
         return new ClientContextResponse(
                 detectedCountry.countryId(),
                 detectedCountry.countryName(),
+                detectedCountry.countryCode(),
                 detectedCountry.countrySource(),
                 detectedCountry.clientIp(),
                 OffsetDateTime.now()
