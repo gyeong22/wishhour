@@ -136,7 +136,11 @@ function getHamburgerLineStyle(
  * 1. 좌측 햄버거 메뉴 버튼
  * 2. 화면 상단 중앙에 고정되는 프로젝트 제목
  */
-export default function Header() {
+type HeaderProps = {
+    showTitle?: boolean;
+};
+
+export default function Header({ showTitle = true }: HeaderProps) {
     /**
      * 전역 UI 스토어에서 메뉴 토글 함수를 가져온다.
      * 버튼 클릭 시 사이드 메뉴 열기/닫기를 전환한다.
@@ -182,9 +186,11 @@ export default function Header() {
 
             {/* 프로젝트 제목
           헤더 내부에 선언되어 있지만, 화면 중앙 고정을 위해 fixed 배치를 사용한다. */}
-            <div id="project-title" style={styles.title}>
-                WISH HOUR
-            </div>
+            {showTitle ? (
+                <div id="project-title" style={styles.title}>
+                    WISH HOUR
+                </div>
+            ) : null}
         </header>
     );
 }

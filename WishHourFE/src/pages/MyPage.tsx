@@ -2,6 +2,8 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
+import Header from '../components/common/Header';
+import SideMenu from '../components/common/SideMenu';
 import Input from '../components/ui/Input';
 import type { ApiResponse } from '../features/auth/types';
 import {
@@ -445,19 +447,21 @@ export default function MyPage() {
   return (
     <CityBackground
       fixedToViewport
-      contentClassName="flex min-h-screen flex-col px-4 pb-44 pt-1 sm:px-6 sm:pt-2"
+      contentClassName="flex min-h-screen flex-col pb-44"
     >
+      <Header showTitle={false} />
+      <SideMenu />
       <button
         type="button"
         aria-label="메뉴"
-        className="relative z-20 flex h-10 w-10 flex-col items-start justify-center gap-1.5 self-start pl-1"
+        className="hidden"
       >
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
       </button>
 
-      <div className="mypage-layout">
+      <div className="mypage-layout px-4 sm:px-6">
         <h1 id="project-title" className="mypage-logo">
           WISH HOUR
         </h1>

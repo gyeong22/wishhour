@@ -1,20 +1,32 @@
 .mypage-layout {
   position: relative;
   z-index: 10;
-  margin: -4px auto 0;
+  margin: 0 auto 0;
   display: flex;
   width: 100%;
   flex: 1;
   flex-direction: column;
   align-items: center;
+  padding-top: 24px;
 }
 
 .mypage-logo {
-  margin: 0 0 42px;
+  margin: 0 0 20px;
   white-space: nowrap;
   text-align: center;
-  font-size: clamp(52px, 9vw, 96px);
+  font-size: 96px;
+  line-height: 1;
   color: #f7f4ff;
+}
+
+@media (min-width: 640px) {
+  .mypage-layout {
+    padding-top: 32px;
+  }
+
+  .mypage-logo {
+    margin-bottom: 28px;
+  }
 }
 
 .mypage-board {
@@ -30,7 +42,9 @@
   gap: 2px;
   align-self: flex-start;
   padding: 0 8px;
-  margin-bottom: -1px;
+  margin-bottom: -2px;
+  position: relative;
+  z-index: 2;
 }
 
 .mypage-tab {
@@ -44,13 +58,13 @@
   font-family: 'DungGeunMo', system-ui, sans-serif;
   font-size: var(--text-xs);
   cursor: pointer;
-  transform: translateY(10px);
+  transform: translateY(8px);
 }
 
 .mypage-tab.is-active {
   background: #e4c28f;
   color: var(--color-text-main);
-  height: 44px;
+  height: 40px;
   border-color: #59506f;
   transform: translateY(0);
 }
@@ -59,7 +73,7 @@
   width: 100%;
   min-height: 500px;
   border: 2px solid #4a435d;
-  border-radius: 8px;
+  border-radius: 0 8px 8px 8px;
   background: rgba(243, 242, 245, 0.96);
   box-shadow: 0 8px 18px rgba(34, 27, 54, 0.12);
   padding: 14px 16px 16px;
@@ -288,34 +302,27 @@
 }
 
 @media (max-width: 640px) {
-  .mypage-layout {
-    margin-top: 0;
-  }
-
-  .mypage-logo {
-    margin-bottom: 28px;
-  }
-
   .mypage-tabs {
     padding: 0 4px;
-    margin-bottom: -1px;
+    margin-bottom: -2px;
   }
 
   .mypage-tab {
     width: 92px;
     height: 28px;
     font-size: var(--text-xs);
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
 
   .mypage-tab.is-active {
-    height: 38px;
+    height: 36px;
     transform: translateY(0);
   }
 
   .mypage-panel {
     min-height: 468px;
     padding: 12px 12px 14px;
+    margin-top: 0;
   }
 
   .mypage-letter {
