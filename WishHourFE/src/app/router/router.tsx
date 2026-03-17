@@ -7,7 +7,6 @@ import NotFoundPage from '../../pages/NotFoundPage';
 import SearchPage from '../../pages/SearchPage';
 import SignupPage from '../../pages/SignupPage';
 import WishDetailPage from '../../pages/WishDetailPage';
-import WishPage from '../../pages/WishPage';
 
 export const router = createBrowserRouter([
   {
@@ -34,10 +33,6 @@ export const router = createBrowserRouter([
       {
         path: 'signup',
         element: <SignupPage />,
-      },
-      {
-        path: 'wishes',
-        element: <WishPage />,
       },
       {
         path: 'wish/:wishId',
