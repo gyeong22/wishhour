@@ -4,6 +4,7 @@ import HomePage from '../../pages/HomePage';
 import LoginPage from '../../pages/LoginPage';
 import MyPage from '../../pages/MyPage';
 import NotFoundPage from '../../pages/NotFoundPage';
+import PasswordResetPage from '../../pages/PasswordResetPage';
 import SearchPage from '../../pages/SearchPage';
 import SignupPage from '../../pages/SignupPage';
 import WishDetailPage from '../../pages/WishDetailPage';
@@ -29,6 +30,10 @@ export const router = createBrowserRouter([
       {
         path: 'login',
         element: <LoginPage />,
+      },
+      {
+        path: 'password-reset',
+        element: <PasswordResetPage />,
       },
       {
         path: 'signup',

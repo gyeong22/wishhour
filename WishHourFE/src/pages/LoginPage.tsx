@@ -29,13 +29,12 @@ export default function LoginPage() {
 
       if (result.success && result.data) {
         const accessToken =
-          'accessToken' in result.data
-            ? result.data.accessToken
-            : result.data.access_token;
+          'accessToken' in result.data ? result.data.accessToken : result.data.access_token;
 
         if (accessToken) {
           window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
         }
+
         navigate('/');
         return;
       }
@@ -48,17 +47,10 @@ export default function LoginPage() {
   };
 
   return (
-    <CityBackground
-      fixedToViewport
-      contentClassName="flex min-h-screen flex-col pb-44"
-    >
+    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-44">
       <Header showTitle={false} />
       <SideMenu />
-      <button
-        type="button"
-        aria-label="메뉴"
-        className="hidden"
-      >
+      <button type="button" aria-label="메뉴" className="hidden">
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
@@ -98,13 +90,23 @@ export default function LoginPage() {
             inputClassName="w-[190px]"
           />
 
+          <div className="-mt-1 mb-5 flex justify-end sm:mb-6">
+            <button
+              type="button"
+              onClick={() => navigate('/password-reset')}
+              className="font-ui text-xs text-window-mid underline underline-offset-2 transition hover:text-text-main"
+            >
+              비밀번호 찾기
+            </button>
+          </div>
+
           <div className="mb-6 flex items-center justify-end gap-3 text-xs text-window-mid sm:mb-7">
             <label className="flex items-center gap-1.5">
               <input
                 type="checkbox"
                 className="h-3 w-3 appearance-none rounded-[1px] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
               />
-              아이디 기억하기
+              아이디 저장
             </label>
             <label className="flex items-center gap-1.5">
               <input
@@ -158,9 +160,7 @@ export default function LoginPage() {
             </button>
           </div>
 
-          {message ? (
-            <p className="mt-5 text-center font-ui text-sm text-text-main">{message}</p>
-          ) : null}
+          {message ? <p className="mt-5 text-center font-ui text-sm text-text-main">{message}</p> : null}
         </FormCard>
       </div>
     </CityBackground>
