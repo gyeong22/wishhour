@@ -19,59 +19,77 @@
 
 .mypage-board {
   display: flex;
-  width: min(100%, 480px);
+  width: min(100%, 400px);
   flex-direction: column;
   align-items: center;
 }
 
 .mypage-tabs {
   display: flex;
-  width: 100%;
+  width: auto;
   gap: 2px;
+  align-self: flex-start;
   padding: 0 8px;
+  margin-bottom: -1px;
 }
 
 .mypage-tab {
-  min-width: 0;
-  flex: 1;
-  height: 42px;
-  border: 1px solid #746a8e;
+  width: 110px;
+  height: 32px;
+  border: 1px solid #59506f;
   border-bottom: none;
   border-radius: 10px 10px 0 0;
   background: rgba(125, 116, 141, 0.82);
-  color: #f5efff;
+  color: var(--color-text-white);
   font-family: 'DungGeunMo', system-ui, sans-serif;
-  font-size: 15px;
+  font-size: var(--text-xs);
   cursor: pointer;
+  transform: translateY(10px);
 }
 
 .mypage-tab.is-active {
   background: #e4c28f;
-  color: #3e3959;
+  color: var(--color-text-main);
+  height: 44px;
+  border-color: #59506f;
+  transform: translateY(0);
 }
 
 .mypage-panel {
   width: 100%;
-  min-height: 620px;
-  border: 1px solid rgba(109, 102, 138, 0.95);
+  min-height: 500px;
+  border: 2px solid #4a435d;
   border-radius: 8px;
   background: rgba(243, 242, 245, 0.96);
   box-shadow: 0 8px 18px rgba(34, 27, 54, 0.12);
-  padding: 24px 26px 28px;
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  margin-top: 0;
 }
 
 .mypage-list {
   display: flex;
   flex-direction: column;
-  min-height: 420px;
+  min-height: 292px;
 }
 
 .mypage-letter {
-  padding: 16px 6px 18px;
+  padding: 10px 0 10px;
   border-bottom: 1px dashed rgba(73, 68, 97, 0.45);
+}
+
+.mypage-letter-button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mypage-letter-button:last-child .mypage-letter-divider {
+  display: none;
 }
 
 .mypage-letter:last-child {
@@ -82,26 +100,32 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
-  color: #4a4666;
-  font-size: 15px;
+  margin-bottom: 4px;
+  color: var(--color-text-main);
+  font-size: var(--text-xs);
 }
 
 .mypage-letter-message {
   margin: 0;
-  color: #4a4666;
-  font-size: 15px;
-  line-height: 1.35;
+  color: var(--color-text-main);
+  font-size: var(--text-xs);
+  line-height: 1.2;
   word-break: keep-all;
+}
+
+.mypage-letter-divider {
+  display: block;
+  margin-top: 10px;
+  border-top: 2px dotted rgba(92, 86, 122, 0.45);
 }
 
 .mypage-pagination {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding-top: 26px;
-  color: #3e3959;
+  gap: 6px;
+  padding-top: 16px;
+  color: var(--color-text-main);
 }
 
 .mypage-settings {
@@ -143,6 +167,32 @@
   color: #4a4666;
   font-size: 15px;
   word-break: break-all;
+}
+
+.mypage-toggle-group {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.mypage-toggle-button {
+  min-width: 68px;
+  height: 30px;
+  border: 1px solid #59506f;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--color-text-main);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.mypage-toggle-button.is-active {
+  background: #e4c28f;
+}
+
+.mypage-toggle-button:disabled {
+  cursor: default;
+  opacity: 0.65;
 }
 
 .mypage-input-row {
@@ -187,8 +237,8 @@
 }
 
 .mypage-list-footer {
-  min-height: 28px;
-  padding-top: 16px;
+  min-height: 36px;
+  padding-top: 6px;
 }
 
 .mypage-feedback {
@@ -205,18 +255,36 @@
   background: transparent;
   color: inherit;
   font-family: 'DungGeunMo', system-ui, sans-serif;
-  font-size: 15px;
+  font-size: var(--text-xs);
   cursor: pointer;
+}
+
+.mypage-page-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mypage-page-separator {
+  color: inherit;
+  font-size: var(--text-xs);
+}
+
+.mypage-page:disabled,
+.mypage-page-arrow:disabled {
+  cursor: default;
+  opacity: 0.45;
 }
 
 .mypage-page.is-current {
   display: inline-flex;
-  height: 22px;
-  width: 22px;
+  height: 16px;
+  min-width: 16px;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
   background: #e4c28f;
+  padding: 0 2px;
 }
 
 @media (max-width: 640px) {
@@ -230,20 +298,28 @@
 
   .mypage-tabs {
     padding: 0 4px;
+    margin-bottom: -1px;
   }
 
   .mypage-tab {
+    width: 92px;
+    height: 28px;
+    font-size: var(--text-xs);
+    transform: translateY(8px);
+  }
+
+  .mypage-tab.is-active {
     height: 38px;
-    font-size: 13px;
+    transform: translateY(0);
   }
 
   .mypage-panel {
-    min-height: 540px;
-    padding: 18px 16px 22px;
+    min-height: 468px;
+    padding: 12px 12px 14px;
   }
 
   .mypage-letter {
-    padding: 14px 2px 16px;
+    padding: 8px 0;
   }
 
   .mypage-letter-header,
@@ -252,7 +328,12 @@
   .mypage-profile-value,
   .mypage-page,
   .mypage-page-arrow {
-    font-size: 13px;
+    font-size: var(--text-xs);
+  }
+
+  .mypage-toggle-button {
+    min-width: 60px;
+    height: 28px;
   }
 
   .mypage-section-title {

@@ -5,7 +5,11 @@ import CityBackground from '../../sections/home/CityBackground';
 
 export default function Layout() {
   const { pathname } = useLocation();
-  const isStandalonePage = pathname === '/login' || pathname === '/signup' || pathname === '/mypage';
+  const isStandalonePage =
+    pathname === '/login' ||
+    pathname === '/signup' ||
+    pathname === '/mypage' ||
+    pathname.startsWith('/wish/');
 
   if (isStandalonePage) {
     return <Outlet />;
