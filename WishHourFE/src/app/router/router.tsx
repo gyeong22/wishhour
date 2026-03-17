@@ -7,7 +7,6 @@ import NotFoundPage from '../../pages/NotFoundPage';
 import SearchPage from '../../pages/SearchPage';
 import SignupPage from '../../pages/SignupPage';
 import WishDetailPage from '../../pages/WishDetailPage';
-import WishPage from '../../pages/WishPage';
 
 export const router = createBrowserRouter([
   {
