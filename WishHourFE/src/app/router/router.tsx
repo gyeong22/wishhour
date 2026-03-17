@@ -36,10 +36,6 @@ export const router = createBrowserRouter([
         element: <SignupPage />,
       },
       {
-        path: 'wishes',
-        element: <WishPage />,
-      },
-      {
         path: 'wish/:wishId',
         element: <WishDetailPage />,
       },
