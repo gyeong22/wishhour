@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble from '../../components/common/SpeechBubble';
@@ -18,9 +18,6 @@ const COLOR_PURPLE_DARK = '#2f295c';
 
 /** 보라색 그라데이션 끝색 */
 const COLOR_PURPLE_LIGHT = '#4f4a93';
-
-/** 창 색상 - 밝은 보라색 */
-const COLOR_WINDOW_LIGHT = '#9C8FAF';
 
 /** 켜진 창문 배경색 - 따뜻한 앰버색 */
 const COLOR_WINDOW_LIT = '#bf9568';
@@ -52,6 +49,9 @@ const COLOR_GRADIENT_1 = '#7e68df';   // 빨강
 const COLOR_GRADIENT_2 = '#b8faae';   // 노랑
 const COLOR_GRADIENT_3 = '#ff7c7c';   // 초록
 const COLOR_GRADIENT_4 = '#fff2a1';   // 파랑
+
+/** 버튼 아이콘·텍스트 공통 흰 테두리 효과 */
+const WHITE_OUTLINE_SHADOW = '-0.07vw -0.07vw 0 #fff, 0.07vw -0.07vw 0 #fff, -0.07vw 0.07vw 0 #fff, 0.07vw 0.07vw 0 #fff';
 
 // ============================================
 // 특수 창문 (1열 3행) 그라데이션 색상
@@ -198,21 +198,9 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: {
  * 야경 배경에 표시될 빌딩의 속성을 정의하는 타입
  */
 type BuildingData = {
-    left?: string;          // 빌딩의 좌측 위치 (percentage)
-    right?: string;         // 빌딩의 우측 위치 (percentage)
     width: string;          // 빌딩의 너비
     height: string;         // 빌딩의 높이
     color: string;          // 빌딩의 색상 (hex color 또는 gradient)
-
-    windows?: {             // 빌딩의 창(윈도우) 설정
-        cols: number;       // 열 개수 (가로)
-        rows: number;       // 행 개수 (세로)
-        size: number;       // 각 창의 크기 (px)
-        gap: number;        // 창들 사이의 간격 (px)
-        color: string;      // 창의 색상
-        top: number;        // 창 그룹의 상단 위치 (px)
-        left: number;       // 창 그룹의 좌측 위치 (px)
-    };
     topBlock?: {            // 빌딩 위의 추가 블록 (지붕 같은 추가 구조)
         width: string;      // 상단 블록의 너비
         height: string;     // 상단 블록의 높이
@@ -226,17 +214,8 @@ type BuildingData = {
  */
 const singleBuilding: BuildingData = {
     width: '25%',           // 화면 너비의 25%
-    height: '70%',          // 화면 높이의 n%
-    color: `linear-gradient(to bottom, ${COLOR_PURPLE_DARK}, ${COLOR_PURPLE_LIGHT})`, // 상하 그라데이션
-    windows: {
-        cols: 4,            // 가로 4개 열
-        rows: 6,            // 세로 6개 행
-        size: 20,           // 각 창의 크기 20px
-        gap: 12,            // 창 사이 간격 12px (SPACING_WINDOW)
-        color: COLOR_WINDOW_LIGHT, // 창 색상: 밝은 보라색
-        top: 30,            // 창 시작 위치 (상단에서 30px)
-        left: 30,           // 창 시작 위치 (좌측에서 30px)
-    },
+    height: '70%',          // 화면 높이의 70%
+    color: `linear-gradient(to bottom, ${COLOR_PURPLE_DARK}, ${COLOR_PURPLE_LIGHT})`,
     topBlock: {
         width: '80%',       // 상단 블록 너비 80%
         height: '4%',       // 상단 블록 높이 3% (백분율 사용)
@@ -354,17 +333,21 @@ export default function HomeHero() {
     const [showWishes, setShowWishes] = useState(false);
     const [showWishForm, setShowWishForm] = useState(false);
     const [koalaBubbleVisible, setKoalaBubbleVisible] = useState(true);
-    const [koalaBubbleText, setKoalaBubbleText] = useState('실시간 소원이 궁금해...?');
+    const toggleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const koalaBubbleText = showWishes ? '그만 볼래...?' : '실시간 소원이 궁금해...?';
+
+    useEffect(() => {
+        return () => {
+            if (toggleTimerRef.current !== null) clearTimeout(toggleTimerRef.current);
+        };
+    }, []);
 
     const handleKoalaClick = () => {
         setKoalaBubbleVisible(false);
-        setTimeout(() => {
-            setShowWishes(prev => {
-                const next = !prev;
-                setKoalaBubbleText(next ? '그만 볼래...?' : '실시간 소원이 궁금해...?');
-                setKoalaBubbleVisible(true);
-                return next;
-            });
+        toggleTimerRef.current = setTimeout(() => {
+            setShowWishes(prev => !prev);
+            setKoalaBubbleVisible(true);
         }, BUBBLE_TOGGLE_DELAY_MS);
     };
 
@@ -443,69 +426,57 @@ export default function HomeHero() {
                     <div
                         style={{
                             width: '100%',
-                            height: WINDOW_GAP_Y,                      // 행 간격과 동일한 높이 확보
-                            display: 'flex',
-                            alignItems: 'center',                      // 버튼을 세로 중앙 정렬
-                            justifyContent: 'center',
-                            padding: '1.5vh 0',                        // 버튼 위아래 여백
-                            boxSizing: 'content-box',                  // padding이 height에 추가되도록
-                        }}
-                    >
-                    <button
-                        type="button"
-                        onClick={() => setShowWishForm(true)}
-                        style={{
-                            position: 'relative',                      // 테두리 레이어 기준점
-                            width: '100%',                             // 창문 그리드 전체 너비
-                            padding: '0.8vh 1vw',                      // 내부 여백 (버튼 자연스러운 높이)
-                            background: `linear-gradient(90deg, ${COLOR_GRADIENT_1}, ${COLOR_GRADIENT_2}, ${COLOR_GRADIENT_3}, ${COLOR_GRADIENT_4})`, // 4색 그라데이션 배경
-                            border: 'none',                            // 버튼 자체 테두리 제거
-                            borderRadius: '0.3vw',                     // 모서리 둥글기
-                            cursor: 'pointer',                         // 포인터 커서
+                            height: WINDOW_GAP_Y,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            gap: '0.8vw',                              // 별 아이콘과 텍스트 사이 간격
+                            padding: '1.5vh 0',
+                            boxSizing: 'content-box',
                         }}
                     >
-                        {/* 자글자글 테두리 전용 레이어 - 내용물과 분리하여 필터만 적용 */}
-                        <div
+                        <button
+                            type="button"
+                            onClick={() => setShowWishForm(true)}
                             style={{
-                                position: 'absolute',
-                                inset: 0,                              // 버튼 전체를 덮음
-                                border: '0.2vw solid rgba(255, 255, 255)',
+                                position: 'relative',
+                                width: '100%',
+                                padding: '0.8vh 1vw',
+                                background: `linear-gradient(90deg, ${COLOR_GRADIENT_1}, ${COLOR_GRADIENT_2}, ${COLOR_GRADIENT_3}, ${COLOR_GRADIENT_4})`,
+                                border: 'none',
                                 borderRadius: '0.3vw',
-                                filter: 'url(#rough-border)',          // 테두리에만 자글자글 필터
-                                pointerEvents: 'none',                 // 클릭 이벤트 통과
-                            }}
-                        />
-
-                        {/* 왼쪽 별 (나중에 SVG로 교체 예정) */}
-                        <span style={{
-                            fontSize: '1.4vw',
-                            textShadow: '-0.07vw -0.07vw 0 #fff, 0.07vw -0.07vw 0 #fff, -0.07vw 0.07vw 0 #fff, 0.07vw 0.07vw 0 #fff',
-                        }}>⭐</span>
-
-                        {/* 버튼 텍스트 */}
-                        <span
-                            style={{
-                                fontSize: '1.4vw',
-                                fontWeight: 700,
-                                color: '#000000',                      // 블랙 텍스트
-                                letterSpacing: '-0.05vw',
-                                whiteSpace: 'nowrap',                  // 줄바꿈 방지
-                                textShadow: '-0.07vw -0.07vw 0 #fff, 0.07vw -0.07vw 0 #fff, -0.07vw 0.07vw 0 #fff, 0.07vw 0.07vw 0 #fff', // 하얀 테두리
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '0.8vw',
                             }}
                         >
-                            불 끄고 소원 빌기
-                        </span>
-
-                        {/* 오른쪽 별 (나중에 SVG로 교체 예정) */}
-                        <span style={{
-                            fontSize: '1.4vw',
-                            textShadow: '-0.07vw -0.07vw 0 #fff, 0.07vw -0.07vw 0 #fff, -0.07vw 0.07vw 0 #fff, 0.07vw 0.07vw 0 #fff',
-                        }}>⭐</span>
-                    </button>
+                            {/* 자글자글 테두리 전용 레이어 */}
+                            <div
+                                style={{
+                                    position: 'absolute',
+                                    inset: 0,
+                                    border: '0.2vw solid rgba(255, 255, 255)',
+                                    borderRadius: '0.3vw',
+                                    filter: 'url(#rough-border)',
+                                    pointerEvents: 'none',
+                                }}
+                            />
+                            <span style={{ fontSize: '1.4vw', textShadow: WHITE_OUTLINE_SHADOW }}>⭐</span>
+                            <span
+                                style={{
+                                    fontSize: '1.4vw',
+                                    fontWeight: 700,
+                                    color: '#000000',
+                                    letterSpacing: '-0.05vw',
+                                    whiteSpace: 'nowrap',
+                                    textShadow: WHITE_OUTLINE_SHADOW,
+                                }}
+                            >
+                                불 끄고 소원 빌기
+                            </span>
+                            <span style={{ fontSize: '1.4vw', textShadow: WHITE_OUTLINE_SHADOW }}>⭐</span>
+                        </button>
                     </div>
 
                     {/* 하단 창문 4개 (2열 × 2행) */}
