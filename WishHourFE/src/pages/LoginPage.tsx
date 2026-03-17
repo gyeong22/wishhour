@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type KeyboardEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
@@ -13,6 +13,15 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+
+  const handleLoginKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Enter') {
+      return;
+    }
+
+    event.preventDefault();
+    void handleLogin();
+  };
 
   const handleLogin = async () => {
     try {
@@ -74,6 +83,7 @@ export default function LoginPage() {
             type="email"
             value={email}
             onChange={setEmail}
+            onKeyDown={handleLoginKeyDown}
             className="gap-1.5 sm:gap-2"
             labelClassName="w-14 text-left sm:w-16"
             inputClassName="w-[190px]"
@@ -84,6 +94,7 @@ export default function LoginPage() {
             type="password"
             value={password}
             onChange={setPassword}
+            onKeyDown={handleLoginKeyDown}
             className="gap-1.5 sm:gap-2"
             labelClassName="w-14 whitespace-nowrap text-left sm:w-16"
             inputClassName="w-[190px]"

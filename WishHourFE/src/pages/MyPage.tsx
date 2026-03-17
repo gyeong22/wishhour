@@ -31,6 +31,7 @@ const MYPAGE_SENT_PAGE_STORAGE_KEY = 'myPageSentPage';
 const MYPAGE_SENT_CURSOR_STORAGE_KEY = 'myPageSentCursorMap';
 const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
+const MAX_NICKNAME_LENGTH = 10;
 
 const tabs: Array<{ key: TabKey; label: string }> = [
   { key: 'sent', label: '보낸 소원' },
@@ -132,7 +133,7 @@ export default function MyPage() {
   const [settingsMessage, setSettingsMessage] = useState('');
   const [isListLoading, setIsListLoading] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
-  const [isUpdatingNickname, setIsUpdatingNickname] = useState(false);
+  const [isUpdatingProfileRequest, setIsUpdatingProfileRequest] = useState(false);
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
   const [sentPageIndex, setSentPageIndex] = useState(() => {
@@ -326,7 +327,12 @@ export default function MyPage() {
       return;
     }
 
-    setIsUpdatingNickname(true);
+    if (nextNickname.length > MAX_NICKNAME_LENGTH) {
+      setSettingsMessage('닉네임은 10자 이하로 입력해주세요.');
+      return;
+    }
+
+    setIsUpdatingProfileRequest(true);
     setSettingsMessage('');
 
     try {
@@ -347,7 +353,7 @@ export default function MyPage() {
         setSettingsMessage(extractErrorMessage(error, '닉네임을 수정하지 못했습니다.'));
       }
     } finally {
-      setIsUpdatingNickname(false);
+      setIsUpdatingProfileRequest(false);
     }
   };
 
@@ -356,7 +362,7 @@ export default function MyPage() {
       return;
     }
 
-    setIsUpdatingNickname(true);
+    setIsUpdatingProfileRequest(true);
     setSettingsMessage('');
 
     try {
@@ -376,7 +382,7 @@ export default function MyPage() {
         setSettingsMessage(extractErrorMessage(error, '익명 수신 설정을 수정하지 못했습니다.'));
       }
     } finally {
-      setIsUpdatingNickname(false);
+      setIsUpdatingProfileRequest(false);
     }
   };
 
@@ -442,7 +448,8 @@ export default function MyPage() {
   const wishesToShow = activeTab === 'sent' ? sentWishes : receivedWishes;
   const sentPageLabels = buildSentPageLabels(sentPageIndex, sentHasNext);
   const visibleInboxPages = getVisibleInboxPages(inboxPage, inboxTotalPages);
-  const isUpdatingProfile = isProfileLoading || isUpdatingNickname;
+  const isUpdatingNickname = isUpdatingProfileRequest;
+  const isUpdatingProfile = isProfileLoading || isUpdatingProfileRequest;
 
   return (
     <CityBackground

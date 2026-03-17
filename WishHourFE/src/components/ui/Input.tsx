@@ -1,9 +1,12 @@
+import type { KeyboardEvent } from 'react';
+
 type InputProps = {
   id: string;
   label: string;
   type?: 'text' | 'email' | 'password';
   value: string;
   onChange: (value: string) => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   placeholder?: string;
   disabled?: boolean;
   className?: string;
@@ -17,6 +20,7 @@ export default function Input({
   type = 'text',
   value,
   onChange,
+  onKeyDown,
   placeholder,
   disabled = false,
   className = '',
@@ -38,6 +42,7 @@ export default function Input({
         placeholder={placeholder}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
         className={`h-10 min-w-0 flex-1 rounded border-2 border-white/80 bg-white/45 px-3 font-ui text-base text-text-main outline-none placeholder:text-text-main/45 focus:border-text-accent ${inputClassName}`}
       />
     </div>
