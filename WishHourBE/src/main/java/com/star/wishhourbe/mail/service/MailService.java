@@ -5,6 +5,7 @@ import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.mail.config.SmtpMailProperties;
 import com.star.wishhourbe.mail.exception.MailSendException;
 import com.star.wishhourbe.redis.verificationcode.RedisVerificationCodeStore;
+import com.star.wishhourbe.user.service.UserService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
@@ -37,6 +38,8 @@ public class MailService {
     private final JavaMailSender mailSender;
     private final SmtpMailProperties mailProperties;
     private final RedisVerificationCodeStore verificationCodeStore;
+
+    private final UserService userService;
 
     public void send(String to, String subject, String body) {
         validate(to, subject, body);
@@ -104,13 +107,19 @@ public class MailService {
     }
 
     public void sendPasswordResetCode(String email) {
+        String normalizedEmail = normalizeEmail(email);
+
+        if (!userService.checkEmailExists(normalizedEmail).isHasEmail()) {
+            throw new CustomException(ErrorCode.USER_NOT_FOUND);
+        }
+
         String code = generateSixDigitCode();
-        verificationCodeStore.save(PURPOSE_PASSWORD_RESET, email, code, (Duration) null);
+        verificationCodeStore.save(PURPOSE_PASSWORD_RESET, normalizedEmail, code, (Duration) null);
         String body = "Your password reset code is [" + code + "].";
         try {
-            send(email, PASSWORD_RESET_SUBJECT, body);
+            send(normalizedEmail, PASSWORD_RESET_SUBJECT, body);
         } catch (MailSendException e) {
-            verificationCodeStore.delete(PURPOSE_PASSWORD_RESET, email);
+            verificationCodeStore.delete(PURPOSE_PASSWORD_RESET, normalizedEmail);
             throw e;
         }
     }
