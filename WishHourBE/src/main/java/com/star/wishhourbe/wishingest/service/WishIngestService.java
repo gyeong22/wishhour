@@ -1,0 +1,82 @@
+package com.star.wishhourbe.wishingest.service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.star.wishhourbe.common.exception.CustomException;
+import com.star.wishhourbe.common.exception.ErrorCode;
+import com.star.wishhourbe.outbox.dto.WishRawCreatedEvent;
+import com.star.wishhourbe.outbox.entity.OutboxEvent;
+import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
+import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
+import com.star.wishhourbe.wishingest.dto.WishIngestRequest;
+import com.star.wishhourbe.wishraw.entity.WishRaw;
+import com.star.wishhourbe.wishraw.entity.WishRawStatus;
+import com.star.wishhourbe.wishraw.repository.WishRawRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+
+@Service
+@RequiredArgsConstructor
+public class WishIngestService {
+
+    private final WishRawRepository wishRawRepository;
+    private final OutboxEventRepository outboxEventRepository;
+    private final ObjectMapper objectMapper;
+
+    @Transactional
+    public Long ingest(String idempotencyKey, WishIngestRequest request) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+
+        String normalizedKey = idempotencyKey.trim();
+        return wishRawRepository.findByIdempotencyKey(normalizedKey)
+                .map(WishRaw::getId)
+                .orElseGet(() -> createNewIngest(normalizedKey, request));
+    }
+
+    private Long createNewIngest(String idempotencyKey, WishIngestRequest request) {
+        try {
+            WishRaw wishRaw = WishRaw.builder()
+                    .idempotencyKey(idempotencyKey)
+                    .nickname(request.getNickname().trim())
+                    .content(request.getContent().trim())
+                    .recipientTargetId(request.getRecipientTargetId())
+                    .eventId(request.getEventId())
+                    .status(WishRawStatus.RECEIVED)
+                    .build();
+            WishRaw savedWishRaw = wishRawRepository.save(wishRaw);
+
+            String payload = serializePayload(savedWishRaw.getId());
+            OutboxEvent outboxEvent = OutboxEvent.builder()
+                    .aggregateType("WISH_RAW")
+                    .aggregateId(savedWishRaw.getId())
+                    .eventType("WISH_RAW_CREATED")
+                    .payload(payload)
+                    .status(OutboxEventStatus.PENDING)
+                    .attempts(0)
+                    .nextRetryAt(Instant.now())
+                    .build();
+            outboxEventRepository.save(outboxEvent);
+
+            return savedWishRaw.getId();
+        } catch (DataIntegrityViolationException e) {
+            return wishRawRepository.findByIdempotencyKey(idempotencyKey)
+                    .map(WishRaw::getId)
+                    .orElseThrow(() -> e);
+        }
+    }
+
+    private String serializePayload(Long wishRawId) {
+        try {
+            return objectMapper.writeValueAsString(new WishRawCreatedEvent(wishRawId));
+        } catch (JsonProcessingException e) {
+            throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
+    }
+}
+

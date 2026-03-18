@@ -1,10 +1,16 @@
 package com.star.wishhourbe.wish.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.country.repository.CountryRepository;
+import com.star.wishhourbe.outbox.dto.WishCreatedEvent;
+import com.star.wishhourbe.outbox.entity.OutboxEvent;
+import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
+import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
 import com.star.wishhourbe.sharelink.entity.ShareLink;
 import com.star.wishhourbe.sharelink.repository.ShareLinkRepository;
 import com.star.wishhourbe.target.repository.TargetRepository;
@@ -39,6 +45,8 @@ public class WishServiceImpl implements WishService {
     private final CountryRepository countryRepository;
     private final TargetRepository targetRepository;
     private final ShareLinkRepository shareLinkRepository;
+    private final OutboxEventRepository outboxEventRepository;
+    private final ObjectMapper objectMapper;
     // TYPE: user: 존재하는 유저에게 보내는지, 자기 자신과 동일한지
 
     private static final int WISH_CONTENT_MAX_LENGTH = 500;
@@ -87,6 +95,7 @@ public class WishServiceImpl implements WishService {
                 .build();
 
         Wish savedWish = wishRepository.save(wish);
+        enqueueWishCreatedEvent(savedWish.getId());
         return savedWish.getId();
     }
 
@@ -151,7 +160,29 @@ public class WishServiceImpl implements WishService {
 
         // 4. 저장
         Wish savedWish = wishRepository.save(wish);
+        enqueueWishCreatedEvent(savedWish.getId());
         return savedWish.getId();
+    }
+
+    private void enqueueWishCreatedEvent(Long wishId) {
+        OutboxEvent outboxEvent = OutboxEvent.builder()
+                .aggregateType("WISH")
+                .aggregateId(wishId)
+                .eventType("WISH_CREATED")
+                .payload(serializeWishCreatedPayload(wishId))
+                .status(OutboxEventStatus.PENDING)
+                .attempts(0)
+                .nextRetryAt(Instant.now())
+                .build();
+        outboxEventRepository.save(outboxEvent);
+    }
+
+    private String serializeWishCreatedPayload(Long wishId) {
+        try {
+            return objectMapper.writeValueAsString(new WishCreatedEvent(wishId));
+        } catch (JsonProcessingException e) {
+            throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
     }
 
     @Override
