@@ -17,7 +17,8 @@ type RefreshResponse = {
 };
 
 const apiClient = axios.create({
-  baseURL: 'http://localhost:8080',
+  // baseURL: 'http://localhost:8080',
+  baseURL:'',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -25,7 +26,8 @@ const apiClient = axios.create({
 });
 
 const refreshClient = axios.create({
-  baseURL: 'http://localhost:8080',
+  // baseURL: 'http://localhost:8080',
+  baseURL: '',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
