@@ -35,6 +35,9 @@ public class AuthController {
                 .ok(ApiResponse.success(new AccessTokenResponseDto(accessToken)));
     }
 
+    // 스프링 시큐리티가 가져가서 로그인 요청을 처리하므로,
+    // 컨트롤러 클래스에 없더라도 동일 url로 로그인 요청 시 정상 처리 됨.
+
     // 로그아웃
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout(@AuthenticationPrincipal UserDetailsImpl userDetails, HttpServletRequest request) {

@@ -1,0 +1,112 @@
+
+  src/
+  ├── 📄 main.tsx                    # ReactDOM 진입점
+  ├── 📄 App.tsx                     # 루트 컴포넌트 (AppProvider + Router)
+  ├── 📄 index.css                   # 전역 스타일
+  ├── App.css
+  │
+  ├── 🗂️app/                         # 애플리케이션 설정
+  │   ├── providers/
+  │   │   └── AppProvider.tsx        # 전역 공급자 래퍼 (현재 미구현)
+  │   └── router/
+  │       └── router.tsx             # React Router 라우터 설정
+  │
+  ├── 🗂️lib/                         # 유틸리티 & 설정
+  │   ├── axios.ts                   # HTTP 클라이언트 설정 (미구현)
+  │   └── queryClient.ts             # React Query 설정 (미구현)
+  │
+  ├── 🗂️components/                  # 재사용 가능한 UI 컴포넌트
+  │   ├── common/                    # 공통 컴포넌트
+  │   │   ├── Header.tsx             # 상단 헤더 (로고 + 메뉴버튼)
+  │   │   ├── Layout.tsx             # 페이지 레이아웃 (배경 + 콘텐츠)
+  │   │   ├── Modal.tsx              # 모달 컴포넌트 (미구현)
+  │   │   ├── Loading.tsx            # 로딩 스피너 (미구현)
+  │   │   ├── ErrorFallback.tsx      # 에러 바운더리 (미구현)
+  │   │   ├── SideMenu.tsx           # 사이드 메뉴 (미구현)
+  │   │   └── Countdown.tsx          # 카운트다운 타이머 (미구현)
+  │   │
+  │   └── ui/                        # UI 프리미티브 컴포넌트
+  │       ├── Button.tsx             # 버튼 컴포넌트 (미구현)
+  │       ├── Input.tsx              # 입력 필드 (미구현)
+  │       ├── Badge.tsx              # 배지 (미구현)
+  │       ├── Panel.tsx              # 패널 (미구현)
+  │       ├── Select.tsx             # 셀렉트 박스 (미구현)
+  │       └── Tabs.tsx               # 탭 컴포넌트 (미구현)
+  │
+  ├── 🗂️sections/                     # 페이지별 섹션 컴포넌트
+  │   ├── home/                       # 홈페이지 섹션
+  │   │   ├── CityBackground.tsx      # 야경 건물 배경 (🐸🐸)
+  │   │   ├── HomeHero.tsx            # 홈 중앙 건물(히어로) 섹션 (미구현)
+  │   │   ├── KoalaCharacter.tsx      # 코알라 캐릭터 (미구현)
+  │   │   ├── SearchBillboard.tsx     # 검색 빌보드 (미구현)
+  │   │   ├── WishEntryBanner.tsx     # 위시 입력 배너 (미구현)
+  │   │   └── RealTimeWishPanel.tsx   # 실시간 위시 패널 (미구현)
+  │   │
+  │   ├── search/                    # 검색페이지 섹션
+  │   │   ├── SearchBar.tsx          # 검색 바 (미구현)
+  │   │   ├── SearchFilters.tsx       # 필터링 UI (미구현)
+  │   │   └── SearchResultList.tsx    # 검색 결과 리스트 (미구현)
+  │   │
+  │   └── mypage/                    # 마이페이지 섹션
+  │       ├── MyPageTabs.tsx         # 탭 네비게이션 (미구현)
+  │       ├── SentWishList.tsx        # 보낸 위시 리스트 (미구현)
+  │       └── ReceivedWishList.tsx    # 받은 위시 리스트 (미구현)
+  │
+  ├── 🗂️pages/                       # 페이지 컴포넌트
+  │   ├── HomePage.tsx               # 홈페이지 (기본 구조만)
+  │   ├── LoginPage.tsx              # 로그인 페이지 (미구현)
+  │   ├── SignupPage.tsx             # 회원가입 페이지 (미구현)
+  │   ├── MyPage.tsx                 # 마이페이지 (미구현)
+  │   ├── SearchPage.tsx             # 검색페이지 (미구현)
+  │   ├── WishDetailPage.tsx          # 위시 상세페이지 (미구현)
+  │   └── NotFoundPage.tsx            # 404 페이지 (미구현)
+  │
+  ├── 🗂️features/                    # 기능별 비즈니스 로직 모듈
+  │   ├── auth/                      # 인증 기능
+  │   │   ├── api.ts                 # 로그인/회원가입 API (미구현)
+  │   │   └── types.ts               # 인증 관련 타입 (미구현)
+  │   │
+  │   ├── wishes/                    # 위시 기능
+  │   │   ├── api.ts                 # 위시 API 호출 (미구현)
+  │   │   ├── types.ts               # 위시 타입 정의 (미구현)
+  │   │   └── components/
+  │   │       ├── WishForm.tsx        # 위시 입력 폼 (미구현)
+  │   │       └── WishFormModal.tsx   # 위시 입력 모달 (미구현)
+  │   │
+  │   ├── users/                     # 사용자 기능
+  │   │   ├── api.ts                 # 사용자 API (미구현)
+  │   │   └── types.ts               # 사용자 타입 (미구현)
+  │   │
+  │   └── search/                    # 검색 기능
+  │       ├── api.ts                 # 검색 API (미구현)
+  │       └── types.ts               # 검색 타입 (미구현)
+  │
+  ├── 🗂️assets/                      # 리소스
+  │   └── fonts/
+  │       ├── DungGeunMo.ttf          # 던전군 폰트
+  │       └── STARGAZE_Square.otf     # 스타게이즈 폰트
+  │
+  └── 🗂️styles/                      # 스타일 설정
+      ├── globals.css                # 전역 스타일
+      ├── theme.css                  # 테마 색상 변수
+      └── design-system.md           # 디자인 시스템 문서
+
+  📊 주요 특징
+
+  ┌───────────────┬────────────────────────────────────────┬───────────────┐
+  │     계층      │                  역할                  │   현재 상태   │
+  ├───────────────┼────────────────────────────────────────┼───────────────┤
+  │ 라우팅        │ App → AppProvider → Router             │ ✅ 설정 완료  │
+  ├───────────────┼────────────────────────────────────────┼───────────────┤
+  │ 공통 레이아웃 │ Header + CityBackground 배경           │ ✅ 구현됨     │
+  ├───────────────┼────────────────────────────────────────┼───────────────┤
+  │ 페이지        │ 7개 페이지 (모두 스켈레톤)             │ 🚧 미구현     │
+  ├───────────────┼────────────────────────────────────────┼───────────────┤
+  │ UI 컴포넌트   │ 6개 기본 UI 컴포넌트                   │ 🚧 미구현     │
+  ├───────────────┼────────────────────────────────────────┼───────────────┤
+  │ 섹션 컴포넌트 │ 13개 페이지별 섹션                     │ 🚧 미구현     │
+  ├───────────────┼────────────────────────────────────────┼───────────────┤
+  │ 비즈니스 로직 │ 4개 feature (auth/wishes/users/search) │ 🚧 API 미구현 │
+  ├───────────────┼────────────────────────────────────────┼───────────────┤
+  │ HTTP/쿼리     │ axios, React Query 설정                │ 🚧 미구현     │
+  └───────────────┴────────────────────────────────────────┴───────────────┘

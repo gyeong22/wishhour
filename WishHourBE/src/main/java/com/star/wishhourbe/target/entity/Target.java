@@ -32,8 +32,10 @@ public class Target extends BaseEntity {
     @Column(name = "name")
     private String name;
 
-    @Column(name = "category_code")
-    private String categoryCode;
+    // TargetCategoryCode enum
+    @Enumerated(EnumType.STRING)
+    @Column(name = "category_code", nullable = false)
+    private TargetCategoryCode categoryCode;
 
     /**
      * 이 Target이 가지고 있는 별칭 목록
@@ -42,10 +44,10 @@ public class Target extends BaseEntity {
     @OneToMany(mappedBy = "target", cascade = CascadeType.ALL)
     private List<TargetAlias> aliases = new ArrayList<>();
 
+
     public Target(String name) {
         this.name = name;
     }
-
     public static Target of(String name) {
         return new Target(name);
     }
