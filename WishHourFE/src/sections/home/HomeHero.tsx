@@ -8,7 +8,7 @@ import {
 import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble from '../../components/common/SpeechBubble';
-import WishPage from '../../pages/WishPage';
+import { useUIStore } from '../../stores/uiStore';
 
 // ============================================
 // 타입 정의
@@ -73,10 +73,10 @@ type BuildingProps = {
 // ============================================
 const TOKENS = {
   color: {
-    darkBackground: '#271963',   // 어두운 배경 / 기본 창틀 색상
+    darkBackground: '#271b5a',   // 어두운 배경 / 기본 창틀 색상
     windowBox: '#1a1a2e',        // 꺼진 창문 유리 색상
-    purpleDark: '#2f295c',       // 빌딩 상단 진한 보라
-    purpleLight: '#4f4a93',      // 빌딩 하단 밝은 보라
+    purpleDark: '#322057',       // 빌딩 상단 진한 보라
+    purpleLight: '#504c81',      // 빌딩 하단 밝은 보라
     windowLit: '#bf9568',        // 켜진 창틀 / 난간 색상
     windowLitPanel: '#d1b593',   // 켜진 유리 패널 색상
     person: '#3c3843',           // 실루엣 색상
@@ -92,6 +92,9 @@ const TOKENS = {
 
     white: '#ffffff',
     black: '#000000',
+
+    buildingGlowInner: 'rgba(255,235,156,0.3)',   // 빌딩 뒤 glow 중심색
+    buildingGlowOuter: 'rgba(255,237,212,0.2)',   // 빌딩 뒤 glow 외곽색
   },
 
   size: {
@@ -123,6 +126,11 @@ const TOKENS = {
     bubbleCountFontSize: '1.7vw',
 
     roughBorderWidth: '0.2vw',
+
+    buildingGlowWidth: '60%',    // 빌딩 뒤 glow 가로 반경
+    buildingGlowHeight: '100%',  // 빌딩 뒤 glow 세로 반경
+    buildingGlowPosX: '50%',     // 빌딩 뒤 glow 중심 X
+    buildingGlowPosY: '100%',    // 빌딩 뒤 glow 중심 Y (바닥 기준)
   },
 
   typo: {
@@ -149,7 +157,8 @@ const TOKENS = {
   },
 
   duration: {
-    bubbleToggleDelayMs: 350, // 말풍선 사라졌다가 다시 보이기까지의 시간
+    bubbleToggleDelayMs: 350,    // 말풍선 사라졌다가 다시 보이기까지의 시간
+    buildingGlowPulse: '3s ease-in-out infinite', // 빌딩 뒤 glow 펄스 주기
   },
 } as const;
 
@@ -321,6 +330,27 @@ const styles = {
     letterSpacing: TOKENS.typo.wishButtonLetterSpacing,
     whiteSpace: 'nowrap',
     textShadow: TOKENS.shadow.whiteOutline,
+  } satisfies CSSProperties,
+
+  // ------------------------------------------
+  // Building glow
+  // ------------------------------------------
+  buildingGlow: {
+    position: 'fixed',
+    left: '50%',
+    bottom: 0,
+    transform: 'translateX(-50%)',
+    width: '55%',
+    height: '90%',
+    background:
+      `radial-gradient(
+      ellipse ${TOKENS.size.buildingGlowWidth} ${TOKENS.size.buildingGlowHeight} at ${TOKENS.size.buildingGlowPosX} ${TOKENS.size.buildingGlowPosY},
+      ${TOKENS.color.buildingGlowInner} 20%,
+      ${TOKENS.color.buildingGlowOuter} 35%,
+      transparent 100%)`,
+    pointerEvents: 'none',
+    zIndex: 0,
+    animation: `buildingGlowPulse ${TOKENS.duration.buildingGlowPulse}`,
   } satisfies CSSProperties,
 
   // ------------------------------------------
@@ -672,8 +702,9 @@ const BOTTOM_WINDOWS: WindowConfig[] = [
 export default function HomeHero() {
   // ===== 상태 관리 =====
   const [showWishes, setShowWishes] = useState(false); // 실시간 소원 패널 표시 여부
-  const [showWishForm, setShowWishForm] = useState(false); // 소원 작성 폼 표시 여부
   const [koalaBubbleVisible, setKoalaBubbleVisible] = useState(true); // 코알라 말풍선 표시 여부
+  const { isWishModalOpen, openWishModal } = useUIStore();
+  const showWishForm = isWishModalOpen;
 
   // setTimeout 정리를 위해 ref로 timer id 보관
   const toggleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -692,16 +723,6 @@ export default function HomeHero() {
     };
   }, []);
 
-  // "불 끄고 소원 빌기" 버튼 클릭 시 소원 폼 열기
-  const openWishForm = () => {
-    setShowWishForm(true);
-  };
-
-  // 소원 폼 닫기
-  const closeWishForm = () => {
-    setShowWishForm(false);
-  };
-
   // 코알라 클릭 시 말풍선을 잠깐 숨겼다가
   // 일정 시간 후 실시간 소원 패널 상태를 반전시키고 다시 말풍선을 보여줌
   const handleKoalaClick = () => {
@@ -715,6 +736,9 @@ export default function HomeHero() {
 
   return (
       <div style={styles.root}>
+        {/* 빌딩 뒤 은은한 빛 */}
+        <div style={styles.buildingGlow} />
+
         {/* 중앙 빌딩 */}
         <Building data={MAIN_BUILDING}>
           <div style={styles.buildingWindowContainer}>
@@ -722,7 +746,7 @@ export default function HomeHero() {
             <WindowGrid windows={TOP_WINDOWS} showWishForm={showWishForm} />
 
             {/* 소원 작성 버튼 */}
-            <WishButton onClick={openWishForm} />
+            <WishButton onClick={openWishModal} />
 
             {/* 하단 창문 영역 */}
             <WindowGrid windows={BOTTOM_WINDOWS} showWishForm={showWishForm} />
@@ -738,9 +762,6 @@ export default function HomeHero() {
 
         {/* 실시간 소원 패널 */}
         {showWishes && <RealtimeWishes />}
-
-        {/* 소원 작성 모달 */}
-        {showWishForm && <WishPage onClose={closeWishForm} />}
       </div>
   );
 }
