@@ -82,8 +82,8 @@ const TOKENS = {
     windowBox: '#1a1a2e',        // 꺼진 창문 유리 색상
     purpleDark: '#322057',       // 빌딩 상단 진한 보라
     purpleLight: '#504c81',      // 빌딩 하단 밝은 보라
-    windowLit: '#bf9568',        // 켜진 창틀 / 난간 색상
-    windowLitPanel: '#d1b593',   // 켜진 유리 패널 색상
+    windowLit: '#cd9c68',        // 켜진 창틀 / 난간 색상
+    windowLitPanel: '#ddbe98',   // 켜진 유리 패널 색상
     person: '#3c3843',           // 실루엣 색상
 
     specialWindowFrom: '#b6aea2', // 특수 창문 그라데이션 시작색

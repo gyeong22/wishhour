@@ -26,6 +26,15 @@ WINDOWS
 
 }
 
+* {
+  user-select: none;
+}
+
+/* input, textarea는 텍스트 선택/편집이 필요하므로 예외 처리 */
+input, textarea {
+  user-select: text;
+}
+
 @keyframes swayBack {
   0%, 100% { transform: translateX(0); }
   50%       { transform: translateX(-7px); }
