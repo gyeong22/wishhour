@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import billboardRabbitImage from '../../assets/images/billboard_rabbit.svg';
 
 // ============================================
 // Earth Hour 목표 시간 설정
@@ -235,7 +236,7 @@ export default function Countdown() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.2vw' }}>
             {/* 토끼 아이콘 */}
             <img
-              src="/src/assets/images/billboard_rabbit.svg"
+              src={billboardRabbitImage}
               style={{ width: '3.7vw', height: 'auto', animation: `neonImagePulse ${NEON_DURATION} ease-in-out infinite` }}
               alt="rabbit"
             />
