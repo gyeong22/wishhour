@@ -13,7 +13,9 @@ import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
 import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
 import com.star.wishhourbe.sharelink.entity.ShareLink;
 import com.star.wishhourbe.sharelink.repository.ShareLinkRepository;
+import com.star.wishhourbe.target.entity.Target;
 import com.star.wishhourbe.target.repository.TargetRepository;
+import com.star.wishhourbe.target.service.TargetService;
 import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.entity.*;
 import com.star.wishhourbe.wish.repository.WishRepository;
@@ -29,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -41,6 +44,7 @@ public class WishServiceImpl implements WishService {
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("createdAt");
     private static final Set<String> ALLOWED_SORT_TYPES = Set.of("ASC", "DESC");
 
+    private final TargetService targetService;
     private final WishRepository wishRepository;
     private final CountryRepository countryRepository;
     private final TargetRepository targetRepository;
@@ -74,7 +78,6 @@ public class WishServiceImpl implements WishService {
 //        validateCreateRequest(request);
 
         // TODO target deleted 확인
-
         // TODO 중복 확인(레디스에 넣고 일정 초 이후에 같은 내용 등록 가능)
 
         // TODO 소원 내용에서 키워드 추출 후 저장
@@ -83,13 +86,18 @@ public class WishServiceImpl implements WishService {
                 // 1) 소원 키워드 임베딩 생성
                 // 2) 소워 키워드 카테고리에 추가(클러스터링)
                 // 3) 해당 id 소원 별 키워드 테이블에 추가
+        String name = request.getRecipientTarget();
+        Long categoryId = request.getCategoryId();
+
+        Long targetId = targetService.getOrCreateTargetId(name, categoryId);
+
         Wish wish = Wish.builder()
                 .writerUserId(null) // TODO UserPrincipal에서 꺼내서 넣기
                 .country(null) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
-                .recipientTargetId(request.getRecipientTargetId())
+                .recipientTargetId(targetId)
                 .recipientType(RecipientType.TARGET)
                 .eventId(request.getEventId())
                 .build();
