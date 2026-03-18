@@ -95,15 +95,11 @@ public class MailService {
     }
 
     public void verifySignupVerificationCode(String email, String code) {
-        String normalizedEmail = normalizeEmail(email);
-        Optional<String> savedCode = verificationCodeStore.findCode(PURPOSE_SIGNUP, normalizedEmail);
-        if (savedCode.isEmpty()) {
-            throw new CustomException(ErrorCode.EMAIL_VERIFICATION_CODE_EXPIRED);
-        }
-        if (!savedCode.get().equals(code)) {
-            throw new CustomException(ErrorCode.EMAIL_VERIFICATION_CODE_INVALID);
-        }
-        verificationCodeStore.delete(PURPOSE_SIGNUP, normalizedEmail);
+        verifyVerificationCode(PURPOSE_SIGNUP, email, code);
+    }
+
+    public void verifyPasswordResetCode(String email, String code) {
+        verifyVerificationCode(PURPOSE_PASSWORD_RESET, email, code);
     }
 
     public void sendPasswordResetCode(String email) {
@@ -127,6 +123,18 @@ public class MailService {
     private String generateSixDigitCode() {
         int code = ThreadLocalRandom.current().nextInt(100000, 1000000);
         return Integer.toString(code);
+    }
+
+    private void verifyVerificationCode(String purpose, String email, String code) {
+        String normalizedEmail = normalizeEmail(email);
+        Optional<String> savedCode = verificationCodeStore.findCode(purpose, normalizedEmail);
+        if (savedCode.isEmpty()) {
+            throw new CustomException(ErrorCode.EMAIL_VERIFICATION_CODE_EXPIRED);
+        }
+        if (!savedCode.get().equals(code)) {
+            throw new CustomException(ErrorCode.EMAIL_VERIFICATION_CODE_INVALID);
+        }
+        verificationCodeStore.delete(purpose, normalizedEmail);
     }
 
     private String normalizeEmail(String email) {
