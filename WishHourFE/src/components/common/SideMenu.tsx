@@ -23,7 +23,7 @@ const TOKENS = {
     transparent: 'transparent',
   },
   size: {
-    panelWidth: '16vw',
+    panelWidth: '15vw',
     panelHeight: '100%',
     searchIconSize: '1vw',
     menuIconWidth: '2em',
@@ -65,8 +65,8 @@ type LinkMenuItem = {
 };
 
 const COMMON_MENU_ITEMS: LinkMenuItem[] = [
-  { label: '메인 페이지', to: '/' },
-  { label: '소원 빌기', to: '/wish' },
+  { label: '메인', to: '/' },
+  { label: '어스아워', to: '/earthhour' },
 ];
 
 const GUEST_MENU_ITEMS: LinkMenuItem[] = [
@@ -292,7 +292,7 @@ export default function SideMenu() {
    * 전역 UI 스토어에서 메뉴 열림 상태와 닫기 함수를 가져온다.
    */
   const navigate = useNavigate();
-  const { isMenuOpen, closeMenu } = useUIStore();
+  const { isMenuOpen, closeMenu, openWishModal } = useUIStore();
   const [isAuthenticated, setIsAuthenticated] = useState(() =>
     Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY))
   );
@@ -378,6 +378,10 @@ export default function SideMenu() {
           {menuItems.map((item) => (
             <MenuLinkItem key={item.label} label={item.label} to={item.to} onClick={handleClose} />
           ))}
+          <MenuActionItem
+            label="소원 빌기"
+            onClick={() => { closeMenu(); openWishModal(); }}
+          />
           {isAuthenticated ? <MenuActionItem label="로그아웃" onClick={handleLogout} /> : null}
         </ul>
       </nav>

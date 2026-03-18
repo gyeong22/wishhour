@@ -17,6 +17,9 @@ export type CreateWishResponse = {
 };
 
 export async function createWish(body: CreateWishRequest): Promise<CreateWishResponse> {
-  const { data } = await apiClient.post<CreateWishResponse>('/api/v1/wishes', body);
+  const idempotencyKey = crypto.randomUUID();
+  const { data } = await apiClient.post<CreateWishResponse>('/api/v1/wishes', body, {
+    headers: { 'Idempotency-Key': idempotencyKey },
+  });
   return data;
 }
