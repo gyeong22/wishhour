@@ -58,7 +58,7 @@ const TOKENS = {
         inputBorder: 'rgba(255, 255, 255, 0.8)', // input/textarea/select 테두리 색상
         submitButton: '#efc598', // "위하여!" 버튼 배경 색상
         submitButtonText: '#4c2d1f', // "위하여!" 버튼 텍스트 색상
-        closeButtonText: 'rgba(42, 37, 53, 0.5)', // "이전" / "돌아가기" 버튼 텍스트 색상
+        closeButtonText: 'rgba(42, 37, 53, 0.6)', // "이전" / "돌아가기" 버튼 텍스트 색상
     },
 
     size: {
@@ -259,11 +259,11 @@ const styles = {
 // ============================================
 // 동적 스타일
 // ============================================
-// disabled 상태에 따라 버튼의 커서와 투명도를 동적으로 조정
+// disabled 상태에 따라 버튼(위하여!)의 커서와 투명도를 동적으로 조정
 const getSubmitButtonStyle = (disabled: boolean): CSSProperties => ({
     ...styles.submitButton,
     cursor: disabled ? 'not-allowed' : 'pointer', // disabled일 때 커서를 금지 아이콘으로 변경
-    opacity: disabled ? 0.4 : 1, // disabled일 때 40% 투명도로 비활성화 표현
+    opacity: disabled ? 0.7 : 1, // disabled일 때 40% 투명도로 비활성화 표현
 });
 
 // ============================================
@@ -424,8 +424,8 @@ export default function WishPage({ onClose }: WishPageProps) {
     };
 
     return (
-        // 배경 영역 (오버레이) - 클릭하면 모달 닫음
-        <div onClick={onClose} style={styles.overlay}>
+        // 배경 영역 (오버레이)
+        <div style={styles.overlay}>
             {/* 폼 카드 컨테이너 - 클릭 이벤트가 부모(overlay)로 전파되지 않도록 차단 */}
             <div onClick={(e) => e.stopPropagation()} style={styles.cardContainer}>
                 <FormCard style={isSubmitted ? styles.completionCard : styles.card}>
