@@ -357,6 +357,11 @@ export default function MyPage() {
 
   useEffect(() => {
     if (activeTab !== 'settings') {
+      setNicknameDraft('');
+      setCurrentPassword('');
+      setNewPassword('');
+      setNewPasswordConfirm('');
+      setSettingsMessage('');
       return;
     }
 
@@ -479,12 +484,12 @@ export default function MyPage() {
     }
 
     if (!trimmedNewPasswordConfirm) {
-      setSettingsMessage('ìƒˆ ë¹„ë°€ë²ˆí˜¸ í™•ì¸ì„ ìž…ë ¥í•´ ì£¼ì„¸ìš”.');
+      setSettingsMessage('비밀번호 확인을 입력해 주세요.');
       return;
     }
 
     if (trimmedNewPassword !== trimmedNewPasswordConfirm) {
-      setSettingsMessage('ìƒˆ ë¹„ë°€ë²ˆí˜¸ê°€ ì¼ì¹˜í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.');
+      setSettingsMessage('비밀번호가 일치하지 않습니다.');
       return;
     }
 
@@ -544,14 +549,13 @@ export default function MyPage() {
   const shouldShowListLoading =
     isListLoading && ((activeTab === 'sent' && !hasLoadedSentOnce) || (activeTab === 'inbox' && !hasLoadedInboxOnce));
   const isPasswordMatched =
-    newPassword.trim() !== '' &&
-    newPasswordConfirm.trim() !== '' &&
+    newPassword !== '' &&
+    newPasswordConfirm !== '' &&
     newPassword === newPasswordConfirm;
   const isPasswordMismatched =
-    newPassword.trim() !== '' &&
-    newPasswordConfirm.trim() !== '' &&
+    newPassword !== '' &&
+    newPasswordConfirm !== '' &&
     newPassword !== newPasswordConfirm;
-
   return (
     <CityBackground
       fixedToViewport
@@ -672,6 +676,21 @@ export default function MyPage() {
                         disabled={isProfileLoading || isUpdatingPassword}
                         className="mypage-inline-input"
                       />
+                    </div>
+                  </div>
+                  <div className="mypage-inline-field mypage-input-row">
+                    <label htmlFor="new-password-confirm" className="mypage-inline-label">
+                      비밀번호 확인
+                    </label>
+                    <div className="mypage-inline-control">
+                      <input
+                        id="new-password-confirm"
+                        type="password"
+                        value={newPasswordConfirm}
+                        onChange={(event) => setNewPasswordConfirm(event.target.value)}
+                        disabled={isProfileLoading || isUpdatingPassword}
+                        className="mypage-inline-input"
+                      />
                       <button
                         type="button"
                         className="mypage-inline-button"
@@ -682,6 +701,11 @@ export default function MyPage() {
                       </button>
                     </div>
                   </div>
+                  {isPasswordMatched ? (
+                    <p className="mypage-inline-feedback success">비밀번호가 일치합니다.</p>
+                  ) : isPasswordMismatched ? (
+                    <p className="mypage-inline-feedback error">비밀번호가 일치하지 않습니다.</p>
+                  ) : null}
                 </div>
                 {settingsMessage ? (
                   <p className="mypage-feedback">{settingsMessage}</p>
@@ -726,22 +750,6 @@ export default function MyPage() {
                     </div>
                     <span className="mypage-countdown-label">seconds</span>
                   </div>
-                  <Input
-                    id="new-password-confirm"
-                    label="ë¹„ë°€ë²ˆí˜¸ í™•ì¸"
-                    type="password"
-                    value={newPasswordConfirm}
-                    onChange={setNewPasswordConfirm}
-                    disabled={isProfileLoading || isUpdatingPassword}
-                    className="mypage-input-row"
-                    labelClassName="w-28 whitespace-nowrap text-xs"
-                    inputClassName="w-[168px] flex-none"
-                  />
-                  {isPasswordMatched ? (
-                    <p className="mypage-inline-feedback success">ë¹„ë°€ë²ˆí˜¸ê°€ ì¼ì¹˜í•©ë‹ˆë‹¤.</p>
-                  ) : isPasswordMismatched ? (
-                    <p className="mypage-inline-feedback error">ë¹„ë°€ë²ˆí˜¸ê°€ ì¼ì¹˜í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.</p>
-                  ) : null}
                 </div>
               </div>
             ) : (
