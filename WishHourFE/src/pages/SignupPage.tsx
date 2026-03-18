@@ -15,13 +15,14 @@ import {
 import type { ApiResponse } from '../features/auth/types';
 
 const EMAIL_CODE_DURATION = 5 * 60;
-
-const EMAIL_GUIDE_MESSAGES = [
-  '사용 가능한 이메일입니다.',
-  '이미 사용 중인 이메일입니다.',
-  '사용할 수 없는 이메일입니다.',
-  '이메일 중복확인을 먼저 해주세요.',
-];
+const MAX_NICKNAME_LENGTH = 8;
+const MIN_PASSWORD_LENGTH = 8;
+const PASSWORD_LOWERCASE_REGEX = /[a-z]/;
+const PASSWORD_NUMBER_REGEX = /\d/;
+const DUPLICATE_EMAIL_MESSAGE = '이미 사용 중인 이메일입니다.';
+const AVAILABLE_EMAIL_MESSAGE = '사용 가능한 이메일입니다.';
+const EMAIL_CODE_SENT_MESSAGE = '인증 메일을 발송했습니다.';
+const INVALID_EMAIL_CODE_MESSAGE = '인증코드가 올바르지 않습니다.';
 
 export default function SignupPage() {
   const navigate = useNavigate();
@@ -32,6 +33,7 @@ export default function SignupPage() {
   const [passwordConfirm, setPasswordConfirm] = useState('');
 
   const [isCodeSent, setIsCodeSent] = useState(false);
+  const [isSendingEmailCode, setIsSendingEmailCode] = useState(false);
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [isEmailChecked, setIsEmailChecked] = useState(false);
   const [isEmailAvailable, setIsEmailAvailable] = useState(false);
@@ -48,8 +50,20 @@ export default function SignupPage() {
     passwordConfirm !== '' &&
     password !== passwordConfirm;
 
-  const emailGuideMessage = EMAIL_GUIDE_MESSAGES.includes(message) ? message : '';
-  const generalMessage = emailGuideMessage ? '' : message;
+  const isNicknameLengthValid = nickname.length <= MAX_NICKNAME_LENGTH;
+  const isPasswordLengthValid = password.length >= MIN_PASSWORD_LENGTH;
+  const hasPasswordLowercase = PASSWORD_LOWERCASE_REGEX.test(password);
+  const hasPasswordNumber = PASSWORD_NUMBER_REGEX.test(password);
+  const isPasswordRuleValid =
+    isPasswordLengthValid &&
+    hasPasswordLowercase &&
+    hasPasswordNumber;
+  const shouldShowInvalidEmailCodeMessage = message === INVALID_EMAIL_CODE_MESSAGE;
+  const shouldShowGeneralMessage =
+    message !== '' &&
+    message !== DUPLICATE_EMAIL_MESSAGE &&
+    message !== AVAILABLE_EMAIL_MESSAGE &&
+    message !== INVALID_EMAIL_CODE_MESSAGE;
 
   useEffect(() => {
     if (remainingSeconds === null || remainingSeconds <= 0) {
@@ -93,6 +107,7 @@ export default function SignupPage() {
     setIsEmailChecked(false);
     setIsEmailAvailable(false);
     setIsCodeSent(false);
+    setIsSendingEmailCode(false);
     setIsEmailVerified(false);
     setEmailCode('');
     setRemainingSeconds(null);
@@ -115,25 +130,25 @@ export default function SignupPage() {
 
         setIsEmailChecked(true);
         setIsEmailAvailable(isAvailable);
-        setMessage('');
+        setMessage(isAvailable ? AVAILABLE_EMAIL_MESSAGE : DUPLICATE_EMAIL_MESSAGE);
         return;
       }
 
-      setMessage(result.message ?? '이메일 중복확인에 실패했습니다.');
+      setMessage(result.message ?? '이메일 중복 확인에 실패했습니다.');
     } catch (error) {
-      console.error('이메일 중복확인 실패:', error);
-      setMessage(extractErrorMessage(error, '이메일 중복확인 중 오류가 발생했습니다.'));
+      console.error('이메일 중복 확인 실패:', error);
+      setMessage(extractErrorMessage(error, '이메일 중복 확인 중 오류가 발생했습니다.'));
     }
   };
 
   const handleSendEmailCode = async () => {
     if (!isEmailChecked) {
-      setMessage('이메일 중복확인을 먼저 해주세요.');
+      setMessage('이메일 중복 확인을 먼저 진행해주세요.');
       return;
     }
 
     if (!isEmailAvailable) {
-      setMessage('사용할 수 없는 이메일입니다.');
+      setMessage(DUPLICATE_EMAIL_MESSAGE);
       return;
     }
 
@@ -143,22 +158,23 @@ export default function SignupPage() {
     }
 
     try {
+      setIsSendingEmailCode(true);
       const result = await sendEmailCodeApi({ email });
 
       if (result.success) {
         setIsCodeSent(true);
         setIsEmailVerified(false);
         setRemainingSeconds(EMAIL_CODE_DURATION);
-        setMessage('');
+        setMessage(EMAIL_CODE_SENT_MESSAGE);
         return;
       }
 
-      setMessage(result.message ?? '이메일 인증코드 발송에 실패했습니다.');
+      setMessage(result.message ?? '인증 메일 발송에 실패했습니다.');
     } catch (error) {
-      console.error('이메일 인증코드 발송 실패:', error);
-      setMessage(
-        extractErrorMessage(error, '이메일 인증코드 발송 중 오류가 발생했습니다.')
-      );
+      console.error('인증 메일 발송 실패:', error);
+      setMessage(extractErrorMessage(error, '인증 메일 발송 중 오류가 발생했습니다.'));
+    } finally {
+      setIsSendingEmailCode(false);
     }
   };
 
@@ -181,16 +197,26 @@ export default function SignupPage() {
         return;
       }
 
-      setMessage(result.message ?? '이메일 인증에 실패했습니다.');
+      setMessage(result.message ?? INVALID_EMAIL_CODE_MESSAGE);
     } catch (error) {
-      console.error('이메일 인증 실패:', error);
-      setMessage(extractErrorMessage(error, '이메일 인증 중 오류가 발생했습니다.'));
+      console.error('인증코드 확인 실패:', error);
+      setMessage(extractErrorMessage(error, INVALID_EMAIL_CODE_MESSAGE));
     }
   };
 
   const handleSignup = async () => {
     if (!email || !nickname || !password || !passwordConfirm) {
       setMessage('모든 항목을 입력해주세요.');
+      return;
+    }
+
+    if (!isNicknameLengthValid) {
+      setMessage('닉네임은 8자 이하로 입력해주세요.');
+      return;
+    }
+
+    if (!isPasswordRuleValid) {
+      setMessage('비밀번호는 소문자와 숫자를 포함해 8자 이상이어야 합니다.');
       return;
     }
 
@@ -217,7 +243,7 @@ export default function SignupPage() {
       });
 
       if (result.success) {
-        setMessage('회원가입이 완료되었습니다.');
+        navigate('/login');
         return;
       }
 
@@ -229,17 +255,10 @@ export default function SignupPage() {
   };
 
   return (
-    <CityBackground
-      fixedToViewport
-      contentClassName="flex min-h-screen flex-col pb-44"
-    >
+    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-44">
       <Header showTitle={false} />
       <SideMenu />
-      <button
-        type="button"
-        aria-label="메뉴"
-        className="hidden"
-      >
+      <button type="button" aria-label="메뉴" className="hidden">
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
@@ -263,8 +282,8 @@ export default function SignupPage() {
                 id="email"
                 type="email"
                 value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
+                onChange={(event) => {
+                  setEmail(event.target.value);
                   resetEmailVerificationState();
                 }}
                 disabled={isEmailVerified}
@@ -275,24 +294,42 @@ export default function SignupPage() {
                   <br />
                   확인
                 </button>
-                <button type="button" onClick={handleSendEmailCode} disabled={isEmailVerified}>
-                  인증
-                  <br />
-                  발송
+                <button
+                  type="button"
+                  onClick={handleSendEmailCode}
+                  disabled={isEmailVerified || isSendingEmailCode || isCodeSent}
+                >
+                  {isSendingEmailCode ? (
+                    <>
+                      발송
+                      <br />
+                      중
+                    </>
+                  ) : isCodeSent ? (
+                    <>
+                      발송
+                      <br />
+                      완료
+                    </>
+                  ) : (
+                    <>
+                      인증
+                      <br />
+                      발송
+                    </>
+                  )}
                 </button>
               </div>
             </div>
           </div>
 
           {isEmailChecked && isEmailAvailable && (
-            <p className="password-message success">사용 가능한 이메일입니다.</p>
+            <p className="password-message success">{AVAILABLE_EMAIL_MESSAGE}</p>
           )}
 
           {isEmailChecked && !isEmailAvailable && (
-            <p className="password-message error">이미 사용 중인 이메일입니다.</p>
+            <p className="password-message error">{DUPLICATE_EMAIL_MESSAGE}</p>
           )}
-
-          {emailGuideMessage && <p className="password-message">{emailGuideMessage}</p>}
 
           <div className="signup-form-row">
             <label htmlFor="emailCode">인증코드</label>
@@ -301,7 +338,7 @@ export default function SignupPage() {
                 id="emailCode"
                 type="text"
                 value={emailCode}
-                onChange={(e) => setEmailCode(e.target.value)}
+                onChange={(event) => setEmailCode(event.target.value)}
                 disabled={!isCodeSent || isEmailVerified}
               />
               <div className="embedded-actions">
@@ -317,6 +354,10 @@ export default function SignupPage() {
             </div>
           </div>
 
+          {shouldShowInvalidEmailCodeMessage && (
+            <p className="password-message error">인증코드가 올바르지 않습니다.</p>
+          )}
+
           <div className="verification-status-row">
             {isEmailVerified ? (
               <p className="password-message verification-message success">
@@ -328,7 +369,7 @@ export default function SignupPage() {
                   {remainingSeconds > 0 ? formatRemainingTime(remainingSeconds) : '만료됨'}
                 </span>
                 <button type="button" className="resend-button" onClick={handleSendEmailCode}>
-                  재발송
+                  재전송
                 </button>
               </>
             ) : (
@@ -342,9 +383,13 @@ export default function SignupPage() {
               id="nickname"
               type="text"
               value={nickname}
-              onChange={(e) => setNickname(e.target.value)}
+              onChange={(event) => setNickname(event.target.value)}
             />
           </div>
+
+          {nickname && !isNicknameLengthValid && (
+            <p className="password-message error">닉네임은 8자 이하로 입력해주세요.</p>
+          )}
 
           <div className="signup-form-row">
             <label htmlFor="password">비밀번호</label>
@@ -352,9 +397,15 @@ export default function SignupPage() {
               id="password"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(event) => setPassword(event.target.value)}
             />
           </div>
+
+          {password && !isPasswordRuleValid && (
+            <p className="password-message error">
+              비밀번호는 소문자와 숫자를 포함해 8자 이상이어야 합니다.
+            </p>
+          )}
 
           <div className="signup-form-row">
             <label htmlFor="passwordConfirm">비밀번호 확인</label>
@@ -362,7 +413,7 @@ export default function SignupPage() {
               id="passwordConfirm"
               type="password"
               value={passwordConfirm}
-              onChange={(e) => setPasswordConfirm(e.target.value)}
+              onChange={(event) => setPasswordConfirm(event.target.value)}
             />
           </div>
 
@@ -374,11 +425,11 @@ export default function SignupPage() {
             <p className="password-message error">비밀번호가 일치하지 않습니다.</p>
           )}
 
-          {generalMessage && <p className="password-message">{generalMessage}</p>}
+          {shouldShowGeneralMessage && <p className="password-message">{message}</p>}
 
           <div className="signup-button-group">
             <button type="button" className="sub-button" onClick={() => navigate('/login')}>
-              돌아가기
+              로그인
             </button>
             <button type="button" className="main-button" onClick={handleSignup}>
               회원가입
