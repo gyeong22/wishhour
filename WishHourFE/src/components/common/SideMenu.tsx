@@ -23,7 +23,7 @@ const TOKENS = {
     transparent: 'transparent',
   },
   size: {
-    panelWidth: '16vw',
+    panelWidth: '15vw',
     panelHeight: '100%',
     searchIconSize: '1vw',
     menuIconWidth: '2em',
@@ -65,7 +65,7 @@ type LinkMenuItem = {
 };
 
 const COMMON_MENU_ITEMS: LinkMenuItem[] = [
-  { label: '메인 페이지', to: '/' },
+  { label: '메인', to: '/' },
 ];
 
 const GUEST_MENU_ITEMS: LinkMenuItem[] = [

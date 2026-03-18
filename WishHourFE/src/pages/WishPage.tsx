@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import FormCard from '../components/ui/FormCard';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
+import { createWish } from '../features/wishes/api';
 
 // ============================================
 // 카테고리 목록
@@ -390,13 +391,12 @@ export default function WishPage({ onClose }: WishPageProps) {
     const handleStep2Submit = async () => {
         if (!isStep2Valid) return;
 
-        // TODO: API 연결 후 try/catch 복원
-        // await createWish({
-        //     content: wish.trim(),
-        //     nickname: nickname.trim(),
-        //     recipientTargetId: null,
-        //     eventId: null,
-        // });
+        await createWish({
+            content: wish.trim(),
+            nickname: nickname.trim(),
+            recipientTargetId: null,
+            eventId: null,
+        });
 
         // 제출 완료 상태로 변경 후 2초 뒤 모달 닫음
         setIsSubmitted(true);
@@ -442,7 +442,7 @@ export default function WishPage({ onClose }: WishPageProps) {
                         <>
                             {/* 별 아이콘 - 카드 위에 겹치게 배치 */}
                             <img
-                                src={wishCompleteStarImage}
+                                src="/src/assets/images/wish_complete_star.svg"
                                 alt="star"
                                 style={styles.completionStar}
                             />

@@ -35,11 +35,18 @@ const TOKENS = {
     tailBottomOffset: '-0.9vw',
   },
   animation: {
-    duration: '0.35s',
+    // 등장/퇴장 애니메이션 지속 시간 — 이 값 하나만 바꾸면 CSS와 JS 타이머 모두 반영된다
+    durationMs: 500,
     appearEasing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
     disappearEasing: 'cubic-bezier(0.36, 0, 0.66, -0.56)',
   },
 } as const;
+
+/** CSS animation에 쓰는 duration 문자열 — TOKENS.animation.durationMs에서 자동 생성 */
+const BUBBLE_ANIMATION_DURATION = `${TOKENS.animation.durationMs}ms`;
+
+/** 말풍선 퇴장 애니메이션이 끝날 때까지 기다려야 하는 시간 (ms) — 외부 setTimeout에서 사용 */
+export const SPEECH_BUBBLE_DURATION_MS = TOKENS.animation.durationMs;
 
 // ============================================
 // 애니메이션 CSS
@@ -133,10 +140,10 @@ const styles = {
  */
 function getBubbleAnimation(phase: BubblePhase): string {
   if (phase === 'appear') {
-    return `bubbleAppear ${TOKENS.animation.duration} ${TOKENS.animation.appearEasing} both`;
+    return `bubbleAppear ${BUBBLE_ANIMATION_DURATION} ${TOKENS.animation.appearEasing} both`;
   }
 
-  return `bubbleDisappear ${TOKENS.animation.duration} ${TOKENS.animation.disappearEasing} forwards`;
+  return `bubbleDisappear ${BUBBLE_ANIMATION_DURATION} ${TOKENS.animation.disappearEasing} forwards`;
 }
 
 /**
@@ -165,40 +172,29 @@ export default function SpeechBubble({ text, isVisible = true }: SpeechBubblePro
    * 렌더링 유지 여부
    * 퇴장 애니메이션 중에는 isVisible이 false여도 DOM을 유지하기 위해 사용한다.
    */
-  const [shouldRender, setShouldRender] = useState(isVisible);
+  const [isMounted, setIsMounted] = useState(isVisible);
 
   /**
-   * 현재 애니메이션 단계
-   * appear: 등장 애니메이션
-   * disappear: 퇴장 애니메이션
+   * phase는 isVisible에서 직접 파생한다.
+   * useEffect를 거치면 렌더 사이클이 한 박자 늦어서 애니메이션이 누락되기 때문이다.
    */
-  const [phase, setPhase] = useState<BubblePhase>(isVisible ? 'appear' : 'disappear');
+  const phase: BubblePhase = isVisible ? 'appear' : 'disappear';
 
   /**
-   * 외부 표시 상태가 바뀌면 내부 렌더링 상태와 phase를 조정한다.
-   * - true  → 다시 렌더링하고 등장 애니메이션 실행
-   * - false → 퇴장 애니메이션만 먼저 실행
+   * isVisible이 true로 바뀌면 (다음 등장 준비) 마운트 상태를 복원한다.
    */
   useEffect(() => {
-    if (isVisible) {
-      setShouldRender(true);
-      setPhase('appear');
-      return;
-    }
-
-    setPhase('disappear');
+    if (isVisible) setIsMounted(true);
   }, [isVisible]);
 
   /**
    * 퇴장 애니메이션이 끝난 뒤에만 실제 DOM에서 제거한다.
    */
   const handleAnimationEnd = () => {
-    if (phase === 'disappear') {
-      setShouldRender(false);
-    }
+    if (!isVisible) setIsMounted(false);
   };
 
-  if (!shouldRender) {
+  if (!isMounted) {
     return null;
   }
 

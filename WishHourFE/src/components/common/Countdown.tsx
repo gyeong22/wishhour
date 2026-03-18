@@ -11,7 +11,7 @@ const TARGET_DATE = new Date('2026-03-28T20:30:00');
  * 현재 시간과 목표 시간의 차이를 계산하여
  * 남은 일/시/분/초를 반환하는 함수
  */
-function getTimeLeft() {
+export function getTimeLeft() {
   const now = new Date();
   const diff = TARGET_DATE.getTime() - now.getTime(); // 밀리초 단위 차이
 
@@ -31,7 +31,7 @@ function getTimeLeft() {
 /**
  * 숫자를 2자리 문자열로 변환 (ex: 2 → "02")
  */
-function pad(n: number) {
+export function pad(n: number) {
   return String(n).padStart(2, '0');
 }
 
@@ -108,7 +108,7 @@ const TIMEBOX_BORDER_RADIUS = '0.4vw';
  * @param value - 표시할 숫자 (일/시/분/초)
  * @param label - 숫자 아래에 표시할 라벨 (day, hours, minutes, seconds)
  */
-function TimeBox({ value, label }: { value: number; label: string }) {
+export function TimeBox({ value, label }: { value: number; label: string }) {
   return (
     <div
       style={{
@@ -122,7 +122,7 @@ function TimeBox({ value, label }: { value: number; label: string }) {
       <div
         style={{
           background: COLOR_TIMEBOX_BG,                    // 흰 배경
-          border: `1px solid ${COLOR_TIMEBOX_BORDER}`,     // 은은한 흰색 테두리
+          border: `0.07vw solid ${COLOR_TIMEBOX_BORDER}`,  // 은은한 흰색 테두리
           borderRadius: TIMEBOX_BORDER_RADIUS,              // 모서리 둥글기
           padding: TIMEBOX_PADDING,                         // 좌우 여백 (상하는 height로 제어)
           height: TIMEBOX_HEIGHT,                           // 박스 높이 (독립 제어)
@@ -197,13 +197,13 @@ export default function Countdown() {
     <div
       style={{
         position: 'fixed',            // 뷰포트 기준 고정
-        bottom: '0px',                // 하단에 밀착
-        right: '0px',                 // 우측에 밀착
+        bottom: 0,                    // 하단에 밀착
+        right: 0,                     // 우측에 밀착
         zIndex: 10,                   // 다른 요소 위에 표시
         display: 'flex',
         flexDirection: 'column',      // 세로 배치 (배지 → 카운트다운)
         alignItems: 'flex-end',       // 우측 정렬
-        gap: '0px',                   // 간격 없음 (기둥으로 연결)
+        gap: 0,                       // 간격 없음 (기둥으로 연결)
       }}
     >
       {/* ========== EARTH HOUR 배지 박스 ========== */}
@@ -221,7 +221,7 @@ export default function Countdown() {
         <div
           style={{
             border: `0.3vw solid ${COLOR_BADGE_BORDER}`,        // 보라색 네온 테두리
-              borderRight: '0px',
+              borderRight: 0,
             padding: '1.7vw 1.4vw',                           // 내부 여백
             background: COLOR_BADGE_BG,                       // 어두운 반투명 배경
             display: 'flex',
