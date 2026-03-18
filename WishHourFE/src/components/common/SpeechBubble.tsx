@@ -42,9 +42,6 @@ const TOKENS = {
   },
 } as const;
 
-/** CSS animation에 쓰는 duration 문자열 — TOKENS.animation.durationMs에서 자동 생성 */
-const BUBBLE_ANIMATION_DURATION = `${TOKENS.animation.durationMs}ms`;
-
 /** 말풍선 퇴장 애니메이션이 끝날 때까지 기다려야 하는 시간 (ms) — 외부 setTimeout에서 사용 */
 export const SPEECH_BUBBLE_DURATION_MS = TOKENS.animation.durationMs;
 
@@ -81,6 +78,7 @@ type BubblePhase = 'appear' | 'disappear';
 type SpeechBubbleProps = {
   text: ReactNode;
   isVisible?: boolean;
+  durationMs?: number; // 등장/퇴장 애니메이션 속도 override (기본값: TOKENS.animation.durationMs)
 };
 
 // ============================================
@@ -136,23 +134,23 @@ const styles = {
 // 동적 스타일 생성 함수
 // ============================================
 /**
- * 현재 phase에 따라 등장/퇴장 애니메이션 문자열을 생성한다.
+ * 현재 phase와 duration에 따라 등장/퇴장 애니메이션 문자열을 생성한다.
  */
-function getBubbleAnimation(phase: BubblePhase): string {
+function getBubbleAnimation(phase: BubblePhase, durationMs: number): string {
+  const duration = `${durationMs}ms`;
   if (phase === 'appear') {
-    return `bubbleAppear ${BUBBLE_ANIMATION_DURATION} ${TOKENS.animation.appearEasing} both`;
+    return `bubbleAppear ${duration} ${TOKENS.animation.appearEasing} both`;
   }
-
-  return `bubbleDisappear ${BUBBLE_ANIMATION_DURATION} ${TOKENS.animation.disappearEasing} forwards`;
+  return `bubbleDisappear ${duration} ${TOKENS.animation.disappearEasing} forwards`;
 }
 
 /**
  * 루트 컨테이너에 현재 애니메이션 상태를 적용한 스타일을 생성한다.
  */
-function getBubbleRootStyle(phase: BubblePhase): CSSProperties {
+function getBubbleRootStyle(phase: BubblePhase, durationMs: number): CSSProperties {
   return {
     ...styles.bubbleRoot,
-    animation: getBubbleAnimation(phase),
+    animation: getBubbleAnimation(phase, durationMs),
   };
 }
 
@@ -167,7 +165,7 @@ function getBubbleRootStyle(phase: BubblePhase): CSSProperties {
  * 2. isVisible이 false가 되어도 퇴장 애니메이션이 끝날 때까지 DOM에 유지된다.
  * 3. 실제 위치 배치는 부모 컴포넌트가 담당한다.
  */
-export default function SpeechBubble({ text, isVisible = true }: SpeechBubbleProps) {
+export default function SpeechBubble({ text, isVisible = true, durationMs = TOKENS.animation.durationMs }: SpeechBubbleProps) {
   /**
    * 렌더링 유지 여부
    * 퇴장 애니메이션 중에는 isVisible이 false여도 DOM을 유지하기 위해 사용한다.
@@ -234,7 +232,7 @@ export default function SpeechBubble({ text, isVisible = true }: SpeechBubblePro
 
         {/* 말풍선 본체
           꼬리 기준 하단 중앙을 축으로 등장/퇴장 애니메이션이 적용된다. */}
-        <div style={getBubbleRootStyle(phase)} onAnimationEnd={handleAnimationEnd}>
+        <div style={getBubbleRootStyle(phase, durationMs)} onAnimationEnd={handleAnimationEnd}>
           {/* 필터가 적용되는 배경 레이어 */}
           <div style={styles.bubbleBackground} />
 

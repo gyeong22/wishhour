@@ -108,7 +108,7 @@ export default function KoalaBuilding({ text, onClick, isBubbleVisible }: { text
             left: `calc(52% + ${KOALA_WIDTH} / 2)`,
             transform: 'translateX(-50%)',
           }}>
-            <SpeechBubble text={text} isVisible={isBubbleVisible} />
+            <SpeechBubble text={text} isVisible={isBubbleVisible} durationMs={300} />
           </div>
         )}
 

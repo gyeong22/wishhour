@@ -11,8 +11,13 @@ import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble, { SPEECH_BUBBLE_DURATION_MS } from '../../components/common/SpeechBubble';
 import { useUIStore } from '../../stores/uiStore';
 
-/** 말풍선 퇴장 후 다음 등장까지 추가 공백 시간 (ms) */
+/** 창문 말풍선 — 퇴장 후 다음 등장까지 추가 공백 시간 (ms) */
 const BUBBLE_PAUSE_MS = 1000;
+
+/** 코알라 말풍선 — 애니메이션 duration (KoalaCharacter의 durationMs와 동일하게 유지) */
+const KOALA_BUBBLE_DURATION_MS = 300;
+/** 코알라 말풍선 — 퇴장 후 텍스트 교체까지 기다리는 시간 (ms) */
+const KOALA_BUBBLE_TOGGLE_DELAY_MS = KOALA_BUBBLE_DURATION_MS + 50;
 
 // ============================================
 // 타입 정의
@@ -777,7 +782,7 @@ export default function HomeHero() {
     toggleTimerRef.current = setTimeout(() => {
       setShowWishes((prev) => !prev);
       setKoalaBubbleVisible(true);
-    }, TOKENS.duration.bubbleToggleDelayMs);
+    }, KOALA_BUBBLE_TOGGLE_DELAY_MS);
   };
 
   return (
