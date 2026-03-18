@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface WishService {
 
-    Long createWish(WishCreateRequest request);
+    Long createWish(WishCreateRequest request, Long userId);
 
     CursorPageResponse<WishDto> searchWishes(WishSearchRequest request);
 
@@ -23,5 +23,5 @@ public interface WishService {
 
     WishStatusUpdateResponse patchWishStatus(Long wishId, @Valid WishStatusUpdateRequest request, Long userId);
 
-    Long createWishByLink(String token, WishCreateByLinkRequest request);
+    Long createWishByLink(String token, WishCreateByLinkRequest request, Long userId);
 }

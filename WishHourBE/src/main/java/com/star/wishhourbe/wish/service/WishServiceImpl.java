@@ -13,7 +13,6 @@ import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
 import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
 import com.star.wishhourbe.sharelink.entity.ShareLink;
 import com.star.wishhourbe.sharelink.repository.ShareLinkRepository;
-import com.star.wishhourbe.target.entity.Target;
 import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.target.service.TargetService;
 import com.star.wishhourbe.wish.dto.*;
@@ -31,7 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -51,7 +49,6 @@ public class WishServiceImpl implements WishService {
     private final ShareLinkRepository shareLinkRepository;
     private final OutboxEventRepository outboxEventRepository;
     private final ObjectMapper objectMapper;
-    // TYPE: user: 존재하는 유저에게 보내는지, 자기 자신과 동일한지
 
     private static final int WISH_CONTENT_MAX_LENGTH = 500;
     private static final Long DUMMY_COUNTRY_ID = 1L;
@@ -61,7 +58,7 @@ public class WishServiceImpl implements WishService {
 
     @Override
     @Transactional
-    public Long createWish(WishCreateRequest request) {
+    public Long createWish(WishCreateRequest request, Long userId) {
         // TODO 소원 기본 validate
         // 1. validate(빈 소원, length, 누구에게 보내는지)
             // req에서 확인하는 것: 길이, null. recipientType 존재 여부
@@ -92,7 +89,7 @@ public class WishServiceImpl implements WishService {
         Long targetId = targetService.getOrCreateTargetId(name, categoryId);
 
         Wish wish = Wish.builder()
-                .writerUserId(null) // TODO UserPrincipal에서 꺼내서 넣기
+                .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
                 .country(null) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
                 .content(request.getContent())
@@ -110,8 +107,7 @@ public class WishServiceImpl implements WishService {
 
     @Override
     @Transactional
-    public Long createWishByLink(String token, WishCreateByLinkRequest request) {
-        // TODO writerUserId로 User 조회
+    public Long createWishByLink(String token, WishCreateByLinkRequest request, Long userId) {
         // TODO recipientUserId로 User 조회
         // TODO 소원 기본 validate
         // 1. validate(빈 소원, length, 누구에게 보내는지)
@@ -155,7 +151,7 @@ public class WishServiceImpl implements WishService {
 
         // 3. Wish 생성
         Wish wish = Wish.builder()
-                .writerUserId(null) // TODO UserPrincipal에서 꺼내서 넣기
+                .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
                 .country(null) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
                 .content(request.getContent())

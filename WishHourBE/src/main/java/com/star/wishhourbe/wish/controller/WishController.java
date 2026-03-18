@@ -2,6 +2,7 @@ package com.star.wishhourbe.wish.controller;
 
 import com.star.wishhourbe.common.response.ApiResponse;
 import com.star.wishhourbe.common.response.CursorPageResponse;
+import com.star.wishhourbe.global.auth.UserDetailsImpl;
 import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.service.WishService;
 import jakarta.validation.Valid;
@@ -9,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,11 +32,13 @@ public class WishController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<WishCreateResponse>> createWish(@Valid @RequestBody WishCreateRequest request) {// TODO LoginUserId
+    public ResponseEntity<ApiResponse<WishCreateResponse>> createWish(
+            @Valid @RequestBody WishCreateRequest request,
+            @AuthenticationPrincipal UserDetailsImpl userDetails) {// TODO LoginUserId
         System.out.println("=== controller 진입 ===");
         log.info("소원 생성합니다. request={}", request);
 
-        Long wishId = wishService.createWish(request);
+        Long wishId = wishService.createWish(request, userDetails.getUserId());
 
         System.out.println("=== controller wishId = " + wishId + " ===");
         log.info("controller wishId={}", wishId);
@@ -44,9 +48,11 @@ public class WishController {
 
     @PostMapping("/share/{token}")
     public ResponseEntity<ApiResponse<?>> creatWishByLink(@PathVariable String token,
-                                                          @Valid @RequestBody WishCreateByLinkRequest request) { // TODO LoginUserId
+                                                          @Valid @RequestBody WishCreateByLinkRequest request,
+                                                          @AuthenticationPrincipal UserDetailsImpl userDetails
+    ) {
 
-        Long wishId = wishService.createWishByLink(token, request);
+        Long wishId = wishService.createWishByLink(token, request, userDetails.getUserId());
 
         return ResponseEntity.ok(ApiResponse.success("소원 생성 완료", new WishCreateResponse(wishId)));
     }
@@ -71,10 +77,10 @@ public class WishController {
 
     @PatchMapping("/{wishId}/status")
     public ResponseEntity<ApiResponse<?>> patchWishStatus(@PathVariable Long wishId,
-                                                          @Valid @RequestBody WishStatusUpdateRequest request
-                                                          // TODO UserPrincipal에서 userId 꺼내서 함께 전달
+                                                          @Valid @RequestBody WishStatusUpdateRequest request,
+                                                          @AuthenticationPrincipal UserDetailsImpl userDetails
                                                           ) {
-        WishStatusUpdateResponse res = wishService.patchWishStatus(wishId, request, 1L);
+        WishStatusUpdateResponse res = wishService.patchWishStatus(wishId, request, userDetails.getUserId());
         
         return ResponseEntity.ok(ApiResponse.success(res));
     }
