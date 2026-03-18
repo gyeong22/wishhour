@@ -9,6 +9,7 @@ import com.star.wishhourbe.outbox.entity.OutboxEvent;
 import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
 import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
 import com.star.wishhourbe.wishingest.dto.WishIngestRequest;
+import com.star.wishhourbe.wish.entity.RecipientType;
 import com.star.wishhourbe.wishraw.entity.WishRaw;
 import com.star.wishhourbe.wishraw.entity.WishRawStatus;
 import com.star.wishhourbe.wishraw.repository.WishRawRepository;
@@ -32,20 +33,23 @@ public class WishIngestService {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
+        RecipientType recipientType = validateAndResolveRecipientType(request);
 
         String normalizedKey = idempotencyKey.trim();
         return wishRawRepository.findByIdempotencyKey(normalizedKey)
                 .map(WishRaw::getId)
-                .orElseGet(() -> createNewIngest(normalizedKey, request));
+                .orElseGet(() -> createNewIngest(normalizedKey, request, recipientType));
     }
 
-    private Long createNewIngest(String idempotencyKey, WishIngestRequest request) {
+    private Long createNewIngest(String idempotencyKey, WishIngestRequest request, RecipientType recipientType) {
         try {
             WishRaw wishRaw = WishRaw.builder()
                     .idempotencyKey(idempotencyKey)
                     .nickname(request.getNickname().trim())
                     .content(request.getContent().trim())
                     .recipientTargetId(request.getRecipientTargetId())
+                    .recipientType(recipientType)
+                    .shareToken(request.getShareToken() == null ? null : request.getShareToken().trim())
                     .eventId(request.getEventId())
                     .status(WishRawStatus.RECEIVED)
                     .build();
@@ -78,5 +82,33 @@ public class WishIngestService {
             throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
     }
-}
 
+    private RecipientType validateAndResolveRecipientType(WishIngestRequest request) {
+        RecipientType recipientType = request.getRecipientType();
+        if (recipientType == null) {
+            recipientType = RecipientType.TARGET;
+        }
+
+        if (recipientType == RecipientType.TARGET) {
+            if (request.getRecipientTargetId() == null) {
+                throw new CustomException(ErrorCode.INVALID_INPUT);
+            }
+            if (request.getShareToken() != null && !request.getShareToken().isBlank()) {
+                throw new CustomException(ErrorCode.INVALID_INPUT);
+            }
+            return recipientType;
+        }
+
+        if (recipientType == RecipientType.USER) {
+            if (request.getShareToken() == null || request.getShareToken().isBlank()) {
+                throw new CustomException(ErrorCode.INVALID_INPUT);
+            }
+            if (request.getRecipientTargetId() != null) {
+                throw new CustomException(ErrorCode.INVALID_INPUT);
+            }
+            return recipientType;
+        }
+
+        throw new CustomException(ErrorCode.INVALID_INPUT);
+    }
+}

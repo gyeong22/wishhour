@@ -1,6 +1,7 @@
 package com.star.wishhourbe.wishraw.entity;
 
 import com.star.wishhourbe.common.entity.BaseEntity;
+import com.star.wishhourbe.wish.entity.RecipientType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -35,6 +36,13 @@ public class WishRaw extends BaseEntity {
     @Column(name = "recipient_target_id")
     private Long recipientTargetId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "recipient_type", nullable = false, length = 20)
+    private RecipientType recipientType;
+
+    @Column(name = "share_token", length = 100)
+    private String shareToken;
+
     @Column(name = "event_id")
     private Long eventId;
 
@@ -54,6 +62,8 @@ public class WishRaw extends BaseEntity {
             String nickname,
             String content,
             Long recipientTargetId,
+            RecipientType recipientType,
+            String shareToken,
             Long eventId,
             WishRawStatus status
     ) {
@@ -61,6 +71,8 @@ public class WishRaw extends BaseEntity {
         this.nickname = nickname;
         this.content = content;
         this.recipientTargetId = recipientTargetId;
+        this.recipientType = recipientType;
+        this.shareToken = shareToken;
         this.eventId = eventId;
         this.status = status;
     }
@@ -76,4 +88,3 @@ public class WishRaw extends BaseEntity {
         this.processError = errorMessage;
     }
 }
-
