@@ -224,7 +224,7 @@ export default function EarthHourPage() {
           </div>
 
           {/* 코알라 — 좌하단 고정 */}
-          <KoalaBuilding text="우리가... 해냈이...!" isBubbleVisible />
+          <KoalaBuilding text="우리가... 해냈어...!" isBubbleVisible />
 
           {/* [DEV] 카운트다운 화면으로 복귀 */}
           <button

@@ -10,7 +10,7 @@ const TOKENS = {
     dot: 'rgba(255, 255, 255, 0.85)',
   },
   size: {
-    dotRadius: 1.71,
+    dotRadius: 1.1,
     viewBox: '0 0 544 355',
   },
 } as const;
