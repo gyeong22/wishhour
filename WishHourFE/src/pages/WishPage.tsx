@@ -1,5 +1,6 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import FormCard from '../components/ui/FormCard';
+import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
 
 // ============================================
 // 카테고리 목록
@@ -441,7 +442,7 @@ export default function WishPage({ onClose }: WishPageProps) {
                         <>
                             {/* 별 아이콘 - 카드 위에 겹치게 배치 */}
                             <img
-                                src="/src/assets/images/wish_complete_star.svg"
+                                src={wishCompleteStarImage}
                                 alt="star"
                                 style={styles.completionStar}
                             />

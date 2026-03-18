@@ -1,0 +1,79 @@
+package com.star.wishhourbe.wishraw.entity;
+
+import com.star.wishhourbe.common.entity.BaseEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(
+        name = "wish_raw",
+        indexes = {
+                @Index(name = "idx_wish_raw_status", columnList = "status"),
+                @Index(name = "idx_wish_raw_processed_wish_id", columnList = "processed_wish_id")
+        }
+)
+@Getter
+@NoArgsConstructor
+public class WishRaw extends BaseEntity {
+
+    @Column(name = "idempotency_key", nullable = false, unique = true, length = 128)
+    private String idempotencyKey;
+
+    @Column(name = "nickname", nullable = false, length = 100)
+    private String nickname;
+
+    @Column(name = "content", nullable = false, length = 1000)
+    private String content;
+
+    @Column(name = "recipient_target_id")
+    private Long recipientTargetId;
+
+    @Column(name = "event_id")
+    private Long eventId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
+    private WishRawStatus status;
+
+    @Column(name = "processed_wish_id")
+    private Long processedWishId;
+
+    @Column(name = "process_error", length = 1000)
+    private String processError;
+
+    @Builder
+    public WishRaw(
+            String idempotencyKey,
+            String nickname,
+            String content,
+            Long recipientTargetId,
+            Long eventId,
+            WishRawStatus status
+    ) {
+        this.idempotencyKey = idempotencyKey;
+        this.nickname = nickname;
+        this.content = content;
+        this.recipientTargetId = recipientTargetId;
+        this.eventId = eventId;
+        this.status = status;
+    }
+
+    public void markProcessed(Long wishId) {
+        this.status = WishRawStatus.PROCESSED;
+        this.processedWishId = wishId;
+        this.processError = null;
+    }
+
+    public void markFailed(String errorMessage) {
+        this.status = WishRawStatus.FAILED;
+        this.processError = errorMessage;
+    }
+}
+

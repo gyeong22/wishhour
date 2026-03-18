@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { logoutApi } from '../../features/auth/api';
 import { ACCESS_TOKEN_KEY } from '../../lib/axios';
 import { useUIStore } from '../../stores/uiStore';
+import navStarImage from '../../assets/images/nav_star.svg';
 
 // ============================================
 // 디자인 토큰
@@ -245,7 +246,7 @@ function MenuLinkItem({ label, to, onClick }: MenuLinkProps) {
         onMouseLeave={() => setHovered(false)}
         style={getMenuItemStyle(hovered)}
       >
-        <img src="/src/assets/images/nav_star.svg" alt="" aria-hidden="true" style={styles.menuIcon} />
+        <img src={navStarImage} alt="" aria-hidden="true" style={styles.menuIcon} />
         {label}
       </Link>
     </li>
@@ -267,7 +268,7 @@ function MenuActionItem({ label, onClick }: MenuActionProps) {
         onMouseLeave={() => setHovered(false)}
         style={getMenuItemStyle(hovered)}
       >
-        <img src="/src/assets/images/nav_star.svg" alt="" aria-hidden="true" style={styles.menuIcon} />
+        <img src={navStarImage} alt="" aria-hidden="true" style={styles.menuIcon} />
         {label}
       </button>
     </li>

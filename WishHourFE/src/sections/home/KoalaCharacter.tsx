@@ -1,4 +1,5 @@
 import SpeechBubble from '../../components/common/SpeechBubble';
+import koalaImage from '../../assets/images/koala.svg';
 
 /** 건물 벽체 / 난간 색상 */
 const COLOR_WALL = '#33303c';
@@ -14,7 +15,7 @@ const KOALA_BEHIND_RAILING = '9.4vh';
 function Koala() {
   return (
     <img
-      src="/src/assets/images/koala.svg"
+      src={koalaImage}
       alt="koala"
       style={{ width: KOALA_WIDTH, height: 'auto' }}
     />
