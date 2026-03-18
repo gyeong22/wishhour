@@ -442,7 +442,7 @@ export default function WishPage({ onClose }: WishPageProps) {
                         <>
                             {/* 별 아이콘 - 카드 위에 겹치게 배치 */}
                             <img
-                                src="/src/assets/images/wish_complete_star.svg"
+                                src={wishCompleteStarImage}
                                 alt="star"
                                 style={styles.completionStar}
                             />

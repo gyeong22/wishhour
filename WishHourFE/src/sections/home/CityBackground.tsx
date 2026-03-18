@@ -1,4 +1,4 @@
-import { CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
 // ============================================
 // 디자인 토큰
@@ -17,7 +17,6 @@ const TOKENS = {
     building: '0.2vw 0.2vw 0 0',
   },
   animation: {
-    stars: 'starsSway 30s ease-in-out infinite',
     back:  'swayBack  15s ease-in-out infinite',
     mid:   'swayMid   15s ease-in-out infinite',
     front: 'swayFront 15s ease-in-out infinite',
@@ -27,6 +26,29 @@ const TOKENS = {
 // 그라디언트는 토큰에서 조합
 const BUILDING_1 = `linear-gradient(to bottom, ${TOKENS.color.building1Top}, ${TOKENS.color.building1Bottom})`;
 const BUILDING_2 = `linear-gradient(to bottom, ${TOKENS.color.building2Top}, ${TOKENS.color.building2Bottom})`;
+
+// ============================================
+// 별 레이어 데이터
+// ============================================
+// 레이어마다 별 크기·밀도·이동 방향·속도를 다르게 줘서
+// 하늘 위를 별들이 제각각 움직이는 것처럼 보이게 한다.
+// ============================================
+type StarLayerConfig = {
+  starSize: string; // 별 점 크기 (px)
+  tileSize: string; // 패턴 반복 간격 (클수록 별이 드문드문)
+  offset:   string; // backgroundPosition 오프셋 — 레이어마다 다른 위치에 별이 찍히게 함
+  duration: number; // 반짝임 주기 (s) — 서로 소수 관계면 패턴이 오래 안 겹침
+  delay:    number; // 반짝임 시작 딜레이 (s)
+};
+
+// duration이 서로 소수 관계에 가까울수록 자연스럽게 랜덤해 보임
+const STAR_LAYERS: StarLayerConfig[] = [
+  { starSize: '1.2px', tileSize: '200px 200px', offset: '0px 0px',     duration: 2.5, delay: 0   },
+  { starSize: '1.4px', tileSize: '200px 200px', offset: '55px 85px',   duration: 3.8, delay: 0.7 },
+  { starSize: '1px',   tileSize: '200px 200px', offset: '110px 40px',  duration: 3.1, delay: 1.5 },
+  { starSize: '1.5px', tileSize: '200px 200px', offset: '160px 130px', duration: 4.3, delay: 2.3 },
+  { starSize: '1.1px', tileSize: '200px 200px', offset: '80px 165px',  duration: 2.9, delay: 3.1 },
+];
 
 // ============================================
 // 타입 정의
@@ -135,13 +157,9 @@ const styles = {
     overflow: 'hidden',
   } satisfies CSSProperties,
 
-  starsLayer: {
+  starLayerBase: {
     position: 'absolute',
     inset: 0,
-    backgroundImage: `radial-gradient(${TOKENS.color.star} 1.3px, transparent 1.3px)`,
-    backgroundSize: '210px 210px',
-    opacity: 0.75,
-    animation: TOKENS.animation.stars,
   } satisfies CSSProperties,
 
   swayingLayerBase: {
@@ -172,6 +190,14 @@ const styles = {
 // ============================================
 // 동적 스타일 함수
 // ============================================
+const getStarLayerStyle = ({ starSize, tileSize, offset, duration, delay }: StarLayerConfig): CSSProperties => ({
+  ...styles.starLayerBase,
+  backgroundImage:    `radial-gradient(${TOKENS.color.star} ${starSize}, transparent ${starSize})`,
+  backgroundSize:     tileSize,
+  backgroundPosition: offset,
+  animation:          `twinkle ${duration}s ease-in-out ${delay}s infinite`,
+});
+
 const getSwayingLayerStyle = (animation: string): CSSProperties => ({
   ...styles.swayingLayerBase,
   animation,
@@ -244,8 +270,10 @@ function SwayingLayer({ buildings, animation }: LayerConfig) {
 export default function CityBackground() {
   return (
     <div style={styles.container}>
-      {/* 별 배경 — 가장 느리게 흔들림 */}
-      <div style={styles.starsLayer} />
+      {/* 별 레이어 — 각각 다른 방향/속도로 드리프트해서 별이 이동하는 것처럼 보임 */}
+      {STAR_LAYERS.map((layer, i) => (
+        <div key={i} style={getStarLayerStyle(layer)} />
+      ))}
 
       {/* 빌딩 레이어 — 뒤에서 앞 순서, 앞일수록 진폭 크고 빠름 */}
       {LAYERS.map((layer, i) => (

@@ -50,9 +50,10 @@ input, textarea {
   50%       { transform: translateX(10px); }
 }
 
-@keyframes starsSway {
-  0%, 100% { background-position: 0 0; }
-  50%       { background-position: -5px 0; }
+/* 별 반짝임 — 레이어마다 duration·delay가 달라서 각자 다른 타이밍에 빛났다 꺼짐 */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.08; }
+  50%       { opacity: 0.85; }
 }
 
 @keyframes buildingGlowPulse {
