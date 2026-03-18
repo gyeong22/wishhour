@@ -15,6 +15,7 @@ import com.star.wishhourbe.sharelink.entity.ShareLink;
 import com.star.wishhourbe.sharelink.repository.ShareLinkRepository;
 import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.target.service.TargetService;
+import com.star.wishhourbe.user.entity.Role;
 import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.entity.*;
 import com.star.wishhourbe.wish.repository.WishRepository;
@@ -190,9 +191,15 @@ public class WishServiceImpl implements WishService {
     }
 
     @Override
-    public WishDetailResponse getWish(Long wishId) {
+    public WishDetailResponse getWish(Long wishId, Long userId, Role role) {
         Wish wish = wishRepository.findById(wishId)
                 .orElseThrow(() -> new CustomException(ErrorCode.NOT_FOUND));
+
+
+        // 소원 type이 user고 role이 USER인데 -> recipientID가 loginUserId가 아니면
+        if(wish.getRecipientType()==RecipientType.USER && role == Role.USER && !userId.equals(wish.getRecipientUserId())) {
+            throw new CustomException(ErrorCode.FORBIDDEN);
+        }
         // TODO status 확인: hidden이면 관리자만 볼 수 있도록
 
         // TODO countryCode로 나라 조회
@@ -200,14 +207,14 @@ public class WishServiceImpl implements WishService {
 
         WishDetailResponse wishDetail = WishDetailResponse.builder()
                 .wishId(wish.getId())
-                .writerId(wish.getWriterUserId()) // TODO User로
-                .country(wish.getCountry()) // TODO country로
+                .writerId(wish.getWriterUserId()) // User로
+                .country(wish.getCountry()) // country로
                 .nickname(wish.getNickname())
                 .content(wish.getContent())
                 .status(wish.getStatus())
                 .recipientType(wish.getRecipientType())
-                .recipientUserId(wish.getRecipientUserId()) // TODO User로
-                .recipientTargetId(wish.getRecipientTargetId()) // TODO Target으로
+                .recipientUserId(wish.getRecipientUserId()) // User로
+                .recipientTargetId(wish.getRecipientTargetId()) // Target으로
                 .createdAt(wish.getCreatedAt())
                 .updatedAt(wish.getUpdatedAt())
                 .eventId(wish.getEvent_id())

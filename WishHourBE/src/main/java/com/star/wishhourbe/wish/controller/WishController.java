@@ -58,9 +58,9 @@ public class WishController {
     }
 
     @GetMapping("/{wishId}")
-    public ResponseEntity<ApiResponse<?>> getWish(@PathVariable Long wishId) {
+    public ResponseEntity<ApiResponse<?>> getWish(@PathVariable Long wishId, @AuthenticationPrincipal UserDetailsImpl userDetails) {
         log.info("소원 조회합니다. wishId={}", wishId);
-        WishDetailResponse wishDetail = wishService.getWish(wishId);
+        WishDetailResponse wishDetail = wishService.getWish(wishId, userDetails.getUserId(), userDetails.getRole());
         log.info("wishId={}", wishDetail.getWishId());
         return ResponseEntity.ok(ApiResponse.success(wishDetail));
     }
