@@ -7,14 +7,21 @@
   flex: 1;
   flex-direction: column;
   align-items: center;
-  padding-top: 24px;
+  padding-top: calc(5vh + 6vw);
 }
 
 .wish-detail-logo {
-  margin: 0 0 20px;
+  position: fixed;
+  top: 2.5vh;
+  left: 50%;
+  z-index: 20;
+  margin: 0;
+  transform: translateX(-50%);
   white-space: nowrap;
   text-align: center;
-  font-size: 96px;
+  font-size: 6vw;
+  font-weight: 300;
+  letter-spacing: 0.2vw;
   line-height: 1;
   color: #f7f4ff;
 }
@@ -139,11 +146,7 @@
 
 @media (min-width: 640px) {
   .wish-detail-layout {
-    padding-top: 32px;
-  }
-
-  .wish-detail-logo {
-    margin-bottom: 28px;
+    padding-top: calc(5vh + 6vw);
   }
 }
 

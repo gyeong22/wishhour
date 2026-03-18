@@ -56,15 +56,15 @@ export default function LoginPage() {
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
       </button>
 
-      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-6 sm:px-6 sm:pt-8">
+      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-[calc(5vh+6vw)] sm:px-6">
         <h1
           id="project-title"
-          className="mb-5 whitespace-nowrap text-center text-[96px] text-text-white sm:mb-7"
+          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[6vw] font-[300] tracking-[0.2vw] text-text-white"
         >
           WISH HOUR
         </h1>
 
-        <FormCard className="w-full max-w-[320px] border border-white/70 bg-white/55 px-5 py-8 sm:px-6 sm:py-9">
+        <FormCard className="w-full max-w-[380px] border border-white/70 bg-white/55 px-6 py-8 sm:px-7 sm:py-9">
           <h2 className="mb-8 text-center font-ui text-billboard text-text-main">로그인</h2>
 
           <Input
@@ -76,7 +76,7 @@ export default function LoginPage() {
             onKeyDown={handleLoginKeyDown}
             className="gap-1.5 sm:gap-2"
             labelClassName="w-14 text-left sm:w-16"
-            inputClassName="w-[190px]"
+            inputClassName="w-[240px]"
           />
           <Input
             id="password"
@@ -87,7 +87,7 @@ export default function LoginPage() {
             onKeyDown={handleLoginKeyDown}
             className="gap-1.5 sm:gap-2"
             labelClassName="w-14 whitespace-nowrap text-left sm:w-16"
-            inputClassName="w-[190px]"
+            inputClassName="w-[240px]"
           />
 
           <div className="-mt-1 mb-5 flex justify-end sm:mb-6">

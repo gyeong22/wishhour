@@ -245,10 +245,10 @@ export default function SignupPage() {
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
       </button>
 
-      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-6 sm:px-6 sm:pt-8">
+      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-[calc(5vh+6vw)] sm:px-6">
         <h1
           id="project-title"
-          className="mb-5 whitespace-nowrap text-center text-[96px] text-text-white sm:mb-7"
+          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[6vw] font-[300] tracking-[0.2vw] text-text-white"
         >
           WISH HOUR
         </h1>

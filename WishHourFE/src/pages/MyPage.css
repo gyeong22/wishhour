@@ -7,25 +7,28 @@
   flex: 1;
   flex-direction: column;
   align-items: center;
-  padding-top: 24px;
+  padding-top: calc(5vh + 6vw);
 }
 
 .mypage-logo {
-  margin: 0 0 20px;
+  position: fixed;
+  top: 2.5vh;
+  left: 50%;
+  z-index: 20;
+  margin: 0;
+  transform: translateX(-50%);
   white-space: nowrap;
   text-align: center;
-  font-size: 96px;
+  font-size: 6vw;
+  font-weight: 300;
+  letter-spacing: 0.2vw;
   line-height: 1;
   color: #f7f4ff;
 }
 
 @media (min-width: 640px) {
   .mypage-layout {
-    padding-top: 32px;
-  }
-
-  .mypage-logo {
-    margin-bottom: 28px;
+    padding-top: calc(5vh + 6vw);
   }
 }
 
@@ -413,6 +416,24 @@
   color: #4a4666;
   font-size: 14px;
   line-height: 1.5;
+}
+
+.mypage-inline-feedback {
+  width: 100%;
+  max-width: 292px;
+  margin: -6px auto 10px;
+  text-align: right;
+  color: #4a4666;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.mypage-inline-feedback.success {
+  color: #4b47ff;
+}
+
+.mypage-inline-feedback.error {
+  color: #b14a2f;
 }
 
 .mypage-page,

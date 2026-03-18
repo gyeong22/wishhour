@@ -164,6 +164,7 @@ export default function MyPage() {
   const [nicknameDraft, setNicknameDraft] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [newPasswordConfirm, setNewPasswordConfirm] = useState('');
   const [listMessage, setListMessage] = useState('');
   const [settingsMessage, setSettingsMessage] = useState('');
   const [isListLoading, setIsListLoading] = useState(false);
@@ -465,6 +466,7 @@ export default function MyPage() {
   const handlePasswordUpdate = async () => {
     const trimmedCurrentPassword = currentPassword.trim();
     const trimmedNewPassword = newPassword.trim();
+    const trimmedNewPasswordConfirm = newPasswordConfirm.trim();
 
     if (!trimmedCurrentPassword) {
       setSettingsMessage('현재 비밀번호를 입력해 주세요.');
@@ -473,6 +475,16 @@ export default function MyPage() {
 
     if (!trimmedNewPassword) {
       setSettingsMessage('새 비밀번호를 입력해 주세요.');
+      return;
+    }
+
+    if (!trimmedNewPasswordConfirm) {
+      setSettingsMessage('ìƒˆ ë¹„ë°€ë²ˆí˜¸ í™•ì¸ì„ ìž…ë ¥í•´ ì£¼ì„¸ìš”.');
+      return;
+    }
+
+    if (trimmedNewPassword !== trimmedNewPasswordConfirm) {
+      setSettingsMessage('ìƒˆ ë¹„ë°€ë²ˆí˜¸ê°€ ì¼ì¹˜í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.');
       return;
     }
 
@@ -497,6 +509,7 @@ export default function MyPage() {
 
       setCurrentPassword('');
       setNewPassword('');
+      setNewPasswordConfirm('');
       setSettingsMessage(result.message ?? '비밀번호를 수정했습니다.');
     } catch (error) {
       setSettingsMessage(extractErrorMessage(error, '비밀번호를 수정하지 못했습니다.'));
@@ -530,13 +543,21 @@ export default function MyPage() {
   const shouldShowInboxCountdown = activeTab === 'inbox' && !isInboxOpen;
   const shouldShowListLoading =
     isListLoading && ((activeTab === 'sent' && !hasLoadedSentOnce) || (activeTab === 'inbox' && !hasLoadedInboxOnce));
+  const isPasswordMatched =
+    newPassword.trim() !== '' &&
+    newPasswordConfirm.trim() !== '' &&
+    newPassword === newPasswordConfirm;
+  const isPasswordMismatched =
+    newPassword.trim() !== '' &&
+    newPasswordConfirm.trim() !== '' &&
+    newPassword !== newPasswordConfirm;
 
   return (
     <CityBackground
       fixedToViewport
       contentClassName="flex min-h-screen flex-col pb-44"
     >
-      <Header showTitle={false} />
+      <Header />
       <SideMenu />
       <button
         type="button"
@@ -548,10 +569,7 @@ export default function MyPage() {
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
       </button>
 
-      <div className="mypage-layout px-4 sm:px-6">
-        <h1 id="project-title" className="mypage-logo">
-          WISH HOUR
-        </h1>
+      <div className="mypage-layout relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-[calc(5vh+6vw)] sm:px-6">
 
         <section className="mypage-board" aria-label="마이페이지">
           <div className="mypage-tabs" role="tablist" aria-label="마이페이지 탭">
@@ -708,6 +726,22 @@ export default function MyPage() {
                     </div>
                     <span className="mypage-countdown-label">seconds</span>
                   </div>
+                  <Input
+                    id="new-password-confirm"
+                    label="ë¹„ë°€ë²ˆí˜¸ í™•ì¸"
+                    type="password"
+                    value={newPasswordConfirm}
+                    onChange={setNewPasswordConfirm}
+                    disabled={isProfileLoading || isUpdatingPassword}
+                    className="mypage-input-row"
+                    labelClassName="w-28 whitespace-nowrap text-xs"
+                    inputClassName="w-[168px] flex-none"
+                  />
+                  {isPasswordMatched ? (
+                    <p className="mypage-inline-feedback success">ë¹„ë°€ë²ˆí˜¸ê°€ ì¼ì¹˜í•©ë‹ˆë‹¤.</p>
+                  ) : isPasswordMismatched ? (
+                    <p className="mypage-inline-feedback error">ë¹„ë°€ë²ˆí˜¸ê°€ ì¼ì¹˜í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.</p>
+                  ) : null}
                 </div>
               </div>
             ) : (

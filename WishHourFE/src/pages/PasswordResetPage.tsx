@@ -18,6 +18,7 @@ export default function PasswordResetPage() {
   const [email, setEmail] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
   const [nextPassword, setNextPassword] = useState('');
+  const [nextPasswordConfirm, setNextPasswordConfirm] = useState('');
   const [message, setMessage] = useState('');
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [isVerifyingCode, setIsVerifyingCode] = useState(false);
@@ -98,13 +99,16 @@ export default function PasswordResetPage() {
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
       </button>
 
-      <div className="password-reset-layout">
-        <h1 id="project-title" className="password-reset-logo">
+      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-[calc(5vh+6vw)] sm:px-6">
+        <h1
+          id="project-title"
+          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[6vw] font-[300] tracking-[0.2vw] text-text-white"
+        >
           WISH HOUR
         </h1>
 
         <FormCard className="password-reset-card">
-          <h2 className="password-reset-title">비밀번호 찾기</h2>
+          <h2 className="password-reset-title">비밀번호 변경</h2>
 
           <div className="password-reset-form-row">
             <label htmlFor="password-reset-email">이메일</label>
@@ -161,6 +165,21 @@ export default function PasswordResetPage() {
             labelClassName="password-reset-input-label"
             inputClassName="password-reset-input-field"
           />
+
+          <div className="password-reset-form-row">
+            <label htmlFor="password-reset-next-password-confirm">비밀번호 확인</label>
+            <div className="password-reset-embedded-input-group">
+              <input
+                id="password-reset-next-password-confirm"
+                type="password"
+                value={nextPasswordConfirm}
+                onChange={(event) => setNextPasswordConfirm(event.target.value)}
+              />
+              <div className="password-reset-embedded-actions">
+                <button type="button">수정</button>
+              </div>
+            </div>
+          </div>
 
           {message ? <p className="password-reset-message">{message}</p> : null}
 
