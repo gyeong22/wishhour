@@ -16,6 +16,7 @@ public class WishCreateByLinkRequest {
     private String content;
 
     @NotNull(message = "닉네임은 필수입니다.")
+    @Size(max = 8, message = "닉네임은 8자 이하여야 합니다.")
     private String nickname;
 }
 
