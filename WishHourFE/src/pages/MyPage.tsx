@@ -41,6 +41,7 @@ const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
 const MAX_NICKNAME_LENGTH = 10;
 const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
+const FORCE_OPEN_INBOX = true;
 
 const tabs: Array<{ key: TabKey; label: string }> = [
   { key: 'sent', label: '보낸 소원' },
@@ -544,7 +545,7 @@ export default function MyPage() {
   const visibleInboxPages = getVisibleInboxPages(inboxPage, inboxTotalPages);
   const isUpdatingNickname = isUpdatingProfileRequest;
   const isUpdatingProfile = isProfileLoading || isUpdatingProfileRequest;
-  const isInboxOpen = receivedRevealCountdown.totalMs <= 0;
+  const isInboxOpen = FORCE_OPEN_INBOX || receivedRevealCountdown.totalMs <= 0;
   const shouldShowInboxCountdown = activeTab === 'inbox' && !isInboxOpen;
   const shouldShowListLoading =
     isListLoading && ((activeTab === 'sent' && !hasLoadedSentOnce) || (activeTab === 'inbox' && !hasLoadedInboxOnce));
