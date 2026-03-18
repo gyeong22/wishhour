@@ -45,8 +45,14 @@ const TOKENS = {
     subtitleLineHeight: 1,
     timerGap: '0.67vw',
     endedTitleLetterSpacing: '0.3vw',
-    /** 카운트다운 화면 — 요소 간 세로 간격 */
-    countdownGap: '2.5vw',
+    /** 카운트다운 화면 — 타이틀 위치 */
+    titleTop: '25%',
+    /** 카운트다운 화면 — 서브타이틀 위치 */
+    subtitleTop: '35%',
+    /** 카운트다운 화면 — 날짜 위치 */
+    dateTop: '48%',
+    /** 카운트다운 화면 — 타이머 위치 */
+    timerTop: '55%',
     /** 종료 화면 — 요소 간 세로 간격 */
     endedGap: '1vw',
     /** 종료 화면 — "총 소원 XXX 개" 단어 간 가로 간격 */
@@ -72,28 +78,48 @@ const styles = {
   // ----- 카운트다운 화면 -----
 
   title: {
+    position: 'absolute',
+    top: TOKENS.spacing.titleTop,
+    left: '50%',
+    transform: 'translateX(-50%)',
     fontSize: TOKENS.size.titleFontSize,
     fontWeight: TOKENS.typo.titleWeight,
     color: TOKENS.color.title,
     letterSpacing: TOKENS.spacing.titleLetterSpacing,
+    whiteSpace: 'nowrap',
     margin: 0,
   } satisfies CSSProperties,
 
   subtitle: {
+    position: 'absolute',
+    top: TOKENS.spacing.subtitleTop,
+    left: '50%',
+    transform: 'translateX(-50%)',
     fontSize: TOKENS.size.subtitleFontSize,
     color: TOKENS.color.subtitle,
     lineHeight: TOKENS.spacing.subtitleLineHeight,
+    whiteSpace: 'nowrap',
+    textAlign: 'center',
     margin: 0,
   } satisfies CSSProperties,
 
   date: {
+    position: 'absolute',
+    top: TOKENS.spacing.dateTop,
+    left: '50%',
+    transform: 'translateX(-50%)',
     fontSize: TOKENS.size.dateFontSize,
     color: TOKENS.color.date,
+    whiteSpace: 'nowrap',
     margin: 0,
   } satisfies CSSProperties,
 
   // TimeBox 4개를 가로로 배치하는 컨테이너
   timerRow: {
+    position: 'absolute',
+    top: TOKENS.spacing.timerTop,
+    left: '50%',
+    transform: 'translateX(-50%)',
     display: 'flex',
     gap: TOKENS.spacing.timerGap,
     alignItems: 'flex-start',
@@ -222,7 +248,7 @@ export default function EarthHourPage() {
         </>
       ) : (
         // ===== 카운트다운 화면 =====
-        <div className="relative z-10 flex flex-1 flex-col items-center justify-center text-center" style={{ gap: TOKENS.spacing.countdownGap }}>
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center text-center">
           {/* 메인 타이틀 */}
           <h1 style={styles.title}>지구를 위한 한 시간</h1>
 
