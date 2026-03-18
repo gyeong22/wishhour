@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './SignupPage.css';
 import CityBackground from '../components/common/CityBackground';
+import Header from '../components/common/Header';
+import SideMenu from '../components/common/SideMenu';
 import FormCard from '../components/ui/FormCard';
 import {
   checkEmailApi,
@@ -229,22 +231,24 @@ export default function SignupPage() {
   return (
     <CityBackground
       fixedToViewport
-      contentClassName="flex min-h-screen flex-col px-4 pb-44 pt-1 sm:px-6 sm:pt-2"
+      contentClassName="flex min-h-screen flex-col pb-44"
     >
+      <Header showTitle={false} />
+      <SideMenu />
       <button
         type="button"
         aria-label="메뉴"
-        className="relative z-20 flex h-10 w-10 flex-col items-start justify-center gap-1.5 self-start pl-1"
+        className="hidden"
       >
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
       </button>
 
-      <div className="relative z-10 mx-auto -mt-1 flex w-full flex-1 flex-col items-center pt-0 sm:-mt-2">
+      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-[calc(5vh+6vw)] sm:px-6">
         <h1
           id="project-title"
-          className="mb-5 whitespace-nowrap text-center text-[96px] text-text-white sm:mb-7"
+          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[6vw] font-[300] tracking-[0.2vw] text-text-white"
         >
           WISH HOUR
         </h1>

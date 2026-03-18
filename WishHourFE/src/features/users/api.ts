@@ -81,13 +81,9 @@ export interface WishDetail {
   eventId?: number | null;
 }
 
-export interface UpdateNicknameRequest {
-  nickname: string;
-}
-
 export interface UpdateMyProfileRequest {
-  nickname?: string;
-  allowAnonymousWish?: boolean;
+  nickname?: string | null;
+  allowAnonymousWish?: boolean | null;
 }
 
 export interface UpdateMyProfileResponseData {
@@ -110,7 +106,6 @@ export type SentWishListResponse = ApiResponse<CursorPageData<SentWishItem> | nu
 export type InboxWishListResponse = ApiResponse<OffsetPageData<InboxWishItem> | null>;
 export type WishDetailResponse = ApiResponse<WishDetail | null>;
 export type MyProfileResponse = ApiResponse<MyProfile | null>;
-export type UpdateNicknameResponse = ApiResponse<MyProfile | null>;
 export type UpdateMyProfileResponse = ApiResponse<UpdateMyProfileResponseData | null>;
 export type UpdateMyPasswordResponse = ApiResponse<UpdateMyPasswordResponseData | null>;
 
@@ -137,13 +132,6 @@ export async function getWishDetailApi(wishId: number): Promise<WishDetailRespon
 
 export async function getMyProfileApi(): Promise<MyProfileResponse> {
   const response = await apiClient.get('/api/v1/users/me');
-  return response.data;
-}
-
-export async function updateNicknameApi(
-  data: UpdateNicknameRequest
-): Promise<UpdateNicknameResponse> {
-  const response = await apiClient.patch('/api/v1/users/nickname', data);
   return response.data;
 }
 

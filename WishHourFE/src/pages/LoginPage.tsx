@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { type KeyboardEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
+import Header from '../components/common/Header';
+import SideMenu from '../components/common/SideMenu';
 import FormCard from '../components/ui/FormCard';
 import Input from '../components/ui/Input';
 import { loginApi } from '../features/auth/api';
@@ -12,22 +14,28 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
 
+  const handleLoginKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Enter') {
+      return;
+    }
+
+    event.preventDefault();
+    void handleLogin();
+  };
+
   const handleLogin = async () => {
     try {
       const result = await loginApi({ email, password });
 
       if (result.success && result.data) {
         const accessToken =
-          'accessToken' in result.data
-            ? result.data.accessToken
-            : result.data.access_token;
+          'accessToken' in result.data ? result.data.accessToken : result.data.access_token;
 
         if (accessToken) {
           window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
         }
 
-        setMessage('로그인에 성공했습니다.');
-        navigate('/mypage');
+        navigate('/');
         return;
       }
 
@@ -39,29 +47,24 @@ export default function LoginPage() {
   };
 
   return (
-    <CityBackground
-      fixedToViewport
-      contentClassName="flex min-h-screen flex-col px-4 pb-44 pt-1 sm:px-6 sm:pt-2"
-    >
-      <button
-        type="button"
-        aria-label="메뉴"
-        className="relative z-20 flex h-10 w-10 flex-col items-start justify-center gap-1.5 self-start pl-1"
-      >
+    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-44">
+      <Header showTitle={false} />
+      <SideMenu />
+      <button type="button" aria-label="메뉴" className="hidden">
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
       </button>
 
-      <div className="relative z-10 mx-auto -mt-1 flex w-full flex-1 flex-col items-center pt-0 sm:-mt-2">
+      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-[calc(5vh+6vw)] sm:px-6">
         <h1
           id="project-title"
-          className="mb-5 whitespace-nowrap text-center text-[96px] text-text-white sm:mb-7"
+          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[6vw] font-[300] tracking-[0.2vw] text-text-white"
         >
           WISH HOUR
         </h1>
 
-        <FormCard className="w-full max-w-[320px] border border-white/70 bg-white/55 px-5 py-8 sm:px-6 sm:py-9">
+        <FormCard className="w-full max-w-[380px] border border-white/70 bg-white/55 px-6 py-8 sm:px-7 sm:py-9">
           <h2 className="mb-8 text-center font-ui text-billboard text-text-main">로그인</h2>
 
           <Input
@@ -70,9 +73,10 @@ export default function LoginPage() {
             type="email"
             value={email}
             onChange={setEmail}
+            onKeyDown={handleLoginKeyDown}
             className="gap-1.5 sm:gap-2"
             labelClassName="w-14 text-left sm:w-16"
-            inputClassName="w-[190px]"
+            inputClassName="w-[240px]"
           />
           <Input
             id="password"
@@ -80,10 +84,21 @@ export default function LoginPage() {
             type="password"
             value={password}
             onChange={setPassword}
+            onKeyDown={handleLoginKeyDown}
             className="gap-1.5 sm:gap-2"
             labelClassName="w-14 whitespace-nowrap text-left sm:w-16"
-            inputClassName="w-[190px]"
+            inputClassName="w-[240px]"
           />
+
+          <div className="-mt-1 mb-5 flex justify-end sm:mb-6">
+            <button
+              type="button"
+              onClick={() => navigate('/password-reset')}
+              className="font-ui text-xs text-window-mid underline underline-offset-2 transition hover:text-text-main"
+            >
+              비밀번호 찾기
+            </button>
+          </div>
 
           <div className="mb-6 flex items-center justify-end gap-3 text-xs text-window-mid sm:mb-7">
             <label className="flex items-center gap-1.5">
@@ -91,7 +106,7 @@ export default function LoginPage() {
                 type="checkbox"
                 className="h-3 w-3 appearance-none rounded-[1px] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
               />
-              아이디 기억하기
+              아이디 저장
             </label>
             <label className="flex items-center gap-1.5">
               <input
@@ -145,9 +160,7 @@ export default function LoginPage() {
             </button>
           </div>
 
-          {message ? (
-            <p className="mt-5 text-center font-ui text-sm text-text-main">{message}</p>
-          ) : null}
+          {message ? <p className="mt-5 text-center font-ui text-sm text-text-main">{message}</p> : null}
         </FormCard>
       </div>
     </CityBackground>

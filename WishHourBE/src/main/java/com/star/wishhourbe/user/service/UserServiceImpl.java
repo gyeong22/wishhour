@@ -75,6 +75,7 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
+    @Transactional
     public UserPasswordUpdateResponse updatePassword(Long userId, UserPasswordUpdateRequest request) {
         User user = userRepository.getUserById(userId);
 
@@ -87,6 +88,7 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
+    @Transactional
     public UserUpdateResponse updateUserInfo(Long userId, UserUpdateRequest request) {
         User user = userRepository.getUserById(userId);
 
