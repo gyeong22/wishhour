@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { logoutApi } from '../../features/auth/api';
-import { ACCESS_TOKEN_KEY } from '../../lib/axios';
+import { clearAccessToken, hasStoredAccessToken } from '../../lib/axios';
 import { useUIStore } from '../../stores/uiStore';
 import navStarImage from '../../assets/images/nav_star.svg';
 
@@ -293,13 +293,11 @@ export default function SideMenu() {
    */
   const navigate = useNavigate();
   const { isMenuOpen, closeMenu, openWishModal } = useUIStore();
-  const [isAuthenticated, setIsAuthenticated] = useState(() =>
-    Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY))
-  );
+  const [isAuthenticated, setIsAuthenticated] = useState(() => hasStoredAccessToken());
 
   useEffect(() => {
     const syncAuthState = () => {
-      setIsAuthenticated(Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY)));
+      setIsAuthenticated(hasStoredAccessToken());
     };
 
     window.addEventListener('storage', syncAuthState);
@@ -313,7 +311,7 @@ export default function SideMenu() {
 
   const handleClose = () => {
     closeMenu();
-    setIsAuthenticated(Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY)));
+    setIsAuthenticated(hasStoredAccessToken());
   };
 
   const handleLogout = async () => {
@@ -322,7 +320,7 @@ export default function SideMenu() {
     } catch {
       // 서버 로그아웃 실패와 무관하게 프론트 인증 상태는 정리한다.
     } finally {
-      window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+      clearAccessToken();
       setIsAuthenticated(false);
       closeMenu();
       navigate('/login');
