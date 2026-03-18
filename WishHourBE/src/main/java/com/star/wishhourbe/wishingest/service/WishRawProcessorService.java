@@ -4,7 +4,6 @@ import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.target.entity.Target;
 import com.star.wishhourbe.target.repository.TargetRepository;
-import com.star.wishhourbe.target.service.TargetService;
 import com.star.wishhourbe.wish.dto.WishCreateRequest;
 import com.star.wishhourbe.wish.service.WishService;
 import com.star.wishhourbe.wishraw.entity.WishRaw;
@@ -44,7 +43,7 @@ public class WishRawProcessorService {
             request.setRecipientTarget(target.getName());
             request.setEventId(wishRaw.getEventId());
 
-            Long wishId = wishService.createWish(request);
+            Long wishId = wishService.createWish(request, wishRaw.getWriterUserId());
             wishRaw.markProcessed(wishId);
         } catch (Exception e) {
             wishRaw.markFailed(e.getMessage());
