@@ -79,7 +79,16 @@ public class UserServiceImpl implements UserService{
     public UserPasswordUpdateResponse updatePassword(Long userId, UserPasswordUpdateRequest request) {
         User user = userRepository.getUserById(userId);
 
+        boolean isSame = passwordEncoder.matches(
+                request.getCurrentPassword(),
+                user.getPassword()
+        );
+        if(!isSame) {
+            throw new CustomException(ErrorCode.PASSWORD_MISMATCH);
+        }
         user.updatePassword(passwordEncoder.encode(request.getNewPassword()));
+
+        userRepository.flush();
 
         return UserPasswordUpdateResponse.builder()
                 .userId(user.getId())
