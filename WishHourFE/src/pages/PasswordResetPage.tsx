@@ -13,6 +13,8 @@ import {
 import type { ApiResponse } from '../features/auth/types';
 import './PasswordResetPage.css';
 
+const EMAIL_GUIDE_MESSAGE = '이메일 인증코드 발송 중 오류가 발생했습니다.';
+
 export default function PasswordResetPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -22,6 +24,9 @@ export default function PasswordResetPage() {
   const [message, setMessage] = useState('');
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [isVerifyingCode, setIsVerifyingCode] = useState(false);
+
+  const shouldShowEmailGuideMessage = message === EMAIL_GUIDE_MESSAGE;
+  const shouldShowGeneralMessage = message !== '' && message !== EMAIL_GUIDE_MESSAGE;
 
   const extractErrorMessage = (error: unknown, fallbackMessage: string) => {
     if (axios.isAxiosError<ApiResponse<null>>(error)) {
@@ -33,7 +38,7 @@ export default function PasswordResetPage() {
 
   const handleSendVerification = async () => {
     if (!email.trim()) {
-      setMessage('이메일을 입력해 주세요.');
+      setMessage('이메일을 입력해주세요.');
       return;
     }
 
@@ -44,13 +49,13 @@ export default function PasswordResetPage() {
       const result = await sendPasswordResetEmailVerificationApi({ email: email.trim() });
 
       if (!result.success) {
-        setMessage(result.message ?? '이메일 인증코드 발송에 실패했습니다.');
+        setMessage(result.message ?? '인증번호 발송에 실패했습니다.');
         return;
       }
 
-      setMessage(result.message ?? '인증코드를 전송했습니다.');
+      setMessage(result.message ?? '인증번호를 발송했습니다.');
     } catch (error) {
-      setMessage(extractErrorMessage(error, '이메일 인증코드 발송 중 오류가 발생했습니다.'));
+      setMessage(extractErrorMessage(error, EMAIL_GUIDE_MESSAGE));
     } finally {
       setIsSendingCode(false);
     }
@@ -58,12 +63,12 @@ export default function PasswordResetPage() {
 
   const handleVerifyCode = async () => {
     if (!email.trim()) {
-      setMessage('이메일을 먼저 입력해 주세요.');
+      setMessage('이메일을 먼저 입력해주세요.');
       return;
     }
 
     if (!verificationCode.trim()) {
-      setMessage('인증번호를 입력해 주세요.');
+      setMessage('인증번호를 입력해주세요.');
       return;
     }
 
@@ -81,7 +86,7 @@ export default function PasswordResetPage() {
         return;
       }
 
-      setMessage(result.message ?? '인증번호가 확인되었습니다.');
+      setMessage(result.message ?? '인증번호 확인이 완료되었습니다.');
     } catch (error) {
       setMessage(extractErrorMessage(error, '인증번호 확인 중 오류가 발생했습니다.'));
     } finally {
@@ -108,7 +113,7 @@ export default function PasswordResetPage() {
         </h1>
 
         <FormCard className="password-reset-card">
-          <h2 className="password-reset-title">비밀번호 변경</h2>
+          <h2 className="password-reset-title">비밀번호 찾기</h2>
 
           <div className="password-reset-form-row">
             <label htmlFor="password-reset-email">이메일</label>
@@ -124,7 +129,7 @@ export default function PasswordResetPage() {
                 <button type="button" onClick={handleSendVerification} disabled={isSendingCode}>
                   {isSendingCode ? (
                     <>
-                      <span>전송</span>
+                      <span>발송</span>
                       <span>중</span>
                     </>
                   ) : (
@@ -137,6 +142,10 @@ export default function PasswordResetPage() {
               </div>
             </div>
           </div>
+
+          {shouldShowEmailGuideMessage ? (
+            <p className="password-reset-inline-message">{EMAIL_GUIDE_MESSAGE}</p>
+          ) : null}
 
           <div className="password-reset-form-row">
             <label htmlFor="password-reset-code">인증번호</label>
@@ -181,7 +190,7 @@ export default function PasswordResetPage() {
             </div>
           </div>
 
-          {message ? <p className="password-reset-message">{message}</p> : null}
+          {shouldShowGeneralMessage ? <p className="password-reset-message">{message}</p> : null}
 
           <div className="password-reset-button-group">
             <button
@@ -189,7 +198,7 @@ export default function PasswordResetPage() {
               onClick={() => navigate('/login')}
               className="password-reset-sub-button"
             >
-              돌아가기
+              로그인
             </button>
             <button
               type="button"
