@@ -1,6 +1,7 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 export const ACCESS_TOKEN_KEY = 'accessToken';
+export const AUTO_LOGIN_KEY = 'autoLogin';
 
 type RetryableRequestConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
@@ -17,7 +18,7 @@ type RefreshResponse = {
 };
 
 const apiClient = axios.create({
-  // baseURL: 'http://localhost:8080',
+  //baseURL: 'http://localhost:8080',
   baseURL:'',
   withCredentials: true,
   headers: {
@@ -26,7 +27,7 @@ const apiClient = axios.create({
 });
 
 const refreshClient = axios.create({
-  // baseURL: 'http://localhost:8080',
+  //baseURL: 'http://localhost:8080',
   baseURL: '',
   withCredentials: true,
   headers: {
@@ -36,16 +37,37 @@ const refreshClient = axios.create({
 
 let refreshPromise: Promise<string | null> | null = null;
 
-function getStoredAccessToken() {
-  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
+function getPersistentStorage() {
+  return window.localStorage.getItem(AUTO_LOGIN_KEY) === 'true' ? window.localStorage : window.sessionStorage;
 }
 
-function storeAccessToken(token: string) {
-  window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+export function getStoredAccessToken() {
+  return window.localStorage.getItem(ACCESS_TOKEN_KEY) ?? window.sessionStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
-function clearAccessToken() {
+export function storeAccessToken(token: string, autoLogin = false) {
+  const nextStorage = autoLogin ? window.localStorage : window.sessionStorage;
+  const otherStorage = autoLogin ? window.sessionStorage : window.localStorage;
+
+  nextStorage.setItem(ACCESS_TOKEN_KEY, token);
+  otherStorage.removeItem(ACCESS_TOKEN_KEY);
+  window.localStorage.setItem(AUTO_LOGIN_KEY, String(autoLogin));
+}
+
+export function clearAccessToken() {
   window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+  window.sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+  window.localStorage.removeItem(AUTO_LOGIN_KEY);
+}
+
+export function hasStoredAccessToken() {
+  return Boolean(getStoredAccessToken());
+}
+
+function storeRefreshedAccessToken(token: string) {
+  getPersistentStorage().setItem(ACCESS_TOKEN_KEY, token);
+  const otherStorage = getPersistentStorage() === window.localStorage ? window.sessionStorage : window.localStorage;
+  otherStorage.removeItem(ACCESS_TOKEN_KEY);
 }
 
 async function refreshAccessToken() {
@@ -67,7 +89,7 @@ async function refreshAccessToken() {
           return null;
         }
 
-        storeAccessToken(nextAccessToken);
+        storeRefreshedAccessToken(nextAccessToken);
         return nextAccessToken;
       } catch {
         clearAccessToken();
