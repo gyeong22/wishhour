@@ -19,7 +19,7 @@ public class WishDetailResponse {
 
     private Long writerId; // TODO writer로 바꾸기
 
-    private Country country; // TODO country entity 수정
+    private Long countryId; // TODO country entity 수정
 
     private String nickname;
 

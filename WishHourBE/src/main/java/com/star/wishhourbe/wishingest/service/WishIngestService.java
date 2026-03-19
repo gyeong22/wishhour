@@ -8,6 +8,8 @@ import com.star.wishhourbe.outbox.dto.WishRawCreatedEvent;
 import com.star.wishhourbe.outbox.entity.OutboxEvent;
 import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
 import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
+import com.star.wishhourbe.target.repository.TargetRepository;
+import com.star.wishhourbe.target.service.TargetService;
 import com.star.wishhourbe.wishingest.dto.WishIngestRequest;
 import com.star.wishhourbe.wish.entity.RecipientType;
 import com.star.wishhourbe.wishraw.entity.WishRaw;
@@ -24,12 +26,13 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class WishIngestService {
 
+    private final TargetService targetService;
     private final WishRawRepository wishRawRepository;
     private final OutboxEventRepository outboxEventRepository;
     private final ObjectMapper objectMapper;
 
     @Transactional
-    public Long ingest(String idempotencyKey, WishIngestRequest request) {
+    public Long ingest(String idempotencyKey, WishIngestRequest request, Long writerId) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
@@ -38,20 +41,30 @@ public class WishIngestService {
         String normalizedKey = idempotencyKey.trim();
         return wishRawRepository.findByIdempotencyKey(normalizedKey)
                 .map(WishRaw::getId)
-                .orElseGet(() -> createNewIngest(normalizedKey, request, recipientType));
+                .orElseGet(() -> createNewIngest(normalizedKey, request, recipientType, writerId));
     }
 
-    private Long createNewIngest(String idempotencyKey, WishIngestRequest request, RecipientType recipientType) {
+    private Long createNewIngest(String idempotencyKey, WishIngestRequest request, RecipientType recipientType, Long writerId) {
         try {
+            Long targetId = null;
+
+            if(recipientType==RecipientType.TARGET) {
+                // categoryID 확인
+                if(request.getCategoryId() == null) throw new CustomException(ErrorCode.INVALID_INPUT);
+                targetId = targetService.getOrCreateTargetId(request.getRecipientTarget(), request.getCategoryId());
+            }
+
             WishRaw wishRaw = WishRaw.builder()
                     .idempotencyKey(idempotencyKey)
                     .nickname(request.getNickname().trim())
                     .content(request.getContent().trim())
-                    .recipientTargetId(request.getRecipientTargetId())
-                    .recipientType(recipientType)
-                    .shareToken(request.getShareToken() == null ? null : request.getShareToken().trim())
                     .eventId(request.getEventId())
+                    .recipientType(recipientType)
+                    .recipientTargetId(targetId) // 타겟: 타겟 id, 카테고리 id
+                    .categoryId(request.getCategoryId())
+                    .shareToken(request.getShareToken() == null ? null : request.getShareToken().trim()) // User: sharetoken
                     .status(WishRawStatus.RECEIVED)
+                    .writerUserId(writerId) // TODO 작성자(로그인 유저 id)
                     .build();
             WishRaw savedWishRaw = wishRawRepository.save(wishRaw);
 
@@ -90,7 +103,7 @@ public class WishIngestService {
         }
 
         if (recipientType == RecipientType.TARGET) {
-            if (request.getRecipientTargetId() == null) {
+            if (request.getRecipientTarget() == null) {
                 throw new CustomException(ErrorCode.INVALID_INPUT);
             }
             if (request.getShareToken() != null && !request.getShareToken().isBlank()) {
@@ -103,7 +116,7 @@ public class WishIngestService {
             if (request.getShareToken() == null || request.getShareToken().isBlank()) {
                 throw new CustomException(ErrorCode.INVALID_INPUT);
             }
-            if (request.getRecipientTargetId() != null) {
+            if (request.getRecipientTarget() != null) {
                 throw new CustomException(ErrorCode.INVALID_INPUT);
             }
             return recipientType;
