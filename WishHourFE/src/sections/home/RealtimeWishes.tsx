@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 // ============================================
 // Mock 데이터
@@ -41,6 +41,49 @@ const MASK_FADE_BOTTOM_START = '40%';
 /** 상하 페이드 마스크 그라데이션 */
 const MASK_GRADIENT = `linear-gradient(to bottom, transparent 0%, black ${MASK_FADE_TOP_END}, black ${MASK_FADE_BOTTOM_START}, transparent 100%)`;
 
+// 슬라이드 진입 애니메이션 — 렌더마다 문자열 재생성 방지
+const SLIDE_IN_CSS = `
+  @keyframes wishSlideIn {
+    from { opacity: 0; transform: translateY(1vh); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+`;
+
+const styles = {
+  container: {
+    position: 'fixed',
+    top: '0vh',
+    left: '7vw',
+    width: '22vw',
+    height: '80vh',
+    overflow: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
+    gap: '0.8vh',
+    zIndex: 1,
+    background: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: '0.5vw',
+    padding: '54.5vh 2.5vw',
+    maskImage: MASK_GRADIENT,
+    WebkitMaskImage: MASK_GRADIENT,
+  } satisfies CSSProperties,
+
+  wishItem: {
+    animation: 'wishSlideIn 0.4s ease-out',
+    color: 'rgba(255, 255, 255, 0.85)',
+    fontSize: '0.9vw',
+    lineHeight: 1.2,
+    flexShrink: 0,
+    paddingTop: '1.3vh',
+  } satisfies CSSProperties,
+
+  wishNickname: {
+    color: '#f7d9a7',
+    fontWeight: 700,
+  } satisfies CSSProperties,
+} as const;
+
 // ============================================
 // RealtimeWishes 컴포넌트
 // ============================================
@@ -72,56 +115,20 @@ export default function RealtimeWishes() {
 
   return (
     <>
-      {/* 슬라이드 진입 애니메이션 정의 */}
-      <style>{`
-        @keyframes wishSlideIn {
-          from { opacity: 0; transform: translateY(1vh); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
+      <style>{SLIDE_IN_CSS}</style>
 
-      {/* 소원 피드 컨테이너 */}
-      <div
-        style={{
-          position: 'fixed',
-          top: '0vh',                // 헤더 아래에서 시작
-          left: '7vw',
-          width: '22vw',             // 햄버거 버튼 오른쪽 영역
-          height: '80vh',            // 화면 높이의 70%
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'flex-end', // 소원을 아래부터 쌓음
-          gap: '0.8vh',
-          zIndex: 1,
-          background: 'rgba(255, 255, 255, 0.1)', // 반투명 배경 박스
-          borderRadius: '0.5vw',
-          padding: '54.5vh 2.5vw',
-          // 상단으로 갈수록 투명해지는 마스크
-          maskImage: MASK_GRADIENT,
-          WebkitMaskImage: MASK_GRADIENT,
-        }}
-      >
+      <div style={styles.container}>
         {wishes.map((wish, index) => (
           <div
             key={wish.id}
             style={{
-              animation: 'wishSlideIn 0.4s ease-out',
-              color: 'rgba(255, 255, 255, 0.85)',
-              fontSize: '0.9vw',
-              lineHeight: 1.2,
-              flexShrink: 0,         // 새 소원 추가 시 찌그러지지 않도록
+              ...styles.wishItem,
               borderTop: index !== 0 ? '0.05vw solid rgba(255, 255, 255, 0.2)' : 'none',
-              paddingTop: '1.3vh',
               marginTop: index !== 0 ? '0.5vh' : '0',
             }}
           >
-            {/* 닉네임 */}
-            <span style={{ color: '#f7d9a7', fontWeight: 700 }}>
-              {wish.user}
-            </span>
+            <span style={styles.wishNickname}>{wish.user}</span>
             {': '}
-            {/* 소원 내용 */}
             {wish.text}
           </div>
         ))}

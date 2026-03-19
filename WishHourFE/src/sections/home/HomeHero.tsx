@@ -361,6 +361,7 @@ const styles = {
     pointerEvents: 'none',
     zIndex: 0,
     animation: `buildingGlowPulse ${TOKENS.duration.buildingGlowPulse}`,
+    willChange: 'opacity, transform',
   } satisfies CSSProperties,
 
   // ------------------------------------------

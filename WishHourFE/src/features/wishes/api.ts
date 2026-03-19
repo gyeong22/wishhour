@@ -3,8 +3,9 @@ import apiClient from '../../lib/axios';
 export type CreateWishRequest = {
   content: string;
   nickname: string;
-  recipientTargetId: number | null;
+  recipientTarget: string | null;
   eventId: number | null;
+  categoryId: number | null;
 };
 
 export type CreateWishResponse = {

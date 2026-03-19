@@ -41,7 +41,7 @@ const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
 const MAX_NICKNAME_LENGTH = 10;
 const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
-const FORCE_OPEN_INBOX = false; // 받은 소원 목록 카운트다운 온오프
+const FORCE_OPEN_INBOX = true; // 받은 소원 목록 카운트다운 온오프
 
 const tabs: Array<{ key: TabKey; label: string }> = [
   { key: 'sent', label: '보낸 소원' },
@@ -541,8 +541,14 @@ export default function MyPage() {
   };
 
   const wishesToShow = activeTab === 'sent' ? sentWishes : receivedWishes;
-  const sentPageLabels = buildSentPageLabels(sentPageIndex, sentHasNext);
-  const visibleInboxPages = getVisibleInboxPages(inboxPage, inboxTotalPages);
+  const sentPageLabels = useMemo(
+    () => buildSentPageLabels(sentPageIndex, sentHasNext),
+    [sentPageIndex, sentHasNext],
+  );
+  const visibleInboxPages = useMemo(
+    () => getVisibleInboxPages(inboxPage, inboxTotalPages),
+    [inboxPage, inboxTotalPages],
+  );
   const isUpdatingNickname = isUpdatingProfileRequest;
   const isUpdatingProfile = isProfileLoading || isUpdatingProfileRequest;
   const isInboxOpen = FORCE_OPEN_INBOX || receivedRevealCountdown.totalMs <= 0;

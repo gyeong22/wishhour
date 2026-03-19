@@ -72,6 +72,17 @@ body {
   overflow-x: hidden;
 }
 
+html.earth-hour-scroll-hidden,
+body.earth-hour-scroll-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html.earth-hour-scroll-hidden::-webkit-scrollbar,
+body.earth-hour-scroll-hidden::-webkit-scrollbar {
+  display: none;
+}
+
 
 #project-title{
   font-family: 'STARGAZE', sans-serif;
