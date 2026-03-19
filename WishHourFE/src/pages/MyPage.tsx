@@ -751,14 +751,15 @@ export default function MyPage() {
                     </div>
                     <span className="mypage-countdown-label">seconds</span>
                   </div>
-
+                </div>
+              </div>
             ) : (
               <>
                 <div className="mypage-list">
                   {shouldShowListLoading ? (
                     <p className="mypage-empty">소원 목록을 불러오는 중입니다.</p>
                   ) : wishesToShow.length > 0 ? (
-                    wishesToShow.map((wish)                     wishesToShow.map((wish) => (
+                    wishesToShow.map((wish) => (
                       <button
                         key={wish.id}
                         type="button"
@@ -775,7 +776,8 @@ export default function MyPage() {
                         </article>
                       </button>
                     ))
- <p className="mypage-empty">{listMessage || '소원이 없습니다.'}</p>
+                  ) : (
+                    <p className="mypage-empty">{listMessage || '소원이 없습니다.'}</p>
                   )}
                 </div>
 
@@ -854,41 +856,6 @@ export default function MyPage() {
                         aria-label="다음 페이지"
                       >
                         ▶
-/button>
-                          {visibleIndex < visibleInboxPages.length - 1 ? (
-                            <span className="mypage-page-separator" aria-hidden="true">
-                              |
-                            </span>
-                          ) : null}
-                        </span>
-                      ))}
-                      <button
-                        type="button"
-                        className="mypage-page-arrow"
-                        onClick={() =>
-                          setInboxPage((prev) => Math.min(prev + 1, Math.max(inboxTotalPages - 1, 0)))
-                        }
-                        disabled={inboxTotalPages === 0 || inboxPage >= inboxTotalPages - 1}
-                        aria-label="?ㅼ쓬 ?섏씠吏"
-                      >
-                        ??
-Index < visibleInboxPages.length - 1 ? (
-                            <span className="mypage-page-separator" aria-hidden="true">
-                              |
-                            </span>
-                          ) : null}
-                        </span>
-                      ))}
-                      <button
-                        type="button"
-                        className="mypage-page-arrow"
-                        onClick={() =>
-                          setInboxPage((prev) => Math.min(prev + 1, Math.max(inboxTotalPages - 1, 0)))
-                        }
-                        disabled={inboxTotalPages === 0 || inboxPage >= inboxTotalPages - 1}
-                        aria-label="?ㅼ쓬 ?섏씠吏"
-                      >
-                        ??
                       </button>
                     </nav>
                   )}
