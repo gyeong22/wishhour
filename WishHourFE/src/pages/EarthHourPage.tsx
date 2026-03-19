@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -186,6 +187,9 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     padding: `${TOKENS.spacing.sectionPaddingY} ${TOKENS.spacing.sectionPaddingX}`,
+    // 화면 밖에 있을 때 렌더링을 생략해 초기 로드 비용 절감
+    contentVisibility: 'auto',
+    containIntrinsicSize: '0 100vh',
   } satisfies CSSProperties,
 
   statsInner: {
@@ -277,7 +281,9 @@ const getStatsSectionStyle = (isVisible: boolean): CSSProperties => ({
     `opacity ${TOKENS.motion.statsDuration} ${TOKENS.motion.statsEasing}`,
     `transform ${TOKENS.motion.statsDuration} ${TOKENS.motion.statsEasing}`,
   ].join(', '),
-  willChange: 'opacity, transform',
+  // 아직 화면에 진입하지 않은 상태에만 GPU 레이어 힌트를 줌
+  // 애니메이션 완료 후에는 willChange를 해제해 GPU 메모리를 절약
+  willChange: isVisible ? 'auto' : 'opacity, transform',
 });
 
 function StatsPlaceholderSection({
@@ -287,6 +293,12 @@ function StatsPlaceholderSection({
   isVisible: boolean;
   sectionRef: RefObject<HTMLElement | null>;
 }) {
+  // isVisible이 바뀔 때만 스타일 객체를 새로 생성
+  const innerStyle = useMemo(
+    () => ({ ...styles.statsInner, ...getStatsSectionStyle(isVisible) }),
+    [isVisible],
+  );
+
   return (
     <section
       ref={sectionRef}
@@ -295,7 +307,7 @@ function StatsPlaceholderSection({
     >
       <div
         className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]"
-        style={{ ...styles.statsInner, ...getStatsSectionStyle(isVisible) }}
+        style={innerStyle}
       >
         <article style={styles.statsHeroCard}>
           <div>

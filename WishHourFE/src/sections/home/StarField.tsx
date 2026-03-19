@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { CSSProperties } from 'react';
 
 // ============================================
@@ -48,6 +49,8 @@ const styles = {
     inset: 0,
     // 가장자리로 갈수록 별이 부드럽게 사라지는 비네팅 효과
     maskImage: 'radial-gradient(ellipse 85% 90% at 50% 40%, black 45%, transparent 90%)',
+    // opacity 애니메이션을 GPU 합성 레이어로 올려 메인 스레드 부담 제거
+    willChange: 'opacity',
   } satisfies CSSProperties,
 };
 
@@ -90,7 +93,8 @@ const getStarLayerStyle = ({ starSize, tileSize, offset, duration, delay, height
 // 레이어마다 다른 위치·주기로 opacity가 오르내려서
 // 곳곳에서 별이 반짝이는 것처럼 보인다.
 // ============================================
-export default function StarField() {
+// props 없음 → 리렌더가 발생해도 StarField 자체는 다시 그리지 않음
+const StarField = memo(function StarField() {
   return (
     <>
       {STAR_LAYERS.map((layer, i) => (
@@ -98,4 +102,6 @@ export default function StarField() {
       ))}
     </>
   );
-}
+});
+
+export default StarField;

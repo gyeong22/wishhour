@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { ReactNode } from 'react';
 import StarField from '../../sections/home/StarField';
 
@@ -271,7 +272,8 @@ const midSingleBuildings: BuildingSpec[] = [
 
 type BuildingProps = BuildingSpec;
 
-function Building({
+// 창문 span이 수십~수백 개인 정적 컴포넌트 → memo로 리렌더 차단
+const Building = memo(function Building({
   className,
   bodyClassName,
   windowClassName,
@@ -342,16 +344,16 @@ function Building({
       </div>
     </div>
   );
-}
+});
 
-function BuildingPair({ left, right, bottom = '0%', width, front, back }: BuildingPairSpec) {
+const BuildingPair = memo(function BuildingPair({ left, right, bottom = '0%', width, front, back }: BuildingPairSpec) {
   return (
     <div className="absolute" style={{ left, right, bottom, width }}>
       <Building {...back} />
       <Building {...front} />
     </div>
   );
-}
+});
 
 export default function CityBackground({
   children,

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { CSSProperties } from 'react';
 import StarField from './StarField';
 
@@ -152,12 +153,6 @@ const styles = {
     borderRadius: TOKENS.borderRadius.building,
   } satisfies CSSProperties,
 
-  windowGridBase: {
-    position: 'absolute',
-    display: 'grid',
-    alignContent: 'start',
-    overflow: 'hidden',
-  } satisfies CSSProperties,
 };
 
 // ============================================
@@ -166,6 +161,8 @@ const styles = {
 const getSwayingLayerStyle = (animation: string): CSSProperties => ({
   ...styles.swayingLayerBase,
   animation,
+  // transform 애니메이션을 GPU 레이어로 올려 메인 스레드 부담 제거
+  willChange: 'transform',
 });
 
 const getBuildingStyle = (data: BuildingData): CSSProperties => ({
@@ -185,45 +182,63 @@ const getTopBlockStyle = (topBlock: TopBlockConfig): CSSProperties => ({
   background: topBlock.color,
 });
 
-const getWindowGridStyle = (windows: WindowsConfig): CSSProperties => ({
-  ...styles.windowGridBase,
-  top:                 windows.top,
-  left:                windows.left,
-  bottom:              windows.top,
-  gridTemplateColumns: `repeat(${windows.cols}, ${windows.size})`,
-  gridAutoRows:        `calc(${windows.size} * 1.6)`,
-  gap:                 windows.gap,
-});
+// ============================================
+// 창문 그리드 → CSS background-image (SVG 패턴)
+//
+// 기존: cols × 30 = 최대 270개 span div/건물 (전체 ~1,290개)
+// 변경: 건물당 div 1개, SVG 타일로 창문 반복
+// ============================================
+const getWindowBgStyle = (windows: WindowsConfig): CSSProperties => {
+  const sizeF = parseFloat(windows.size);
+  const gapF  = parseFloat(windows.gap);
+  const cellH = sizeF * 1.6;
+  const tileW = sizeF + gapF;
+  const tileH = cellH + gapF;
 
-const getWindowCellStyle = (windows: WindowsConfig): CSSProperties => ({
-  width:      windows.size,
-  height:     `calc(${windows.size} * 1.6)`,
-  background: windows.color,
-});
+  // SVG viewBox(100×100) 내에서 창문이 차지하는 비율
+  const wPct = ((sizeF / tileW) * 100).toFixed(2);
+  const hPct = ((cellH / tileH) * 100).toFixed(2);
+
+  // 그리드 전체 너비 = cols개 창문 + (cols-1)개 간격
+  const totalW = windows.cols * sizeF + (windows.cols - 1) * gapF;
+
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+    `<rect width="${wPct}" height="${hPct}" fill="${windows.color}"/></svg>`;
+
+  return {
+    position: 'absolute',
+    top:    windows.top,
+    left:   windows.left,
+    bottom: windows.top,
+    width:  `${totalW}vw`,
+    backgroundImage:    `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
+    backgroundSize:     `calc(${windows.size} + ${windows.gap}) calc(${windows.size} * 1.6 + ${windows.gap})`,
+    backgroundRepeat:   'repeat',
+    backgroundPosition: '0 0',
+  };
+};
 
 // ============================================
 // 컴포넌트
 // ============================================
 
-function Building({ data }: { data: BuildingData }) {
+const Building = memo(function Building({ data }: { data: BuildingData }) {
   return (
     <div style={getBuildingStyle(data)}>
       {data.topBlock && (
         <div style={getTopBlockStyle(data.topBlock)} />
       )}
 
+      {/* 창문: div 1개 + CSS SVG 패턴 (기존 cols×30 span 제거) */}
       {data.windows && (
-        <div style={getWindowGridStyle(data.windows)}>
-          {Array.from({ length: data.windows.cols * 30 }).map((_, index) => (
-            <div key={index} style={getWindowCellStyle(data.windows!)} />
-          ))}
-        </div>
+        <div style={getWindowBgStyle(data.windows)} />
       )}
     </div>
   );
-}
+});
 
-function SwayingLayer({ buildings, animation }: LayerConfig) {
+const SwayingLayer = memo(function SwayingLayer({ buildings, animation }: LayerConfig) {
   return (
     <div style={getSwayingLayerStyle(animation)}>
       {buildings.map((building, index) => (
@@ -231,9 +246,9 @@ function SwayingLayer({ buildings, animation }: LayerConfig) {
       ))}
     </div>
   );
-}
+});
 
-export default function CityBackground() {
+const CityBackground = memo(function CityBackground() {
   return (
     <div style={styles.container}>
       <StarField />
@@ -244,4 +259,6 @@ export default function CityBackground() {
       ))}
     </div>
   );
-}
+});
+
+export default CityBackground;

@@ -1,4 +1,4 @@
-import { type CSSProperties } from 'react';
+import { memo, type CSSProperties } from 'react';
 import { useUIStore } from '../../stores/uiStore';
 
 // ============================================
@@ -155,7 +155,8 @@ type HeaderProps = {
     titleOpacity?: number;
 };
 
-export default function Header({
+// EarthHourPage가 1초마다 리렌더될 때 Header까지 따라 렌더되는 것을 막음
+const Header = memo(function Header({
     showTitle = true,
     titleOpacity = 1,
 }: HeaderProps) {
@@ -215,4 +216,6 @@ export default function Header({
             </div>
         </header>
     );
-}
+});
+
+export default Header;
