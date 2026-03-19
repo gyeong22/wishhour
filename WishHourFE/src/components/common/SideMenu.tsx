@@ -336,6 +336,17 @@ const SideMenu = memo(function SideMenu() {
     openWishModal();
   }, [closeMenu, openWishModal]);
 
+  const [searchValue, setSearchValue] = useState('');
+
+  const handleSearchKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter') return;
+    const trimmed = searchValue.trim();
+    if (trimmed === '') return;
+    setSearchValue('');
+    closeMenu();
+    navigate(`/search?q=${encodeURIComponent(trimmed)}`);
+  }, [searchValue, closeMenu, navigate]);
+
   // isAuthenticated 변경 시에만 배열 재생성
   const menuItems = useMemo(
     () => isAuthenticated
@@ -368,10 +379,13 @@ const SideMenu = memo(function SideMenu() {
             />
           </svg>
 
-          {/* 검색 입력창 */}
+          {/* 검색 입력창 — Enter 시 /search?q= 으로 이동 */}
           <input
             type="text"
             placeholder="검색"
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
             className="sidemenu-search-input"
             style={styles.searchInput}
           />
