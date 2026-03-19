@@ -60,14 +60,13 @@ const TOKENS = {
 // 정적 스타일
 // ============================================
 const styles = {
-    // 전체 레이아웃 컨테이너 — 헤더 포함 전체 높이
+    // 전체 레이아웃 컨테이너
     container: {
         position: 'relative',
         zIndex: TOKENS.zIndex.content,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        minHeight: '100vh',
         paddingTop: TOKENS.spacing.contentTop,
         color: TOKENS.color.text,
     } satisfies CSSProperties,

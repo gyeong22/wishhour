@@ -41,7 +41,7 @@ const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
 const MAX_NICKNAME_LENGTH = 10;
 const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
-const FORCE_OPEN_INBOX = true; // 받은 소원 목록 카운트다운 온오프
+const FORCE_OPEN_INBOX = false; // 받은 소원 목록 카운트다운 온오프 false: 카운트다운
 
 const tabs: Array<{ key: TabKey; label: string }> = [
   { key: 'sent', label: '보낸 소원' },
@@ -260,7 +260,7 @@ export default function MyPage() {
       return;
     }
 
-    if (activeTab === 'inbox' && receivedRevealCountdown.totalMs > 0) {
+    if (activeTab === 'inbox' && !FORCE_OPEN_INBOX && receivedRevealCountdown.totalMs > 0) {
       setReceivedWishes([]);
       setListMessage('');
       setIsListLoading(false);
@@ -541,14 +541,8 @@ export default function MyPage() {
   };
 
   const wishesToShow = activeTab === 'sent' ? sentWishes : receivedWishes;
-  const sentPageLabels = useMemo(
-    () => buildSentPageLabels(sentPageIndex, sentHasNext),
-    [sentPageIndex, sentHasNext],
-  );
-  const visibleInboxPages = useMemo(
-    () => getVisibleInboxPages(inboxPage, inboxTotalPages),
-    [inboxPage, inboxTotalPages],
-  );
+  const sentPageLabels = buildSentPageLabels(sentPageIndex, sentHasNext);
+  const visibleInboxPages = getVisibleInboxPages(inboxPage, inboxTotalPages);
   const isUpdatingNickname = isUpdatingProfileRequest;
   const isUpdatingProfile = isProfileLoading || isUpdatingProfileRequest;
   const isInboxOpen = FORCE_OPEN_INBOX || receivedRevealCountdown.totalMs <= 0;
@@ -757,15 +751,14 @@ export default function MyPage() {
                     </div>
                     <span className="mypage-countdown-label">seconds</span>
                   </div>
-                </div>
-              </div>
+
             ) : (
               <>
                 <div className="mypage-list">
                   {shouldShowListLoading ? (
                     <p className="mypage-empty">소원 목록을 불러오는 중입니다.</p>
                   ) : wishesToShow.length > 0 ? (
-                    wishesToShow.map((wish) => (
+                    wishesToShow.map((wish)                     wishesToShow.map((wish) => (
                       <button
                         key={wish.id}
                         type="button"
@@ -782,8 +775,7 @@ export default function MyPage() {
                         </article>
                       </button>
                     ))
-                  ) : (
-                    <p className="mypage-empty">{listMessage || '소원이 없습니다.'}</p>
+ <p className="mypage-empty">{listMessage || '소원이 없습니다.'}</p>
                   )}
                 </div>
 
@@ -862,6 +854,41 @@ export default function MyPage() {
                         aria-label="다음 페이지"
                       >
                         ▶
+/button>
+                          {visibleIndex < visibleInboxPages.length - 1 ? (
+                            <span className="mypage-page-separator" aria-hidden="true">
+                              |
+                            </span>
+                          ) : null}
+                        </span>
+                      ))}
+                      <button
+                        type="button"
+                        className="mypage-page-arrow"
+                        onClick={() =>
+                          setInboxPage((prev) => Math.min(prev + 1, Math.max(inboxTotalPages - 1, 0)))
+                        }
+                        disabled={inboxTotalPages === 0 || inboxPage >= inboxTotalPages - 1}
+                        aria-label="?ㅼ쓬 ?섏씠吏"
+                      >
+                        ??
+Index < visibleInboxPages.length - 1 ? (
+                            <span className="mypage-page-separator" aria-hidden="true">
+                              |
+                            </span>
+                          ) : null}
+                        </span>
+                      ))}
+                      <button
+                        type="button"
+                        className="mypage-page-arrow"
+                        onClick={() =>
+                          setInboxPage((prev) => Math.min(prev + 1, Math.max(inboxTotalPages - 1, 0)))
+                        }
+                        disabled={inboxTotalPages === 0 || inboxPage >= inboxTotalPages - 1}
+                        aria-label="?ㅼ쓬 ?섏씠吏"
+                      >
+                        ??
                       </button>
                     </nav>
                   )}

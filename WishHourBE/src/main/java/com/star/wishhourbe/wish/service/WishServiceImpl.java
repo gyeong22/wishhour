@@ -50,7 +50,6 @@ public class WishServiceImpl implements WishService {
     private final ShareLinkRepository shareLinkRepository;
     private final OutboxEventRepository outboxEventRepository;
     private final ObjectMapper objectMapper;
-    // TYPE: user: 존재하는 유저에게 보내는지, 자기 자신과 동일한지
 
     private static final int WISH_CONTENT_MAX_LENGTH = 500;
     private static final Long DUMMY_COUNTRY_ID = 1L;
@@ -60,7 +59,7 @@ public class WishServiceImpl implements WishService {
 
     @Override
     @Transactional
-    public Long createWish(WishCreateRequest request, Long userId) {
+    public Long createWish(WishCreateRequest request, Long writerUserId) {
         // TODO 소원 기본 validate
         // 1. validate(빈 소원, length, 누구에게 보내는지)
             // req에서 확인하는 것: 길이, null. recipientType 존재 여부
@@ -89,10 +88,11 @@ public class WishServiceImpl implements WishService {
         Long categoryId = request.getCategoryId();
 
         Long targetId = targetService.getOrCreateTargetId(name, categoryId);
+        Long countryId = 410L;
 
         Wish wish = Wish.builder()
-                .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
-                .country(null) // TODO 엔티티 nullable 없애기
+                .writerUserId(writerUserId) // UserPrincipal에서 꺼내서 넣기
+                .countryId(countryId) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
@@ -153,8 +153,8 @@ public class WishServiceImpl implements WishService {
 
         // 3. Wish 생성
         Wish wish = Wish.builder()
-                .writerUserId(null) // TODO UserPrincipal에서 꺼내서 넣기
-                .country(null) // TODO 엔티티 nullable 없애기
+                .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
+                .countryId(410L) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
@@ -198,8 +198,13 @@ public class WishServiceImpl implements WishService {
 
 
         // 소원 type이 user고 role이 USER인데 -> recipientID가 loginUserId가 아니면
-        if(wish.getRecipientType()==RecipientType.USER && role == Role.USER && !userId.equals(wish.getRecipientUserId())) {
-            throw new CustomException(ErrorCode.FORBIDDEN);
+//        if(wish.getRecipientType()==RecipientType.USER && role == Role.USER && !(userId.equals(wish.getRecipientUserId())) || userId.equals(wish.getWriterUserId())) {
+//            throw new CustomException(ErrorCode.FORBIDDEN);
+//        }
+        if(wish.getRecipientType()==RecipientType.USER) {
+            if(role == Role.USER) {
+                if(!userId.equals(wish.getWriterUserId()) && !userId.equals(wish.getRecipientUserId())) throw new CustomException(ErrorCode.FORBIDDEN);
+            }
         }
         // TODO status 확인: hidden이면 관리자만 볼 수 있도록
 
@@ -209,7 +214,7 @@ public class WishServiceImpl implements WishService {
         WishDetailResponse wishDetail = WishDetailResponse.builder()
                 .wishId(wish.getId())
                 .writerId(wish.getWriterUserId()) // User로
-                .country(wish.getCountry()) // country로
+                .countryId(wish.getCountryId()) // country로
                 .nickname(wish.getNickname())
                 .content(wish.getContent())
                 .status(wish.getStatus())
