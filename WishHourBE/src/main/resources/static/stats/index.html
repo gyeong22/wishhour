@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>WishHour 통계 테스트 페이지</title>
+  <title>WishHour 국가 테스트 페이지</title>
   <style>
     body {
       margin: 0;
@@ -30,14 +30,11 @@
 </head>
 <body>
 <div class="card">
-  <h1>WishHour 정적 테스트 페이지</h1>
+  <h1>WishHour 국가 테스트 페이지</h1>
   <ul>
-    <li><a href="/stats/wish-ranking-test-mvp.html">소원 입력 + 랭킹 테스트 MVP</a></li>
-    <li><a href="/stats/country-top3-mvp.html">국가 + 카테고리 TOP3 MVP</a></li>
-    <li><a href="/stats/redis-stats-dev-console.html">Redis 통계 개발 콘솔</a></li>
-    <li><a href="/stats/country-code-check.html">국가코드 확인 플로우 (CF-IPCountry)</a></li>
+    <li><a href="/stats/country-code-check.html">국가 조회 테스트 (CF-IPCountry)</a></li>
   </ul>
-  <p>팁: 아래 4개 페이지는 상단 내비게이션으로 서로 이동 가능합니다.</p>
+  <p>현재는 country 컨트롤러 하나에서 상세 조회와 countryCode -> countryId 변환 응답을 함께 테스트합니다.</p>
 </div>
 </body>
 </html>
