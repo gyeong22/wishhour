@@ -95,7 +95,8 @@ public class SecurityConfig {
                                 "/api/v1/auth/email-verifications",
                                 "/api/v1/auth/email-verifications/confirm",
                                 "/api/v1/auth/password-resets/email-verifications",
-                                "/api/v1/auth/password-resets/email-verifications/confirm"
+                                "/api/v1/auth/password-resets/email-verifications/confirm",
+                                "/api/v1/users/password/reset"
                         ).permitAll()
 
 
