@@ -1,7 +1,7 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { logoutApi } from '../../features/auth/api';
-import { ACCESS_TOKEN_KEY } from '../../lib/axios';
+import { clearAccessToken, hasStoredAccessToken } from '../../lib/axios';
 import { useUIStore } from '../../stores/uiStore';
 import navStarImage from '../../assets/images/nav_star.svg';
 
@@ -287,19 +287,18 @@ function MenuActionItem({ label, onClick }: MenuActionProps) {
  * 2. 사이드 패널 - 반투명 배경 위에 검색창과 메뉴 목록 표시
  * 3. 메뉴 리스트 - 로그인 상태에 따라 다른 링크와 액션 제공
  */
-export default function SideMenu() {
+// 1초 타이머 리렌더에서 SideMenu를 격리 + store 변경 시에만 재렌더
+const SideMenu = memo(function SideMenu() {
   /**
    * 전역 UI 스토어에서 메뉴 열림 상태와 닫기 함수를 가져온다.
    */
   const navigate = useNavigate();
   const { isMenuOpen, closeMenu, openWishModal } = useUIStore();
-  const [isAuthenticated, setIsAuthenticated] = useState(() =>
-    Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY))
-  );
+  const [isAuthenticated, setIsAuthenticated] = useState(() => hasStoredAccessToken());
 
   useEffect(() => {
     const syncAuthState = () => {
-      setIsAuthenticated(Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY)));
+      setIsAuthenticated(hasStoredAccessToken());
     };
 
     window.addEventListener('storage', syncAuthState);
@@ -313,7 +312,7 @@ export default function SideMenu() {
 
   const handleClose = () => {
     closeMenu();
-    setIsAuthenticated(Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY)));
+    setIsAuthenticated(hasStoredAccessToken());
   };
 
   const handleLogout = async () => {
@@ -322,7 +321,7 @@ export default function SideMenu() {
     } catch {
       // 서버 로그아웃 실패와 무관하게 프론트 인증 상태는 정리한다.
     } finally {
-      window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+      clearAccessToken();
       setIsAuthenticated(false);
       closeMenu();
       navigate('/login');
@@ -335,13 +334,6 @@ export default function SideMenu() {
 
   return (
     <>
-      {/* placeholder는 inline style만으로 제어할 수 없어 style 태그로 별도 정의 */}
-      <style>{`
-        .sidemenu-search-input::placeholder {
-          color: ${TOKENS.color.searchText};
-        }
-      `}</style>
-
       {/* 배경 오버레이
           메뉴가 열렸을 때만 클릭 가능하며, 클릭 시 메뉴를 닫는다. */}
       <div onClick={closeMenu} style={getOverlayStyle(isMenuOpen)} />
@@ -387,4 +379,6 @@ export default function SideMenu() {
       </nav>
     </>
   );
-}
+});
+
+export default SideMenu;

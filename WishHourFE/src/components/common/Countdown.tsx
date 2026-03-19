@@ -101,6 +101,24 @@ const TIMEBOX_FONT_SIZE = '3vw';
 const TIMEBOX_BORDER_RADIUS = '0.4vw';
 
 // ============================================
+// 네온 펄스 CSS — 렌더마다 재생성되지 않도록 모듈 레벨 상수로 선언
+// ============================================
+const NEON_PULSE_CSS = `
+  @keyframes neonPulse {
+    0%, 100% { box-shadow: ${neonBright(COLOR_BADGE_BORDER)}; }
+    50%       { box-shadow: ${neonDim(COLOR_BADGE_BORDER)}; }
+  }
+  @keyframes neonTextPulse {
+    0%, 100% { text-shadow: ${neonBright(COLOR_BADGE_TITLE)}; }
+    50%       { text-shadow: ${neonDim(COLOR_BADGE_TITLE)}; }
+  }
+  @keyframes neonImagePulse {
+    0%, 100% { filter: ${neonDropBright(COLOR_SEARCH_BORDER)}; }
+    50%       { filter: ${neonDropDim(COLOR_SEARCH_BORDER)}; }
+  }
+`;
+
+// ============================================
 // TimeBox 컴포넌트
 // ============================================
 /**
@@ -174,25 +192,10 @@ export default function Countdown() {
     return () => clearInterval(timer); // 컴포넌트 언마운트 시 타이머 정리
   }, []);
 
-  const neonPulseCSS = `
-    @keyframes neonPulse {
-      0%, 100% { box-shadow: ${neonBright(COLOR_BADGE_BORDER)}; }
-      50%       { box-shadow: ${neonDim(COLOR_BADGE_BORDER)}; }
-    }
-    @keyframes neonTextPulse {
-      0%, 100% { text-shadow: ${neonBright(COLOR_BADGE_TITLE)}; }
-      50%       { text-shadow: ${neonDim(COLOR_BADGE_TITLE)}; }
-    }
-    @keyframes neonImagePulse {
-      0%, 100% { filter: ${neonDropBright(COLOR_SEARCH_BORDER)}; }
-      50%       { filter: ${neonDropDim(COLOR_SEARCH_BORDER)}; }
-    }
-  `;
-
   return (
     <>
-    {/* 네온 펄스 애니메이션 */}
-    <style>{neonPulseCSS}</style>
+    {/* 네온 펄스 애니메이션 — 모듈 레벨 상수 사용 (매 렌더마다 재생성 방지) */}
+    <style>{NEON_PULSE_CSS}</style>
     {/* 전체 컨테이너: 화면 우하단 고정 */}
     <div
       style={{

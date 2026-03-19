@@ -56,6 +56,9 @@ public class WishRaw extends BaseEntity {
     @Column(name = "process_error", length = 1000)
     private String processError;
 
+    @Column(name = "writer_user_id")
+    private Long writerUserId;
+
     @Builder
     public WishRaw(
             String idempotencyKey,

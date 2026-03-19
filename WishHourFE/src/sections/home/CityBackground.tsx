@@ -1,4 +1,6 @@
+import { memo } from 'react';
 import type { CSSProperties } from 'react';
+import StarField from './StarField';
 
 // ============================================
 // 디자인 토큰
@@ -26,29 +28,6 @@ const TOKENS = {
 // 그라디언트는 토큰에서 조합
 const BUILDING_1 = `linear-gradient(to bottom, ${TOKENS.color.building1Top}, ${TOKENS.color.building1Bottom})`;
 const BUILDING_2 = `linear-gradient(to bottom, ${TOKENS.color.building2Top}, ${TOKENS.color.building2Bottom})`;
-
-// ============================================
-// 별 레이어 데이터
-// ============================================
-// 레이어마다 별 크기·밀도·이동 방향·속도를 다르게 줘서
-// 하늘 위를 별들이 제각각 움직이는 것처럼 보이게 한다.
-// ============================================
-type StarLayerConfig = {
-  starSize: string; // 별 점 크기 (px)
-  tileSize: string; // 패턴 반복 간격 (클수록 별이 드문드문)
-  offset:   string; // backgroundPosition 오프셋 — 레이어마다 다른 위치에 별이 찍히게 함
-  duration: number; // 반짝임 주기 (s) — 서로 소수 관계면 패턴이 오래 안 겹침
-  delay:    number; // 반짝임 시작 딜레이 (s)
-};
-
-// duration이 서로 소수 관계에 가까울수록 자연스럽게 랜덤해 보임
-const STAR_LAYERS: StarLayerConfig[] = [
-  { starSize: '1.2px', tileSize: '200px 200px', offset: '0px 0px',     duration: 2.5, delay: 0   },
-  { starSize: '1.4px', tileSize: '200px 200px', offset: '55px 85px',   duration: 3.8, delay: 0.7 },
-  { starSize: '1px',   tileSize: '200px 200px', offset: '110px 40px',  duration: 3.1, delay: 1.5 },
-  { starSize: '1.5px', tileSize: '200px 200px', offset: '160px 130px', duration: 4.3, delay: 2.3 },
-  { starSize: '1.1px', tileSize: '200px 200px', offset: '80px 165px',  duration: 2.9, delay: 3.1 },
-];
 
 // ============================================
 // 타입 정의
@@ -157,11 +136,6 @@ const styles = {
     overflow: 'hidden',
   } satisfies CSSProperties,
 
-  starLayerBase: {
-    position: 'absolute',
-    inset: 0,
-  } satisfies CSSProperties,
-
   swayingLayerBase: {
     position: 'absolute',
     inset: 0,
@@ -179,28 +153,16 @@ const styles = {
     borderRadius: TOKENS.borderRadius.building,
   } satisfies CSSProperties,
 
-  windowGridBase: {
-    position: 'absolute',
-    display: 'grid',
-    alignContent: 'start',
-    overflow: 'hidden',
-  } satisfies CSSProperties,
 };
 
 // ============================================
 // 동적 스타일 함수
 // ============================================
-const getStarLayerStyle = ({ starSize, tileSize, offset, duration, delay }: StarLayerConfig): CSSProperties => ({
-  ...styles.starLayerBase,
-  backgroundImage:    `radial-gradient(${TOKENS.color.star} ${starSize}, transparent ${starSize})`,
-  backgroundSize:     tileSize,
-  backgroundPosition: offset,
-  animation:          `twinkle ${duration}s ease-in-out ${delay}s infinite`,
-});
-
 const getSwayingLayerStyle = (animation: string): CSSProperties => ({
   ...styles.swayingLayerBase,
   animation,
+  // transform 애니메이션을 GPU 레이어로 올려 메인 스레드 부담 제거
+  willChange: 'transform',
 });
 
 const getBuildingStyle = (data: BuildingData): CSSProperties => ({
@@ -220,44 +182,63 @@ const getTopBlockStyle = (topBlock: TopBlockConfig): CSSProperties => ({
   background: topBlock.color,
 });
 
-const getWindowGridStyle = (windows: WindowsConfig): CSSProperties => ({
-  ...styles.windowGridBase,
-  top:                 windows.top,
-  left:                windows.left,
-  bottom:              windows.top,
-  gridTemplateColumns: `repeat(${windows.cols}, ${windows.size})`,
-  gridAutoRows:        `calc(${windows.size} * 1.6)`,
-  gap:                 windows.gap,
-});
+// ============================================
+// 창문 그리드 → CSS background-image (SVG 패턴)
+//
+// 기존: cols × 30 = 최대 270개 span div/건물 (전체 ~1,290개)
+// 변경: 건물당 div 1개, SVG 타일로 창문 반복
+// ============================================
+const getWindowBgStyle = (windows: WindowsConfig): CSSProperties => {
+  const sizeF = parseFloat(windows.size);
+  const gapF  = parseFloat(windows.gap);
+  const cellH = sizeF * 1.6;
+  const tileW = sizeF + gapF;
+  const tileH = cellH + gapF;
 
-const getWindowCellStyle = (windows: WindowsConfig): CSSProperties => ({
-  width:      windows.size,
-  height:     `calc(${windows.size} * 1.6)`,
-  background: windows.color,
-});
+  // SVG viewBox(100×100) 내에서 창문이 차지하는 비율
+  const wPct = ((sizeF / tileW) * 100).toFixed(2);
+  const hPct = ((cellH / tileH) * 100).toFixed(2);
+
+  // 그리드 전체 너비 = cols개 창문 + (cols-1)개 간격
+  const totalW = windows.cols * sizeF + (windows.cols - 1) * gapF;
+
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+    `<rect width="${wPct}" height="${hPct}" fill="${windows.color}"/></svg>`;
+
+  return {
+    position: 'absolute',
+    top:    windows.top,
+    left:   windows.left,
+    bottom: windows.top,
+    width:  `${totalW}vw`,
+    backgroundImage:    `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
+    backgroundSize:     `calc(${windows.size} + ${windows.gap}) calc(${windows.size} * 1.6 + ${windows.gap})`,
+    backgroundRepeat:   'repeat',
+    backgroundPosition: '0 0',
+  };
+};
 
 // ============================================
 // 컴포넌트
 // ============================================
-function Building({ data }: { data: BuildingData }) {
+
+const Building = memo(function Building({ data }: { data: BuildingData }) {
   return (
     <div style={getBuildingStyle(data)}>
       {data.topBlock && (
         <div style={getTopBlockStyle(data.topBlock)} />
       )}
 
+      {/* 창문: div 1개 + CSS SVG 패턴 (기존 cols×30 span 제거) */}
       {data.windows && (
-        <div style={getWindowGridStyle(data.windows)}>
-          {Array.from({ length: data.windows.cols * 30 }).map((_, index) => (
-            <div key={index} style={getWindowCellStyle(data.windows!)} />
-          ))}
-        </div>
+        <div style={getWindowBgStyle(data.windows)} />
       )}
     </div>
   );
-}
+});
 
-function SwayingLayer({ buildings, animation }: LayerConfig) {
+const SwayingLayer = memo(function SwayingLayer({ buildings, animation }: LayerConfig) {
   return (
     <div style={getSwayingLayerStyle(animation)}>
       {buildings.map((building, index) => (
@@ -265,15 +246,12 @@ function SwayingLayer({ buildings, animation }: LayerConfig) {
       ))}
     </div>
   );
-}
+});
 
-export default function CityBackground() {
+const CityBackground = memo(function CityBackground() {
   return (
     <div style={styles.container}>
-      {/* 별 레이어 — 각각 다른 방향/속도로 드리프트해서 별이 이동하는 것처럼 보임 */}
-      {STAR_LAYERS.map((layer, i) => (
-        <div key={i} style={getStarLayerStyle(layer)} />
-      ))}
+      <StarField />
 
       {/* 빌딩 레이어 — 뒤에서 앞 순서, 앞일수록 진폭 크고 빠름 */}
       {LAYERS.map((layer, i) => (
@@ -281,4 +259,6 @@ export default function CityBackground() {
       ))}
     </div>
   );
-}
+});
+
+export default CityBackground;

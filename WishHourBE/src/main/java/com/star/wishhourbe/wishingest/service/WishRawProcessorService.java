@@ -2,7 +2,8 @@ package com.star.wishhourbe.wishingest.service;
 
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
-import com.star.wishhourbe.wish.dto.WishCreateByLinkRequest;
+import com.star.wishhourbe.target.entity.Target;
+import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.wish.dto.WishCreateRequest;
 import com.star.wishhourbe.wish.entity.RecipientType;
 import com.star.wishhourbe.wish.service.WishService;
@@ -19,6 +20,7 @@ public class WishRawProcessorService {
 
     private final WishRawRepository wishRawRepository;
     private final WishService wishService;
+    private final TargetRepository targetRepository;
 
     @Transactional(noRollbackFor = Exception.class)
     public void process(Long wishRawId) {
@@ -34,40 +36,19 @@ public class WishRawProcessorService {
         }
 
         try {
-            Long wishId = createWishByRecipientType(wishRaw);
+            Target target = targetRepository.getById(wishRaw.getRecipientTargetId());
+
+            WishCreateRequest request = new WishCreateRequest();
+            request.setNickname(wishRaw.getNickname());
+            request.setContent(wishRaw.getContent());
+            request.setRecipientTarget(target.getName());
+            request.setEventId(wishRaw.getEventId());
+
+            Long wishId = wishService.createWish(request, wishRaw.getWriterUserId());
             wishRaw.markProcessed(wishId);
         } catch (Exception e) {
             wishRaw.markFailed(e.getMessage());
             throw e;
         }
-    }
-
-    private Long createWishByRecipientType(WishRaw wishRaw) {
-        RecipientType recipientType = wishRaw.getRecipientType();
-        if (recipientType == null) {
-            recipientType = RecipientType.TARGET;
-        }
-
-        if (recipientType == RecipientType.TARGET) {
-            WishCreateRequest request = new WishCreateRequest();
-            request.setNickname(wishRaw.getNickname());
-            request.setContent(wishRaw.getContent());
-            request.setRecipientTargetId(wishRaw.getRecipientTargetId());
-            request.setEventId(wishRaw.getEventId());
-            return wishService.createWish(request);
-        }
-
-        if (recipientType == RecipientType.USER) {
-            String shareToken = wishRaw.getShareToken();
-            if (shareToken == null || shareToken.isBlank()) {
-                throw new CustomException(ErrorCode.INVALID_INPUT);
-            }
-            WishCreateByLinkRequest request = new WishCreateByLinkRequest();
-            request.setNickname(wishRaw.getNickname());
-            request.setContent(wishRaw.getContent());
-            return wishService.createWishByLink(shareToken, request);
-        }
-
-        throw new CustomException(ErrorCode.INVALID_INPUT);
     }
 }

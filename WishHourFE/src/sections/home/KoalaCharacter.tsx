@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import SpeechBubble from '../../components/common/SpeechBubble';
 import koalaImage from '../../assets/images/koala.svg';
 
@@ -12,7 +13,7 @@ const KOALA_BEHIND_RAILING = '9.4vh';
 /**
  * 코알라 캐릭터 이미지
  */
-function Koala() {
+const Koala = memo(function Koala() {
   return (
     <img
       src={koalaImage}
@@ -20,13 +21,13 @@ function Koala() {
       style={{ width: KOALA_WIDTH, height: 'auto' }}
     />
   );
-}
+});
 
 /**
  * 난간 컴포넌트
  * 부모 너비 기준 100% / 기둥 위치는 % 균등 분배
  */
-function Railing() {
+const Railing = memo(function Railing() {
   const barWidth = 85;              // 가로 바 길이 (%, 0~100)
   const postCount = 30;             // 기둥 개수 (많을수록 촘촘)
   const postWidthRatio = 0.45;      // 기둥 너비 비율 (0~1, 클수록 기둥이 두꺼워지고 간격이 좁아짐)
@@ -64,7 +65,7 @@ const thickLineSize = '0.5vw';    // 가로 바 & 마지막 기둥의 굵기 (vw
 
     </div>
   );
-}
+});
 
 /**
  * 코알라 건물 컴포넌트
@@ -74,7 +75,7 @@ const thickLineSize = '0.5vw';    // 가로 바 & 마지막 기둥의 굵기 (vw
  * 2. 난간 (세로 기둥 + 가로 바)
  * 3. 건물 벽체 (단색 박스)
  */
-export default function KoalaBuilding({ text, onClick, isBubbleVisible }: { text?: string; onClick?: () => void; isBubbleVisible?: boolean }) {
+const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisible }: { text?: string; onClick?: () => void; isBubbleVisible?: boolean }) {
   return (
     <div style={{
       position: 'fixed',
@@ -127,4 +128,6 @@ export default function KoalaBuilding({ text, onClick, isBubbleVisible }: { text
 
     </div>
   );
-}
+});
+
+export default KoalaBuilding;

@@ -3,6 +3,8 @@ import type {
   CheckEmailResponse,
   LoginRequest,
   LoginResponse,
+  ResetPasswordRequest,
+  ResetPasswordResponse,
   SendEmailCodeRequest,
   SendEmailCodeResponse,
   SendPasswordResetEmailVerificationRequest,
@@ -29,7 +31,6 @@ export async function logoutApi() {
   return response.data;
 }
 
-// 회원가입 이메일 인증 보내기 (인증X)
 export async function sendEmailCodeApi(
   data: SendEmailCodeRequest
 ): Promise<SendEmailCodeResponse> {
@@ -40,7 +41,13 @@ export async function sendEmailCodeApi(
   return response.data;
 }
 
-// 비밀번호 찾기 이메일 인증 보내기 (인증O...?)
+export async function verifyEmailCodeApi(
+  data: VerifyEmailCodeRequest
+): Promise<VerifyEmailCodeResponse> {
+  const response = await apiClient.post('/api/v1/auth/email-verifications/confirm', data);
+  return response.data;
+}
+
 export async function sendPasswordResetEmailVerificationApi(
   data: SendPasswordResetEmailVerificationRequest
 ): Promise<SendPasswordResetEmailVerificationResponse> {
@@ -48,11 +55,19 @@ export async function sendPasswordResetEmailVerificationApi(
   return response.data;
 }
 
-// 이메일 인증 코드 확인 (인증X)
-export async function verifyEmailCodeApi(
+export async function verifyPasswordResetEmailCodeApi(
   data: VerifyEmailCodeRequest
 ): Promise<VerifyEmailCodeResponse> {
-  const response = await apiClient.post('/api/v1/auth/email-verifications/confirm', data);
+  const response = await apiClient.post('/api/v1/auth/password-resets/email-verifications/confirm', data);
+  return response.data;
+}
+
+export async function resetPasswordApi(
+  data: ResetPasswordRequest
+): Promise<ResetPasswordResponse> {
+  const response = await apiClient.patch('/api/v1/users/password/reset', data, {
+    withCredentials: false,
+  });
   return response.data;
 }
 
@@ -64,7 +79,6 @@ export async function signupApi(data: SignupRequest): Promise<SignupResponse> {
   return response.data;
 }
 
-// 이메일 중복 확인
 export async function checkEmailApi(email: string): Promise<CheckEmailResponse> {
   const response = await apiClient.get('/api/v1/auth/email/check', {
     params: { email },
