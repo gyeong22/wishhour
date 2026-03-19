@@ -31,6 +31,8 @@ const TOKENS = {
     },
     position: {
         titleTop: '2.5vh',
+        menuTop: '1.5vw',
+        menuLeft: '1.5vw',
     },
     zIndex: {
         header: 60,
@@ -86,7 +88,10 @@ const styles = {
         padding: 0,
         width: TOKENS.size.hamburgerWidth,
         height: TOKENS.size.hamburgerHeight,
-        position: 'relative',
+        position: 'fixed',
+        top: TOKENS.position.menuTop,
+        left: TOKENS.position.menuLeft,
+        zIndex: TOKENS.zIndex.header,
     } satisfies CSSProperties,
 
     title: {
@@ -128,6 +133,15 @@ function getHamburgerLineStyle(
     };
 }
 
+function getTitleStyle(showTitle: boolean): CSSProperties {
+    return {
+        ...styles.title,
+        opacity: showTitle ? 1 : 0,
+        visibility: showTitle ? 'visible' : 'hidden',
+        willChange: 'opacity',
+    };
+}
+
 /**
  * 헤더 컴포넌트
  * 페이지 상단에 위치하며 좌측 메뉴 버튼과 중앙 프로젝트 타이틀을 표시한다.
@@ -138,9 +152,13 @@ function getHamburgerLineStyle(
  */
 type HeaderProps = {
     showTitle?: boolean;
+    titleOpacity?: number;
 };
 
-export default function Header({ showTitle = true }: HeaderProps) {
+export default function Header({
+    showTitle = true,
+    titleOpacity = 1,
+}: HeaderProps) {
     /**
      * 전역 UI 스토어에서 메뉴 토글 함수를 가져온다.
      * 버튼 클릭 시 사이드 메뉴 열기/닫기를 전환한다.
@@ -186,11 +204,15 @@ export default function Header({ showTitle = true }: HeaderProps) {
 
             {/* 프로젝트 제목
           헤더 내부에 선언되어 있지만, 화면 중앙 고정을 위해 fixed 배치를 사용한다. */}
-            {showTitle ? (
-                <div id="project-title" style={styles.title}>
-                    WISH HOUR
-                </div>
-            ) : null}
+            <div
+                id="project-title"
+                style={{
+                    ...getTitleStyle(showTitle),
+                    opacity: titleOpacity,
+                }}
+            >
+                WISH HOUR
+            </div>
         </header>
     );
 }

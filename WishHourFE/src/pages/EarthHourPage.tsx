@@ -1,4 +1,10 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from 'react';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
@@ -6,30 +12,24 @@ import { TimeBox, getTimeLeft } from '../components/common/Countdown';
 import DotWorldMap from '../components/common/DotWorldMap';
 import KoalaBuilding from '../sections/home/KoalaCharacter';
 
-
-// ============================================
-// 상수
-// ============================================
-
-/** 총 소원 개수 — API 연동 전 임시 하드코딩 */
 const TOTAL_WISH_COUNT = 9478578941730;
 
-// ============================================
-// 타입 정의
-// ============================================
-
 type TimeLeft = ReturnType<typeof getTimeLeft>;
-
-// ============================================
-// 디자인 토큰
-// ============================================
 
 const TOKENS = {
   color: {
     title: '#ffffff',
     subtitle: 'rgba(255, 255, 255, 0.85)',
     date: 'rgba(255, 255, 255, 0.75)',
-    wishCount: '#efc598',  // 소원 개수 강조 색상 (따뜻한 오렌지)
+    wishCount: '#efc598',
+    statsPanel: 'rgba(14, 18, 37, 0.62)',
+    statsBorder: 'rgba(255, 255, 255, 0.14)',
+    statsLabel: 'rgba(255, 255, 255, 0.62)',
+    statsValue: '#ffffff',
+    statsHint: 'rgba(255, 255, 255, 0.72)',
+    devButtonBackground: 'rgba(255,255,255,0.12)',
+    devButtonText: 'rgba(255,255,255,0.5)',
+    devButtonBorder: 'rgba(255,255,255,0.2)',
   },
   size: {
     titleFontSize: '2.8vw',
@@ -39,43 +39,52 @@ const TOKENS = {
     endedCountFontSize: '1.3vw',
     endedCountNumberFontSize: '1.6vw',
     mapWidth: '40%',
+    statsWidth: '72vw',
+    statsNumberFontSize: '4.2vw',
+    statsLabelFontSize: '1.1vw',
+    statsHintFontSize: '1.2vw',
+    statsTitleFontSize: '3.2vw',
   },
   spacing: {
     titleLetterSpacing: '0.4vw',
     subtitleLineHeight: 1,
     timerGap: '0.67vw',
     endedTitleLetterSpacing: '0.3vw',
-    /** 카운트다운 화면 — 타이틀 위치 */
     titleTop: '25%',
-    /** 카운트다운 화면 — 서브타이틀 위치 */
     subtitleTop: '35%',
-    /** 카운트다운 화면 — 날짜 위치 */
     dateTop: '48%',
-    /** 카운트다운 화면 — 타이머 위치 */
     timerTop: '55%',
-    /** 종료 화면 — 요소 간 세로 간격 */
     endedGap: '1vw',
-    /** 종료 화면 — "총 소원 XXX 개" 단어 간 가로 간격 */
     endedCountGap: '0.8vw',
-    /** 종료 화면 — 타이틀 위치 */
     endedTitleTop: '15%',
-    /** 종료 화면 — 소원 개수 위치 */
     endedCountTop: '23%',
-    /** 종료 화면 — 지도 위치 */
     mapTop: '30%',
+    sectionPaddingX: '4vw',
+    sectionPaddingY: '5vw',
+    statsCardGap: '1.5vw',
+    statsCardPaddingLg: '2.4vw',
+    statsCardPaddingSm: '1.8vw',
+    statsTitleMarginTop: '0.8vw',
   },
   typo: {
     titleWeight: 400,
     boldWeight: 700,
   },
+  motion: {
+    statsDuration: '850ms',
+    statsEasing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  },
 } as const;
 
-// ============================================
-// 정적 스타일
-// ============================================
-
 const styles = {
-  // ----- 카운트다운 화면 -----
+  page: {
+    minHeight: '200vh',
+  } satisfies CSSProperties,
+
+  heroSection: {
+    position: 'relative',
+    minHeight: '100vh',
+  } satisfies CSSProperties,
 
   title: {
     position: 'absolute',
@@ -114,7 +123,6 @@ const styles = {
     margin: 0,
   } satisfies CSSProperties,
 
-  // TimeBox 4개를 가로로 배치하는 컨테이너
   timerRow: {
     position: 'absolute',
     top: TOKENS.spacing.timerTop,
@@ -125,7 +133,10 @@ const styles = {
     alignItems: 'flex-start',
   } satisfies CSSProperties,
 
-  // ----- 종료 화면 -----
+  endedHeroSection: {
+    position: 'relative',
+    minHeight: '100vh',
+  } satisfies CSSProperties,
 
   endedTitle: {
     position: 'absolute',
@@ -154,14 +165,12 @@ const styles = {
     whiteSpace: 'nowrap',
   } satisfies CSSProperties,
 
-  // 소원 개수 숫자 강조
   endedCountNumber: {
     fontSize: TOKENS.size.endedCountNumberFontSize,
     fontWeight: TOKENS.typo.boldWeight,
     color: TOKENS.color.wishCount,
   } satisfies CSSProperties,
 
-  // 세계 지도 감싸는 컨테이너 (absolute 위치 지정)
   mapWrapper: {
     position: 'absolute',
     top: TOKENS.spacing.mapTop,
@@ -169,17 +178,190 @@ const styles = {
     transform: 'translateX(-50%)',
     width: TOKENS.size.mapWidth,
   } satisfies CSSProperties,
+
+  statsSection: {
+    position: 'relative',
+    minHeight: '100vh',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: `${TOKENS.spacing.sectionPaddingY} ${TOKENS.spacing.sectionPaddingX}`,
+  } satisfies CSSProperties,
+
+  statsInner: {
+    width: TOKENS.size.statsWidth,
+    display: 'grid',
+    gap: TOKENS.spacing.statsCardGap,
+  } satisfies CSSProperties,
+
+  statsHeroCard: {
+    minHeight: '34vw',
+    padding: TOKENS.spacing.statsCardPaddingLg,
+    borderRadius: '2vw',
+    background: TOKENS.color.statsPanel,
+    border: `0.05vw solid ${TOKENS.color.statsBorder}`,
+    boxShadow: '0 0.7vw 1.8vw rgba(0, 0, 0, 0.14)',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+  } satisfies CSSProperties,
+
+  statsGrid: {
+    display: 'grid',
+    gap: TOKENS.spacing.statsCardGap,
+    gridTemplateRows: '1fr 1fr',
+  } satisfies CSSProperties,
+
+  statsCard: {
+    minHeight: '13vw',
+    padding: TOKENS.spacing.statsCardPaddingSm,
+    borderRadius: '1.5vw',
+    background: TOKENS.color.statsPanel,
+    border: `0.05vw solid ${TOKENS.color.statsBorder}`,
+    boxShadow: '0 0.55vw 1.4vw rgba(0, 0, 0, 0.12)',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+  } satisfies CSSProperties,
+
+  statsEyebrow: {
+    margin: 0,
+    color: TOKENS.color.statsLabel,
+    fontSize: TOKENS.size.statsLabelFontSize,
+    letterSpacing: '0.14vw',
+    textTransform: 'uppercase',
+  } satisfies CSSProperties,
+
+  statsTitle: {
+    margin: `${TOKENS.spacing.statsTitleMarginTop} 0 0`,
+    color: TOKENS.color.title,
+    fontSize: TOKENS.size.statsTitleFontSize,
+    lineHeight: 1.08,
+    fontWeight: TOKENS.typo.boldWeight,
+  } satisfies CSSProperties,
+
+  statsHint: {
+    margin: 0,
+    color: TOKENS.color.statsHint,
+    fontSize: TOKENS.size.statsHintFontSize,
+    lineHeight: 1.5,
+  } satisfies CSSProperties,
+
+  statsValue: {
+    margin: 0,
+    color: TOKENS.color.statsValue,
+    fontSize: TOKENS.size.statsNumberFontSize,
+    fontWeight: TOKENS.typo.boldWeight,
+    lineHeight: 1,
+  } satisfies CSSProperties,
+
+  devButton: {
+    position: 'fixed',
+    bottom: '1.5vw',
+    right: '1.5vw',
+    zIndex: 10,
+    padding: '0.4vw 0.9vw',
+    fontSize: '0.8vw',
+    background: TOKENS.color.devButtonBackground,
+    color: TOKENS.color.devButtonText,
+    border: `0.05vw solid ${TOKENS.color.devButtonBorder}`,
+    borderRadius: '0.3vw',
+    cursor: 'pointer',
+  } satisfies CSSProperties,
 } as const;
 
-// ============================================
-// EarthHourPage
-// ============================================
+const getStatsSectionStyle = (isVisible: boolean): CSSProperties => ({
+  opacity: isVisible ? 1 : 0,
+  transform: isVisible ? 'translateY(0)' : 'translateY(2vw)',
+  transition: [
+    `opacity ${TOKENS.motion.statsDuration} ${TOKENS.motion.statsEasing}`,
+    `transform ${TOKENS.motion.statsDuration} ${TOKENS.motion.statsEasing}`,
+  ].join(', '),
+  willChange: 'opacity, transform',
+});
+
+function StatsPlaceholderSection({
+  isVisible,
+  sectionRef,
+}: {
+  isVisible: boolean;
+  sectionRef: RefObject<HTMLElement | null>;
+}) {
+  return (
+    <section
+      ref={sectionRef}
+      aria-label="지구를 위한 다음 통계 영역"
+      style={styles.statsSection}
+    >
+      <div
+        className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]"
+        style={{ ...styles.statsInner, ...getStatsSectionStyle(isVisible) }}
+      >
+        <article style={styles.statsHeroCard}>
+          <div>
+            <p style={styles.statsEyebrow}>Next Section</p>
+            <h2 style={styles.statsTitle}>
+              스크롤로 이어지는
+              <br />
+              통계 영역 준비 중
+            </h2>
+          </div>
+          <p style={styles.statsHint}>
+            실제 통계 데이터가 들어오면 이 구역에 카드, 그래프, 지도 기반
+            요약을 자연스럽게 확장할 수 있도록 자리만 먼저 잡아둔 상태입니다.
+          </p>
+        </article>
+
+        <div style={styles.statsGrid}>
+          <article style={styles.statsCard}>
+            <div>
+              <p style={styles.statsEyebrow}>Placeholder A</p>
+              <p style={styles.statsValue}>--</p>
+            </div>
+            <p style={styles.statsHint}>
+              누적 참여 수나 실시간 집계 수치가 들어갈 예정입니다.
+            </p>
+          </article>
+
+          <article style={styles.statsCard}>
+            <div>
+              <p style={styles.statsEyebrow}>Placeholder B</p>
+              <p style={styles.statsValue}>--</p>
+            </div>
+            <p style={styles.statsHint}>
+              국가별 분포, 시간대별 변화 같은 보조 통계가 들어갈 수 있습니다.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function DevToggleButton({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button onClick={onClick} style={styles.devButton}>
+      {label}
+    </button>
+  );
+}
 
 export default function EarthHourPage() {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(getTimeLeft);
   const [debugEnded, setDebugEnded] = useState(false);
+  const [isStatsVisible, setIsStatsVisible] = useState(false);
+  const statsSectionRef = useRef<HTMLElement | null>(null);
+  const headerFadeFrameRef = useRef<number | null>(null);
+  const autoScrollDirectionRef = useRef<'down' | 'up' | null>(null);
+  const autoScrollTimerRef = useRef<number | null>(null);
+  const lastScrollYRef = useRef(0);
 
-  // 1초마다 남은 시간 갱신
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft(getTimeLeft());
@@ -188,7 +370,68 @@ export default function EarthHourPage() {
     return () => clearInterval(timer);
   }, []);
 
-  // 카운트다운이 모두 0이면 종료 상태 (디버그 토글로 강제 전환 가능)
+  useEffect(() => {
+    const statsSection = statsSectionRef.current;
+    if (!statsSection) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsStatsVisible(entry.isIntersecting);
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -8% 0px',
+      },
+    );
+
+    observer.observe(statsSection);
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const updateHeaderTitle = () => {
+      const projectTitle = document.getElementById('project-title');
+      if (!projectTitle) return;
+
+      const fadeDistance = window.innerWidth * 0.1;
+      const nextOpacity = Math.max(0, 1 - window.scrollY / fadeDistance);
+
+      projectTitle.style.opacity = `${nextOpacity}`;
+      projectTitle.style.visibility = nextOpacity > 0.02 ? 'visible' : 'hidden';
+    };
+
+    const handleScroll = () => {
+      if (headerFadeFrameRef.current !== null) return;
+
+      headerFadeFrameRef.current = window.requestAnimationFrame(() => {
+        updateHeaderTitle();
+        headerFadeFrameRef.current = null;
+      });
+    };
+
+    updateHeaderTitle();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+
+      if (headerFadeFrameRef.current !== null) {
+        window.cancelAnimationFrame(headerFadeFrameRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.add('earth-hour-scroll-hidden');
+    document.body.classList.add('earth-hour-scroll-hidden');
+
+    return () => {
+      document.documentElement.classList.remove('earth-hour-scroll-hidden');
+      document.body.classList.remove('earth-hour-scroll-hidden');
+    };
+  }, []);
+
   const isEnded =
     debugEnded ||
     (timeLeft.days === 0 &&
@@ -196,98 +439,144 @@ export default function EarthHourPage() {
       timeLeft.minutes === 0 &&
       timeLeft.seconds === 0);
 
+  useEffect(() => {
+    if (isEnded) return;
+
+    const handleAutoScrollAssist = () => {
+      const statsSection = statsSectionRef.current;
+      if (!statsSection) return;
+
+      const currentScrollY = window.scrollY;
+      const previousScrollY = lastScrollYRef.current;
+      const triggerScrollY = window.innerWidth * 0.015;
+      const releaseScrollY = window.innerWidth * 0.01;
+      const statsSectionTop = statsSection.offsetTop;
+      const heroTop = 0;
+      const autoScrollTargetY = Math.max(0, statsSectionTop - window.innerHeight * 0.04);
+      const isScrollingDown = currentScrollY > previousScrollY;
+      const isScrollingUp = currentScrollY < previousScrollY;
+
+      if (currentScrollY <= releaseScrollY) {
+        autoScrollDirectionRef.current = null;
+      }
+
+      const shouldAssistDown =
+        isScrollingDown &&
+        currentScrollY >= triggerScrollY &&
+        currentScrollY < autoScrollTargetY &&
+        autoScrollDirectionRef.current !== 'down';
+
+      const shouldAssistUp =
+        isScrollingUp &&
+        currentScrollY > triggerScrollY &&
+        currentScrollY <= statsSectionTop &&
+        autoScrollDirectionRef.current !== 'up';
+
+      if (!shouldAssistDown && !shouldAssistUp) {
+        lastScrollYRef.current = currentScrollY;
+        return;
+      }
+
+      const nextDirection = shouldAssistDown ? 'down' : 'up';
+      const nextTargetY = shouldAssistDown ? autoScrollTargetY : heroTop;
+
+      autoScrollDirectionRef.current = nextDirection;
+      window.scrollTo({
+        top: nextTargetY,
+        behavior: 'smooth',
+      });
+
+      if (autoScrollTimerRef.current !== null) {
+        window.clearTimeout(autoScrollTimerRef.current);
+      }
+
+      autoScrollTimerRef.current = window.setTimeout(() => {
+        autoScrollTimerRef.current = null;
+      }, 900);
+
+      lastScrollYRef.current = currentScrollY;
+    };
+
+    lastScrollYRef.current = window.scrollY;
+    window.addEventListener('scroll', handleAutoScrollAssist, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleAutoScrollAssist);
+
+      if (autoScrollTimerRef.current !== null) {
+        window.clearTimeout(autoScrollTimerRef.current);
+        autoScrollTimerRef.current = null;
+      }
+    };
+  }, [isEnded]);
+
   return (
     <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col">
       <Header />
       <SideMenu />
 
       {isEnded ? (
-        // ===== 종료 화면 =====
         <>
-          <div className="relative z-10 flex flex-1 flex-col items-center justify-center text-center" style={{ gap: TOKENS.spacing.endedGap }}>
-            {/* 종료 타이틀 */}
-            <h1 style={styles.endedTitle}>전 세계가 함께한 한 시간·</h1>
+          <section style={styles.endedHeroSection}>
+            <div
+              className="relative z-10 flex h-screen flex-col items-center justify-center text-center"
+              style={{ gap: TOKENS.spacing.endedGap }}
+            >
+              <h1 style={styles.endedTitle}>어스아워가 끝났어요</h1>
 
-            {/* 총 소원 개수 */}
-            <p style={styles.endedCount}>
-              총 소원
-              <span style={styles.endedCountNumber}>
-                {TOTAL_WISH_COUNT.toLocaleString()}
-              </span>
-              개
-            </p>
+              <p style={styles.endedCount}>
+                총 소원
+                <span style={styles.endedCountNumber}>
+                  {TOTAL_WISH_COUNT.toLocaleString()}
+                </span>
+                개
+              </p>
 
-            {/* 점으로 이루어진 세계 지도 */}
-            <div style={styles.mapWrapper}>
-              <DotWorldMap />
+              <div style={styles.mapWrapper}>
+                <DotWorldMap />
+              </div>
             </div>
-          </div>
+          </section>
 
-          {/* 코알라 — 좌하단 고정 */}
-          <KoalaBuilding text="우리가... 해냈어...!" isBubbleVisible />
+          <KoalaBuilding text="우리가 해냈어...!" isBubbleVisible />
 
-          {/* [DEV] 카운트다운 화면으로 복귀 */}
-          <button
+          <DevToggleButton
+            label="[DEV] 카운트다운 보기"
             onClick={() => setDebugEnded(false)}
-            style={{
-              position: 'fixed',
-              bottom: '1.5vw',
-              right: '1.5vw',
-              zIndex: 10,
-              padding: '0.4vw 0.9vw',
-              fontSize: '0.8vw',
-              background: 'rgba(255,255,255,0.12)',
-              color: 'rgba(255,255,255,0.5)',
-              border: '0.05vw solid rgba(255,255,255,0.2)',
-              borderRadius: '0.3vw',
-              cursor: 'pointer',
-            }}
-          >
-            [DEV] 카운트다운 화면 보기
-          </button>
+          />
         </>
       ) : (
-        // ===== 카운트다운 화면 =====
-        <div className="relative z-10 flex flex-1 flex-col items-center justify-center text-center">
-          {/* 메인 타이틀 */}
-          <h1 style={styles.title}>지구를 위한 한 시간</h1>
+        <div style={styles.page}>
+          <section style={styles.heroSection}>
+            <div className="relative z-10 flex h-screen flex-col items-center justify-center text-center">
+              <h1 style={styles.title}>지구를 위한 한 시간</h1>
 
-          {/* 서브타이틀 */}
-          <p style={styles.subtitle}>
-            전등을 끄고
-            <br />
-            별에게 소원을 빌어오
-          </p>
+              <p style={styles.subtitle}>
+                불을 끄고
+                <br />
+                별에게 소원을 빌어봐
+              </p>
 
-          {/* 목표 날짜 */}
-          <p style={styles.date}>3월 28일 (토) 오후 8:30 까지</p>
+              <p style={styles.date}>3월 28일 오후 8:30까지</p>
 
-          {/* 카운트다운 타이머 */}
-          <div style={styles.timerRow}>
-            <TimeBox value={timeLeft.days}    label="day"     />
-            <TimeBox value={timeLeft.hours}   label="hours"   />
-            <TimeBox value={timeLeft.minutes} label="minutes" />
-            <TimeBox value={timeLeft.seconds} label="seconds" />
-          </div>
+              <div style={styles.timerRow}>
+                <TimeBox value={timeLeft.days} label="day" />
+                <TimeBox value={timeLeft.hours} label="hours" />
+                <TimeBox value={timeLeft.minutes} label="minutes" />
+                <TimeBox value={timeLeft.seconds} label="seconds" />
+              </div>
+            </div>
+          </section>
 
-          {/* [DEV] 종료 화면 미리보기 토글 */}
-          <button
+          <StatsPlaceholderSection
+            isVisible={isStatsVisible}
+            sectionRef={statsSectionRef}
+          />
+
+          <DevToggleButton
+            label="[DEV] 종료 화면 보기"
             onClick={() => setDebugEnded(true)}
-            style={{
-              position: 'fixed',
-              bottom: '1.5vw',
-              right: '1.5vw',
-              padding: '0.4vw 0.9vw',
-              fontSize: '0.8vw',
-              background: 'rgba(255,255,255,0.12)',
-              color: 'rgba(255,255,255,0.5)',
-              border: '0.05vw solid rgba(255,255,255,0.2)',
-              borderRadius: '0.3vw',
-              cursor: 'pointer',
-            }}
-          >
-            [DEV] 종료 화면 보기
-          </button>
+          />
         </div>
       )}
     </CityBackground>
