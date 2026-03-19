@@ -17,9 +17,13 @@ public class WishCreateRequest {
     private String content;
 
     @NotNull(message = "닉네임은 필수입니다.")
+    @Size(max = 8, message = "닉네임은 8자 이하여야 합니다.")
     private String nickname;
 
-    private Long recipientTargetId;
+    @Size(max = 8, message = "소원 대상은 8자 이하여야 합니다.")
+    private String recipientTarget;
 
     private Long eventId;
+
+    private Long categoryId;
 }

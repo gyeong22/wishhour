@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -7,8 +8,16 @@ import {
 } from 'react';
 import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
-import SpeechBubble from '../../components/common/SpeechBubble';
-import WishPage from '../../pages/WishPage';
+import SpeechBubble, { SPEECH_BUBBLE_DURATION_MS } from '../../components/common/SpeechBubble';
+import { useUIStore } from '../../stores/uiStore';
+
+/** 창문 말풍선 — 퇴장 후 다음 등장까지 추가 공백 시간 (ms) */
+const BUBBLE_PAUSE_MS = 1000;
+
+/** 코알라 말풍선 — 애니메이션 duration (KoalaCharacter의 durationMs와 동일하게 유지) */
+const KOALA_BUBBLE_DURATION_MS = 300;
+/** 코알라 말풍선 — 퇴장 후 텍스트 교체까지 기다리는 시간 (ms) */
+const KOALA_BUBBLE_TOGGLE_DELAY_MS = KOALA_BUBBLE_DURATION_MS + 50;
 
 // ============================================
 // 타입 정의
@@ -32,8 +41,9 @@ type WindowBoxProps = {
 type WindowConfig = {
   id: string;
   windowBoxProps?: WindowBoxProps;
-  bubble?: ReactNode;          // 창문 위 말풍선 내용
-  bubbleStyle?: CSSProperties; // 말풍선 위치 스타일
+  bubble?: ReactNode;           // 창문 위 말풍선 내용
+  bubbleStyle?: CSSProperties;  // 말풍선 위치 스타일
+  bubbleVisible?: boolean;      // 명시적 visibility 제어 (undefined이면 기본값 사용)
 };
 
 /** WindowGrid 컴포넌트 props */
@@ -73,12 +83,12 @@ type BuildingProps = {
 // ============================================
 const TOKENS = {
   color: {
-    darkBackground: '#271963',   // 어두운 배경 / 기본 창틀 색상
+    darkBackground: '#271b5a',   // 어두운 배경 / 기본 창틀 색상
     windowBox: '#1a1a2e',        // 꺼진 창문 유리 색상
-    purpleDark: '#2f295c',       // 빌딩 상단 진한 보라
-    purpleLight: '#4f4a93',      // 빌딩 하단 밝은 보라
-    windowLit: '#bf9568',        // 켜진 창틀 / 난간 색상
-    windowLitPanel: '#d1b593',   // 켜진 유리 패널 색상
+    purpleDark: '#322057',       // 빌딩 상단 진한 보라
+    purpleLight: '#504c81',      // 빌딩 하단 밝은 보라
+    windowLit: '#cd9c68',        // 켜진 창틀 / 난간 색상
+    windowLitPanel: '#ddbe98',   // 켜진 유리 패널 색상
     person: '#3c3843',           // 실루엣 색상
 
     specialWindowFrom: '#b6aea2', // 특수 창문 그라데이션 시작색
@@ -92,6 +102,9 @@ const TOKENS = {
 
     white: '#ffffff',
     black: '#000000',
+
+    buildingGlowInner: 'rgba(255,235,156,0.3)',   // 빌딩 뒤 glow 중심색
+    buildingGlowOuter: 'rgba(255,237,212,0.2)',   // 빌딩 뒤 glow 외곽색
   },
 
   size: {
@@ -123,6 +136,11 @@ const TOKENS = {
     bubbleCountFontSize: '1.7vw',
 
     roughBorderWidth: '0.2vw',
+
+    buildingGlowWidth: '60%',    // 빌딩 뒤 glow 가로 반경
+    buildingGlowHeight: '100%',  // 빌딩 뒤 glow 세로 반경
+    buildingGlowPosX: '50%',     // 빌딩 뒤 glow 중심 X
+    buildingGlowPosY: '100%',    // 빌딩 뒤 glow 중심 Y (바닥 기준)
   },
 
   typo: {
@@ -149,7 +167,8 @@ const TOKENS = {
   },
 
   duration: {
-    bubbleToggleDelayMs: 350, // 말풍선 사라졌다가 다시 보이기까지의 시간
+    bubbleToggleDelayMs: SPEECH_BUBBLE_DURATION_MS + BUBBLE_PAUSE_MS, // 퇴장 애니메이션 + 공백
+    buildingGlowPulse: '3s ease-in-out infinite', // 빌딩 뒤 glow 펄스 주기
   },
 } as const;
 
@@ -321,6 +340,27 @@ const styles = {
     letterSpacing: TOKENS.typo.wishButtonLetterSpacing,
     whiteSpace: 'nowrap',
     textShadow: TOKENS.shadow.whiteOutline,
+  } satisfies CSSProperties,
+
+  // ------------------------------------------
+  // Building glow
+  // ------------------------------------------
+  buildingGlow: {
+    position: 'fixed',
+    left: '50%',
+    bottom: 0,
+    transform: 'translateX(-50%)',
+    width: '55%',
+    height: '90%',
+    background:
+      `radial-gradient(
+      ellipse ${TOKENS.size.buildingGlowWidth} ${TOKENS.size.buildingGlowHeight} at ${TOKENS.size.buildingGlowPosX} ${TOKENS.size.buildingGlowPosY},
+      ${TOKENS.color.buildingGlowInner} 20%,
+      ${TOKENS.color.buildingGlowOuter} 35%,
+      transparent 100%)`,
+    pointerEvents: 'none',
+    zIndex: 0,
+    animation: `buildingGlowPulse ${TOKENS.duration.buildingGlowPulse}`,
   } satisfies CSSProperties,
 
   // ------------------------------------------
@@ -511,7 +551,7 @@ function WindowGrid({ windows, showWishForm }: WindowGridProps) {
 
   return (
       <div style={styles.windowGrid}>
-        {windows.map(({ id, windowBoxProps, bubble, bubbleStyle }) => (
+        {windows.map(({ id, windowBoxProps, bubble, bubbleStyle, bubbleVisible }) => (
             <div
                 key={id}
                 style={hasBubbles ? styles.windowCell : styles.windowCellPlain}
@@ -520,8 +560,11 @@ function WindowGrid({ windows, showWishForm }: WindowGridProps) {
 
               {bubble && (
                   <div style={getBubbleWrapperStyle(bubbleStyle)}>
-                    {/* 소원 입력 폼이 열려 있으면 말풍선은 숨김 */}
-                    <SpeechBubble text={bubble} isVisible={!showWishForm} />
+                    {/* bubbleVisible이 명시된 창문은 그 값을 우선 사용, 소원 폼이 열리면 항상 숨김 */}
+                    <SpeechBubble
+                        text={bubble}
+                        isVisible={(bubbleVisible ?? true) && !showWishForm}
+                    />
                   </div>
               )}
             </div>
@@ -606,7 +649,19 @@ function Building({ data, children }: BuildingProps) {
 // 실제 렌더링 로직과 창문 배치/내용 데이터를 분리해두면
 // 구조가 훨씬 읽기 편하고 수정도 쉬워진다.
 // ============================================
-const TOP_WINDOWS: WindowConfig[] = [
+
+/** top-bl 창문에서 주기적으로 순환할 말풍선 문구 목록 */
+const TOP_BL_BUBBLES: ReactNode[] = [
+  <>불을 끄면 별에게<br />소원을 빌 수 있어 ...</>,
+  <>오늘 밤엔 어떤<br />소원을 빌 거야 ...?</>,
+  <>별이 들어줄 거야<br />분명히 ...</>,
+  <>소원, 빌어봐<br />이루어질지도 몰라 ...</>,
+];
+
+/** top-bl 창문의 순환 주기 (ms) */
+const TOP_BL_BUBBLE_INTERVAL_MS = 5000;
+
+const TOP_WINDOWS_BASE: WindowConfig[] = [
   { id: 'top-tl' },
   {
     id: 'top-tr',
@@ -627,14 +682,8 @@ const TOP_WINDOWS: WindowConfig[] = [
     },
   },
   {
+    // bubble과 bubbleVisible은 HomeHero에서 동적으로 주입된다
     id: 'top-bl',
-    bubble: (
-        <>
-          불을 끄면 별에게
-          <br />
-          소원을 빌 수 있어 ...
-        </>
-    ),
     bubbleStyle: {
       bottom: '130%',
       left: '50%',
@@ -672,11 +721,17 @@ const BOTTOM_WINDOWS: WindowConfig[] = [
 export default function HomeHero() {
   // ===== 상태 관리 =====
   const [showWishes, setShowWishes] = useState(false); // 실시간 소원 패널 표시 여부
-  const [showWishForm, setShowWishForm] = useState(false); // 소원 작성 폼 표시 여부
   const [koalaBubbleVisible, setKoalaBubbleVisible] = useState(true); // 코알라 말풍선 표시 여부
+  const { isWishModalOpen, openWishModal } = useUIStore();
+  const showWishForm = isWishModalOpen;
+
+  // top-bl 창문 말풍선 순환 상태
+  const [cycleIndex, setCycleIndex] = useState(0);
+  const [cycleVisible, setCycleVisible] = useState(true);
 
   // setTimeout 정리를 위해 ref로 timer id 보관
   const toggleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cycleTimerRef  = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 현재 실시간 소원 패널 상태에 따라 코알라 문구 변경
   const koalaBubbleText = showWishes
@@ -686,21 +741,38 @@ export default function HomeHero() {
   // 컴포넌트 unmount 시 남아 있는 타이머 정리
   useEffect(() => {
     return () => {
-      if (toggleTimerRef.current !== null) {
-        clearTimeout(toggleTimerRef.current);
-      }
+      if (toggleTimerRef.current !== null) clearTimeout(toggleTimerRef.current);
+      if (cycleTimerRef.current  !== null) clearTimeout(cycleTimerRef.current);
     };
   }, []);
 
-  // "불 끄고 소원 빌기" 버튼 클릭 시 소원 폼 열기
-  const openWishForm = () => {
-    setShowWishForm(true);
-  };
+  // top-bl 말풍선 순환: 일정 간격마다 disappear → 텍스트 교체 → appear
+  useEffect(() => {
+    const interval = setInterval(() => {
+      // Step 1: 말풍선 퇴장
+      setCycleVisible(false);
 
-  // 소원 폼 닫기
-  const closeWishForm = () => {
-    setShowWishForm(false);
-  };
+      // Step 2: 퇴장 애니메이션이 끝난 뒤 텍스트 교체 후 등장
+      cycleTimerRef.current = setTimeout(() => {
+        setCycleIndex((prev) => (prev + 1) % TOP_BL_BUBBLES.length);
+        setCycleVisible(true);
+      }, TOKENS.duration.bubbleToggleDelayMs);
+    }, TOP_BL_BUBBLE_INTERVAL_MS);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // top-bl 창문에 현재 cycling 상태를 주입한 창문 배열
+  // bubble은 항상 유지하고 bubbleVisible로 등장/퇴장 애니메이션을 제어한다
+  const topWindows = useMemo<WindowConfig[]>(
+      () =>
+          TOP_WINDOWS_BASE.map((w) =>
+              w.id === 'top-bl'
+                  ? { ...w, bubble: TOP_BL_BUBBLES[cycleIndex], bubbleVisible: cycleVisible }
+                  : w,
+          ),
+      [cycleIndex, cycleVisible],
+  );
 
   // 코알라 클릭 시 말풍선을 잠깐 숨겼다가
   // 일정 시간 후 실시간 소원 패널 상태를 반전시키고 다시 말풍선을 보여줌
@@ -710,19 +782,22 @@ export default function HomeHero() {
     toggleTimerRef.current = setTimeout(() => {
       setShowWishes((prev) => !prev);
       setKoalaBubbleVisible(true);
-    }, TOKENS.duration.bubbleToggleDelayMs);
+    }, KOALA_BUBBLE_TOGGLE_DELAY_MS);
   };
 
   return (
       <div style={styles.root}>
+        {/* 빌딩 뒤 은은한 빛 */}
+        <div style={styles.buildingGlow} />
+
         {/* 중앙 빌딩 */}
         <Building data={MAIN_BUILDING}>
           <div style={styles.buildingWindowContainer}>
             {/* 상단 창문 영역 */}
-            <WindowGrid windows={TOP_WINDOWS} showWishForm={showWishForm} />
+            <WindowGrid windows={topWindows} showWishForm={showWishForm} />
 
             {/* 소원 작성 버튼 */}
-            <WishButton onClick={openWishForm} />
+            <WishButton onClick={openWishModal} />
 
             {/* 하단 창문 영역 */}
             <WindowGrid windows={BOTTOM_WINDOWS} showWishForm={showWishForm} />
@@ -738,9 +813,6 @@ export default function HomeHero() {
 
         {/* 실시간 소원 패널 */}
         {showWishes && <RealtimeWishes />}
-
-        {/* 소원 작성 모달 */}
-        {showWishForm && <WishPage onClose={closeWishForm} />}
       </div>
   );
 }

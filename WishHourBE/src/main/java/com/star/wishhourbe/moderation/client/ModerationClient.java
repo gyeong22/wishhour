@@ -1,0 +1,52 @@
+package com.star.wishhourbe.moderation.client;
+
+import com.star.wishhourbe.moderation.dto.ModerationRequest;
+import com.star.wishhourbe.moderation.dto.ModerationBatchRequest;
+import com.star.wishhourbe.moderation.dto.ModerationBatchResponse;
+import com.star.wishhourbe.moderation.dto.ModerationResult;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestTemplate;
+
+@Component
+@RequiredArgsConstructor
+public class ModerationClient {
+    @Qualifier("moderationRestTemplate")
+    private final RestTemplate restTemplate;
+
+    @Value("${ml.scoring.url}")
+    private String scoreUrl;
+    @Value("${ml.scoring.batch-url}")
+    private String batchScoreUrl;
+
+    public ModerationResult score(ModerationRequest request) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<ModerationRequest> entity = new HttpEntity<>(request, headers);
+
+        ResponseEntity<ModerationResult> response =
+                restTemplate.postForEntity(scoreUrl, entity, ModerationResult.class);
+
+        return response.getBody();
+    }
+
+    public ModerationBatchResponse scoreBatch(ModerationBatchRequest request) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<ModerationBatchRequest> entity = new HttpEntity<>(request, headers);
+
+        ResponseEntity<ModerationBatchResponse> response =
+                restTemplate.postForEntity(batchScoreUrl, entity, ModerationBatchResponse.class);
+
+        return response.getBody();
+    }
+
+}

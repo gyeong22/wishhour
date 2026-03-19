@@ -8,6 +8,7 @@ import PasswordResetPage from '../../pages/PasswordResetPage';
 import SearchPage from '../../pages/SearchPage';
 import SignupPage from '../../pages/SignupPage';
 import WishDetailPage from '../../pages/WishDetailPage';
+import EarthHourPage from '../../pages/EarthHourPage';
 
 export const router = createBrowserRouter([
   {
@@ -42,6 +43,10 @@ export const router = createBrowserRouter([
       {
         path: 'wish/:wishId',
         element: <WishDetailPage />,
+      },
+      {
+        path: 'earthhour',
+        element: <EarthHourPage />,
       },
     ],
   },

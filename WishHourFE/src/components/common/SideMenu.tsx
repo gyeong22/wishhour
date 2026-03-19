@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { logoutApi } from '../../features/auth/api';
-import { ACCESS_TOKEN_KEY } from '../../lib/axios';
+import { clearAccessToken, hasStoredAccessToken } from '../../lib/axios';
 import { useUIStore } from '../../stores/uiStore';
 import navStarImage from '../../assets/images/nav_star.svg';
 
@@ -23,7 +23,7 @@ const TOKENS = {
     transparent: 'transparent',
   },
   size: {
-    panelWidth: '16vw',
+    panelWidth: '15vw',
     panelHeight: '100%',
     searchIconSize: '1vw',
     menuIconWidth: '2em',
@@ -65,8 +65,8 @@ type LinkMenuItem = {
 };
 
 const COMMON_MENU_ITEMS: LinkMenuItem[] = [
-  { label: '메인 페이지', to: '/' },
-  { label: '소원 빌기', to: '/wish' },
+  { label: '메인', to: '/' },
+  { label: '어스아워', to: '/earthhour' },
 ];
 
 const GUEST_MENU_ITEMS: LinkMenuItem[] = [
@@ -292,14 +292,12 @@ export default function SideMenu() {
    * 전역 UI 스토어에서 메뉴 열림 상태와 닫기 함수를 가져온다.
    */
   const navigate = useNavigate();
-  const { isMenuOpen, closeMenu } = useUIStore();
-  const [isAuthenticated, setIsAuthenticated] = useState(() =>
-    Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY))
-  );
+  const { isMenuOpen, closeMenu, openWishModal } = useUIStore();
+  const [isAuthenticated, setIsAuthenticated] = useState(() => hasStoredAccessToken());
 
   useEffect(() => {
     const syncAuthState = () => {
-      setIsAuthenticated(Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY)));
+      setIsAuthenticated(hasStoredAccessToken());
     };
 
     window.addEventListener('storage', syncAuthState);
@@ -313,7 +311,7 @@ export default function SideMenu() {
 
   const handleClose = () => {
     closeMenu();
-    setIsAuthenticated(Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY)));
+    setIsAuthenticated(hasStoredAccessToken());
   };
 
   const handleLogout = async () => {
@@ -322,7 +320,7 @@ export default function SideMenu() {
     } catch {
       // 서버 로그아웃 실패와 무관하게 프론트 인증 상태는 정리한다.
     } finally {
-      window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+      clearAccessToken();
       setIsAuthenticated(false);
       closeMenu();
       navigate('/login');
@@ -378,6 +376,10 @@ export default function SideMenu() {
           {menuItems.map((item) => (
             <MenuLinkItem key={item.label} label={item.label} to={item.to} onClick={handleClose} />
           ))}
+          <MenuActionItem
+            label="소원 빌기"
+            onClick={() => { closeMenu(); openWishModal(); }}
+          />
           {isAuthenticated ? <MenuActionItem label="로그아웃" onClick={handleLogout} /> : null}
         </ul>
       </nav>

@@ -1,6 +1,7 @@
 package com.star.wishhourbe.target.repository;
 
 import com.star.wishhourbe.target.entity.Target;
+import jakarta.validation.constraints.Size;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -22,10 +23,10 @@ public interface TargetRepository extends JpaRepository<Target, Long> {
 
     List<Target> findByNameAndIdGreaterThanOrderByIdAsc(String name, Long cursorId, Pageable pageable);
 
-    @Query("SELECT t.categoryCode FROM Target t WHERE t.id = :targetId")
-    Optional<String> findCategoryCodeByTargetId(@Param("targetId") Long targetId);
+//    @Query("SELECT t.categoryCode FROM Target t WHERE t.id = :targetId")
+//    Optional<String> findCategoryCodeByTargetId(@Param("targetId") Long targetId);
 
-    List<Target> findAllByCategoryCodeOrderByNameAscIdAsc(String categoryCode);
+//    List<Target> findAllByCategoryCodeOrderByNameAscIdAsc(String categoryCode);
 
     /**
      * 커서 없이 첫 페이지 조회 (ASC)
@@ -61,4 +62,6 @@ public interface TargetRepository extends JpaRepository<Target, Long> {
                                     @Param("cursorName") String cursorName,
                                     @Param("cursorId") Long cursorId,
                                     Pageable pageable);
+
+    Optional<Target> findByName(String name);
 }
