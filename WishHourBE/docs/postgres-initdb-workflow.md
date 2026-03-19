@@ -1,23 +1,29 @@
-# Postgres Init/Seed Workflow
+# Postgres Initdb Team Guide
 
 ## 목적
 
-Postgres 초기화와 country seed 적용 경로를 역할별로 분리한다.
+팀원이 Postgres 초기화와 country seed 적용을 상황별로 헷갈리지 않게 실행하는 가이드다.
 
-- `initdb/`: 새 DB 최초 초기화용
-- `manual/`: 기존 DB seed 재적용용
-- `migration/`: 기존 DB schema 변경용
+## 먼저 구분할 것
 
-## 파일 구조
+### 새 DB를 처음 올리는 경우
+- `initdb/` 자동 실행 경로를 사용한다.
+
+### 이미 DB가 있는 상태에서 country seed만 다시 넣는 경우
+- `manual/` 경로를 사용한다.
+
+### 기존 DB schema 자체를 바꾸는 경우
+- `migration/` 경로를 사용한다.
+
+## 파일 역할
 
 ```text
 docker/postgres/
-  init.sql                         # legacy consolidated compatibility file
   initdb/
-    01_schema.sql                  # first-time schema bootstrap
-    02_country_seed.sql            # first-time country seed
+    01_schema.sql
+    02_country_seed.sql
   manual/
-    country_seed.sql               # repeatable seed re-apply
+    country_seed.sql
   migration/
     README.md
 
@@ -26,76 +32,116 @@ scripts/
   apply-country-seed.ps1
 ```
 
-## 1) 새 DB 최초 초기화
+## 가이드 1. 새 DB를 처음 올릴 때
 
-`docker-compose-dev.yml`는 아래 경로를 Postgres init directory로 마운트한다.
+### 언제 쓰나
+- 새 팀원이 처음 환경을 올릴 때
+- `postgres_data` 볼륨을 지운 뒤 다시 시작할 때
 
-```yaml
-volumes:
-  - postgres_data:/var/lib/postgresql/data
-  - ./docker/postgres/initdb:/docker-entrypoint-initdb.d
-```
-
-새 볼륨으로 Postgres를 올리면 아래 순서로 자동 실행된다.
-
-1. `01_schema.sql`
-2. `02_country_seed.sql`
-
-실행 예시:
-
+### 실행 명령
 ```powershell
 cd "C:\Users\SSAFY\Desktop\2학기 2PJT\S14P21C107\WishHourBE"
 docker compose -f docker-compose.yml -f docker-compose-dev.yml up -d postgres
 ```
 
-## 2) 기존 DB에 country seed 다시 넣기
+### 기대 결과
+- `docker/postgres/initdb/01_schema.sql` 실행
+- `docker/postgres/initdb/02_country_seed.sql` 실행
+- `country` 테이블 생성
+- country seed 자동 입력
 
-기존 볼륨이 살아 있는 상태에서는 `/docker-entrypoint-initdb.d` 자동 실행을 기대하지 않는다.
+### 확인 명령
+```powershell
+docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
+docker exec star-postgres-dev psql -U app -d app -c "SELECT country_id, country_code FROM country WHERE country_code IN ('KR','US','JP') ORDER BY country_code;"
+```
 
-대신 아래 스크립트를 사용한다.
+## 가이드 2. 기존 DB에 country seed만 다시 넣을 때
 
+### 언제 쓰나
+- 볼륨은 유지하고 있고
+- `country` seed만 다시 반영하고 싶을 때
+
+### 실행 명령
 ```powershell
 cd "C:\Users\SSAFY\Desktop\2학기 2PJT\S14P21C107\WishHourBE"
 powershell -ExecutionPolicy Bypass -File .\scripts\apply-country-seed.ps1
 ```
 
-특정 DB에 넣고 싶으면:
-
+### 특정 DB에 넣고 싶을 때
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\apply-country-seed.ps1 -DbName app
 ```
 
-## 3) schema 변경
+### 기대 결과
+- 기존 DB 구조는 유지
+- `docker/postgres/manual/country_seed.sql`만 재적용
+- `country` 데이터 upsert 반영
 
-컬럼/제약/인덱스가 바뀌는 경우는 `initdb/`나 `manual/`에 넣지 않는다.
+### 확인 명령
+```powershell
+docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
+```
 
-- 새 DB 최초 초기화만 필요하면 `initdb/`
-- 기존 DB에도 반영돼야 하면 `migration/`
+## 가이드 3. Postgres 최초 초기화를 다시 재현하고 싶을 때
 
-즉:
+### 언제 쓰나
+- `initdb` 자동 실행이 실제로 되는지 다시 확인하고 싶을 때
+- 새 팀원 환경과 같은 상태를 재현하고 싶을 때
 
-- `initdb` = bootstrap
-- `manual` = repeatable seed
-- `migration` = schema evolution
+### 실행 명령
+```powershell
+cd "C:\Users\SSAFY\Desktop\2학기 2PJT\S14P21C107\WishHourBE"
+docker compose -f docker-compose.yml -f docker-compose-dev.yml stop postgres
+docker compose -f docker-compose.yml -f docker-compose-dev.yml rm -f postgres
+docker volume rm wishhourbe_postgres_data
+docker compose -f docker-compose.yml -f docker-compose-dev.yml up -d postgres
+```
 
-## 4) seed 생성 갱신
+### 확인 명령
+```powershell
+docker logs star-postgres-dev --tail 200
+docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
+```
 
-CSV 원본에서 SQL 파일들을 다시 만들려면:
+## 가이드 4. CSV 기준 SQL을 다시 생성할 때
 
+### 언제 쓰나
+- country seed CSV가 바뀌었을 때
+- `initdb/manual/init.sql` 파일들을 다시 생성해야 할 때
+
+### 실행 명령
 ```powershell
 cd "C:\Users\SSAFY\Desktop\2학기 2PJT\S14P21C107\WishHourBE"
 powershell -ExecutionPolicy Bypass -File .\scripts\generate_country_init_sql.ps1
 ```
 
-이 스크립트는 아래 파일들을 동시에 갱신한다.
-
+### 갱신되는 파일
 - `docker/postgres/initdb/01_schema.sql`
 - `docker/postgres/initdb/02_country_seed.sql`
 - `docker/postgres/manual/country_seed.sql`
 - `docker/postgres/init.sql`
 
-## 5) 주의사항
+## 가이드 5. schema 변경이 필요할 때
 
-- `initdb/`는 매 컨테이너 시작마다 재실행되지 않는다.
-- 기존 DB에 반영이 필요하면 `manual` 또는 `migration` 경로를 사용한다.
-- `init.sql`은 legacy 호환용으로 유지하지만, 운영 기준 source-of-truth는 `initdb/`와 `manual/`이다.
+### 규칙
+- `initdb/`에 넣지 않는다
+- `manual/`에 넣지 않는다
+- `migration/`으로 분리한다
+
+### 이유
+- `initdb`는 새 DB 최초 bootstrap 용도
+- `manual`은 반복 가능한 seed 용도
+- schema 변경은 기존 DB에도 반영돼야 하므로 별도 migration으로 관리해야 한다
+
+## 주의사항
+
+### 1) `initdb/`는 매번 자동 재실행되지 않는다
+- 빈 DB 최초 초기화 때만 자동 실행된다
+
+### 2) 기존 DB 반영은 `manual` 또는 `migration`이다
+- seed만 다시 넣을 때: `manual`
+- 구조를 바꿀 때: `migration`
+
+### 3) `init.sql`은 legacy 호환용이다
+- 운영 기준은 `initdb/`와 `manual/`이다
