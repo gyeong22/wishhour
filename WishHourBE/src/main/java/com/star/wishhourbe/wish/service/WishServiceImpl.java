@@ -198,8 +198,13 @@ public class WishServiceImpl implements WishService {
 
 
         // 소원 type이 user고 role이 USER인데 -> recipientID가 loginUserId가 아니면
-        if(wish.getRecipientType()==RecipientType.USER && role == Role.USER && !userId.equals(wish.getRecipientUserId())) {
-            throw new CustomException(ErrorCode.FORBIDDEN);
+//        if(wish.getRecipientType()==RecipientType.USER && role == Role.USER && !(userId.equals(wish.getRecipientUserId())) || userId.equals(wish.getWriterUserId())) {
+//            throw new CustomException(ErrorCode.FORBIDDEN);
+//        }
+        if(wish.getRecipientType()==RecipientType.USER) {
+            if(role == Role.USER) {
+                if(!userId.equals(wish.getWriterUserId()) && !userId.equals(wish.getRecipientUserId())) throw new CustomException(ErrorCode.FORBIDDEN);
+            }
         }
         // TODO status 확인: hidden이면 관리자만 볼 수 있도록
 
