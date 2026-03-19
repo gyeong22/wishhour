@@ -6,6 +6,8 @@ import com.star.wishhourbe.target.dto.TargetDetailResponse;
 import com.star.wishhourbe.target.dto.TargetDto;
 import com.star.wishhourbe.target.dto.TargetSearchRequest;
 import com.star.wishhourbe.target.dto.TargetUpdateRequest;
+import com.star.wishhourbe.target.entity.Target;
+import jakarta.validation.constraints.Size;
 
 public interface TargetService {
 
@@ -20,4 +22,6 @@ public interface TargetService {
     void deleteTarget(Long targetId);
 
     CursorPageResponse<TargetDto> searchTargets(TargetSearchRequest request);
+
+    Long getOrCreateTargetId(String name, Long categoryId);
 }

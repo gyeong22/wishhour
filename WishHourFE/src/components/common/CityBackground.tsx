@@ -1,4 +1,6 @@
+import { memo } from 'react';
 import type { ReactNode } from 'react';
+import StarField from '../../sections/home/StarField';
 
 type BuildingSpec = {
   className: string;
@@ -267,30 +269,11 @@ const midSingleBuildings: BuildingSpec[] = [
   },
 ];
 
-const stars = [
-  { top: '8%',  left: '2%'  },
-  { top: '12%', left: '15%' },
-  { top: '6%',  left: '29%' },
-  { top: '10%', left: '44%' },
-  { top: '14%', left: '61%' },
-  { top: '5%',  left: '76%' },
-  { top: '9%',  left: '92%' },
-  { top: '24%', left: '8%'  },
-  { top: '19%', left: '23%' },
-  { top: '28%', left: '39%' },
-  { top: '22%', left: '58%' },
-  { top: '31%', left: '71%' },
-  { top: '26%', left: '88%' },
-  { top: '42%', left: '14%' },
-  { top: '38%', left: '28%' },
-  { top: '45%', left: '53%' },
-  { top: '39%', left: '67%' },
-  { top: '47%', left: '84%' },
-];
 
 type BuildingProps = BuildingSpec;
 
-function Building({
+// 창문 span이 수십~수백 개인 정적 컴포넌트 → memo로 리렌더 차단
+const Building = memo(function Building({
   className,
   bodyClassName,
   windowClassName,
@@ -361,16 +344,16 @@ function Building({
       </div>
     </div>
   );
-}
+});
 
-function BuildingPair({ left, right, bottom = '0%', width, front, back }: BuildingPairSpec) {
+const BuildingPair = memo(function BuildingPair({ left, right, bottom = '0%', width, front, back }: BuildingPairSpec) {
   return (
     <div className="absolute" style={{ left, right, bottom, width }}>
       <Building {...back} />
       <Building {...front} />
     </div>
   );
-}
+});
 
 export default function CityBackground({
   children,
@@ -392,13 +375,7 @@ export default function CityBackground({
       }}
     >
       <div className={backgroundLayerClass}>
-        {stars.map((star, index) => (
-          <span
-            key={`${star.top}-${star.left}-${index}`}
-            className="absolute h-[0.28vw] w-[0.28vw] bg-text-white opacity-80"
-            style={{ top: star.top, left: star.left }}
-          />
-        ))}
+        <StarField />
       </div>
 
       {children ? <div className={`relative z-10 ${contentClassName}`}>{children}</div> : null}

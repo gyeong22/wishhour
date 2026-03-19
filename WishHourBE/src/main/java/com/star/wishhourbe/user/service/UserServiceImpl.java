@@ -115,4 +115,24 @@ public class UserServiceImpl implements UserService{
                 .updatedAt(user.getUpdatedAt())
                 .build();
     }
+
+    @Override
+    @Transactional
+    public void resetPassword(UserPasswordResetRequest request) {
+        User user = userRepository.findByEmail(request.getEmail().trim())
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        boolean isSamePassword = passwordEncoder.matches(
+                request.getNewPassword(),
+                user.getPassword()
+        );
+        if (isSamePassword) {
+            throw new CustomException(ErrorCode.SAME_AS_OLD_PASSWORD);
+        }
+
+        user.updatePassword(passwordEncoder.encode(request.getNewPassword()));
+
+        userRepository.flush();
+    }
+
 }

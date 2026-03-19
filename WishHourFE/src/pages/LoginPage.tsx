@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
@@ -6,13 +6,25 @@ import SideMenu from '../components/common/SideMenu';
 import FormCard from '../components/ui/FormCard';
 import Input from '../components/ui/Input';
 import { loginApi } from '../features/auth/api';
-import { ACCESS_TOKEN_KEY } from '../lib/axios';
+import { storeAccessToken } from '../lib/axios';
+
+const SAVED_EMAIL_KEY = 'savedLoginEmail';
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [saveEmail, setSaveEmail] = useState(false);
+
+  useEffect(() => {
+    const savedEmail = window.localStorage.getItem(SAVED_EMAIL_KEY);
+
+    if (savedEmail) {
+      setEmail(savedEmail);
+      setSaveEmail(true);
+    }
+  }, []);
 
   const handleLoginKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Enter') {
@@ -32,7 +44,13 @@ export default function LoginPage() {
           'accessToken' in result.data ? result.data.accessToken : result.data.access_token;
 
         if (accessToken) {
-          window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+          storeAccessToken(accessToken);
+        }
+
+        if (saveEmail) {
+          window.localStorage.setItem(SAVED_EMAIL_KEY, email);
+        } else {
+          window.localStorage.removeItem(SAVED_EMAIL_KEY);
         }
 
         navigate('/');
@@ -94,26 +112,21 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => navigate('/password-reset')}
-              className="font-ui text-xs text-window-mid underline underline-offset-2 transition hover:text-text-main"
+              className="font-ui text-xs text-text-main underline underline-offset-2 transition hover:brightness-90"
             >
               비밀번호 찾기
             </button>
           </div>
 
-          <div className="mb-6 flex items-center justify-end gap-3 text-xs text-window-mid sm:mb-7">
+          <div className="mb-6 flex items-center justify-end gap-3 text-xs text-text-main sm:mb-7">
             <label className="flex items-center gap-1.5">
               <input
                 type="checkbox"
+                checked={saveEmail}
+                onChange={(event) => setSaveEmail(event.target.checked)}
                 className="h-3 w-3 appearance-none rounded-[1px] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
               />
               아이디 저장
-            </label>
-            <label className="flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                className="h-3 w-3 appearance-none rounded-[1px] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
-              />
-              자동로그인
             </label>
           </div>
 

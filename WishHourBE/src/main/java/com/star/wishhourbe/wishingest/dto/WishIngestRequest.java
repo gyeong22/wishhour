@@ -15,14 +15,16 @@ public class WishIngestRequest {
     private String content;
 
     @NotBlank(message = "nickname is required")
-    @Size(max = 100, message = "nickname must be <= 100 chars")
+    @Size(max = 8, message = "nickname must be <= 8 chars")
     private String nickname;
 
     private RecipientType recipientType;
 
-    private Long recipientTargetId;
+    private String recipientTarget;
 
     private String shareToken;
 
     private Long eventId;
+
+    private Long categoryId;
 }

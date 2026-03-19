@@ -82,17 +82,21 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/login", "/api/v1/auth/signup", "/api/v1/auth/token/refresh").permitAll()
                         .requestMatchers("/api/v1/wishes/**").permitAll()
                         .requestMatchers("/api/v1/events/**", "/api/v1/share-links/**").permitAll()
-                        // country mvp: 국가 조회/컨텍스트 확인은 비인증 허용
+                        // 국가 조회 API는 비인증 허용
                         .requestMatchers("/api/country").permitAll()
-                        .requestMatchers("/api/v1/country-api/client-context").permitAll()
+                        .requestMatchers("/api/country/country_id").permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/signup",
                                 "/api/v1/auth/token/refresh",
+                                // kjs: 구글 소셜 로그인 엔드포인트 비인증 허용
+                                "/api/v1/auth/social/google/**",
                                 "/api/v1/auth/email/check",
                                 "/api/v1/auth/email-verifications",
                                 "/api/v1/auth/email-verifications/confirm",
-                                "/api/v1/auth/password-resets/email-verifications"
+                                "/api/v1/auth/password-resets/email-verifications",
+                                "/api/v1/auth/password-resets/email-verifications/confirm",
+                                "/api/v1/users/password/reset"
                         ).permitAll()
 
 

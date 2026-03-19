@@ -20,4 +20,6 @@ public interface UserService {
     UserPasswordUpdateResponse updatePassword(Long userId, @Valid UserPasswordUpdateRequest request);
 
     UserUpdateResponse updateUserInfo(Long userId, @Valid UserUpdateRequest request);
+
+    void resetPassword(@Valid UserPasswordResetRequest request);
 }
