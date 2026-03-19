@@ -2,7 +2,7 @@ package com.star.wishhourbe.mail.service;
 
 import com.star.wishhourbe.mail.config.SmtpMailProperties;
 import com.star.wishhourbe.mail.exception.MailSendException;
-import com.star.wishhourbe.redis.verificationcode.RedisVerificationCodeStore;
+import com.star.wishhourbe.redis.verificationcode.RedisStore;
 import jakarta.mail.Session;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
@@ -32,7 +32,7 @@ class MailServiceTest {
     private JavaMailSender mailSender;
 
     @Mock
-    private RedisVerificationCodeStore verificationCodeStore;
+    private RedisStore verificationCodeStore;
 
     private MailService mailService;
 
