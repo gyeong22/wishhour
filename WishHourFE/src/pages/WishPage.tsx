@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import FormCard from '../components/ui/FormCard';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
 import { createWish } from '../features/wishes/api';
@@ -7,16 +7,16 @@ import { createWish } from '../features/wishes/api';
 // 카테고리 목록
 // ============================================
 const CATEGORIES = [
-    { code: 'PERSON', label: '사람' },
-    { code: 'ANIMAL', label: '동물' },
-    { code: 'PLANT_NATURE', label: '식물/자연' },
-    { code: 'COUNTRY_REGION', label: '국가/지역' },
-    { code: 'ORGANIZATION_GROUP', label: '조직/집단' },
-    { code: 'TEAM_SPORTS', label: '팀/스포츠' },
-    { code: 'EARTH_ENVIRONMENT', label: '지구/환경' },
-    { code: 'VIRTUAL_CHARACTER', label: '가상 인물/캐릭터' },
-    { code: 'OBJECT_CONCEPT', label: '사물/개념' },
-    { code: 'ETC', label: '기타' },
+    { id: 1,  code: 'PERSON',             label: '사람' },
+    { id: 2,  code: 'ANIMAL',             label: '동물' },
+    { id: 3,  code: 'PLANT_NATURE',       label: '식물/자연' },
+    { id: 4,  code: 'COUNTRY_REGION',     label: '국가/지역' },
+    { id: 5,  code: 'ORGANIZATION_GROUP', label: '조직/집단' },
+    { id: 6,  code: 'TEAM_SPORTS',        label: '팀/스포츠' },
+    { id: 7,  code: 'EARTH_ENVIRONMENT',  label: '지구/환경' },
+    { id: 8,  code: 'VIRTUAL_CHARACTER',  label: '가상 인물/캐릭터' },
+    { id: 9,  code: 'OBJECT_CONCEPT',     label: '사물/개념' },
+    { id: 10, code: 'ETC',                label: '기타' },
 ] as const;
 
 // CATEGORIES의 code 필드만 추출하여 타입 생성
@@ -35,6 +35,7 @@ type Step1Props = {
     category: CategoryCode | '';
     onChangeTarget: (value: string) => void;
     onChangeCategory: (value: CategoryCode | '') => void;
+    errors: { target?: string; category?: string };
 };
 
 type Step2Props = {
@@ -42,6 +43,7 @@ type Step2Props = {
     wish: string;
     onChangeNickname: (value: string) => void;
     onChangeWish: (value: string) => void;
+    errors: { nickname?: string; wish?: string };
 };
 
 // ============================================
@@ -66,7 +68,7 @@ const TOKENS = {
     size: {
         cardMaxWidth: '18vw', // 폼 카드의 최대 너비
         cardPadding: '3vh 2vw', // 카드 내부 여백 (위아래 3vh, 좌우 2vw)
-        cardGap: '1.2vh', // 카드 내 요소들 사이의 간격
+        cardGap: '1vh', // 카드 내 요소들 사이의 간격
 
         inputHeight: '5vh', // input/select의 높이
         textareaHeight: '16vh', // textarea의 높이
@@ -87,7 +89,7 @@ const TOKENS = {
 
     spacing: {
         titlePaddingBottom: '2vh', // 제목 하단 여백
-        submitButtonMarginTop: '3vh', // 제출 버튼 상단 여백
+        submitButtonMarginTop: '1vh', // 제출 버튼 상단 여백
         closeButtonMarginTop: '0vh', // 닫기/이전 버튼 상단 여백 (없음)
     },
 
@@ -95,6 +97,11 @@ const TOKENS = {
         titleLineHeight: 1.1, // 제목 줄 높이 (글자 간 세로 거리)
         textareaLineHeight: 1.5, // textarea 줄 높이
         bold: 700, // 굵은 폰트 두께 (font-weight)
+    },
+
+    error: {
+        color: '#e05c5c', // 오류 메시지 텍스트 색상
+        fontSize: '0.75vw', // 오류 메시지 폰트 크기
     },
 } as const;
 
@@ -256,6 +263,29 @@ const styles = {
         cursor: 'pointer',
         position: 'relative',
     } satisfies CSSProperties,
+
+    wishFooter: {
+        width: '100%',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: '-0.4vh',
+    } satisfies CSSProperties,
+
+    charCount: {
+        fontSize: '0.7vw',
+        color: TOKENS.color.placeholder,
+        flexShrink: 0,
+    } satisfies CSSProperties,
+
+    errorText: {
+        width: '100%',
+        color: TOKENS.error.color,
+        fontSize: TOKENS.error.fontSize,
+        height: '1.2em',
+        lineHeight: '1.2em',
+        overflow: 'hidden',
+    } satisfies CSSProperties,
 } as const;
 
 // ============================================
@@ -276,6 +306,7 @@ function WishStep1({
                        category,
                        onChangeTarget,
                        onChangeCategory,
+                       errors,
                    }: Step1Props) {
     return (
         <>
@@ -291,9 +322,13 @@ function WishStep1({
                 placeholder="대상을 입력해줘"
                 value={target}
                 onChange={(e) => onChangeTarget(e.target.value)}
+                maxLength={10}
                 className="wish-placeholder"
                 style={styles.input}
             />
+            <span style={{ ...styles.errorText, marginTop: '-0.4vh' }}>
+                {errors.target ?? (target.length >= 10 ? '최대 10자까지 입력할 수 있어' : '')}
+            </span>
 
             {/* 카테고리 선택 드롭다운 */}
             <select
@@ -311,6 +346,7 @@ function WishStep1({
                     </option>
                 ))}
             </select>
+            <span style={{ ...styles.errorText, marginTop: '-0.4vh' }}>{errors.category ?? ''}</span>
         </>
     );
 }
@@ -323,6 +359,7 @@ function WishStep2({
                        wish,
                        onChangeNickname,
                        onChangeWish,
+                       errors,
                    }: Step2Props) {
     return (
         <>
@@ -334,18 +371,31 @@ function WishStep2({
                 placeholder="닉네임을 입력해줘"
                 value={nickname}
                 onChange={(e) => onChangeNickname(e.target.value)}
+                maxLength={10}
                 className="wish-placeholder"
                 style={styles.input}
             />
+            <span style={styles.errorText}>
+                {errors.nickname ?? (nickname.length >= 10 ? '최대 10자까지 입력할 수 있어' : '')}
+            </span>
 
             {/* 소원 내용 입력 필드 (여러 줄) */}
             <textarea
                 placeholder="소원을 입력해줘"
                 value={wish}
                 onChange={(e) => onChangeWish(e.target.value)}
+                maxLength={1000}
                 className="wish-placeholder"
                 style={styles.textarea}
             />
+            <div style={styles.wishFooter}>
+                <span style={styles.errorText}>
+                    {errors.wish ?? (wish.length >= 1000 ? '최대 1,000자까지 입력할 수 있어' : '')}
+                </span>
+                <span style={{ ...styles.charCount, color: wish.length >= 1000 ? TOKENS.error.color : TOKENS.color.placeholder }}>
+                    {wish.length}/1000
+                </span>
+            </div>
         </>
     );
 }
@@ -363,39 +413,47 @@ export default function WishPage({ onClose }: WishPageProps) {
     const [nickname, setNickname] = useState(''); // 사용자 닉네임
     const [wish, setWish] = useState(''); // 소원 내용
 
-    // ===== 유효성 검사 (useMemo로 최적화) =====
-    // step이 바뀔 때마다 모든 필드의 유효성을 재검사하지 않도록 메모이제이션
-    const isStep1Valid = useMemo(() => {
-        return target.trim() !== '' && category !== '';
-    }, [target, category]);
-
-    const isStep2Valid = useMemo(() => {
-        return nickname.trim() !== '' && wish.trim() !== '';
-    }, [nickname, wish]);
-
-    // 현재 단계의 유효성에 따라 버튼 disabled 여부 결정
-    const isSubmitDisabled = step === 1 ? !isStep1Valid : !isStep2Valid;
+    const [step1Errors, setStep1Errors] = useState<{ target?: string; category?: string }>({});
+    const [step2Errors, setStep2Errors] = useState<{ nickname?: string; wish?: string }>({});
 
     // ===== 핸들러 함수들 =====
     const goToPreviousStep = () => {
         setStep(1);
     };
 
-    // Step 1에서 "위하여!" 버튼 클릭 시 → Step 2로 이동
+    // Step 1에서 "위하여!" 버튼 클릭 시 → 유효성 검사 후 Step 2로 이동
     const handleStep1Submit = () => {
-        if (!isStep1Valid) return;
+        const errors: { target?: string; category?: string } = {};
+        if (target.trim() === '') errors.target = '대상을 입력해줘';
+        if (target.length > 10) errors.target = '최대 10자까지 입력할 수 있어';
+        if (category === '') errors.category = '카테고리를 선택해줘';
+        if (Object.keys(errors).length > 0) {
+            setStep1Errors(errors);
+            return;
+        }
+        setStep1Errors({});
         setStep(2);
     };
 
     // Step 2에서 "위하여!" 버튼 클릭 시 → 완료 상태로 변경 후 자동으로 모달 닫음
     const handleStep2Submit = async () => {
-        if (!isStep2Valid) return;
+        const errors: { nickname?: string; wish?: string } = {};
+        if (nickname.trim() === '') errors.nickname = '닉네임을 입력해줘';
+        if (nickname.length > 10) errors.nickname = '최대 10자까지 입력할 수 있어';
+        if (wish.trim() === '') errors.wish = '소원을 입력해줘';
+        if (wish.length > 1000) errors.wish = '최대 1,000자까지 입력할 수 있어';
+        if (Object.keys(errors).length > 0) {
+            setStep2Errors(errors);
+            return;
+        }
+        setStep2Errors({});
 
         await createWish({
             content: wish.trim(),
             nickname: nickname.trim(),
-            recipientTargetId: null,
+            recipientTarget: target.trim() || null,
             eventId: null,
+            categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
         });
 
         // 제출 완료 상태로 변경 후 2초 뒤 모달 닫음
@@ -501,6 +559,7 @@ export default function WishPage({ onClose }: WishPageProps) {
                                     category={category}
                                     onChangeTarget={setTarget}
                                     onChangeCategory={setCategory}
+                                    errors={step1Errors}
                                 />
                             ) : (
                                 // Step 2: 닉네임과 소원 내용 입력
@@ -509,6 +568,7 @@ export default function WishPage({ onClose }: WishPageProps) {
                                     wish={wish}
                                     onChangeNickname={setNickname}
                                     onChangeWish={setWish}
+                                    errors={step2Errors}
                                 />
                             )}
 
@@ -516,8 +576,7 @@ export default function WishPage({ onClose }: WishPageProps) {
                             <button
                                 type="button"
                                 onClick={handleSubmit}
-                                disabled={isSubmitDisabled}
-                                style={getSubmitButtonStyle(isSubmitDisabled)}
+                                style={getSubmitButtonStyle(false)}
                             >
                                 위하여!
                             </button>
