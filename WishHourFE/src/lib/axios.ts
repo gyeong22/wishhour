@@ -1,11 +1,16 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 export const ACCESS_TOKEN_KEY = 'accessToken';
-export const AUTO_LOGIN_KEY = 'autoLogin';
 
 type RetryableRequestConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
 };
+
+const AUTH_REFRESH_EXCLUDED_PATHS = [
+  '/api/v1/auth/login',
+  '/api/v1/auth/signup',
+  '/api/v1/auth/token/refresh',
+];
 
 type RefreshResponse = {
   success: boolean;
@@ -37,37 +42,21 @@ const refreshClient = axios.create({
 
 let refreshPromise: Promise<string | null> | null = null;
 
-function getPersistentStorage() {
-  return window.localStorage.getItem(AUTO_LOGIN_KEY) === 'true' ? window.localStorage : window.sessionStorage;
-}
-
 export function getStoredAccessToken() {
-  return window.localStorage.getItem(ACCESS_TOKEN_KEY) ?? window.sessionStorage.getItem(ACCESS_TOKEN_KEY);
+  return window.sessionStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
-export function storeAccessToken(token: string, autoLogin = false) {
-  const nextStorage = autoLogin ? window.localStorage : window.sessionStorage;
-  const otherStorage = autoLogin ? window.sessionStorage : window.localStorage;
-
-  nextStorage.setItem(ACCESS_TOKEN_KEY, token);
-  otherStorage.removeItem(ACCESS_TOKEN_KEY);
-  window.localStorage.setItem(AUTO_LOGIN_KEY, String(autoLogin));
+export function storeAccessToken(token: string) {
+  window.sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
 }
 
 export function clearAccessToken() {
-  window.localStorage.removeItem(ACCESS_TOKEN_KEY);
   window.sessionStorage.removeItem(ACCESS_TOKEN_KEY);
-  window.localStorage.removeItem(AUTO_LOGIN_KEY);
+  window.localStorage.removeItem(ACCESS_TOKEN_KEY);
 }
 
 export function hasStoredAccessToken() {
   return Boolean(getStoredAccessToken());
-}
-
-function storeRefreshedAccessToken(token: string) {
-  getPersistentStorage().setItem(ACCESS_TOKEN_KEY, token);
-  const otherStorage = getPersistentStorage() === window.localStorage ? window.sessionStorage : window.localStorage;
-  otherStorage.removeItem(ACCESS_TOKEN_KEY);
 }
 
 async function refreshAccessToken() {
@@ -89,7 +78,7 @@ async function refreshAccessToken() {
           return null;
         }
 
-        storeRefreshedAccessToken(nextAccessToken);
+        storeAccessToken(nextAccessToken);
         return nextAccessToken;
       } catch {
         clearAccessToken();
@@ -123,8 +112,19 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryableRequestConfig | undefined;
+    const requestUrl = originalRequest?.url ?? '';
+    const hasStoredToken = hasStoredAccessToken();
+    const isRefreshExcludedRequest = AUTH_REFRESH_EXCLUDED_PATHS.some((path) =>
+      requestUrl.includes(path)
+    );
 
-    if (!originalRequest || error.response?.status !== 401 || originalRequest._retry) {
+    if (
+      !originalRequest ||
+      error.response?.status !== 401 ||
+      originalRequest._retry ||
+      isRefreshExcludedRequest ||
+      !hasStoredToken
+    ) {
       return Promise.reject(error);
     }
 
