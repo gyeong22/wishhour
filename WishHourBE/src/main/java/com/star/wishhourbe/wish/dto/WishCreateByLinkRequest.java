@@ -9,6 +9,7 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class WishCreateByLinkRequest {
 
     @NotBlank(message = "소원 내용은 비어있을 수 없습니다.")
