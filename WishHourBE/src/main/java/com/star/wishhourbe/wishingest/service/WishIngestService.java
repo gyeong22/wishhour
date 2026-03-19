@@ -16,6 +16,7 @@ import com.star.wishhourbe.wishraw.entity.WishRaw;
 import com.star.wishhourbe.wishraw.entity.WishRawStatus;
 import com.star.wishhourbe.wishraw.repository.WishRawRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class WishIngestService {
 
     private final TargetService targetService;
@@ -34,6 +36,7 @@ public class WishIngestService {
     @Transactional
     public Long ingest(String idempotencyKey, WishIngestRequest request, Long writerId) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            log.info("-------------------------------------멱등키 문제");
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
         RecipientType recipientType = validateAndResolveRecipientType(request);
@@ -50,7 +53,10 @@ public class WishIngestService {
 
             if(recipientType==RecipientType.TARGET) {
                 // categoryID 확인
-                if(request.getCategoryId() == null) throw new CustomException(ErrorCode.INVALID_INPUT);
+                if(request.getCategoryId() == null) {
+                    log.info("-------------------------------------카테고리ID문제");
+                    throw new CustomException(ErrorCode.INVALID_INPUT);
+                }
                 targetId = targetService.getOrCreateTargetId(request.getRecipientTarget(), request.getCategoryId());
             }
 
@@ -104,9 +110,11 @@ public class WishIngestService {
 
         if (recipientType == RecipientType.TARGET) {
             if (request.getRecipientTarget() == null) {
+                log.info("-------------------------------------타겟타겟");
                 throw new CustomException(ErrorCode.INVALID_INPUT);
             }
             if (request.getShareToken() != null && !request.getShareToken().isBlank()) {
+                log.info("-------------------------------------타겟유저");
                 throw new CustomException(ErrorCode.INVALID_INPUT);
             }
             return recipientType;
@@ -114,9 +122,11 @@ public class WishIngestService {
 
         if (recipientType == RecipientType.USER) {
             if (request.getShareToken() == null || request.getShareToken().isBlank()) {
+                log.info("-------------------------------------유저유저");
                 throw new CustomException(ErrorCode.INVALID_INPUT);
             }
             if (request.getRecipientTarget() != null) {
+                log.info("-------------------------------------유저타겟");
                 throw new CustomException(ErrorCode.INVALID_INPUT);
             }
             return recipientType;
