@@ -49,15 +49,12 @@ public class WishIngestService {
 
     private Long createNewIngest(String idempotencyKey, WishIngestRequest request, RecipientType recipientType, Long writerId) {
         try {
-            Long targetId = null;
-
             if(recipientType==RecipientType.TARGET) {
                 // categoryID 확인
                 if(request.getCategoryId() == null) {
                     log.info("-------------------------------------카테고리ID문제");
                     throw new CustomException(ErrorCode.INVALID_INPUT);
                 }
-                targetId = targetService.getOrCreateTargetId(request.getRecipientTarget(), request.getCategoryId());
             }
 
             WishRaw wishRaw = WishRaw.builder()
@@ -66,7 +63,7 @@ public class WishIngestService {
                     .content(request.getContent().trim())
                     .eventId(request.getEventId())
                     .recipientType(recipientType)
-                    .recipientTargetId(targetId) // 타겟: 타겟 id, 카테고리 id
+                    .recipientTarget(request.getRecipientTarget()) // 타겟: 타겟 id, 카테고리 id
                     .categoryId(request.getCategoryId())
                     .shareToken(request.getShareToken() == null ? null : request.getShareToken().trim()) // User: sharetoken
                     .status(WishRawStatus.RECEIVED)
