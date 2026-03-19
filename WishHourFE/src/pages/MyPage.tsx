@@ -541,8 +541,14 @@ export default function MyPage() {
   };
 
   const wishesToShow = activeTab === 'sent' ? sentWishes : receivedWishes;
-  const sentPageLabels = buildSentPageLabels(sentPageIndex, sentHasNext);
-  const visibleInboxPages = getVisibleInboxPages(inboxPage, inboxTotalPages);
+  const sentPageLabels = useMemo(
+    () => buildSentPageLabels(sentPageIndex, sentHasNext),
+    [sentPageIndex, sentHasNext],
+  );
+  const visibleInboxPages = useMemo(
+    () => getVisibleInboxPages(inboxPage, inboxTotalPages),
+    [inboxPage, inboxTotalPages],
+  );
   const isUpdatingNickname = isUpdatingProfileRequest;
   const isUpdatingProfile = isProfileLoading || isUpdatingProfileRequest;
   const isInboxOpen = FORCE_OPEN_INBOX || receivedRevealCountdown.totalMs <= 0;

@@ -187,9 +187,6 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     padding: `${TOKENS.spacing.sectionPaddingY} ${TOKENS.spacing.sectionPaddingX}`,
-    // 화면 밖에 있을 때 렌더링을 생략해 초기 로드 비용 절감
-    contentVisibility: 'auto',
-    containIntrinsicSize: '0 100vh',
   } satisfies CSSProperties,
 
   statsInner: {
@@ -274,6 +271,36 @@ const styles = {
   } satisfies CSSProperties,
 } as const;
 
+const TW_LINE1 = '2026 어스아워가';
+const TW_LINE2 = '다가오는중...';
+const TW_TOTAL = TW_LINE1.length + TW_LINE2.length;
+
+function useTypewriter(isActive: boolean, speedMs = 120) {
+  const [count, setCount] = useState(0);
+  const hasStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isActive || hasStartedRef.current) return;
+    hasStartedRef.current = true;
+
+    const id = setInterval(() => {
+      setCount(c => {
+        if (c >= TW_TOTAL) { clearInterval(id); return c; }
+        return c + 1;
+      });
+    }, speedMs);
+
+    return () => clearInterval(id);
+  }, [isActive, speedMs]);
+
+  return {
+    line1: TW_LINE1.slice(0, Math.min(count, TW_LINE1.length)),
+    line2: count > TW_LINE1.length ? TW_LINE2.slice(0, count - TW_LINE1.length) : '',
+    isLine2Started: count > TW_LINE1.length,
+    isDone: count >= TW_TOTAL,
+  };
+}
+
 const getStatsSectionStyle = (isVisible: boolean): CSSProperties => ({
   opacity: isVisible ? 1 : 0,
   transform: isVisible ? 'translateY(0)' : 'translateY(2vw)',
@@ -293,6 +320,8 @@ function StatsPlaceholderSection({
   isVisible: boolean;
   sectionRef: RefObject<HTMLElement | null>;
 }) {
+  const { line1, line2, isLine2Started } = useTypewriter(isVisible);
+
   // isVisible이 바뀔 때만 스타일 객체를 새로 생성
   const innerStyle = useMemo(
     () => ({ ...styles.statsInner, ...getStatsSectionStyle(isVisible) }),
@@ -305,6 +334,10 @@ function StatsPlaceholderSection({
       aria-label="지구를 위한 다음 통계 영역"
       style={styles.statsSection}
     >
+      <style>{`
+        @keyframes tw-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        .tw-cursor { animation: tw-blink 0.9s step-end infinite; }
+      `}</style>
       <div
         className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]"
         style={innerStyle}
@@ -313,9 +346,15 @@ function StatsPlaceholderSection({
           <div>
             <p style={styles.statsEyebrow}>Next Section</p>
             <h2 style={styles.statsTitle}>
-              스크롤로 이어지는
-              <br />
-              통계 영역 준비 중
+              {line1}
+              {!isLine2Started && <span className="tw-cursor">|</span>}
+              {isLine2Started && (
+                <>
+                  <br />
+                  {line2}
+                  <span className="tw-cursor">|</span>
+                </>
+              )}
             </h2>
           </div>
           <p style={styles.statsHint}>
@@ -331,7 +370,7 @@ function StatsPlaceholderSection({
               <p style={styles.statsValue}>--</p>
             </div>
             <p style={styles.statsHint}>
-              누적 참여 수나 실시간 집계 수치가 들어갈 예정입니다.
+              어스아워 관련 홈페이지나 설명이 들어갈 예정입니다.
             </p>
           </article>
 
@@ -341,7 +380,7 @@ function StatsPlaceholderSection({
               <p style={styles.statsValue}>--</p>
             </div>
             <p style={styles.statsHint}>
-              국가별 분포, 시간대별 변화 같은 보조 통계가 들어갈 수 있습니다.
+              어스아워 관련 홈페이지나 설명이 들어갈 예정입니다.
             </p>
           </article>
         </div>
@@ -373,6 +412,7 @@ export default function EarthHourPage() {
   const autoScrollDirectionRef = useRef<'down' | 'up' | null>(null);
   const autoScrollTimerRef = useRef<number | null>(null);
   const lastScrollYRef = useRef(0);
+  const hasArrivedAtStatsRef = useRef(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -463,13 +503,20 @@ export default function EarthHourPage() {
       const triggerScrollY = window.innerWidth * 0.015;
       const releaseScrollY = window.innerWidth * 0.01;
       const statsSectionTop = statsSection.offsetTop;
+
       const heroTop = 0;
       const autoScrollTargetY = Math.max(0, statsSectionTop - window.innerHeight * 0.04);
       const isScrollingDown = currentScrollY > previousScrollY;
       const isScrollingUp = currentScrollY < previousScrollY;
 
+      // 통계 섹션 근처(90% 이상)에 도달하면 도착 플래그 세팅
+      if (currentScrollY >= autoScrollTargetY * 0.9 && autoScrollDirectionRef.current === 'down') {
+        hasArrivedAtStatsRef.current = true;
+      }
+
       if (currentScrollY <= releaseScrollY) {
         autoScrollDirectionRef.current = null;
+        hasArrivedAtStatsRef.current = false;
       }
 
       const shouldAssistDown =
@@ -478,11 +525,14 @@ export default function EarthHourPage() {
         currentScrollY < autoScrollTargetY &&
         autoScrollDirectionRef.current !== 'down';
 
+      // 위쪽 어시스트는 통계 섹션에 실제로 도달한 이후에만 허용
+      // → 아래 smooth scroll 도중 관성으로 잠깐 반전돼도 중단되지 않음
       const shouldAssistUp =
         isScrollingUp &&
         currentScrollY > triggerScrollY &&
         currentScrollY <= statsSectionTop &&
-        autoScrollDirectionRef.current !== 'up';
+        autoScrollDirectionRef.current !== 'up' &&
+        hasArrivedAtStatsRef.current;
 
       if (!shouldAssistDown && !shouldAssistUp) {
         lastScrollYRef.current = currentScrollY;

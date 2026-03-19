@@ -8,7 +8,7 @@ const COLOR_WALL = '#33303c';
 /** 코알라 이미지 크기 */
 const KOALA_WIDTH = '12vw';
 /** 코알라가 난간 뒤로 겹치는 양 (클수록 더 많이 가려짐) */
-const KOALA_BEHIND_RAILING = '9.4vh';
+const KOALA_BEHIND_RAILING = '5.3vw';
 
 /**
  * 코알라 캐릭터 이미지
@@ -38,7 +38,7 @@ const thickLineSize = '0.5vw';    // 가로 바 & 마지막 기둥의 굵기 (vw
       position: 'relative',
       zIndex: 1,
       width: '100%',
-      height: '7vh',       // 난간 높이
+      height: '4vw',        // 난간 높이
     }}>
       {/* 상단 가로 바 */}
       <div style={{
@@ -122,7 +122,7 @@ const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisib
       {/* 건물 벽체 - 단색 박스 */}
       <div style={{
         width: '100%',
-        height: '14vh',
+        height: '8vw',
         background: COLOR_WALL,
       }} />
 

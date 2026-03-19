@@ -1,4 +1,4 @@
-import { memo, useEffect, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { logoutApi } from '../../features/auth/api';
 import { clearAccessToken, hasStoredAccessToken } from '../../lib/axios';
@@ -235,7 +235,7 @@ type MenuActionProps = {
  * 개별 메뉴 링크 항목을 렌더링한다.
  * 마우스 hover 상태를 내부에서 관리하여 배경 강조를 적용한다.
  */
-function MenuLinkItem({ label, to, onClick }: MenuLinkProps) {
+const MenuLinkItem = memo(function MenuLinkItem({ label, to, onClick }: MenuLinkProps) {
   const [hovered, setHovered] = useState(false);
 
   return (
@@ -252,12 +252,12 @@ function MenuLinkItem({ label, to, onClick }: MenuLinkProps) {
       </Link>
     </li>
   );
-}
+});
 
 /**
  * 로그아웃처럼 라우팅이 아닌 동작을 수행하는 메뉴 항목을 렌더링한다.
  */
-function MenuActionItem({ label, onClick }: MenuActionProps) {
+const MenuActionItem = memo(function MenuActionItem({ label, onClick }: MenuActionProps) {
   const [hovered, setHovered] = useState(false);
 
   return (
@@ -274,7 +274,7 @@ function MenuActionItem({ label, onClick }: MenuActionProps) {
       </button>
     </li>
   );
-}
+});
 
 // ============================================
 // SideMenu 컴포넌트
@@ -293,7 +293,10 @@ const SideMenu = memo(function SideMenu() {
    * 전역 UI 스토어에서 메뉴 열림 상태와 닫기 함수를 가져온다.
    */
   const navigate = useNavigate();
-  const { isMenuOpen, closeMenu, openWishModal } = useUIStore();
+  // 필요한 상태/액션만 개별 선택 → 무관한 store 변경 시 리렌더 방지
+  const isMenuOpen = useUIStore((state) => state.isMenuOpen);
+  const closeMenu = useUIStore((state) => state.closeMenu);
+  const openWishModal = useUIStore((state) => state.openWishModal);
   const [isAuthenticated, setIsAuthenticated] = useState(() => hasStoredAccessToken());
 
   useEffect(() => {
@@ -310,12 +313,12 @@ const SideMenu = memo(function SideMenu() {
     };
   }, []);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     closeMenu();
     setIsAuthenticated(hasStoredAccessToken());
-  };
+  }, [closeMenu]);
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     try {
       await logoutApi();
     } catch {
@@ -326,11 +329,20 @@ const SideMenu = memo(function SideMenu() {
       closeMenu();
       navigate('/login');
     }
-  };
+  }, [closeMenu, navigate]);
 
-  const menuItems = isAuthenticated
-    ? [...COMMON_MENU_ITEMS, ...AUTH_MENU_ITEMS]
-    : [...COMMON_MENU_ITEMS, ...GUEST_MENU_ITEMS];
+  const handleWishModal = useCallback(() => {
+    closeMenu();
+    openWishModal();
+  }, [closeMenu, openWishModal]);
+
+  // isAuthenticated 변경 시에만 배열 재생성
+  const menuItems = useMemo(
+    () => isAuthenticated
+      ? [...COMMON_MENU_ITEMS, ...AUTH_MENU_ITEMS]
+      : [...COMMON_MENU_ITEMS, ...GUEST_MENU_ITEMS],
+    [isAuthenticated],
+  );
 
   return (
     <>
@@ -372,7 +384,7 @@ const SideMenu = memo(function SideMenu() {
           ))}
           <MenuActionItem
             label="소원 빌기"
-            onClick={() => { closeMenu(); openWishModal(); }}
+            onClick={handleWishModal}
           />
           {isAuthenticated ? <MenuActionItem label="로그아웃" onClick={handleLogout} /> : null}
         </ul>
