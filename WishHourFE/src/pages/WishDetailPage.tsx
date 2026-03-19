@@ -13,9 +13,9 @@ type TabKey = 'sent' | 'inbox' | 'settings';
 const MYPAGE_TAB_STORAGE_KEY = 'myPageActiveTab';
 
 const tabs: Array<{ key: TabKey; label: string }> = [
-  { key: 'sent', label: '\uBCF4\uB0B8 \uC18C\uC6D0' },
-  { key: 'inbox', label: '\uBC1B\uC740 \uC18C\uC6D0' },
-  { key: 'settings', label: '\uC124\uC815' },
+  { key: 'sent', label: '보낸 소원' },
+  { key: 'inbox', label: '받은 소원' },
+  { key: 'settings', label: '설정' },
 ];
 
 function formatDateTime(value?: string | null) {
@@ -68,7 +68,7 @@ export default function WishDetailPage() {
     const numericWishId = Number(wishId);
 
     if (!Number.isFinite(numericWishId)) {
-      setMessage('?醫륁뒞??? ??? ???뜚 ID??낅빍??');
+      setMessage('올바르지 않은 소원 ID입니다.');
       setIsLoading(false);
       return;
     }
@@ -81,13 +81,25 @@ export default function WishDetailPage() {
         const result = await getWishDetailApi(numericWishId);
 
         if (!result.success || !result.data) {
-          setMessage(result.message ?? '???뜚 ?類ｋ궖???븍뜄???? 筌륁궢六??щ빍??');
+          setMessage(result.message ?? '소원 정보를 불러오지 못했습니다.');
           return;
         }
 
         setWishDetail(result.data);
       } catch (error) {
-        setMessage(extractErrorMessage(error, '???뜚 ?類ｋ궖???븍뜄???? 筌륁궢六??щ빍??'));
+        if (axios.isAxiosError(error)) {
+          if (error.response?.status === 403) {
+            setMessage('받은 소원만 상세 조회할 수 있습니다.');
+            return;
+          }
+
+          if (error.response?.status === 404) {
+            setMessage('존재하지 않는 소원입니다.');
+            return;
+          }
+        }
+
+        setMessage(extractErrorMessage(error, '소원 정보를 불러오지 못했습니다.'));
       } finally {
         setIsLoading(false);
       }
@@ -113,25 +125,18 @@ export default function WishDetailPage() {
   }, []);
 
   return (
-    <CityBackground
-      fixedToViewport
-      contentClassName="flex min-h-screen flex-col pb-44"
-    >
+    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-44">
       <Header />
       <SideMenu />
-      <button
-        type="button"
-        aria-label={'\uBA54\uB274 \uBC84\uD2BC'}
-        className="hidden"
-      >
+      <button type="button" aria-label="메뉴 버튼" className="hidden">
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
       </button>
 
       <div className="wish-detail-layout px-4 sm:px-6">
-        <section className="wish-detail-board" aria-label={'\uC18C\uC6D0 \uC0C1\uC138 \uC870\uD68C'}>
-          <div className="wish-detail-tabs" role="tablist" aria-label={'\uB9C8\uC774\uD398\uC774\uC9C0 \uD0ED'}>
+        <section className="wish-detail-board" aria-label="소원 상세 조회">
+          <div className="wish-detail-tabs" role="tablist" aria-label="마이페이지 탭">
             {tabs.map((tab) => (
               <button
                 key={tab.key}
@@ -151,21 +156,21 @@ export default function WishDetailPage() {
 
           <div className="wish-detail-panel">
             <button type="button" className="wish-detail-back" onClick={() => navigate(-1)}>
-              {'<-'} {'\uB4A4\uB85C\uAC00\uAE30'}
+              {'<-'} 뒤로가기
             </button>
             {isLoading ? (
-              <p className="wish-detail-message">{'\uC18C\uC6D0 \uC815\uBCF4\uB97C \uBD88\uB7EC\uC624\uB294 \uC911\uC785\uB2C8\uB2E4.'}</p>
+              <p className="wish-detail-message">소원 정보를 불러오는 중입니다.</p>
             ) : wishDetail ? (
               <div className="wish-detail-content">
                 <p className="wish-detail-date">{formatDateTime(wishDetail.createdAt)}</p>
-                <p className="wish-detail-to">TO. {myNickname || '\uB098'}</p>
+                <p className="wish-detail-to">TO. {myNickname || '나'}</p>
                 <div className="wish-detail-body">
                   <p className="wish-detail-body-text">{wishDetail.content}</p>
                 </div>
-                <p className="wish-detail-from">FROM. {wishDetail.nickname ?? '\uC775\uBA85'}</p>
+                <p className="wish-detail-from">FROM. {wishDetail.nickname ?? '익명'}</p>
               </div>
             ) : (
-              <p className="wish-detail-message">{message || '\uC18C\uC6D0 \uC815\uBCF4\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.'}</p>
+              <p className="wish-detail-message">{message || '소원 정보를 찾을 수 없습니다.'}</p>
             )}
           </div>
         </section>
