@@ -43,4 +43,12 @@ public class MailController {
         mailService.sendPasswordResetCode(request.email());
         return ResponseEntity.ok(ApiResponse.success(null));
     }
+
+    @PostMapping("/auth/password-resets/email-verifications/confirm")
+    public ResponseEntity<ApiResponse<Void>> confirmPasswordResetCode(
+            @Valid @RequestBody EmailVerificationConfirmRequest request
+    ) {
+        mailService.verifyPasswordResetCode(request.email(), request.code());
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
 }
