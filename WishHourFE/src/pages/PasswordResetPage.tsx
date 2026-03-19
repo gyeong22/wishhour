@@ -7,13 +7,17 @@ import SideMenu from '../components/common/SideMenu';
 import FormCard from '../components/ui/FormCard';
 import Input from '../components/ui/Input';
 import {
+  resetPasswordApi,
   sendPasswordResetEmailVerificationApi,
-  verifyEmailCodeApi,
+  verifyPasswordResetEmailCodeApi,
 } from '../features/auth/api';
 import type { ApiResponse } from '../features/auth/types';
 import './PasswordResetPage.css';
 
-const EMAIL_GUIDE_MESSAGE = '이메일 인증코드 발송 중 오류가 발생했습니다.';
+const EMAIL_GUIDE_MESSAGE = '인증번호 전송 중 오류가 발생했습니다.';
+const MIN_PASSWORD_LENGTH = 8;
+const PASSWORD_LOWERCASE_REGEX = /[a-z]/;
+const PASSWORD_NUMBER_REGEX = /\d/;
 
 export default function PasswordResetPage() {
   const navigate = useNavigate();
@@ -21,16 +25,47 @@ export default function PasswordResetPage() {
   const [verificationCode, setVerificationCode] = useState('');
   const [nextPassword, setNextPassword] = useState('');
   const [nextPasswordConfirm, setNextPasswordConfirm] = useState('');
+  const [emailMessage, setEmailMessage] = useState('');
+  const [codeMessage, setCodeMessage] = useState('');
   const [message, setMessage] = useState('');
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [isVerifyingCode, setIsVerifyingCode] = useState(false);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
+  const [isCodeVerified, setIsCodeVerified] = useState(false);
 
-  const shouldShowEmailGuideMessage = message === EMAIL_GUIDE_MESSAGE;
-  const shouldShowGeneralMessage = message !== '' && message !== EMAIL_GUIDE_MESSAGE;
+  const isPasswordLengthValid = nextPassword.length >= MIN_PASSWORD_LENGTH;
+  const hasPasswordLowercase = PASSWORD_LOWERCASE_REGEX.test(nextPassword);
+  const hasPasswordNumber = PASSWORD_NUMBER_REGEX.test(nextPassword);
+  const isPasswordRuleValid =
+    isPasswordLengthValid &&
+    hasPasswordLowercase &&
+    hasPasswordNumber;
+  const isPasswordMatched =
+    nextPassword !== '' &&
+    nextPasswordConfirm !== '' &&
+    nextPassword === nextPasswordConfirm;
+  const isPasswordMismatched =
+    nextPassword !== '' &&
+    nextPasswordConfirm !== '' &&
+    nextPassword !== nextPasswordConfirm;
+  const shouldShowEmailGuideMessage = emailMessage !== '';
+  const shouldShowCodeGuideMessage = codeMessage !== '';
+  const shouldShowGeneralMessage = message !== '';
+  const isResetButtonDisabled = isResettingPassword;
 
   const extractErrorMessage = (error: unknown, fallbackMessage: string) => {
     if (axios.isAxiosError<ApiResponse<null>>(error)) {
-      return error.response?.data?.message ?? fallbackMessage;
+      const responseMessage = error.response?.data?.message;
+
+      if (responseMessage === 'Invalid email format') {
+        return '올바른 이메일 형식으로 입력해주세요.';
+      }
+
+      if (responseMessage === '기존 비밀번호와 동일한 비밀번호로 변경할 수 없습니다.') {
+        return '기존 비밀번호와 다르게 입력해주세요.';
+      }
+
+      return responseMessage ?? fallbackMessage;
     }
 
     return fallbackMessage;
@@ -38,24 +73,27 @@ export default function PasswordResetPage() {
 
   const handleSendVerification = async () => {
     if (!email.trim()) {
-      setMessage('이메일을 입력해주세요.');
+      setEmailMessage('이메일을 입력해주세요.');
       return;
     }
 
     setIsSendingCode(true);
+    setIsCodeVerified(false);
+    setEmailMessage('');
+    setCodeMessage('');
     setMessage('');
 
     try {
       const result = await sendPasswordResetEmailVerificationApi({ email: email.trim() });
 
       if (!result.success) {
-        setMessage(result.message ?? '인증번호 발송에 실패했습니다.');
+        setEmailMessage(result.message ?? '인증번호 전송에 실패했습니다.');
         return;
       }
 
-      setMessage(result.message ?? '인증번호를 발송했습니다.');
+      setEmailMessage(result.message ?? '인증번호를 전송했습니다.');
     } catch (error) {
-      setMessage(extractErrorMessage(error, EMAIL_GUIDE_MESSAGE));
+      setEmailMessage(extractErrorMessage(error, EMAIL_GUIDE_MESSAGE));
     } finally {
       setIsSendingCode(false);
     }
@@ -63,34 +101,80 @@ export default function PasswordResetPage() {
 
   const handleVerifyCode = async () => {
     if (!email.trim()) {
-      setMessage('이메일을 먼저 입력해주세요.');
+      setCodeMessage('이메일을 먼저 입력해주세요.');
       return;
     }
 
     if (!verificationCode.trim()) {
-      setMessage('인증번호를 입력해주세요.');
+      setCodeMessage('인증번호를 입력해주세요.');
       return;
     }
 
     setIsVerifyingCode(true);
+    setIsCodeVerified(false);
+    setCodeMessage('');
     setMessage('');
 
     try {
-      const result = await verifyEmailCodeApi({
+      const result = await verifyPasswordResetEmailCodeApi({
         email: email.trim(),
         code: verificationCode.trim(),
       });
 
       if (!result.success) {
-        setMessage(result.message ?? '인증번호 확인에 실패했습니다.');
+        setCodeMessage(result.message ?? '인증번호 확인에 실패했습니다.');
         return;
       }
 
-      setMessage(result.message ?? '인증번호 확인이 완료되었습니다.');
+      setIsCodeVerified(true);
+      setCodeMessage(result.message ?? '인증번호 확인이 완료되었습니다.');
     } catch (error) {
-      setMessage(extractErrorMessage(error, '인증번호 확인 중 오류가 발생했습니다.'));
+      setCodeMessage(extractErrorMessage(error, '인증번호 확인 중 오류가 발생했습니다.'));
     } finally {
       setIsVerifyingCode(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!isCodeVerified) {
+      setMessage('인증번호 확인을 먼저 완료해주세요.');
+      return;
+    }
+
+    if (!email.trim()) {
+      setMessage('이메일을 입력해주세요.');
+      return;
+    }
+
+    if (!isPasswordRuleValid) {
+      setMessage('비밀번호 규칙에 맞게 입력해주세요.');
+      return;
+    }
+
+    if (!isPasswordMatched) {
+      setMessage('비밀번호가 일치하지 않습니다.');
+      return;
+    }
+
+    setIsResettingPassword(true);
+    setMessage('');
+
+    try {
+      const result = await resetPasswordApi({
+        email: email.trim(),
+        newPassword: nextPassword,
+      });
+
+      if (!result.success) {
+        setMessage(result.message ?? '비밀번호 변경에 실패했습니다.');
+        return;
+      }
+
+      navigate('/login');
+    } catch (error) {
+      setMessage(extractErrorMessage(error, '비밀번호 변경 중 오류가 발생했습니다.'));
+    } finally {
+      setIsResettingPassword(false);
     }
   };
 
@@ -122,20 +206,26 @@ export default function PasswordResetPage() {
                 id="password-reset-email"
                 type="email"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setEmailMessage('');
+                  setCodeMessage('');
+                  setMessage('');
+                  setIsCodeVerified(false);
+                }}
                 disabled={isSendingCode}
               />
               <div className="password-reset-embedded-actions">
                 <button type="button" onClick={handleSendVerification} disabled={isSendingCode}>
                   {isSendingCode ? (
                     <>
-                      <span>발송</span>
+                      <span>전송</span>
                       <span>중</span>
                     </>
                   ) : (
                     <>
                       <span>인증</span>
-                      <span>발송</span>
+                      <span>전송</span>
                     </>
                   )}
                 </button>
@@ -144,7 +234,7 @@ export default function PasswordResetPage() {
           </div>
 
           {shouldShowEmailGuideMessage ? (
-            <p className="password-reset-inline-message">{EMAIL_GUIDE_MESSAGE}</p>
+            <p className="password-reset-inline-message">{emailMessage}</p>
           ) : null}
 
           <div className="password-reset-form-row">
@@ -154,7 +244,12 @@ export default function PasswordResetPage() {
                 id="password-reset-code"
                 type="text"
                 value={verificationCode}
-                onChange={(event) => setVerificationCode(event.target.value)}
+                onChange={(event) => {
+                  setVerificationCode(event.target.value);
+                  setCodeMessage('');
+                  setMessage('');
+                  setIsCodeVerified(false);
+                }}
               />
               <div className="password-reset-embedded-actions">
                 <button type="button" onClick={handleVerifyCode} disabled={isVerifyingCode}>
@@ -164,16 +259,29 @@ export default function PasswordResetPage() {
             </div>
           </div>
 
+          {shouldShowCodeGuideMessage ? (
+            <p className="password-reset-inline-message">{codeMessage}</p>
+          ) : null}
+
           <Input
             id="password-reset-next-password"
             label="새 비밀번호"
             type="password"
             value={nextPassword}
-            onChange={setNextPassword}
+            onChange={(value) => {
+              setNextPassword(value);
+              setMessage('');
+            }}
             className="password-reset-input-row"
             labelClassName="password-reset-input-label"
             inputClassName="password-reset-input-field"
           />
+
+          {nextPassword && !isPasswordRuleValid ? (
+            <p className="password-reset-message error">
+              비밀번호는 영문 소문자와 숫자를 포함해 8자 이상이어야 합니다.
+            </p>
+          ) : null}
 
           <div className="password-reset-form-row">
             <label htmlFor="password-reset-next-password-confirm">비밀번호 확인</label>
@@ -182,13 +290,21 @@ export default function PasswordResetPage() {
                 id="password-reset-next-password-confirm"
                 type="password"
                 value={nextPasswordConfirm}
-                onChange={(event) => setNextPasswordConfirm(event.target.value)}
+                onChange={(event) => {
+                  setNextPasswordConfirm(event.target.value);
+                  setMessage('');
+                }}
               />
-              <div className="password-reset-embedded-actions">
-                <button type="button">수정</button>
-              </div>
             </div>
           </div>
+
+          {isPasswordMatched ? (
+            <p className="password-reset-message success">비밀번호가 일치합니다.</p>
+          ) : null}
+
+          {isPasswordMismatched ? (
+            <p className="password-reset-message error">비밀번호가 일치하지 않습니다.</p>
+          ) : null}
 
           {shouldShowGeneralMessage ? <p className="password-reset-message">{message}</p> : null}
 
@@ -202,10 +318,11 @@ export default function PasswordResetPage() {
             </button>
             <button
               type="button"
-              onClick={() => navigate('/login')}
+              onClick={handleResetPassword}
               className="password-reset-main-button"
+              disabled={isResetButtonDisabled}
             >
-              비밀번호 변경
+              {isResettingPassword ? '변경중...' : '비밀번호 변경'}
             </button>
           </div>
         </FormCard>
