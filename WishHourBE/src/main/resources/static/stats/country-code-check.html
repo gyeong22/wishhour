@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>국가코드 확인 플로우</title>
+  <title>국가 조회 테스트</title>
   <style>
     :root {
       --line: #d2dae7;
       --bg: #f3f7fc;
       --text: #112035;
       --blue: #0b5ed7;
-      --green: #1f7a4c;
       --ink: #0f172a;
     }
     body {
@@ -20,8 +19,8 @@
       color: var(--text);
       padding: 20px;
     }
-    .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 14px; }
-    .topnav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 2px; }
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 14px; }
+    .topnav { display: flex; gap: 8px; margin-bottom: 2px; }
     .topnav a {
       text-decoration: none;
       font-size: 13px;
@@ -39,7 +38,7 @@
       box-shadow: 0 8px 18px rgba(17, 32, 53, 0.08);
       padding: 16px;
     }
-    h1, h2, h3 { margin-top: 0; }
+    h1, h2 { margin-top: 0; }
     .desc { color: #596b83; margin-top: 6px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 820px) { .row { grid-template-columns: 1fr; } }
@@ -60,7 +59,6 @@
       background: var(--blue);
       margin-top: 10px;
     }
-    button.green { background: var(--green); }
     .preset { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .preset button {
       width: auto;
@@ -81,9 +79,6 @@
       margin-bottom: 6px;
       color: #43556d;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; font-size: 14px; }
-    th { background: #eef3fb; }
     pre {
       background: var(--ink);
       color: #e2e8f0;
@@ -91,7 +86,7 @@
       padding: 12px;
       overflow: auto;
       margin: 0;
-      min-height: 180px;
+      min-height: 220px;
     }
   </style>
 </head>
@@ -99,25 +94,21 @@
 <div class="wrap">
   <div class="topnav">
     <a href="/stats/index.html">허브</a>
-    <a href="/stats/wish-ranking-test-mvp.html">소원+랭킹</a>
-    <a href="/stats/country-top3-mvp.html">국가 TOP3</a>
-    <a href="/stats/redis-stats-dev-console.html">Redis 콘솔</a>
-    <a href="/stats/country-code-check.html" class="active">국가코드 확인</a>
+    <a href="/stats/country-code-check.html" class="active">국가 조회</a>
   </div>
 
   <div class="card">
-    <h1>국가코드 확인 플로우</h1>
-    <p class="desc">Cloudflare의 <code>CF-IPCountry</code> 값을 API에 전달해 국가 한글명/대륙명을 검증하고, 기존 country-api 흐름까지 한 화면에서 확인합니다.</p>
+    <h1>국가 조회 테스트</h1>
+    <p class="desc">Cloudflare의 <code>CF-IPCountry</code> 값을 보내서 <code>/api/country</code>는 상세 응답, <code>/api/country/client-context</code>는 한글 나라명만 반환하는지 확인합니다.</p>
     <div>
-      <span class="badge" id="lastIso2">마지막 CF-IPCountry: -</span>
-      <span class="badge" id="lastNameKo">국가명(한글): -</span>
-      <span class="badge" id="lastContinent">대륙명(한글): -</span>
-      <span class="badge" id="lastUnknown">unknown: -</span>
+      <span class="badge" id="countryId">countryId: -</span>
+      <span class="badge" id="countryName">countryName: -</span>
+      <span class="badge" id="continent">continent: -</span>
+      <span class="badge" id="countryCode">countryCode: -</span>
     </div>
   </div>
 
   <div class="card">
-    <h2>1) CF-IPCountry -> /api/meta/country</h2>
     <div class="row">
       <div>
         <label for="cfIpCountry">CF-IPCountry 입력값</label>
@@ -127,204 +118,81 @@
         <label for="sendHeader">헤더 전송 방식</label>
         <select id="sendHeader">
           <option value="yes" selected>헤더 포함</option>
-          <option value="no">헤더 미포함 (없음 테스트)</option>
+          <option value="no">헤더 미포함</option>
         </select>
       </div>
     </div>
-    <button id="btnMetaCountry">국가코드 조회</button>
+    <button id="btnLoad">두 API 조회</button>
     <div class="preset">
       <button data-code="KR">KR</button>
       <button data-code="US">US</button>
+      <button data-code="RU">RU</button>
       <button data-code="JP">JP</button>
-      <button data-code="VN">VN</button>
-      <button data-code="XX">XX(unknown)</button>
-      <button data-code="T1">T1(unknown)</button>
+      <button data-code="XX">XX</button>
       <button data-code="">헤더 없음</button>
     </div>
   </div>
 
   <div class="card">
-    <h2>2) 기존 country-api 흐름 확인</h2>
-    <p class="desc">IP 기반 컨텍스트 API와 기존 랭킹 API 동작도 함께 확인합니다.</p>
-    <div class="row">
-      <div>
-        <label for="countryId">국가 ID</label>
-        <select id="countryId">
-          <option value="82">82 - 대한민국</option>
-          <option value="840">840 - 미국</option>
-          <option value="392">392 - 일본</option>
-          <option value="704">704 - 베트남</option>
-        </select>
-      </div>
-      <div>
-        <label for="categoryCode">카테고리</label>
-        <select id="categoryCode"></select>
-      </div>
-    </div>
-    <label for="targetName">테스트 대상 이름</label>
-    <input id="targetName" value="강아지" />
-    <div class="row">
-      <button id="btnContext">client-context 조회</button>
-      <button class="green" id="btnCreateAndTop">소원 생성 + TOP3 조회</button>
-    </div>
-    <table>
-      <thead>
-      <tr>
-        <th>순위</th>
-        <th>대상 ID</th>
-        <th>이름</th>
-        <th>카테고리</th>
-        <th>점수</th>
-      </tr>
-      </thead>
-      <tbody id="topBody">
-      <tr><td colspan="5">아직 조회 결과가 없습니다.</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <h3>응답 원문</h3>
+    <h2>응답 원문</h2>
     <pre id="raw">아직 요청이 없습니다.</pre>
   </div>
 </div>
 
 <script>
-  const categories = [
-    "PERSON",
-    "ANIMAL",
-    "PLANT_NATURE",
-    "COUNTRY_REGION",
-    "ORG_GROUP",
-    "TEAM_SPORTS",
-    "EARTH_ENV",
-    "VIRTUAL_CHARACTER",
-    "OBJECT_CONCEPT",
-    "ETC"
-  ];
-
   const rawEl = document.getElementById("raw");
-  const topBody = document.getElementById("topBody");
-  const categoryCode = document.getElementById("categoryCode");
 
-  categories.forEach(code => {
-    const opt = document.createElement("option");
-    opt.value = code;
-    opt.textContent = code;
-    if (code === "ANIMAL") opt.selected = true;
-    categoryCode.appendChild(opt);
-  });
-
-  function setSummary(meta) {
-    document.getElementById("lastIso2").textContent = `마지막 CF-IPCountry: ${meta.iso2 ?? "-"}`;
-    document.getElementById("lastNameKo").textContent = `국가명(한글): ${meta.nameKo ?? "-"}`;
-    document.getElementById("lastContinent").textContent = `대륙명(한글): ${meta.continentKo ?? "-"}`;
-    document.getElementById("lastUnknown").textContent = `unknown: ${meta.unknown}`;
+  function updateSummary(data) {
+    document.getElementById("countryId").textContent = `countryId: ${data.countryId ?? "-"}`;
+    document.getElementById("countryName").textContent = `countryName: ${data.countryName ?? "-"}`;
+    document.getElementById("continent").textContent = `continent: ${data.continent ?? "-"}`;
+    document.getElementById("countryCode").textContent = `countryCode: ${data.countryCode ?? "-"}`;
   }
 
-  async function callMetaCountry(code, includeHeader) {
-    try {
-      const headers = includeHeader ? { "CF-IPCountry": (code || "").trim() } : {};
-      const res = await fetch("/api/meta/country", { headers });
-      const text = await res.text();
-      let data = text;
-      try { data = JSON.parse(text); } catch (_) {}
-      if (typeof data !== "string") setSummary(data);
-      rawEl.textContent = `GET /api/meta/country (status=${res.status})\n` +
-        `header: ${includeHeader ? (code || "(blank)") : "(없음)"}\n\n` +
-        (typeof data === "string" ? data : JSON.stringify(data, null, 2));
-    } catch (e) {
-      rawEl.textContent = `country meta 조회 오류: ${e.message}`;
-    }
+  async function fetchJson(url, headers) {
+    const res = await fetch(url, { headers });
+    const text = await res.text();
+    let data = text;
+    try { data = JSON.parse(text); } catch (_) {}
+    return { status: res.status, data };
   }
 
-  async function callClientContext() {
+  async function loadCountryApis(code, includeHeader) {
+    const headers = includeHeader ? { "CF-IPCountry": (code || "").trim() } : {};
     try {
-      const res = await fetch("/api/v1/country-api/client-context");
-      const data = await res.json();
-      rawEl.textContent = `GET /api/v1/country-api/client-context (status=${res.status})\n\n` + JSON.stringify(data, null, 2);
-      const detectedId = data.detectedCountryId;
-      if (detectedId) {
-        const select = document.getElementById("countryId");
-        const value = String(detectedId);
-        if ([...select.options].some(o => o.value === value)) {
-          select.value = value;
-        }
+      const countryRes = await fetchJson("/api/country", headers);
+      const apiRes = await fetchJson("/api/country/client-context", headers);
+
+      if (typeof countryRes.data !== "string") {
+        updateSummary(countryRes.data);
       }
-    } catch (e) {
-      rawEl.textContent = `client-context 조회 오류: ${e.message}`;
-    }
-  }
-
-  async function createWishAndTop3() {
-    const body = {
-      targetName: document.getElementById("targetName").value.trim(),
-      categoryCode: document.getElementById("categoryCode").value
-    };
-    try {
-      const createRes = await fetch("/api/v1/country-api/wishes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      });
-      const createText = await createRes.text();
-      let createData = createText;
-      try { createData = JSON.parse(createText); } catch (_) {}
-
-      const countryId = document.getElementById("countryId").value;
-      const topUrl = `/api/v1/country-api/top-targets?countryId=${encodeURIComponent(countryId)}&categoryCode=${encodeURIComponent(body.categoryCode)}&limit=3`;
-      const topRes = await fetch(topUrl);
-      const topData = await topRes.json();
-      renderTop(topData.items || []);
 
       rawEl.textContent =
-        `POST /api/v1/country-api/wishes (status=${createRes.status})\n` +
-        `${typeof createData === "string" ? createData : JSON.stringify(createData, null, 2)}\n\n` +
-        `GET ${topUrl} (status=${topRes.status})\n` +
-        JSON.stringify(topData, null, 2);
+        `GET /api/country (status=${countryRes.status})\n` +
+        `${typeof countryRes.data === "string" ? countryRes.data : JSON.stringify(countryRes.data, null, 2)}\n\n` +
+        `GET /api/country/client-context (status=${apiRes.status})\n` +
+        `${typeof apiRes.data === "string" ? apiRes.data : JSON.stringify(apiRes.data, null, 2)}`;
     } catch (e) {
-      rawEl.textContent = `소원 생성 + TOP3 오류: ${e.message}`;
+      rawEl.textContent = `국가 조회 오류: ${e.message}`;
     }
   }
 
-  function renderTop(items) {
-    topBody.innerHTML = "";
-    if (!items.length) {
-      topBody.innerHTML = "<tr><td colspan='5'>데이터가 없습니다.</td></tr>";
-      return;
-    }
-    items.forEach((item, index) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${index + 1}</td>
-        <td>${item.targetId}</td>
-        <td>${item.name}</td>
-        <td>${item.categoryCode}</td>
-        <td>${item.score ?? 0}</td>
-      `;
-      topBody.appendChild(tr);
-    });
-  }
-
-  document.getElementById("btnMetaCountry").addEventListener("click", () => {
+  document.getElementById("btnLoad").addEventListener("click", () => {
     const code = document.getElementById("cfIpCountry").value;
     const includeHeader = document.getElementById("sendHeader").value === "yes";
-    callMetaCountry(code, includeHeader);
+    loadCountryApis(code, includeHeader);
   });
 
   document.querySelectorAll(".preset button").forEach(btn => {
     btn.addEventListener("click", () => {
       const code = btn.dataset.code || "";
       document.getElementById("cfIpCountry").value = code;
-      const includeHeader = code !== "";
-      document.getElementById("sendHeader").value = includeHeader ? "yes" : "no";
-      callMetaCountry(code, includeHeader);
+      document.getElementById("sendHeader").value = code === "" ? "no" : "yes";
+      loadCountryApis(code, code !== "");
     });
   });
 
-  document.getElementById("btnContext").addEventListener("click", callClientContext);
-  document.getElementById("btnCreateAndTop").addEventListener("click", createWishAndTop3);
-  callMetaCountry("KR", true);
+  loadCountryApis("KR", true);
 </script>
 </body>
 </html>
