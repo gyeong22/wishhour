@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import billboardRabbitImage from '../../assets/images/billboard_rabbit.svg';
 
 // ============================================
@@ -181,6 +182,7 @@ export function TimeBox({ value, label }: { value: number; label: string }) {
  * - 모든 사이즈는 vw 단위로 화면 비율에 따라 반응형 조절
  */
 export default function Countdown() {
+  const navigate = useNavigate();
   // 남은 시간 상태 관리
   const [timeLeft, setTimeLeft] = useState(getTimeLeft);
 
@@ -259,9 +261,10 @@ export default function Countdown() {
                 더 많은 소원을 원해?
               </span>
 
-              {/* SEARCH 버튼 */}
+              {/* SEARCH 버튼 — 클릭 시 검색 결과 페이지로 이동 */}
               <button
                 type="button"
+                onClick={() => navigate('/search')}
                 style={{
                   border: `0.17vw solid ${COLOR_SEARCH_BORDER}`,
                   borderRadius: '0.4vw',
