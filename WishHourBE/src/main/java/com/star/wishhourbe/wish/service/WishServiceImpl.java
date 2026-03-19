@@ -88,10 +88,11 @@ public class WishServiceImpl implements WishService {
         Long categoryId = request.getCategoryId();
 
         Long targetId = targetService.getOrCreateTargetId(name, categoryId);
+        Long countryId = 410L;
 
         Wish wish = Wish.builder()
                 .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
-                .country(null) // TODO 엔티티 nullable 없애기
+                .countryId(countryId) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
@@ -153,7 +154,7 @@ public class WishServiceImpl implements WishService {
         // 3. Wish 생성
         Wish wish = Wish.builder()
                 .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
-                .country(null) // TODO 엔티티 nullable 없애기
+                .countryId(410L) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
@@ -208,7 +209,7 @@ public class WishServiceImpl implements WishService {
         WishDetailResponse wishDetail = WishDetailResponse.builder()
                 .wishId(wish.getId())
                 .writerId(wish.getWriterUserId()) // User로
-                .country(wish.getCountry()) // country로
+                .countryId(wish.getCountryId()) // country로
                 .nickname(wish.getNickname())
                 .content(wish.getContent())
                 .status(wish.getStatus())

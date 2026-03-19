@@ -2,7 +2,6 @@ package com.star.wishhourbe.wish.entity;
 
 import com.star.wishhourbe.common.entity.BaseEntity;
 import com.star.wishhourbe.country.entity.Country;
-import com.star.wishhourbe.target.entity.Target;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -21,9 +20,8 @@ public class Wish extends BaseEntity {
     @Column(name = "writer_user_id")
     private Long writerUserId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "country_id", nullable = true) // TODO nullable false
-    private Country country;
+    @Column(name = "country_id", nullable = true) // TODO nullable false
+    private Long countryId;
 
     @Column(name = "nickname")
     private String nickname;
@@ -54,7 +52,7 @@ public class Wish extends BaseEntity {
     @Builder
     public Wish(
             Long writerUserId,
-            Country country,
+            Long countryId,
             String nickname,
             String content,
             WishStatus status,
@@ -65,7 +63,7 @@ public class Wish extends BaseEntity {
             Long eventId
     ) {
         this.writerUserId = writerUserId;
-        this.country = country;
+        this.countryId = countryId;
         this.nickname = nickname;
         this.content = content;
         this.status = status;
