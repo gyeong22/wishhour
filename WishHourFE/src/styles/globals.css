@@ -35,6 +35,11 @@ input, textarea {
   user-select: text;
 }
 
+/* SideMenu 검색창 placeholder 색상 — SideMenu 컴포넌트에서 style 태그로 주입하지 않도록 여기서 정의 */
+.sidemenu-search-input::placeholder {
+  color: rgb(147, 147, 147);
+}
+
 @keyframes swayBack {
   0%, 100% { transform: translateX(0); }
   50%       { transform: translateX(-7px); }
