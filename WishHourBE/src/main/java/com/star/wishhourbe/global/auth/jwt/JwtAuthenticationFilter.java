@@ -45,6 +45,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 "/api/v1/auth/email-verifications".equals(requestURI) || // 이메일로 인증코드 발송
                 "/api/v1/auth/email-verifications/confirm".equals(requestURI) || // 인증코드 확인
                 "/api/v1/auth/password-resets/email-verifications".equals(requestURI) ||
+                "/api/v1/auth/password-resets/email-verifications/confirm".equals(requestURI) ||
+                "/api/v1/users/password/reset".equals(requestURI) ||
                 requestURI.startsWith("/api-docs") // 기존 api-docs 경로
         ) {
             log.debug("JwtAuthentication 스킵: {}", requestURI);

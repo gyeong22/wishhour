@@ -6,7 +6,7 @@ import SideMenu from '../components/common/SideMenu';
 import FormCard from '../components/ui/FormCard';
 import Input from '../components/ui/Input';
 import { loginApi } from '../features/auth/api';
-import { AUTO_LOGIN_KEY, storeAccessToken } from '../lib/axios';
+import { storeAccessToken } from '../lib/axios';
 
 const SAVED_EMAIL_KEY = 'savedLoginEmail';
 
@@ -16,18 +16,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [saveEmail, setSaveEmail] = useState(false);
-  const [autoLogin, setAutoLogin] = useState(false);
 
   useEffect(() => {
     const savedEmail = window.localStorage.getItem(SAVED_EMAIL_KEY);
-    const savedAutoLogin = window.localStorage.getItem(AUTO_LOGIN_KEY) === 'true';
 
     if (savedEmail) {
       setEmail(savedEmail);
       setSaveEmail(true);
     }
-
-    setAutoLogin(savedAutoLogin);
   }, []);
 
   const handleLoginKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -48,7 +44,7 @@ export default function LoginPage() {
           'accessToken' in result.data ? result.data.accessToken : result.data.access_token;
 
         if (accessToken) {
-          storeAccessToken(accessToken, autoLogin);
+          storeAccessToken(accessToken);
         }
 
         if (saveEmail) {
@@ -131,15 +127,6 @@ export default function LoginPage() {
                 className="h-3 w-3 appearance-none rounded-[1px] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
               />
               아이디 저장
-            </label>
-            <label className="flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                checked={autoLogin}
-                onChange={(event) => setAutoLogin(event.target.checked)}
-                className="h-3 w-3 appearance-none rounded-[1px] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
-              />
-              자동로그인
             </label>
           </div>
 
