@@ -9,7 +9,7 @@ services:
     container_name: star-kafka-prod
     restart: always
     environment:
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_INTERNAL://kafka:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://172.26.15.52:9092,PLAINTEXT_INTERNAL://kafka:29092
     networks:
       - star-network
 
