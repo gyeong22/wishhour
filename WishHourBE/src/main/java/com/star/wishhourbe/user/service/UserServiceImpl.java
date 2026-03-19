@@ -5,6 +5,7 @@ import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.global.auth.request.SignupRequestDto;
 import com.star.wishhourbe.global.auth.response.EmailCheckResponseDto;
 import com.star.wishhourbe.global.auth.service.RefreshTokenService;
+import com.star.wishhourbe.mail.service.MailService;
 import com.star.wishhourbe.user.dto.*;
 import com.star.wishhourbe.user.entity.User;
 import com.star.wishhourbe.user.repository.UserRepository;
@@ -115,4 +116,24 @@ public class UserServiceImpl implements UserService{
                 .updatedAt(user.getUpdatedAt())
                 .build();
     }
+
+    @Override
+    @Transactional
+    public void resetPassword(UserPasswordResetRequest request) {
+        User user = userRepository.findByEmail(request.getEmail().trim())
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        boolean isSamePassword = passwordEncoder.matches(
+                request.getNewPassword(),
+                user.getPassword()
+        );
+        if (isSamePassword) {
+            throw new CustomException(ErrorCode.SAME_AS_OLD_PASSWORD);
+        }
+
+        user.updatePassword(passwordEncoder.encode(request.getNewPassword()));
+
+        userRepository.flush();
+    }
+
 }

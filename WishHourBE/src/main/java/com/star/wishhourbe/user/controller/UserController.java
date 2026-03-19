@@ -58,6 +58,18 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("정보 조회 성공", res));
     }
 
+    // 비밀번호 찾기 페이지에서 변경하는 경우
+    @PatchMapping("/password/reset")
+    public ResponseEntity<ApiResponse<Void>> resetMyPassword(
+            @Valid @RequestBody UserPasswordResetRequest request
+    ) {
+        userService.resetPassword(request);
+
+        return ResponseEntity.ok(
+                ApiResponse.successWithoutData("비밀번호 재설정 완료")
+        );
+    }
+
 
 
 }
