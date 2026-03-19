@@ -241,7 +241,7 @@ const styles = {
     textarea: textareaStyle,
 
     submitButton: {
-        width: TOKENS.size.submitButtonWidth,
+        width: '100%', // wrapper div가 submitButtonWidth를 담당
         height: TOKENS.size.inputHeight,
         marginTop: TOKENS.spacing.submitButtonMarginTop,
         borderRadius: TOKENS.size.borderRadius,
@@ -251,7 +251,22 @@ const styles = {
         fontWeight: TOKENS.typo.bold,
         fontSize: TOKENS.size.submitButtonFontSize,
         position: 'relative',
-        transition: 'opacity 0.2s ease',
+        transition: 'opacity 0.3s ease',
+    } satisfies CSSProperties,
+
+    toast: {
+        position: 'absolute',
+        bottom: 'calc(100% + 10vh)',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        whiteSpace: 'nowrap',
+        background: 'rgba(0,0,0,0.6)',
+        color: '#f7a0a0',
+        fontSize: TOKENS.size.closeButtonFontSize,
+        padding: '0.6vh 1.2vw',
+        borderRadius: TOKENS.size.borderRadius,
+        pointerEvents: 'none',
+        zIndex: 10,
     } satisfies CSSProperties,
 
     closeButton: {
@@ -322,12 +337,12 @@ function WishStep1({
                 placeholder="대상을 입력해줘"
                 value={target}
                 onChange={(e) => onChangeTarget(e.target.value)}
-                maxLength={10}
+                maxLength={8}
                 className="wish-placeholder"
                 style={styles.input}
             />
             <span style={{ ...styles.errorText, marginTop: '-0.4vh' }}>
-                {errors.target ?? (target.length >= 10 ? '최대 10자까지 입력할 수 있어' : '')}
+                {errors.target ?? (target.length >= 8 ? '최대 8자까지 입력할 수 있어' : '')}
             </span>
 
             {/* 카테고리 선택 드롭다운 */}
@@ -371,12 +386,12 @@ function WishStep2({
                 placeholder="닉네임을 입력해줘"
                 value={nickname}
                 onChange={(e) => onChangeNickname(e.target.value)}
-                maxLength={10}
+                maxLength={8}
                 className="wish-placeholder"
                 style={styles.input}
             />
             <span style={styles.errorText}>
-                {errors.nickname ?? (nickname.length >= 10 ? '최대 10자까지 입력할 수 있어' : '')}
+                {errors.nickname ?? (nickname.length >= 8 ? '최대 8자까지 입력할 수 있어' : '')}
             </span>
 
             {/* 소원 내용 입력 필드 (여러 줄) */}
@@ -415,6 +430,8 @@ export default function WishPage({ onClose }: WishPageProps) {
 
     const [step1Errors, setStep1Errors] = useState<{ target?: string; category?: string }>({});
     const [step2Errors, setStep2Errors] = useState<{ nickname?: string; wish?: string }>({});
+    const [isSubmitting, setIsSubmitting] = useState(false); // API 호출 중 중복 제출 방지
+    const [errorToast, setErrorToast] = useState(''); // 일시적 오류 팝업 메시지
 
     // ===== 핸들러 함수들 =====
     const goToPreviousStep = () => {
@@ -425,7 +442,7 @@ export default function WishPage({ onClose }: WishPageProps) {
     const handleStep1Submit = () => {
         const errors: { target?: string; category?: string } = {};
         if (target.trim() === '') errors.target = '대상을 입력해줘';
-        if (target.length > 10) errors.target = '최대 10자까지 입력할 수 있어';
+        if (target.length > 8) errors.target = '최대 8자까지 입력할 수 있어';
         if (category === '') errors.category = '카테고리를 선택해줘';
         if (Object.keys(errors).length > 0) {
             setStep1Errors(errors);
@@ -439,7 +456,7 @@ export default function WishPage({ onClose }: WishPageProps) {
     const handleStep2Submit = async () => {
         const errors: { nickname?: string; wish?: string } = {};
         if (nickname.trim() === '') errors.nickname = '닉네임을 입력해줘';
-        if (nickname.length > 10) errors.nickname = '최대 10자까지 입력할 수 있어';
+        if (nickname.length > 8) errors.nickname = '최대 8자까지 입력할 수 있어';
         if (wish.trim() === '') errors.wish = '소원을 입력해줘';
         if (wish.length > 1000) errors.wish = '최대 1,000자까지 입력할 수 있어';
         if (Object.keys(errors).length > 0) {
@@ -447,17 +464,24 @@ export default function WishPage({ onClose }: WishPageProps) {
             return;
         }
         setStep2Errors({});
+        setIsSubmitting(true);
 
-        await createWish({
-            content: wish.trim(),
-            nickname: nickname.trim(),
-            recipientTarget: target.trim() || null,
-            eventId: null,
-            categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
-        });
-
-        // 제출 완료 상태로 변경 후 2초 뒤 모달 닫음
-        setIsSubmitted(true);
+        try {
+            await createWish({
+                content: wish.trim(),
+                nickname: nickname.trim(),
+                recipientTarget: target.trim() || null,
+                eventId: null,
+                categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
+            });
+            setIsSubmitted(true);
+        } catch {
+            // API 실패 시 토스트로 알림 후 3초 뒤 자동 제거
+            setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
+            setTimeout(() => setErrorToast(''), 3000);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     // "위하여!" 버튼 클릭 시 → 현재 단계에 맞는 제출 함수 실행
@@ -572,14 +596,20 @@ export default function WishPage({ onClose }: WishPageProps) {
                                 />
                             )}
 
-                            {/* 제출 버튼 */}
-                            <button
-                                type="button"
-                                onClick={handleSubmit}
-                                style={getSubmitButtonStyle(false)}
-                            >
-                                위하여!
-                            </button>
+                            {/* 제출 버튼 — 오류 토스트는 버튼 위에 absolute로 띄움 */}
+                            <div style={{ position: 'relative', width: TOKENS.size.submitButtonWidth }}>
+                                {errorToast && (
+                                    <div style={styles.toast}>{errorToast}</div>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={handleSubmit}
+                                    disabled={isSubmitting}
+                                    style={getSubmitButtonStyle(isSubmitting)}
+                                >
+                                    {isSubmitting ? '전송 중...' : '위하여!'}
+                                </button>
+                            </div>
 
                             {/* 보조 버튼 (이전/돌아가기) */}
                             <button

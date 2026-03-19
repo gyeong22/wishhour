@@ -28,6 +28,7 @@ WINDOWS
 
 * {
   user-select: none;
+  cursor: var(--app-cursor, auto) !important;
 }
 
 /* input, textarea는 텍스트 선택/편집이 필요하므로 예외 처리 */
