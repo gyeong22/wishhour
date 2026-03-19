@@ -21,7 +21,7 @@ public class InboxWishDto {
     public static InboxWishDto from(Wish wish) {
         return new InboxWishDto(
                 wish.getId(),
-                wish.getCountry() != null ? wish.getCountry().getId() : null,
+                wish.getCountryId() != null ? wish.getCountryId() : null,
                 buildPreview(wish),
                 wish.getCreatedAt()
         );

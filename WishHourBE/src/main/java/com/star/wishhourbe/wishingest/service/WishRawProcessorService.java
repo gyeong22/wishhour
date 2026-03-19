@@ -4,7 +4,9 @@ import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.target.entity.Target;
 import com.star.wishhourbe.target.repository.TargetRepository;
+import com.star.wishhourbe.wish.dto.WishCreateByLinkRequest;
 import com.star.wishhourbe.wish.dto.WishCreateRequest;
+import com.star.wishhourbe.wish.entity.RecipientType;
 import com.star.wishhourbe.wish.service.WishService;
 import com.star.wishhourbe.wishraw.entity.WishRaw;
 import com.star.wishhourbe.wishraw.entity.WishRawStatus;
@@ -35,15 +37,26 @@ public class WishRawProcessorService {
         }
 
         try {
-            Target target = targetRepository.getById(wishRaw.getRecipientTargetId());
+            RecipientType recipientType = wishRaw.getRecipientType();
+            Long wishId;
 
-            WishCreateRequest request = new WishCreateRequest();
-            request.setNickname(wishRaw.getNickname());
-            request.setContent(wishRaw.getContent());
-            request.setRecipientTarget(target.getName());
-            request.setEventId(wishRaw.getEventId());
+            if(recipientType==RecipientType.TARGET) {   // 1. 사물 대상
+                WishCreateRequest request = WishCreateRequest.builder()
+                        .content(wishRaw.getContent())
+                        .nickname(wishRaw.getNickname())
+                        .recipientTarget(wishRaw.getRecipientTarget())
+                        .eventId(wishRaw.getEventId())
+                        .categoryId(wishRaw.getCategoryId())
+                        .build();
+                wishId = wishService.createWish(request, wishRaw.getWriterUserId());
+            } else { // 2. 사람 대상
+                WishCreateByLinkRequest request = WishCreateByLinkRequest.builder()
+                        .content(wishRaw.getContent())
+                        .nickname(wishRaw.getNickname())
+                        .build();
+                wishId = wishService.createWishByLink(wishRaw.getShareToken(), request, wishRaw.getWriterUserId());
+            }
 
-            Long wishId = wishService.createWish(request, wishRaw.getWriterUserId());
             wishRaw.markProcessed(wishId);
         } catch (Exception e) {
             wishRaw.markFailed(e.getMessage());

@@ -37,8 +37,8 @@ public class WishController {
             @AuthenticationPrincipal UserDetailsImpl userDetails) {// TODO LoginUserId
         System.out.println("=== controller 진입 ===");
         log.info("소원 생성합니다. request={}", request);
-
-        Long wishId = wishService.createWish(request, userDetails.getUserId());
+        Long userId = (userDetails != null) ? userDetails.getUserId() : null;
+        Long wishId = wishService.createWish(request, userId);
 
         System.out.println("=== controller wishId = " + wishId + " ===");
         log.info("controller wishId={}", wishId);

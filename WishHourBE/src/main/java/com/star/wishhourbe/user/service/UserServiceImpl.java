@@ -5,7 +5,6 @@ import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.global.auth.request.SignupRequestDto;
 import com.star.wishhourbe.global.auth.response.EmailCheckResponseDto;
 import com.star.wishhourbe.global.auth.service.RefreshTokenService;
-import com.star.wishhourbe.mail.service.MailService;
 import com.star.wishhourbe.user.dto.*;
 import com.star.wishhourbe.user.entity.User;
 import com.star.wishhourbe.user.repository.UserRepository;

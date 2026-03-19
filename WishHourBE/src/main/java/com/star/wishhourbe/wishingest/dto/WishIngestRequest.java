@@ -1,7 +1,7 @@
 package com.star.wishhourbe.wishingest.dto;
 
+import com.star.wishhourbe.wish.entity.RecipientType;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,12 +15,16 @@ public class WishIngestRequest {
     private String content;
 
     @NotBlank(message = "nickname is required")
-    @Size(max = 100, message = "nickname must be <= 100 chars")
+    @Size(max = 8, message = "nickname must be <= 8 chars")
     private String nickname;
 
-    @NotNull(message = "recipientTargetId is required")
-    private Long recipientTargetId;
+    private RecipientType recipientType;
+
+    private String recipientTarget;
+
+    private String shareToken;
 
     private Long eventId;
-}
 
+    private Long categoryId;
+}
