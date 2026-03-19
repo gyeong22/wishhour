@@ -59,7 +59,7 @@ public class WishServiceImpl implements WishService {
 
     @Override
     @Transactional
-    public Long createWish(WishCreateRequest request, Long userId) {
+    public Long createWish(WishCreateRequest request, Long writerUserId) {
         // TODO 소원 기본 validate
         // 1. validate(빈 소원, length, 누구에게 보내는지)
             // req에서 확인하는 것: 길이, null. recipientType 존재 여부
@@ -91,7 +91,7 @@ public class WishServiceImpl implements WishService {
         Long countryId = 410L;
 
         Wish wish = Wish.builder()
-                .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
+                .writerUserId(writerUserId) // UserPrincipal에서 꺼내서 넣기
                 .countryId(countryId) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
                 .content(request.getContent())

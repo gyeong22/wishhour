@@ -27,7 +27,7 @@ public class WishRaw extends BaseEntity {
     @Column(name = "idempotency_key", nullable = false, unique = true, length = 128)
     private String idempotencyKey;
 
-    @Column(name = "nickname", nullable = false, length = 100)
+    @Column(name = "nickname", nullable = false, length = 8)
     private String nickname;
 
     @Column(name = "content", nullable = false, length = 1000)
@@ -59,6 +59,9 @@ public class WishRaw extends BaseEntity {
     @Column(name = "writer_user_id")
     private Long writerUserId;
 
+    @Column(name = "category_id")
+    private Long categoryId;
+
     @Builder
     public WishRaw(
             String idempotencyKey,
@@ -68,7 +71,9 @@ public class WishRaw extends BaseEntity {
             RecipientType recipientType,
             String shareToken,
             Long eventId,
-            WishRawStatus status
+            WishRawStatus status,
+            Long writerUserId,
+            Long categoryId
     ) {
         this.idempotencyKey = idempotencyKey;
         this.nickname = nickname;
@@ -78,6 +83,8 @@ public class WishRaw extends BaseEntity {
         this.shareToken = shareToken;
         this.eventId = eventId;
         this.status = status;
+        this.writerUserId = writerUserId;
+        this.categoryId = categoryId;
     }
 
     public void markProcessed(Long wishId) {
