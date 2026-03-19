@@ -10,6 +10,7 @@ export default function Layout() {
     pathname === '/password-reset' ||
     pathname === '/signup' ||
     pathname === '/mypage' ||
+    pathname === '/earthhour' ||
     pathname.startsWith('/wish/');
 
   if (isStandalonePage) {

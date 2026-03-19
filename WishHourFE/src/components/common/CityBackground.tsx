@@ -49,35 +49,35 @@ type CityBackgroundProps = {
 
 const backBuildings: BuildingSpec[] = [
   {
-    className: 'h-[290px] w-[84px]',
+    className: 'h-[20.14vw] w-[5.83vw]',
     bodyClassName: 'bg-building-back',
     windowClassName: 'bg-window-back',
     left: '2.5%',
     bottom: '0%',
     windowCols: 6,
     windowRows: 15,
-    windowLeft: '15px',
-    windowRight: '5px',
-    windowTop: '10px',
-    windowGapX: '5px',
-    windowGapY: '10px',
-    windowCellWidth: '12px',
-    windowCellHeight: '9px',
+    windowLeft: '1.04vw',
+    windowRight: '0.35vw',
+    windowTop: '0.69vw',
+    windowGapX: '0.35vw',
+    windowGapY: '0.69vw',
+    windowCellWidth: '0.83vw',
+    windowCellHeight: '0.63vw',
     leftWing: {
-      width: '20px',
+      width: '1.39vw',
       height: '62%',
-      left: '-15px',
+      left: '-1.04vw',
       bottom: '0%',
     },
     rightWing: {
-      width: '10px',
+      width: '0.69vw',
       height: '84%',
-      right: '-5px',
+      right: '-0.35vw',
       bottom: '0%',
     },
   },
   {
-    className: 'h-[290px] w-[80px]',
+    className: 'h-[20.14vw] w-[5.56vw]',
     bodyClassName: 'bg-building-back',
     windowClassName: 'bg-window-back',
     zIndex: 2,
@@ -85,67 +85,67 @@ const backBuildings: BuildingSpec[] = [
     bottom: '0%',
     windowCols: 6,
     windowRows: 15,
-    windowLeft: '17px',
-    windowRight: '5px',
-    windowTop: '15px',
-    windowGapX: '5px',
-    windowGapY: '10px',
-    windowCellWidth: '12px',
-    windowCellHeight: '9px',
+    windowLeft: '1.18vw',
+    windowRight: '0.35vw',
+    windowTop: '1.04vw',
+    windowGapX: '0.35vw',
+    windowGapY: '0.69vw',
+    windowCellWidth: '0.83vw',
+    windowCellHeight: '0.63vw',
   },
   {
-    className: 'h-[310px] w-[84px]',
+    className: 'h-[21.53vw] w-[5.83vw]',
     bodyClassName: 'bg-building-back',
     windowClassName: 'bg-window-back',
     left: '26.5%',
     bottom: '0%',
     windowCols: 6,
     windowRows: 15,
-    windowLeft: '15px',
-    windowRight: '5px',
-    windowTop: '10px',
-    windowGapX: '5px',
-    windowGapY: '10px',
-    windowCellWidth: '12px',
-    windowCellHeight: '9px',
+    windowLeft: '1.04vw',
+    windowRight: '0.35vw',
+    windowTop: '0.69vw',
+    windowGapX: '0.35vw',
+    windowGapY: '0.69vw',
+    windowCellWidth: '0.83vw',
+    windowCellHeight: '0.63vw',
     leftWing: {
-      width: '20px',
+      width: '1.39vw',
       height: '62%',
-      left: '-15px',
+      left: '-1.04vw',
       bottom: '0%',
     },
     rightWing: {
-      width: '10px',
+      width: '0.69vw',
       height: '84%',
-      right: '-5px',
+      right: '-0.35vw',
       bottom: '0%',
     },
   },
   {
-    className: 'h-[210px] w-[84px]',
+    className: 'h-[14.58vw] w-[5.83vw]',
     bodyClassName: 'bg-building-back',
     windowClassName: 'bg-window-back',
     left: '37%',
     bottom: '0%',
     windowCols: 6,
     windowRows: 15,
-    windowLeft: '15px',
-    windowRight: '5px',
-    windowTop: '10px',
-    windowGapX: '5px',
-    windowGapY: '10px',
-    windowCellWidth: '12px',
-    windowCellHeight: '9px',
+    windowLeft: '1.04vw',
+    windowRight: '0.35vw',
+    windowTop: '0.69vw',
+    windowGapX: '0.35vw',
+    windowGapY: '0.69vw',
+    windowCellWidth: '0.83vw',
+    windowCellHeight: '0.63vw',
     leftWing: {
-      width: '20px',
+      width: '1.39vw',
       height: '62%',
-      left: '-15px',
+      left: '-1.04vw',
       bottom: '0%',
     },
     rightWing: {
-      width: '10px',
+      width: '0.69vw',
       height: '84%',
-      right: '-5px',
+      right: '-0.35vw',
       bottom: '0%',
     },
   },
@@ -155,84 +155,84 @@ const midBuildingPairs: BuildingPairSpec[] = [
   {
     left: '11%',
     bottom: '0%',
-    width: '228px',
+    width: '15.83vw',
     front: {
-      className: 'h-[176px] w-[180px]',
+      className: 'h-[12.22vw] w-[12.5vw]',
       bodyClassName: 'bg-building-mid',
       windowClassName: 'bg-window-mid',
       withTopBlock: true,
-      left: '0px',
+      left: '0',
       bottom: '0%',
       windowCols: 6,
       windowRows: 7,
-      windowLeft: '18px',
-      windowRight: '36px',
-      windowTop: '24px',
-      windowGapX: '9px',
-      windowGapY: '12px',
-      windowCellWidth: '10px',
-      windowCellHeight: '14px',
+      windowLeft: '1.25vw',
+      windowRight: '2.5vw',
+      windowTop: '1.67vw',
+      windowGapX: '0.63vw',
+      windowGapY: '0.83vw',
+      windowCellWidth: '0.69vw',
+      windowCellHeight: '0.97vw',
     },
     back: {
-      className: 'h-[160px] w-[132px]',
+      className: 'h-[11.11vw] w-[9.17vw]',
       bodyClassName: 'bg-building-mid',
       windowClassName: 'bg-window-mid',
-      left: '124px',
+      left: '8.61vw',
       bottom: '0%',
       windowCols: 6,
       windowRows: 5,
-      windowLeft: '18px',
-      windowRight: '20px',
-      windowTop: '22px',
-      windowGapX: '12px',
-      windowGapY: '14px',
-      windowCellWidth: '10px',
-      windowCellHeight: '14px',
+      windowLeft: '1.25vw',
+      windowRight: '1.39vw',
+      windowTop: '1.53vw',
+      windowGapX: '0.83vw',
+      windowGapY: '0.97vw',
+      windowCellWidth: '0.69vw',
+      windowCellHeight: '0.97vw',
     },
   },
   {
     left: '33%',
     bottom: '0%',
-    width: '228px',
+    width: '15.83vw',
     front: {
-      className: 'h-[176px] w-[180px]',
+      className: 'h-[12.22vw] w-[12.5vw]',
       bodyClassName: 'bg-building-mid',
       windowClassName: 'bg-window-mid',
       withTopBlock: true,
-      left: '0px',
+      left: '0',
       bottom: '0%',
       windowCols: 6,
       windowRows: 7,
-      windowLeft: '18px',
-      windowRight: '36px',
-      windowTop: '24px',
-      windowGapX: '9px',
-      windowGapY: '12px',
-      windowCellWidth: '10px',
-      windowCellHeight: '14px',
+      windowLeft: '1.25vw',
+      windowRight: '2.5vw',
+      windowTop: '1.67vw',
+      windowGapX: '0.63vw',
+      windowGapY: '0.83vw',
+      windowCellWidth: '0.69vw',
+      windowCellHeight: '0.97vw',
     },
     back: {
-      className: 'h-[160px] w-[132px]',
+      className: 'h-[11.11vw] w-[9.17vw]',
       bodyClassName: 'bg-building-mid',
       windowClassName: 'bg-window-mid',
-      left: '124px',
+      left: '8.61vw',
       bottom: '0%',
       windowCols: 6,
       windowRows: 5,
-      windowLeft: '18px',
-      windowRight: '20px',
-      windowTop: '22px',
-      windowGapX: '12px',
-      windowGapY: '14px',
-      windowCellWidth: '10px',
-      windowCellHeight: '14px',
+      windowLeft: '1.25vw',
+      windowRight: '1.39vw',
+      windowTop: '1.53vw',
+      windowGapX: '0.83vw',
+      windowGapY: '0.97vw',
+      windowCellWidth: '0.69vw',
+      windowCellHeight: '0.97vw',
     },
   },
 ];
 
 const midSingleBuildings: BuildingSpec[] = [
   {
-    className: 'h-[116px] w-[160px]',
+    className: 'h-[8.06vw] w-[11.11vw]',
     bodyClassName: 'bg-building-mid',
     windowClassName: 'bg-window-mid',
     withTopBlock: true,
@@ -240,16 +240,16 @@ const midSingleBuildings: BuildingSpec[] = [
     bottom: '0%',
     windowCols: 6,
     windowRows: 4,
-    windowLeft: '18px',
-    windowRight: '20px',
-    windowTop: '20px',
-    windowGapX: '9px',
-    windowGapY: '12px',
-    windowCellWidth: '10px',
-    windowCellHeight: '14px',
+    windowLeft: '1.25vw',
+    windowRight: '1.39vw',
+    windowTop: '1.39vw',
+    windowGapX: '0.63vw',
+    windowGapY: '0.83vw',
+    windowCellWidth: '0.69vw',
+    windowCellHeight: '0.97vw',
   },
   {
-    className: 'h-[182px] w-[160px]',
+    className: 'h-[12.64vw] w-[11.11vw]',
     bodyClassName: 'bg-building-mid',
     windowClassName: 'bg-window-mid',
     withTopBlock: true,
@@ -257,25 +257,25 @@ const midSingleBuildings: BuildingSpec[] = [
     bottom: '0%',
     windowCols: 6,
     windowRows: 6,
-    windowLeft: '25px',
-    windowRight: '20px',
-    windowTop: '24px',
-    windowGapX: '12px',
-    windowGapY: '14px',
-    windowCellWidth: '8px',
-    windowCellHeight: '14px',
+    windowLeft: '1.74vw',
+    windowRight: '1.39vw',
+    windowTop: '1.67vw',
+    windowGapX: '0.83vw',
+    windowGapY: '0.97vw',
+    windowCellWidth: '0.56vw',
+    windowCellHeight: '0.97vw',
   },
 ];
 
 const stars = [
-  { top: '8%', left: '2%' },
+  { top: '8%',  left: '2%'  },
   { top: '12%', left: '15%' },
-  { top: '6%', left: '29%' },
+  { top: '6%',  left: '29%' },
   { top: '10%', left: '44%' },
   { top: '14%', left: '61%' },
-  { top: '5%', left: '76%' },
-  { top: '9%', left: '92%' },
-  { top: '24%', left: '8%' },
+  { top: '5%',  left: '76%' },
+  { top: '9%',  left: '92%' },
+  { top: '24%', left: '8%'  },
   { top: '19%', left: '23%' },
   { top: '28%', left: '39%' },
   { top: '22%', left: '58%' },
@@ -301,13 +301,13 @@ function Building({
   bottom = '0%',
   windowCols = 6,
   windowRows = 7,
-  windowLeft = '16px',
-  windowRight = '16px',
-  windowTop = '22px',
-  windowGapX = '10px',
-  windowGapY = '12px',
-  windowCellWidth = '10px',
-  windowCellHeight = '14px',
+  windowLeft = '1.11vw',
+  windowRight = '1.11vw',
+  windowTop = '1.53vw',
+  windowGapX = '0.69vw',
+  windowGapY = '0.83vw',
+  windowCellWidth = '0.69vw',
+  windowCellHeight = '0.97vw',
   leftWing,
   rightWing,
 }: BuildingProps) {
@@ -315,7 +315,7 @@ function Building({
     <div className={`absolute ${className}`} style={{ zIndex, left, right, bottom }}>
       {leftWing ? (
         <div
-          className={`absolute rounded-t-[6px] ${bodyClassName}`}
+          className={`absolute rounded-t-[0.42vw] ${bodyClassName}`}
           style={{
             width: leftWing.width,
             height: leftWing.height,
@@ -326,7 +326,7 @@ function Building({
       ) : null}
       {rightWing ? (
         <div
-          className={`absolute rounded-t-[6px] ${bodyClassName}`}
+          className={`absolute rounded-t-[0.42vw] ${bodyClassName}`}
           style={{
             width: rightWing.width,
             height: rightWing.height,
@@ -336,11 +336,11 @@ function Building({
         />
       ) : null}
       <div
-        className={`absolute inset-x-0 bottom-0 h-full overflow-hidden rounded-t-[6px] ${bodyClassName}`}
+        className={`absolute inset-x-0 bottom-0 h-full overflow-hidden rounded-t-[0.42vw] ${bodyClassName}`}
       />
       {withTopBlock && (
         <div
-          className={`absolute bottom-full left-[18%] h-[10%] w-[28%] rounded-t-[6px] ${bodyClassName}`}
+          className={`absolute bottom-full left-[18%] h-[10%] w-[28%] rounded-t-[0.42vw] ${bodyClassName}`}
         />
       )}
       <div
@@ -381,8 +381,8 @@ export default function CityBackground({
     ? 'pointer-events-none fixed inset-0'
     : 'pointer-events-none absolute inset-0';
   const skylineLayerClass = fixedToViewport
-    ? 'pointer-events-none fixed inset-x-0 bottom-0 h-[340px]'
-    : 'pointer-events-none absolute inset-x-0 bottom-0 h-[340px]';
+    ? 'pointer-events-none fixed inset-x-0 bottom-0 h-[23.61vw]'
+    : 'pointer-events-none absolute inset-x-0 bottom-0 h-[23.61vw]';
 
   return (
     <div
@@ -395,7 +395,7 @@ export default function CityBackground({
         {stars.map((star, index) => (
           <span
             key={`${star.top}-${star.left}-${index}`}
-            className="absolute h-1 w-1 bg-text-white opacity-80"
+            className="absolute h-[0.28vw] w-[0.28vw] bg-text-white opacity-80"
             style={{ top: star.top, left: star.left }}
           />
         ))}

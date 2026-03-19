@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -140,6 +141,22 @@ public class TargetServiceImpl implements TargetService {
         }
 
         return CursorPageResponse.of(items, nextCursor, hasNext);
+    }
+
+    @Transactional
+    @Override
+    public Long getOrCreateTargetId(String name, Long categoryId) {
+        return targetRepository.findByName(name)
+                .map(Target::getId)
+                .orElseGet(() -> {
+                    Target newTarget = targetRepository.save(
+                            Target.builder()
+                                    .name(name)
+                                    .categoryId(categoryId)
+                                    .build()
+                    );
+                    return newTarget.getId();
+                });
     }
 
     private List<Target> fetchTargets(TargetSearchRequest request, Pageable pageable) {
