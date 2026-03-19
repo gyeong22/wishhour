@@ -19,7 +19,7 @@ public class SentWishDto {
     public static SentWishDto from(Wish wish) {
         return new SentWishDto(
                 wish.getId(),
-                wish.getCountry() != null ? wish.getCountry().getId() : null,
+                wish.getCountryId() != null ? wish.getCountryId() : null,
                 wish.getContent(),
                 wish.getStatus().name(),
                 wish.getCreatedAt()
