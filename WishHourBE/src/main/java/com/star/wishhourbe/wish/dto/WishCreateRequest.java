@@ -3,11 +3,13 @@ package com.star.wishhourbe.wish.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class WishCreateRequest {
 
     @NotBlank(message = "소원 내용은 비어있을 수 없습니다.")

@@ -33,8 +33,8 @@ public class WishRaw extends BaseEntity {
     @Column(name = "content", nullable = false, length = 1000)
     private String content;
 
-    @Column(name = "recipient_target_id")
-    private Long recipientTargetId;
+    @Column(name = "recipient_target")
+    private String recipientTarget;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "recipient_type", nullable = false, length = 20)
@@ -67,7 +67,7 @@ public class WishRaw extends BaseEntity {
             String idempotencyKey,
             String nickname,
             String content,
-            Long recipientTargetId,
+            String recipientTarget,
             RecipientType recipientType,
             String shareToken,
             Long eventId,
@@ -78,7 +78,7 @@ public class WishRaw extends BaseEntity {
         this.idempotencyKey = idempotencyKey;
         this.nickname = nickname;
         this.content = content;
-        this.recipientTargetId = recipientTargetId;
+        this.recipientTarget = recipientTarget;
         this.recipientType = recipientType;
         this.shareToken = shareToken;
         this.eventId = eventId;
