@@ -1,5 +1,5 @@
 ﻿-- Auto-generated from 2026-03-11_1724_국가코드4컬럼_seed.csv
--- Target schema: country(country_id, country_name, continent, country_code)
+-- Legacy consolidated file. Prefer docker/postgres/initdb and docker/postgres/manual.
 BEGIN;
 
 -- 1) Ensure base table and columns
