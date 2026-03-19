@@ -4,7 +4,6 @@ import com.star.wishhourbe.moderation.dto.ModerationRequest;
 import com.star.wishhourbe.moderation.dto.ModerationBatchRequest;
 import com.star.wishhourbe.moderation.dto.ModerationBatchResponse;
 import com.star.wishhourbe.moderation.dto.ModerationResult;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpEntity;
@@ -15,10 +14,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
 @Component
-@RequiredArgsConstructor
 public class ModerationClient {
-    @Qualifier("moderationRestTemplate")
     private final RestTemplate restTemplate;
+
+    public ModerationClient(@Qualifier("moderationRestTemplate") RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
 
     @Value("${ml.scoring.url}")
     private String scoreUrl;
