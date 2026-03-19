@@ -2,10 +2,18 @@ $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $csvPath = "C:\Users\SSAFY\Desktop\2학기 2PJT\WishHourExplain\2026.03.11(수)\2026-03-11_1724_국가코드4컬럼_seed.csv"
-$outDir = Join-Path $repoRoot "docker\postgres"
-$outFile = Join-Path $outDir "init.sql"
+$postgresDir = Join-Path $repoRoot "docker\postgres"
+$initdbDir = Join-Path $postgresDir "initdb"
+$manualDir = Join-Path $postgresDir "manual"
 
-New-Item -ItemType Directory -Path $outDir -Force | Out-Null
+$legacyOutFile = Join-Path $postgresDir "init.sql"
+$schemaOutFile = Join-Path $initdbDir "01_schema.sql"
+$seedOutFile = Join-Path $initdbDir "02_country_seed.sql"
+$manualSeedOutFile = Join-Path $manualDir "country_seed.sql"
+
+New-Item -ItemType Directory -Path $postgresDir -Force | Out-Null
+New-Item -ItemType Directory -Path $initdbDir -Force | Out-Null
+New-Item -ItemType Directory -Path $manualDir -Force | Out-Null
 
 $rows = Import-Csv -LiteralPath $csvPath
 
@@ -40,72 +48,124 @@ foreach ($row in $rows) {
 
 $finalRows = $dedupByCode.Values | Sort-Object country_id, country_code
 
-$sb = New-Object System.Text.StringBuilder
+$schemaStatements = @(
+    "-- 1) Ensure base table and columns",
+    "CREATE TABLE IF NOT EXISTS country (",
+    "    country_id BIGINT PRIMARY KEY,",
+    "    country_name VARCHAR(100) NOT NULL,",
+    "    continent VARCHAR(50) NOT NULL,",
+    "    country_code VARCHAR(2) NOT NULL",
+    ");",
+    "",
+    "-- 2) Migrate legacy columns if present",
+    'DO $$',
+    "BEGIN",
+    "    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'country' AND column_name = 'iso2')",
+    "       AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'country' AND column_name = 'country_code') THEN",
+    "        ALTER TABLE country RENAME COLUMN iso2 TO country_code;",
+    "    END IF;",
+    'END $$;',
+    "",
+    "ALTER TABLE country ADD COLUMN IF NOT EXISTS country_code VARCHAR(2);",
+    "ALTER TABLE country DROP COLUMN IF EXISTS iso2;",
+    "ALTER TABLE country DROP COLUMN IF EXISTS country_name_ko;",
+    "",
+    "-- Normalize shape",
+    "ALTER TABLE country ALTER COLUMN country_name TYPE VARCHAR(100);",
+    "ALTER TABLE country ALTER COLUMN continent TYPE VARCHAR(50);",
+    "ALTER TABLE country ALTER COLUMN country_code TYPE VARCHAR(2);",
+    "",
+    "UPDATE country",
+    "SET country_name = TRIM(country_name),",
+    "    continent = TRIM(continent),",
+    "    country_code = UPPER(TRIM(country_code));"
+)
 
-[void]$sb.AppendLine("-- Auto-generated from 2026-03-11_1724_국가코드4컬럼_seed.csv")
-[void]$sb.AppendLine("-- Target schema: country(country_id, country_name, continent, country_code)")
-[void]$sb.AppendLine("BEGIN;")
-[void]$sb.AppendLine("")
+$seedStatements = @(
+    "-- 3) Seed data (PK_숫자 -> country_id, country_code -> country_code, 대륙명 -> continent, 한글명 -> country_name)"
+)
 
-[void]$sb.AppendLine("-- 1) Ensure base table and columns")
-[void]$sb.AppendLine("CREATE TABLE IF NOT EXISTS country (")
-[void]$sb.AppendLine("    country_id BIGINT PRIMARY KEY,")
-[void]$sb.AppendLine("    country_name VARCHAR(100) NOT NULL,")
-[void]$sb.AppendLine("    continent VARCHAR(50) NOT NULL,")
-[void]$sb.AppendLine("    country_code VARCHAR(2) NOT NULL")
-[void]$sb.AppendLine(");")
-[void]$sb.AppendLine("")
-
-[void]$sb.AppendLine("-- 2) Migrate legacy columns if present")
-[void]$sb.AppendLine('DO $$')
-[void]$sb.AppendLine("BEGIN")
-[void]$sb.AppendLine("    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'country' AND column_name = 'iso2')")
-[void]$sb.AppendLine("       AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'country' AND column_name = 'country_code') THEN")
-[void]$sb.AppendLine("        ALTER TABLE country RENAME COLUMN iso2 TO country_code;")
-[void]$sb.AppendLine("    END IF;")
-[void]$sb.AppendLine('END $$;')
-[void]$sb.AppendLine("")
-[void]$sb.AppendLine("ALTER TABLE country ADD COLUMN IF NOT EXISTS country_code VARCHAR(2);")
-[void]$sb.AppendLine("ALTER TABLE country DROP COLUMN IF EXISTS iso2;")
-[void]$sb.AppendLine("ALTER TABLE country DROP COLUMN IF EXISTS country_name_ko;")
-[void]$sb.AppendLine("")
-[void]$sb.AppendLine("-- Normalize shape")
-[void]$sb.AppendLine("ALTER TABLE country ALTER COLUMN country_name TYPE VARCHAR(100);")
-[void]$sb.AppendLine("ALTER TABLE country ALTER COLUMN continent TYPE VARCHAR(50);")
-[void]$sb.AppendLine("ALTER TABLE country ALTER COLUMN country_code TYPE VARCHAR(2);")
-[void]$sb.AppendLine("")
-[void]$sb.AppendLine("UPDATE country")
-[void]$sb.AppendLine("SET country_name = TRIM(country_name),")
-[void]$sb.AppendLine("    continent = TRIM(continent),")
-[void]$sb.AppendLine("    country_code = UPPER(TRIM(country_code));")
-[void]$sb.AppendLine("")
-
-[void]$sb.AppendLine("-- 3) Seed data (PK_숫자 -> country_id, country_code -> country_code, 대륙명 -> continent, 한글명 -> country_name)")
 foreach ($r in $finalRows) {
     $id = $r.country_id
     $code = $r.country_code.Replace("'", "''")
     $continent = $r.continent.Replace("'", "''")
     $name = $r.country_name.Replace("'", "''")
 
-    $insert = "INSERT INTO country (country_id, country_name, continent, country_code) VALUES ($id, '$name', '$continent', '$code') ON CONFLICT (country_id) DO UPDATE SET country_name = EXCLUDED.country_name, continent = EXCLUDED.continent, country_code = EXCLUDED.country_code;"
-    [void]$sb.AppendLine($insert)
+    $seedStatements += "INSERT INTO country (country_id, country_name, continent, country_code) VALUES ($id, '$name', '$continent', '$code') ON CONFLICT (country_id) DO UPDATE SET country_name = EXCLUDED.country_name, continent = EXCLUDED.continent, country_code = EXCLUDED.country_code;"
 }
-[void]$sb.AppendLine("")
 
-[void]$sb.AppendLine("-- 4) Constraints after seed")
-[void]$sb.AppendLine("ALTER TABLE country ALTER COLUMN country_name SET NOT NULL;")
-[void]$sb.AppendLine("ALTER TABLE country ALTER COLUMN continent SET NOT NULL;")
-[void]$sb.AppendLine("ALTER TABLE country ALTER COLUMN country_code SET NOT NULL;")
-[void]$sb.AppendLine('DO $$')
-[void]$sb.AppendLine("BEGIN")
-[void]$sb.AppendLine("    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'uk_country_country_code') THEN")
-[void]$sb.AppendLine("        ALTER TABLE country ADD CONSTRAINT uk_country_country_code UNIQUE (country_code);")
-[void]$sb.AppendLine("    END IF;")
-[void]$sb.AppendLine('END $$;')
-[void]$sb.AppendLine("")
-[void]$sb.AppendLine("COMMIT;")
+$seedStatements += @(
+    "",
+    "-- 4) Constraints after seed",
+    "ALTER TABLE country ALTER COLUMN country_name SET NOT NULL;",
+    "ALTER TABLE country ALTER COLUMN continent SET NOT NULL;",
+    "ALTER TABLE country ALTER COLUMN country_code SET NOT NULL;",
+    'DO $$',
+    "BEGIN",
+    "    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'uk_country_country_code') THEN",
+    "        ALTER TABLE country ADD CONSTRAINT uk_country_country_code UNIQUE (country_code);",
+    "    END IF;",
+    'END $$;'
+)
 
-Set-Content -LiteralPath $outFile -Value $sb.ToString() -Encoding UTF8
+function Write-SqlFile {
+    param(
+        [string]$Path,
+        [string[]]$HeaderComments,
+        [string[]]$Statements
+    )
 
-Write-Output "Wrote: $outFile"
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($line in $HeaderComments) {
+        [void]$sb.AppendLine($line)
+    }
+    [void]$sb.AppendLine("BEGIN;")
+    [void]$sb.AppendLine("")
+
+    foreach ($line in $Statements) {
+        [void]$sb.AppendLine($line)
+    }
+
+    [void]$sb.AppendLine("")
+    [void]$sb.AppendLine("COMMIT;")
+
+    Set-Content -LiteralPath $Path -Value $sb.ToString() -Encoding UTF8
+}
+
+Write-SqlFile `
+    -Path $schemaOutFile `
+    -HeaderComments @(
+        "-- Auto-generated from 2026-03-11_1724_국가코드4컬럼_seed.csv",
+        "-- Source-of-truth for Docker first-time country schema bootstrap"
+    ) `
+    -Statements $schemaStatements
+
+Write-SqlFile `
+    -Path $seedOutFile `
+    -HeaderComments @(
+        "-- Auto-generated from 2026-03-11_1724_국가코드4컬럼_seed.csv",
+        "-- Docker first-time country seed data"
+    ) `
+    -Statements $seedStatements
+
+Write-SqlFile `
+    -Path $manualSeedOutFile `
+    -HeaderComments @(
+        "-- Auto-generated from 2026-03-11_1724_국가코드4컬럼_seed.csv",
+        "-- Manual country seed re-apply script for existing databases"
+    ) `
+    -Statements $seedStatements
+
+Write-SqlFile `
+    -Path $legacyOutFile `
+    -HeaderComments @(
+        "-- Auto-generated from 2026-03-11_1724_국가코드4컬럼_seed.csv",
+        "-- Legacy consolidated file. Prefer docker/postgres/initdb and docker/postgres/manual."
+    ) `
+    -Statements ($schemaStatements + @("") + $seedStatements)
+
+Write-Output "Wrote: $schemaOutFile"
+Write-Output "Wrote: $seedOutFile"
+Write-Output "Wrote: $manualSeedOutFile"
+Write-Output "Wrote: $legacyOutFile"
 Write-Output "Rows: $($finalRows.Count)"
