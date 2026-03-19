@@ -50,6 +50,7 @@ public class WishServiceImpl implements WishService {
     private final ShareLinkRepository shareLinkRepository;
     private final OutboxEventRepository outboxEventRepository;
     private final ObjectMapper objectMapper;
+    // TYPE: user: 존재하는 유저에게 보내는지, 자기 자신과 동일한지
 
     private static final int WISH_CONTENT_MAX_LENGTH = 500;
     private static final Long DUMMY_COUNTRY_ID = 1L;
@@ -152,7 +153,7 @@ public class WishServiceImpl implements WishService {
 
         // 3. Wish 생성
         Wish wish = Wish.builder()
-                .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
+                .writerUserId(null) // TODO UserPrincipal에서 꺼내서 넣기
                 .country(null) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
                 .content(request.getContent())

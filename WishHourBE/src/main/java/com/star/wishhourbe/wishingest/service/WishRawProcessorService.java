@@ -5,6 +5,7 @@ import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.target.entity.Target;
 import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.wish.dto.WishCreateRequest;
+import com.star.wishhourbe.wish.entity.RecipientType;
 import com.star.wishhourbe.wish.service.WishService;
 import com.star.wishhourbe.wishraw.entity.WishRaw;
 import com.star.wishhourbe.wishraw.entity.WishRawStatus;
