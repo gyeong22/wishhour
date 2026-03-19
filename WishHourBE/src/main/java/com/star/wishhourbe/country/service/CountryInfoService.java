@@ -1,6 +1,6 @@
 package com.star.wishhourbe.country.service;
 
-import com.star.wishhourbe.country.dto.CountryClientContextResponse;
+import com.star.wishhourbe.country.dto.CountryIdResponse;
 import com.star.wishhourbe.country.dto.CountryInfoResponse;
 import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.country.repository.CountryRepository;
@@ -26,7 +26,7 @@ import java.util.Set;
  * <p>2. 헤더가 없거나 이상하면 한국 row로 fallback 한다.</p>
  *
  * <p>즉 예전 countryapi 안에 있던 랭킹/target/redis/통계는 이 서비스 관심사가 아니다.</p>
- * <p>오직 "현재 요청을 어느 나라로 볼 것인가"만 담당한다.</p>
+ * <p>오직 "나라 정보를 어떻게 찾고 어떤 응답으로 바꿀 것인가"만 담당한다.</p>
  */
 @Service
 public class CountryInfoService {
@@ -117,15 +117,34 @@ public class CountryInfoService {
     }
 
     /**
-     * client-context 전용 최소 응답을 만든다.
+     * 2자리 국가코드를 숫자 PK로 바꾸는 전용 응답을 만든다.
      *
-     * <p>현재 사용자 의도는 "IP/헤더 기준으로 지금 나라가 어디냐"를
-     * 화면에서 바로 한글명으로만 확인하는 것이므로,
-     * 상세 DTO 전체 대신 {@code countryName} 하나만 내려준다.</p>
+     * <p>이 메서드는 헤더를 읽지 않는다.</p>
+     *
+     * <p>입력은 이미 외부에서 확보한 {@code KR}, {@code US}, {@code JP} 같은
+     * 2자리 국가코드 문자열이라고 가정한다.</p>
+     *
+     * <p>변환 흐름은 아래와 같다.</p>
+     *
+     * <p>1. 입력 문자열을 {@link #normalizeCountryCode(String)} 로 정규화한다.</p>
+     * <p>2. 유효하면 {@code country.country_code}로 DB row를 찾는다.</p>
+     * <p>3. 찾은 row의 {@code country_id}를 꺼내서 {@code countryId} 응답으로 만든다.</p>
+     * <p>4. 값이 비어 있거나 이상하거나 DB에 없으면 한국 fallback PK를 반환한다.</p>
+     *
+     * <p>예:</p>
+     * <p>- {@code KR} -> 대한민국 row -> {@code 410}</p>
+     * <p>- {@code US} -> 미국 row -> {@code 840}</p>
      */
-    public CountryClientContextResponse resolveClientContext(HttpServletRequest request) {
-        CountryInfoResponse countryInfo = resolve(request);
-        return new CountryClientContextResponse(countryInfo.countryName());
+    public CountryIdResponse resolveCountryId(String countryCode) {
+        String normalizedCountryCode = normalizeCountryCode(countryCode);
+
+        if (normalizedCountryCode == null || UNKNOWN_CODES.contains(normalizedCountryCode)) {
+            return fallbackCountryId();
+        }
+
+        return countryRepository.findByCountryCode(normalizedCountryCode)
+                .map(country -> new CountryIdResponse(country.getId()))
+                .orElseGet(this::fallbackCountryId);
     }
 
     /**
@@ -167,6 +186,21 @@ public class CountryInfoService {
                         defaultContinent,
                         defaultCountryCode
                 ));
+    }
+
+    /**
+     * 숫자 PK만 필요한 API에서 사용하는 한국 fallback 응답이다.
+     *
+     * <p>상세 정보가 아니라 {@code countryId} 하나만 필요하므로
+     * 최종 응답도 최소 형태로 만든다.</p>
+     *
+     * <p>우선 {@code KR} row를 조회해서 실제 PK를 따르고,
+     * 그 row가 없어도 최소한 설정값 {@code defaultCountryId}는 반환한다.</p>
+     */
+    private CountryIdResponse fallbackCountryId() {
+        return countryRepository.findByCountryCode(defaultCountryCode)
+                .map(country -> new CountryIdResponse(country.getId()))
+                .orElseGet(() -> new CountryIdResponse(defaultCountryId));
     }
 
     /**

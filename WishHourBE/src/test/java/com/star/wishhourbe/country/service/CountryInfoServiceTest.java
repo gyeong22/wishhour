@@ -1,5 +1,6 @@
 package com.star.wishhourbe.country.service;
 
+import com.star.wishhourbe.country.dto.CountryIdResponse;
 import com.star.wishhourbe.country.dto.CountryInfoResponse;
 import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.country.repository.CountryRepository;
@@ -103,6 +104,25 @@ class CountryInfoServiceTest {
         assertThat(response.countryCode()).isEqualTo("KR");
         assertThat(response.countryName()).isEqualTo("대한민국");
         assertThat(response.continent()).isEqualTo("아시아");
+        verify(countryRepository).findByCountryCode("KR");
+    }
+
+    @Test
+    void resolvesCountryIdFromCountryCode() {
+        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(mockCountry(410L, "KR", "대한민국", "아시아")));
+
+        CountryIdResponse response = countryInfoService.resolveCountryId("kr");
+
+        assertThat(response.countryId()).isEqualTo(410L);
+    }
+
+    @Test
+    void fallsBackToKoreaCountryIdWhenCountryCodeMissing() {
+        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(mockCountry(410L, "KR", "대한민국", "아시아")));
+
+        CountryIdResponse response = countryInfoService.resolveCountryId("");
+
+        assertThat(response.countryId()).isEqualTo(410L);
         verify(countryRepository).findByCountryCode("KR");
     }
 

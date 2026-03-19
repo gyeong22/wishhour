@@ -40,7 +40,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 requestURI.startsWith("/api/v1/share-links") ||
                 // 국가 조회 API는 JWT 없이 호출
                 "/api/country".equals(requestURI) ||
-                "/api/country/client-context".equals(requestURI) ||
+                "/api/country/country_id".equals(requestURI) ||
                 "/api/v1/auth/email/check".equals(requestURI) || // 이메일 중복 확인 (회원가입 전 체크)
                 "/api/v1/auth/email-verifications".equals(requestURI) || // 이메일로 인증코드 발송
                 "/api/v1/auth/email-verifications/confirm".equals(requestURI) || // 인증코드 확인
