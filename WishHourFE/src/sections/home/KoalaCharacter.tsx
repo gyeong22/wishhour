@@ -131,6 +131,7 @@ const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisib
         width: '100%',
         height: '8vw',
         background: COLOR_WALL,
+        borderRadius: '0 0.4vw 0 0',  // 우상단 모서리만 둥글기
       }} />
 
     </div>

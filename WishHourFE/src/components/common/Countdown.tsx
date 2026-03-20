@@ -220,6 +220,7 @@ export default function Countdown() {
           display: 'flex',
           flexDirection: 'column',                           // 세로 배치
           alignItems: 'center',                              // 가운데 정렬
+          borderRadius: '0.4vw 0 0 0.4vw',                   // 왼쪽 모서리만 둥글기
         }}
       >
         {/* EARTH HOUR 배지 (네온 테두리) */}
@@ -327,7 +328,7 @@ export default function Countdown() {
           alignItems: 'center',                              // 가운데 정렬
           justifyContent: 'center',                          // 세로 중앙 정렬
           gap: COUNTDOWN_BOX_GAP,                            // 라벨과 타이머 사이 간격
-          borderRadius: '0.4vw',                            // 모서리 둥글기
+          borderRadius: '0.4vw 0.4vw 0 0',                  // 위쪽 모서리만 둥글기
         }}
       >
         {/* 카운트다운 라벨 */}

@@ -47,6 +47,7 @@ type CityBackgroundProps = {
   children?: ReactNode;
   contentClassName?: string;
   fixedToViewport?: boolean;
+  scrollable?: boolean;
 };
 
 const backBuildings: BuildingSpec[] = [
@@ -359,6 +360,7 @@ export default function CityBackground({
   children,
   contentClassName = '',
   fixedToViewport = false,
+  scrollable = false,
 }: CityBackgroundProps) {
   const backgroundLayerClass = fixedToViewport
     ? 'pointer-events-none fixed inset-0'
@@ -367,9 +369,13 @@ export default function CityBackground({
     ? 'pointer-events-none fixed inset-x-0 bottom-0 h-[23.61vw]'
     : 'pointer-events-none absolute inset-x-0 bottom-0 h-[23.61vw]';
 
+  const rootClass = scrollable
+    ? 'relative min-h-screen overflow-hidden font-ui'
+    : 'relative h-screen overflow-hidden font-ui';
+
   return (
     <div
-      className="relative min-h-screen overflow-hidden font-ui"
+      className={rootClass}
       style={{
         background: 'linear-gradient(180deg, #453967 24%, #8A688D 100%)',
       }}

@@ -1,9 +1,10 @@
-import { type KeyboardEvent, useEffect, useState } from 'react';
+import { type KeyboardEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import FormCard from '../components/ui/FormCard';
+import GoldButton from '../components/ui/GoldButton';
 import Input from '../components/ui/Input';
 import { loginApi } from '../features/auth/api';
 import { storeAccessToken } from '../lib/axios';
@@ -12,19 +13,10 @@ const SAVED_EMAIL_KEY = 'savedLoginEmail';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => window.localStorage.getItem(SAVED_EMAIL_KEY) ?? '');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
-  const [saveEmail, setSaveEmail] = useState(false);
-
-  useEffect(() => {
-    const savedEmail = window.localStorage.getItem(SAVED_EMAIL_KEY);
-
-    if (savedEmail) {
-      setEmail(savedEmail);
-      setSaveEmail(true);
-    }
-  }, []);
+  const [saveEmail, setSaveEmail] = useState(() => Boolean(window.localStorage.getItem(SAVED_EMAIL_KEY)));
 
   const handleLoginKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Enter') {
@@ -65,26 +57,44 @@ export default function LoginPage() {
   };
 
   return (
-    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-44">
+    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-[12.22vw]">
       <Header showTitle={false} />
       <SideMenu />
       <button type="button" aria-label="메뉴" className="hidden">
-        <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
-        <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
-        <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
+        <span className="block h-1 w-6.75 rounded-full bg-text-accent" />
+        <span className="ml-1.25 block h-1 w-6.75 rounded-full bg-text-accent" />
+        <span className="block h-1 w-6.75 rounded-full bg-text-accent" />
       </button>
 
-      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-[calc(5vh+6vw)] sm:px-6">
+      {/* ============================================ */}
+      {/* 메인 컨텐츠 영역                              */}
+      {/* ============================================ */}
+      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-[4.7vw] pt-[calc(5vh+17vw)] md:px-[2.8vw] md:pt-[calc(5vh+10vw)] lg:px-[1.67vw] lg:pt-[calc(5vh+6vw)]">
         <h1
           id="project-title"
-          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[6vw] font-[300] tracking-[0.2vw] text-text-white"
+          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[12vw] font-light tracking-[0.2vw] text-text-white md:text-[8vw] lg:text-[6vw]"
         >
           WISH HOUR
         </h1>
 
-        <FormCard className="w-full max-w-[380px] border border-white/70 bg-white/55 px-6 py-8 sm:px-7 sm:py-9">
-          <h2 className="mb-8 text-center font-ui text-billboard text-text-main">로그인</h2>
+        {/* ============================================ */}
+        {/* 로그인 카드                                   */}
+        {/* 비율 기준: 데스크톱 26.39vw → 태블릿 ×1.7 → 모바일 ×2.84 */}
+        {/* ============================================ */}
+        <FormCard
+          className="login-card w-full max-w-[75vw] border border-white/70 bg-white/55 md:max-w-[45vw] lg:max-w-[26.39vw]"
+          style={{ padding: 0 }}
+        >
+          {/* 패딩을 FormCard.module.css 기본값 대신 직접 제어 */}
+          <div className="px-[4.7vw] py-[6.3vw] md:px-[2.8vw] md:py-[3.8vw] lg:px-[1.67vw] lg:py-[2.22vw]">
+          {/* 로그인 타이틀 */}
+          <h2
+            className="mb-[6.3vw] text-center font-ui text-[7.1vw] text-text-main md:mb-[3.8vw] md:text-[4.3vw] lg:mb-[2.22vw] lg:text-[2.5vw]"
+          >
+            로그인
+          </h2>
 
+          {/* 이메일 / 비밀번호 입력 */}
           <Input
             id="email"
             label="이메일"
@@ -92,9 +102,8 @@ export default function LoginPage() {
             value={email}
             onChange={setEmail}
             onKeyDown={handleLoginKeyDown}
-            className="gap-1.5 sm:gap-2"
-            labelClassName="w-14 text-left sm:w-16"
-            inputClassName="w-[240px]"
+            labelClassName="w-[11vw] md:w-[6.6vw] lg:w-[3.89vw] text-left"
+            inputClassName="w-full"
           />
           <Input
             id="password"
@@ -103,77 +112,86 @@ export default function LoginPage() {
             value={password}
             onChange={setPassword}
             onKeyDown={handleLoginKeyDown}
-            className="gap-1.5 sm:gap-2"
-            labelClassName="w-14 whitespace-nowrap text-left sm:w-16"
-            inputClassName="w-[240px]"
+            labelClassName="w-[11vw] md:w-[6.6vw] lg:w-[3.89vw] whitespace-nowrap text-left"
+            inputClassName="w-full"
           />
 
-          <div className="-mt-1 mb-5 flex justify-end sm:mb-6">
+          {/* 비밀번호 찾기 */}
+          <div className="-mt-[0.8vw] mb-[3.9vw] flex justify-end md:-mt-[0.5vw] md:mb-[2.4vw] lg:-mt-[0.28vw] lg:mb-[1.39vw]">
             <button
               type="button"
               onClick={() => navigate('/password-reset')}
-              className="font-ui text-xs text-text-main underline underline-offset-2 transition hover:brightness-90"
+              className="font-ui text-[2.4vw] text-text-main underline underline-offset-2 transition hover:brightness-90 md:text-[1.4vw] lg:text-[0.83vw]"
             >
               비밀번호 찾기
             </button>
           </div>
 
-          <div className="mb-6 flex items-center justify-end gap-3 text-xs text-text-main sm:mb-7">
-            <label className="flex items-center gap-1.5">
+          {/* 아이디 저장 체크박스 */}
+          <div className="mb-[4.7vw] flex items-center justify-end text-[2.4vw] text-text-main md:mb-[2.8vw] md:text-[1.4vw] lg:mb-[1.67vw] lg:text-[0.83vw]">
+            <label className="flex items-center gap-[2.4vw] md:gap-[1.4vw] lg:gap-[0.83vw]">
               <input
                 type="checkbox"
                 checked={saveEmail}
                 onChange={(event) => setSaveEmail(event.target.checked)}
-                className="h-3 w-3 appearance-none rounded-[1px] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
+                className="h-[2.4vw] w-[2.4vw] appearance-none rounded-[0.2vw] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center md:h-[1.4vw] md:w-[1.4vw] md:rounded-[0.12vw] lg:h-[0.83vw] lg:w-[0.83vw] lg:rounded-[0.07vw]"
               />
               아이디 저장
             </label>
           </div>
 
-          <div className="flex justify-center gap-3">
-            <button
-              type="button"
+          {/* 로그인 / 회원가입 버튼 */}
+          <div className="flex justify-center gap-[2.4vw] md:gap-[1.4vw] lg:gap-[0.83vw]">
+            <GoldButton
               onClick={() => navigate('/signup')}
-              className="h-11 w-[100px] rounded bg-[#D9D9D9] font-ui text-base text-text-main transition hover:brightness-95"
+              color="#D9D9D9"
+              hoverColor="#cacaca"
+              textColor="#4c2d1f"
+              className="h-[6.5vw] w-[14.8vw] rounded-[0.6vw] text-[2.4vw] md:h-[3.9vw] md:w-[8.8vw] md:rounded-[0.34vw] md:text-[1.4vw] lg:h-[2.3vw] lg:w-[5.2vw] lg:rounded-[0.2vw] lg:text-[0.85vw]"
             >
               회원가입
-            </button>
-            <button
-              type="button"
-              onClick={handleLogin}
-              className="h-11 w-[100px] rounded bg-window-center font-ui text-base text-text-main transition hover:brightness-105"
+            </GoldButton>
+            <GoldButton
+              onClick={() => void handleLogin()}
+              className="h-[6.5vw] w-[14.8vw] rounded-[0.6vw] text-[2.4vw] md:h-[3.9vw] md:w-[8.8vw] md:rounded-[0.34vw] md:text-[1.4vw] lg:h-[2.3vw] lg:w-[5.2vw] lg:rounded-[0.2vw] lg:text-[0.85vw]"
             >
               로그인
-            </button>
+            </GoldButton>
           </div>
 
-          <div className="my-5 border-t border-white/70" />
+          {/* 구분선 */}
+          <div className="my-[3.9vw] border-t border-white/70 md:my-[2.4vw] lg:my-[1.39vw]" />
 
-          <div className="flex items-center justify-center gap-6">
+          {/* 소셜 로그인 */}
+          <div className="flex items-center justify-center gap-[4.7vw] md:gap-[2.8vw] lg:gap-[1.67vw]">
             <button
               type="button"
               aria-label="네이버 로그인"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25c322] text-sm font-bold text-white"
+              className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-[#25c322] text-[2.8vw] font-bold text-white md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
             >
               N
             </button>
             <button
               type="button"
               aria-label="카카오 로그인"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fee500] text-sm font-bold text-[#3c1e1e]"
+              className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-[#fee500] text-[2.8vw] font-bold text-[#3c1e1e] md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
             >
               K
             </button>
             <button
               type="button"
               aria-label="구글 로그인"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-sm font-bold text-[#4285f4]"
+              className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-white text-[2.8vw] font-bold text-[#4285f4] md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
             >
               G
             </button>
           </div>
 
-          {message ? <p className="mt-5 text-center font-ui text-sm text-text-main">{message}</p> : null}
+          {/* 에러 메시지 — 항상 공간 확보하여 카드 크기 변동 방지 */}
+          <p className={`mt-[3.9vw] text-center font-ui text-[2.8vw] text-text-main md:mt-[2.4vw] md:text-[1.7vw] lg:mt-[1.39vw] lg:text-[0.97vw] ${message ? 'visible' : 'invisible'}`}>
+            {message || '\u00A0'}
+          </p>
+          </div>
         </FormCard>
       </div>
     </CityBackground>
