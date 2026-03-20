@@ -168,7 +168,7 @@ public class WishServiceImpl implements WishService {
 
         // 4. 저장
         Wish savedWish = wishRepository.save(wish);
-        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
+//        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }
 
