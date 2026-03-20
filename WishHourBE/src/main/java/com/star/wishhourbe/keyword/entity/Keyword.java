@@ -1,4 +1,4 @@
-package com.star.wishhourbe.analysis.keyword.entity;
+package com.star.wishhourbe.keyword.entity;
 
 import com.star.wishhourbe.analysis.grouping.entity.KeywordGroup;
 import com.star.wishhourbe.common.entity.BaseEntity;
