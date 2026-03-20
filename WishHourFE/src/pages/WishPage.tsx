@@ -468,9 +468,10 @@ export default function WishPage({ onClose }: WishPageProps) {
 
         try {
             await createWish({
+                recipientType: 'TARGET',
                 content: wish.trim(),
                 nickname: nickname.trim(),
-                recipientTarget: target.trim() || null,
+                recipientTarget: target.trim(),
                 eventId: null,
                 categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
             });
