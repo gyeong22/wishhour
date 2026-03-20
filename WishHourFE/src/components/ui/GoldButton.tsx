@@ -16,6 +16,8 @@ type GoldButtonProps = {
     disabled?: boolean;
     /** 크기·여백 등 페이지별 커스텀 스타일 */
     style?: CSSProperties;
+    /** 추가 Tailwind 클래스 */
+    className?: string;
     type?: 'button' | 'submit';
     /** 배경색 오버라이드 (기본: 골드) */
     color?: string;
@@ -34,6 +36,7 @@ export default function GoldButton({
     onClick,
     disabled = false,
     style,
+    className = '',
     type = 'button',
     color = GOLD_COLOR,
     hoverColor = GOLD_COLOR_HOVER,
@@ -48,11 +51,11 @@ export default function GoldButton({
             disabled={disabled}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
+            className={`font-bold ${className}`}
             style={{
                 background: !disabled && hovered ? hoverColor : color,
                 color: textColor,
                 border: 'none',
-                fontWeight: 700,
                 cursor: disabled ? 'not-allowed' : 'pointer',
                 opacity: disabled ? 0.7 : 1,
                 transition: 'background 0.15s ease, opacity 0.3s ease',

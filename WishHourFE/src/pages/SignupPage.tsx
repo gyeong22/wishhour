@@ -277,63 +277,39 @@ export default function SignupPage() {
 
           <div className="signup-form-row">
             <label htmlFor="email">이메일</label>
-            <div className="embedded-input-group">
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  resetEmailVerificationState();
-                }}
-                disabled={isEmailVerified}
-              />
-              <div className="embedded-actions">
-                <button type="button" onClick={handleCheckEmail} disabled={isEmailVerified}>
-                  중복
-                  <br />
-                  확인
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSendEmailCode}
-                  disabled={isEmailVerified || isSendingEmailCode || isCodeSent}
-                >
-                  {isSendingEmailCode ? (
-                    <>
-                      발송
-                      <br />
-                      중
-                    </>
-                  ) : isCodeSent ? (
-                    <>
-                      발송
-                      <br />
-                      완료
-                    </>
-                  ) : (
-                    <>
-                      인증
-                      <br />
-                      발송
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                resetEmailVerificationState();
+              }}
+              disabled={isEmailVerified}
+            />
           </div>
 
-          {isEmailChecked && isEmailAvailable && (
-            <p className="password-message success">{AVAILABLE_EMAIL_MESSAGE}</p>
-          )}
+          <div className="email-actions-row">
+            <button type="button" className="email-action-button" onClick={handleCheckEmail} disabled={isEmailVerified}>
+              중복확인
+            </button>
+            <button
+              type="button"
+              className="email-action-button"
+              onClick={handleSendEmailCode}
+              disabled={isEmailVerified || isSendingEmailCode || isCodeSent}
+            >
+              {isSendingEmailCode ? '발송 중' : isCodeSent ? '발송완료' : '인증발송'}
+            </button>
+          </div>
 
-          {isEmailChecked && !isEmailAvailable && (
-            <p className="password-message error">{DUPLICATE_EMAIL_MESSAGE}</p>
-          )}
+          <p className={`password-message ${isEmailChecked && isEmailAvailable ? 'success' : isEmailChecked && !isEmailAvailable ? 'error' : ''} ${isEmailChecked ? '' : 'invisible'}`}>
+            {isEmailChecked ? (isEmailAvailable ? AVAILABLE_EMAIL_MESSAGE : DUPLICATE_EMAIL_MESSAGE) : '\u00A0'}
+          </p>
 
           <div className="signup-form-row">
             <label htmlFor="emailCode">인증코드</label>
-            <div className="embedded-input-group code">
+            <div className="code-input-group">
               <input
                 id="emailCode"
                 type="text"
@@ -341,22 +317,20 @@ export default function SignupPage() {
                 onChange={(event) => setEmailCode(event.target.value)}
                 disabled={!isCodeSent || isEmailVerified}
               />
-              <div className="embedded-actions">
-                <button
-                  type="button"
-                  onClick={handleVerifyEmailCode}
-                  disabled={!isCodeSent || isEmailVerified}
-                  className={isEmailVerified ? 'is-complete' : ''}
-                >
-                  {isEmailVerified ? '완료' : '확인'}
-                </button>
-              </div>
+              <button
+                type="button"
+                className={`code-verify-button ${isEmailVerified ? 'is-complete' : ''}`}
+                onClick={handleVerifyEmailCode}
+                disabled={!isCodeSent || isEmailVerified}
+              >
+                {isEmailVerified ? '완료' : '확인'}
+              </button>
             </div>
           </div>
 
-          {shouldShowInvalidEmailCodeMessage && (
-            <p className="password-message error">인증코드가 올바르지 않습니다.</p>
-          )}
+          <p className={`password-message ${shouldShowInvalidEmailCodeMessage ? 'error' : 'invisible'}`}>
+            {shouldShowInvalidEmailCodeMessage ? '인증코드가 올바르지 않습니다.' : '\u00A0'}
+          </p>
 
           <div className="verification-status-row">
             {isEmailVerified ? (
@@ -387,9 +361,9 @@ export default function SignupPage() {
             />
           </div>
 
-          {nickname && !isNicknameLengthValid && (
-            <p className="password-message error">닉네임은 8자 이하로 입력해주세요.</p>
-          )}
+          <p className={`password-message ${nickname && !isNicknameLengthValid ? 'error' : 'invisible'}`}>
+            {nickname && !isNicknameLengthValid ? '닉네임은 8자 이하로 입력해주세요.' : '\u00A0'}
+          </p>
 
           <div className="signup-form-row">
             <label htmlFor="password">비밀번호</label>
@@ -401,11 +375,9 @@ export default function SignupPage() {
             />
           </div>
 
-          {password && !isPasswordRuleValid && (
-            <p className="password-message error">
-              비밀번호는 소문자와 숫자를 포함해 8자 이상이어야 합니다.
-            </p>
-          )}
+          <p className={`password-message ${password && !isPasswordRuleValid ? 'error' : 'invisible'}`}>
+            {password && !isPasswordRuleValid ? '비밀번호는 소문자와 숫자를 포함해 8자 이상이어야 합니다.' : '\u00A0'}
+          </p>
 
           <div className="signup-form-row">
             <label htmlFor="passwordConfirm">비밀번호 확인</label>
@@ -417,15 +389,9 @@ export default function SignupPage() {
             />
           </div>
 
-          {isPasswordMatched && (
-            <p className="password-message success">비밀번호가 일치합니다.</p>
-          )}
-
-          {isPasswordMismatched && (
-            <p className="password-message error">비밀번호가 일치하지 않습니다.</p>
-          )}
-
-          {shouldShowGeneralMessage && <p className="password-message">{message}</p>}
+          <p className={`password-message ${isPasswordMatched ? 'success' : isPasswordMismatched ? 'error' : shouldShowGeneralMessage ? '' : 'invisible'}`}>
+            {isPasswordMatched ? '비밀번호가 일치합니다.' : isPasswordMismatched ? '비밀번호가 일치하지 않습니다.' : shouldShowGeneralMessage ? message : '\u00A0'}
+          </p>
 
           <div className="signup-button-group">
             <button type="button" className="sub-button" onClick={() => navigate('/login')}>

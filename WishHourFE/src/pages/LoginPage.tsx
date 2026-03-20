@@ -11,116 +11,6 @@ import { storeAccessToken } from '../lib/axios';
 
 const SAVED_EMAIL_KEY = 'savedLoginEmail';
 
-// ============================================
-// 로그인 페이지 디자인 토큰
-// ============================================
-const TOKENS = {
-  card: {
-    maxWidth: '26.39vw',
-    paddingX: '1.67vw',
-    paddingY: '2.22vw',
-  },
-  title: {
-    marginBottom: '2.22vw',
-  },
-  findPassword: {
-    marginTop: '-0.28vw',
-    marginBottom: '1.39vw',
-  },
-  saveEmail: {
-    marginBottom: '1.67vw',
-    gap: '0.83vw',            // (label 내부 checkbox ↔ 텍스트 간격)
-  },
-  checkbox: {
-    size: '0.83vw',
-    borderRadius: '0.07vw',
-  },
-  buttons: {
-    gap: '0.83vw',
-    signupWidth: '5.2vw',
-    signupHeight: '2.3vw',
-    signupRadius: '0.2vw',
-    signupFontSize: '0.85vw',
-  },
-  divider: {
-    margin: '1.39vw 0',
-  },
-  social: {
-    gap: '1.67vw',
-    size: '2.78vw',
-  },
-  message: {
-    marginTop: '1.39vw',
-  },
-  font: {
-    xs: '0.83vw',
-    sm: '0.97vw',
-    base: '1.11vw',
-    billboard: '2.5vw',
-  },
-};
-
-// ============================================
-// 스타일 객체
-// ============================================
-const styles = {
-  card: {
-    maxWidth: TOKENS.card.maxWidth,
-    padding: `${TOKENS.card.paddingY} ${TOKENS.card.paddingX}`,
-  },
-  title: {
-    marginBottom: TOKENS.title.marginBottom,
-    fontSize: TOKENS.font.billboard,
-  },
-  findPassword: {
-    marginTop: TOKENS.findPassword.marginTop,
-    marginBottom: TOKENS.findPassword.marginBottom,
-  },
-  saveEmailRow: {
-    marginBottom: TOKENS.saveEmail.marginBottom,
-  },
-  saveEmailLabel: {
-    gap: TOKENS.saveEmail.gap,
-  },
-  checkbox: {
-    width: TOKENS.checkbox.size,
-    height: TOKENS.checkbox.size,
-    borderRadius: TOKENS.checkbox.borderRadius,
-  },
-  buttonsRow: {
-    gap: TOKENS.buttons.gap,
-  },
-  signupButton: {
-    width: TOKENS.buttons.signupWidth,
-    height: TOKENS.buttons.signupHeight,
-    borderRadius: TOKENS.buttons.signupRadius,
-    fontSize: TOKENS.buttons.signupFontSize,
-  },
-  divider: {
-    margin: TOKENS.divider.margin,
-  },
-  socialRow: {
-    gap: TOKENS.social.gap,
-  },
-  socialButton: {
-    width: TOKENS.social.size,
-    height: TOKENS.social.size,
-  },
-  findPasswordText: {
-    fontSize: TOKENS.font.xs,
-  },
-  saveEmailText: {
-    fontSize: TOKENS.font.xs,
-  },
-  socialButtonText: {
-    fontSize: TOKENS.font.sm,
-  },
-  message: {
-    marginTop: TOKENS.message.marginTop,
-    fontSize: TOKENS.font.sm,
-  },
-} as const;
-
 export default function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState(() => window.localStorage.getItem(SAVED_EMAIL_KEY) ?? '');
@@ -176,25 +66,35 @@ export default function LoginPage() {
         <span className="block h-1 w-6.75 rounded-full bg-text-accent" />
       </button>
 
-      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center pt-[calc(5vh+6vw)]" style={{ paddingLeft: '1.67vw', paddingRight: '1.67vw' }}>
+      {/* ============================================ */}
+      {/* 메인 컨텐츠 영역                              */}
+      {/* ============================================ */}
+      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-[4.7vw] pt-[calc(5vh+17vw)] md:px-[2.8vw] md:pt-[calc(5vh+10vw)] lg:px-[1.67vw] lg:pt-[calc(5vh+6vw)]">
         <h1
           id="project-title"
-          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[6vw] font-light tracking-[0.2vw] text-text-white"
+          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[12vw] font-light tracking-[0.2vw] text-text-white md:text-[8vw] lg:text-[6vw]"
         >
           WISH HOUR
         </h1>
 
+        {/* ============================================ */}
+        {/* 로그인 카드                                   */}
+        {/* 비율 기준: 데스크톱 26.39vw → 태블릿 ×1.7 → 모바일 ×2.84 */}
+        {/* ============================================ */}
         <FormCard
-          className="w-full border border-white/70 bg-white/55"
-          style={styles.card}
+          className="login-card w-full max-w-[75vw] border border-white/70 bg-white/55 md:max-w-[45vw] lg:max-w-[26.39vw]"
+          style={{ padding: 0 }}
         >
+          {/* 패딩을 FormCard.module.css 기본값 대신 직접 제어 */}
+          <div className="px-[4.7vw] py-[6.3vw] md:px-[2.8vw] md:py-[3.8vw] lg:px-[1.67vw] lg:py-[2.22vw]">
+          {/* 로그인 타이틀 */}
           <h2
-            className="text-center font-ui text-text-main"
-            style={styles.title}
+            className="mb-[6.3vw] text-center font-ui text-[7.1vw] text-text-main md:mb-[3.8vw] md:text-[4.3vw] lg:mb-[2.22vw] lg:text-[2.5vw]"
           >
             로그인
           </h2>
 
+          {/* 이메일 / 비밀번호 입력 */}
           <Input
             id="email"
             label="이메일"
@@ -202,8 +102,8 @@ export default function LoginPage() {
             value={email}
             onChange={setEmail}
             onKeyDown={handleLoginKeyDown}
-            labelClassName="w-[3.89vw] text-left"
-            inputClassName="w-[16.67vw]"
+            labelClassName="w-[11vw] md:w-[6.6vw] lg:w-[3.89vw] text-left"
+            inputClassName="w-full"
           />
           <Input
             id="password"
@@ -212,86 +112,86 @@ export default function LoginPage() {
             value={password}
             onChange={setPassword}
             onKeyDown={handleLoginKeyDown}
-            labelClassName="w-[3.89vw] whitespace-nowrap text-left"
-            inputClassName="w-[16.67vw]"
+            labelClassName="w-[11vw] md:w-[6.6vw] lg:w-[3.89vw] whitespace-nowrap text-left"
+            inputClassName="w-full"
           />
 
-          <div className="flex justify-end" style={styles.findPassword}>
+          {/* 비밀번호 찾기 */}
+          <div className="-mt-[0.8vw] mb-[3.9vw] flex justify-end md:-mt-[0.5vw] md:mb-[2.4vw] lg:-mt-[0.28vw] lg:mb-[1.39vw]">
             <button
               type="button"
               onClick={() => navigate('/password-reset')}
-              className="font-ui text-text-main underline underline-offset-2 transition hover:brightness-90"
-              style={styles.findPasswordText}
+              className="font-ui text-[2.4vw] text-text-main underline underline-offset-2 transition hover:brightness-90 md:text-[1.4vw] lg:text-[0.83vw]"
             >
               비밀번호 찾기
             </button>
           </div>
 
-          <div className="flex items-center justify-end text-text-main" style={{ ...styles.saveEmailRow, ...styles.saveEmailText }}>
-            <label className="flex items-center" style={styles.saveEmailLabel}>
+          {/* 아이디 저장 체크박스 */}
+          <div className="mb-[4.7vw] flex items-center justify-end text-[2.4vw] text-text-main md:mb-[2.8vw] md:text-[1.4vw] lg:mb-[1.67vw] lg:text-[0.83vw]">
+            <label className="flex items-center gap-[2.4vw] md:gap-[1.4vw] lg:gap-[0.83vw]">
               <input
                 type="checkbox"
                 checked={saveEmail}
                 onChange={(event) => setSaveEmail(event.target.checked)}
-                className="appearance-none border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
-                style={styles.checkbox}
+                className="h-[2.4vw] w-[2.4vw] appearance-none rounded-[0.2vw] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center md:h-[1.4vw] md:w-[1.4vw] md:rounded-[0.12vw] lg:h-[0.83vw] lg:w-[0.83vw] lg:rounded-[0.07vw]"
               />
               아이디 저장
             </label>
           </div>
 
-          <div className="flex justify-center" style={styles.buttonsRow}>
+          {/* 로그인 / 회원가입 버튼 */}
+          <div className="flex justify-center gap-[2.4vw] md:gap-[1.4vw] lg:gap-[0.83vw]">
             <GoldButton
               onClick={() => navigate('/signup')}
               color="#D9D9D9"
               hoverColor="#cacaca"
               textColor="#4c2d1f"
-              style={{ ...styles.signupButton, fontFamily: 'inherit' }}
+              className="h-[6.5vw] w-[14.8vw] rounded-[0.6vw] text-[2.4vw] md:h-[3.9vw] md:w-[8.8vw] md:rounded-[0.34vw] md:text-[1.4vw] lg:h-[2.3vw] lg:w-[5.2vw] lg:rounded-[0.2vw] lg:text-[0.85vw]"
             >
               회원가입
             </GoldButton>
             <GoldButton
               onClick={() => void handleLogin()}
-              style={{ width: '5.2vw', height: '2.3vw', borderRadius: '0.2vw', fontSize: '0.85vw', fontFamily: 'inherit' }}
+              className="h-[6.5vw] w-[14.8vw] rounded-[0.6vw] text-[2.4vw] md:h-[3.9vw] md:w-[8.8vw] md:rounded-[0.34vw] md:text-[1.4vw] lg:h-[2.3vw] lg:w-[5.2vw] lg:rounded-[0.2vw] lg:text-[0.85vw]"
             >
               로그인
             </GoldButton>
           </div>
 
-          <div className="border-t border-white/70" style={styles.divider} />
+          {/* 구분선 */}
+          <div className="my-[3.9vw] border-t border-white/70 md:my-[2.4vw] lg:my-[1.39vw]" />
 
-          <div className="flex items-center justify-center" style={styles.socialRow}>
+          {/* 소셜 로그인 */}
+          <div className="flex items-center justify-center gap-[4.7vw] md:gap-[2.8vw] lg:gap-[1.67vw]">
             <button
               type="button"
               aria-label="네이버 로그인"
-              className="flex items-center justify-center rounded-full bg-[#25c322] font-bold text-white"
-              style={{ ...styles.socialButton, ...styles.socialButtonText }}
+              className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-[#25c322] text-[2.8vw] font-bold text-white md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
             >
               N
             </button>
             <button
               type="button"
               aria-label="카카오 로그인"
-              className="flex items-center justify-center rounded-full bg-[#fee500] font-bold text-[#3c1e1e]"
-              style={{ ...styles.socialButton, ...styles.socialButtonText }}
+              className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-[#fee500] text-[2.8vw] font-bold text-[#3c1e1e] md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
             >
               K
             </button>
             <button
               type="button"
               aria-label="구글 로그인"
-              className="flex items-center justify-center rounded-full bg-white font-bold text-[#4285f4]"
-              style={{ ...styles.socialButton, ...styles.socialButtonText }}
+              className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-white text-[2.8vw] font-bold text-[#4285f4] md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
             >
               G
             </button>
           </div>
 
-          {message ? (
-            <p className="text-center font-ui text-text-main" style={styles.message}>
-              {message}
-            </p>
-          ) : null}
+          {/* 에러 메시지 — 항상 공간 확보하여 카드 크기 변동 방지 */}
+          <p className={`mt-[3.9vw] text-center font-ui text-[2.8vw] text-text-main md:mt-[2.4vw] md:text-[1.7vw] lg:mt-[1.39vw] lg:text-[0.97vw] ${message ? 'visible' : 'invisible'}`}>
+            {message || '\u00A0'}
+          </p>
+          </div>
         </FormCard>
       </div>
     </CityBackground>

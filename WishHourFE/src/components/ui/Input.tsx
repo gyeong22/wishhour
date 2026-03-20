@@ -1,26 +1,5 @@
 import type { KeyboardEvent } from 'react';
 
-// ============================================
-// Input 컴포넌트 디자인 토큰
-// ============================================
-const TOKENS = {
-  wrapper: {
-    marginBottom: '1.11vw',  // 16px (mb-4)
-    gap: '0.69vw',           // 10px (gap-2.5)
-  },
-  label: {
-    width: '3.33vw',         // 48px (w-12)
-    fontSize: '0.97vw',      // 14px (text-sm)
-  },
-  input: {
-    height: '2.78vw',        // 40px (h-10)
-    paddingX: '0.83vw',      // 12px (px-3)
-    fontSize: '1.11vw',      // 16px (text-base)
-    borderWidth: '0.14vw',   // 2px (border-2)
-    borderRadius: '0.28vw',  // 4px (rounded)
-  },
-};
-
 type InputProps = {
   id: string;
   label: string;
@@ -35,6 +14,10 @@ type InputProps = {
   labelClassName?: string;
 };
 
+// ============================================
+// Input — 반응형 공통 입력 필드
+// 비율 기준: 데스크톱 → 태블릿(×1.7) → 모바일(×2.84)
+// ============================================
 export default function Input({
   id,
   label,
@@ -50,13 +33,11 @@ export default function Input({
 }: InputProps) {
   return (
     <div
-      className={`flex min-w-0 items-center ${className}`}
-      style={{ marginBottom: TOKENS.wrapper.marginBottom, gap: TOKENS.wrapper.gap }}
+      className={`mb-[3.2vw] flex min-w-0 items-center gap-[2vw] md:mb-[1.9vw] md:gap-[1.2vw] lg:mb-[1.11vw] lg:gap-[0.69vw] ${className}`}
     >
       <label
         htmlFor={id}
-        className={`shrink-0 text-left font-ui text-text-main ${labelClassName}`}
-        style={{ width: TOKENS.label.width, fontSize: TOKENS.label.fontSize }}
+        className={`shrink-0 text-left font-ui text-[2.8vw] text-text-main md:text-[1.65vw] lg:text-[0.97vw] ${labelClassName}`}
       >
         {label}
       </label>
@@ -68,8 +49,7 @@ export default function Input({
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
-        className={`min-w-0 flex-1 border-solid border-white/80 bg-white/45 font-ui text-text-main outline-none placeholder:text-text-main/45 focus:border-text-accent ${inputClassName}`}
-        style={{ height: TOKENS.input.height, padding: `0 ${TOKENS.input.paddingX}`, fontSize: TOKENS.input.fontSize, borderWidth: TOKENS.input.borderWidth, borderRadius: TOKENS.input.borderRadius }}
+        className={`min-w-0 flex-1 rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 px-[2.4vw] font-ui text-[3.2vw] text-text-main outline-none placeholder:text-text-main/45 focus:border-text-accent md:rounded-[0.48vw] md:border-[0.24vw] md:px-[1.4vw] md:text-[1.9vw] lg:rounded-[0.28vw] lg:border-[0.14vw] lg:px-[0.83vw] lg:text-[1.11vw] h-[7.9vw] md:h-[4.7vw] lg:h-[2.78vw] ${inputClassName}`}
       />
     </div>
   );
