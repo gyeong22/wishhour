@@ -83,7 +83,7 @@ public class DefaultAuthenticationFilter extends AbstractAuthenticationProcessin
 				.secure(true)
 				.path("/")
 				.maxAge(Duration.ofSeconds(jwtUtil.getRefreshTokenExpireSeconds()))
-				.sameSite("Strict")
+				.sameSite("Lax")
 				.build();
 		response.setHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
