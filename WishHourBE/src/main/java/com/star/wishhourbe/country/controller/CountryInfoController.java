@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>5. 컨트롤러는 그 DTO를 HTTP JSON 응답으로 반환한다.</p>
  */
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1/country")
 public class CountryInfoController {
 
     /**
@@ -45,7 +45,7 @@ public class CountryInfoController {
     }
 
     /**
-     * {@code GET /api/country}
+     * {@code GET /api/v1/country}
      *
      * <p>이 엔드포인트는 현재 프로젝트에서 가장 직접적인 "나라 확인 API"다.</p>
      *
@@ -63,13 +63,13 @@ public class CountryInfoController {
      * <p>여기서도 컨트롤러는 헤더를 직접 해석하지 않고
      * 서비스의 {@link CountryInfoService#resolve(HttpServletRequest)} 를 호출한다.</p>
      */
-    @GetMapping("/country")
+    @GetMapping({"", "/"})
     public CountryInfoResponse country(HttpServletRequest request) {
         return countryInfoService.resolve(request);
     }
 
     /**
-     * {@code GET /api/country/country_id?countryCode=KR}
+     * {@code GET /api/v1/country/country_id?countryCode=KR}
      *
      * <p>이 엔드포인트는 Cloudflare 헤더를 직접 읽는 API가 아니다.</p>
      *
@@ -86,7 +86,7 @@ public class CountryInfoController {
      * <p>여기서도 실제 변환은 컨트롤러가 하지 않고
      * 서비스의 {@link CountryInfoService#resolveCountryId(String)} 가 담당한다.</p>
      */
-    @GetMapping("/country/country_id")
+    @GetMapping("/country_id")
     public CountryIdResponse countryId(@RequestParam("countryCode") String countryCode) {
         return countryInfoService.resolveCountryId(countryCode);
     }

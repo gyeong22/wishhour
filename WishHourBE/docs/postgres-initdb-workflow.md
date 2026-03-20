@@ -26,8 +26,10 @@ docker/postgres/
     country_seed.sql
   migration/
     README.md
+  start-postgres-with-repeatable-seed.sh
 
 scripts/
+  apply-country-audit-migration.ps1
   generate_country_init_sql.ps1
   apply-country-seed.ps1
 ```
@@ -49,6 +51,7 @@ docker compose -f docker-compose.yml -f docker-compose-dev.yml up -d postgres
 - `docker/postgres/initdb/02_country_seed.sql` 실행
 - `country` 테이블 생성
 - country seed 자동 입력
+- `created_at`, `updated_at` audit 컬럼 자동 반영
 
 ### 확인 명령
 ```powershell
@@ -56,11 +59,34 @@ docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_
 docker exec star-postgres-dev psql -U app -d app -c "SELECT country_id, country_code FROM country WHERE country_code IN ('KR','US','JP') ORDER BY country_code;"
 ```
 
-## 가이드 2. 기존 DB에 country seed만 다시 넣을 때
+## 가이드 2. 기존 DB / 기존 volume으로 다시 올릴 때
 
 ### 언제 쓰나
-- 볼륨은 유지하고 있고
-- `country` seed만 다시 반영하고 싶을 때
+- 이미 `postgres_data` 볼륨이 살아 있는 상태에서
+- `docker compose up -d postgres` 또는 컨테이너 재기동을 할 때
+
+### 현재 동작
+- `docker/postgres/start-postgres-with-repeatable-seed.sh`가 자동 실행된다
+- Postgres가 뜬 뒤 `migration/*.sql`을 먼저 적용한다
+- 그 다음 `manual/country_seed.sql`을 자동 적용한다
+
+### 기대 결과
+- 기존 DB에도 `created_at`, `updated_at` 같은 schema 보정이 자동 반영
+- country seed가 upsert로 자동 재적용
+- 따라서 기존 volume에서도 `up`만 다시 하면 최신 country 기준으로 맞춰진다
+
+### 확인 명령
+```powershell
+docker logs star-postgres-dev --tail 200
+docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
+docker exec star-postgres-dev psql -U app -d app -c "SELECT column_name, column_default, is_nullable FROM information_schema.columns WHERE table_name = 'country' AND column_name IN ('created_at','updated_at') ORDER BY column_name;"
+```
+
+## 가이드 3. 기존 DB에 country seed만 즉시 다시 넣을 때
+
+### 언제 쓰나
+- 컨테이너 재기동 없이 지금 바로 seed를 다시 반영하고 싶을 때
+- `country` 테이블 구조는 이미 최신 상태일 때
 
 ### 실행 명령
 ```powershell
@@ -83,7 +109,29 @@ powershell -ExecutionPolicy Bypass -File .\scripts\apply-country-seed.ps1 -DbNam
 docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
 ```
 
-## 가이드 3. Postgres 최초 초기화를 다시 재현하고 싶을 때
+## 가이드 4. 기존 DB에 country audit 컬럼을 즉시 반영할 때
+
+### 언제 쓰나
+- `created_at`, `updated_at` 컬럼/default를 기존 `country` 테이블에도 맞춰야 할 때
+- 컨테이너 재기동 없이 바로 schema를 맞추고 싶을 때
+
+### 실행 명령
+```powershell
+cd "C:\Users\SSAFY\Desktop\2학기 2PJT\S14P21C107\WishHourBE"
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-country-audit-migration.ps1
+```
+
+### 기대 결과
+- `docker/postgres/migration/2026-03-20_country_audit_columns.sql` 적용
+- 기존 `country` row의 `created_at`, `updated_at` null 값 백필
+- `created_at default now()`, `updated_at default now()` 반영
+
+### 확인 명령
+```powershell
+docker exec star-postgres-dev psql -U app -d app -c "SELECT column_name, column_default, is_nullable FROM information_schema.columns WHERE table_name = 'country' AND column_name IN ('created_at','updated_at') ORDER BY column_name;"
+```
+
+## 가이드 5. Postgres 최초 초기화를 다시 재현하고 싶을 때
 
 ### 언제 쓰나
 - `initdb` 자동 실행이 실제로 되는지 다시 확인하고 싶을 때
@@ -104,7 +152,7 @@ docker logs star-postgres-dev --tail 200
 docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
 ```
 
-## 가이드 4. CSV 기준 SQL을 다시 생성할 때
+## 가이드 6. CSV 기준 SQL을 다시 생성할 때
 
 ### 언제 쓰나
 - country seed CSV가 바뀌었을 때
@@ -122,7 +170,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\generate_country_init_sql.ps1
 - `docker/postgres/manual/country_seed.sql`
 - `docker/postgres/init.sql`
 
-## 가이드 5. schema 변경이 필요할 때
+## 가이드 7. schema 변경이 필요할 때
 
 ### 규칙
 - `initdb/`에 넣지 않는다
@@ -139,9 +187,12 @@ powershell -ExecutionPolicy Bypass -File .\scripts\generate_country_init_sql.ps1
 ### 1) `initdb/`는 매번 자동 재실행되지 않는다
 - 빈 DB 최초 초기화 때만 자동 실행된다
 
-### 2) 기존 DB 반영은 `manual` 또는 `migration`이다
-- seed만 다시 넣을 때: `manual`
-- 구조를 바꿀 때: `migration`
+### 2) 기존 volume 재기동은 repeatable SQL이 자동 반영된다
+- `migration/*.sql` 먼저 적용
+- `manual/country_seed.sql` 다음 적용
 
-### 3) `init.sql`은 legacy 호환용이다
+### 3) `manual`과 `migration` 스크립트는 즉시 반영용이다
+- 컨테이너를 재기동하지 않고 바로 반영할 때 사용한다
+
+### 4) `init.sql`은 legacy 호환용이다
 - 운영 기준은 `initdb/`와 `manual/`이다

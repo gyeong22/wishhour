@@ -1,7 +1,15 @@
-# Migration Notes
+# Migration 안내
 
-Use this folder for schema changes that must be applied to existing databases.
+이 폴더는 이미 생성된 DB에 반영해야 하는 스키마 변경 SQL을 두는 곳이다.
 
-- `initdb/` is for first-time Docker bootstrap only.
-- `manual/` is for repeatable seed re-apply scripts.
-- `migration/` is for schema evolution on already-created databases.
+- `initdb/`
+  - 빈 DB를 처음 만들 때만 자동 실행되는 bootstrap SQL이다.
+- `manual/`
+  - 반복 적용 가능한 seed 재실행 SQL을 두는 곳이다.
+- `migration/`
+  - 이미 존재하는 DB 구조를 바꿔야 할 때 사용하는 SQL을 둔다.
+- `2026-03-20_country_audit_columns.sql`
+  - `country` 테이블에 `created_at`, `updated_at`를 추가하고 기존 row를 backfill 한다.
+- `start-postgres-with-repeatable-seed.sh`
+  - 기존 Postgres volume이 있는 상태로 컨테이너가 다시 시작되면
+    `migration/*.sql`과 `manual/country_seed.sql`을 자동 적용한다.
