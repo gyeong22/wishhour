@@ -46,7 +46,7 @@ public class Wish extends BaseEntity {
     @Column(name = "share_link_id", nullable = true)
     private Long shareLinkId;
 
-    @Column(name = "event_id", nullable = true)
+    @Column(name = "event_id", nullable = false)
     private Long event_id;
 
     @Builder

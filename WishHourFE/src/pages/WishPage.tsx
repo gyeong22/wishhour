@@ -28,6 +28,7 @@ type CategoryCode = (typeof CATEGORIES)[number]['code'];
 // ============================================
 type WishPageProps = {
     onClose: () => void;
+    eventId?: number | null;
 };
 
 type Step1Props = {
@@ -418,7 +419,7 @@ function WishStep2({
 // ============================================
 // 메인 컴포넌트
 // ============================================
-export default function WishPage({ onClose }: WishPageProps) {
+export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     // ===== 상태 관리 =====
     const [step, setStep] = useState<1 | 2>(1); // 현재 단계 (1단계: 대상/카테고리 입력, 2단계: 닉네임/소원 입력)
     const [isSubmitted, setIsSubmitted] = useState(false); // 제출 완료 여부 (완료 이미지 표시용)
@@ -472,7 +473,7 @@ export default function WishPage({ onClose }: WishPageProps) {
                 content: wish.trim(),
                 nickname: nickname.trim(),
                 recipientTarget: target.trim(),
-                eventId: null,
+                eventId,
                 categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
             });
             setIsSubmitted(true);
