@@ -5,9 +5,13 @@ import SpeechBubble from '../../components/common/SpeechBubble';
 const COLOR_WALL = '#33303c';
 
 /** 동물 이미지 높이 — 높이를 고정해야 종횡비가 달라도 동물 크기가 일정함 */
-const KOALA_HEIGHT = '14vw';
+const KOALA_HEIGHT = '12vw';
 /** 동물이 난간 뒤로 겹치는 양 (클수록 더 많이 가려짐) */
-const KOALA_BEHIND_RAILING = '5.5vw';
+const KOALA_BEHIND_RAILING = '4vw';
+/** 말풍선 아래쪽 기준 위치 — 동물 바닥에서 얼마나 위에 띄울지 (KOALA_HEIGHT와 독립) */
+const BUBBLE_BOTTOM = '14vw';
+/** 동물 래퍼 고정 너비 — 동물 너비와 무관하게 말풍선 left:50% 기준점을 통일 */
+const ANIMAL_SLOT_WIDTH = '14vw';
 
 /** 난간 설정 */
 const RAILING_BAR_WIDTH = 85;       // 가로 바 길이 (%, 0~100)
@@ -92,29 +96,30 @@ const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisib
       width: '30vw',           // 건물 전체 너비 기준
     }}>
 
-      {/* 동물 + 말풍선 — 아래(난간)를 기준으로 위로 쌓임 */}
+      {/* 동물 + 말풍선 — 고정 너비 슬롯 안에서 가운데 정렬, 말풍선 left:50% 기준 통일 */}
       <div
         onClick={onClick}
         style={{
           position: 'absolute',
-          bottom: `calc(8vw + 4vw - ${KOALA_BEHIND_RAILING})`, // 벽(8vw) + 난간(4vw) - 겹침
+          bottom: `calc(8vw + 4vw - ${KOALA_BEHIND_RAILING})`,
           left: '45%',
-          zIndex: 3,
+          width: ANIMAL_SLOT_WIDTH,
+          display: 'flex',
+          justifyContent: 'center',
+          zIndex: 0,
           cursor: onClick ? 'pointer' : 'default',
         }}
       >
-        {/* 말풍선 */}
         {text && (
           <div style={{
             position: 'absolute',
-            bottom: '115%',
+            bottom: BUBBLE_BOTTOM,
             left: '50%',
             transform: 'translateX(-50%)',
           }}>
             <SpeechBubble text={text} isVisible={isBubbleVisible} durationMs={300} />
           </div>
         )}
-
         <Koala />
       </div>
 
