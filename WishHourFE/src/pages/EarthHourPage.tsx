@@ -277,21 +277,28 @@ const TW_TOTAL = TW_LINE1.length + TW_LINE2.length;
 
 function useTypewriter(isActive: boolean, speedMs = 120) {
   const [count, setCount] = useState(0);
-  const hasStartedRef = useRef(false);
+  const idRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    if (!isActive || hasStartedRef.current) return;
-    hasStartedRef.current = true;
+    // 이미 시작됐으면 재시작하지 않음
+    if (!isActive || idRef.current !== null) return;
 
-    const id = setInterval(() => {
+    idRef.current = setInterval(() => {
       setCount(c => {
-        if (c >= TW_TOTAL) { clearInterval(id); return c; }
+        if (c >= TW_TOTAL) {
+          clearInterval(idRef.current!);
+          idRef.current = null;
+          return c;
+        }
         return c + 1;
       });
     }, speedMs);
 
-    return () => clearInterval(id);
+    // cleanup 반환 없음 — isActive가 false로 바뀌어도(스크롤) interval 유지
   }, [isActive, speedMs]);
+
+  // 컴포넌트 언마운트 시에만 정리
+  useEffect(() => () => { if (idRef.current) clearInterval(idRef.current); }, []);
 
   return {
     line1: TW_LINE1.slice(0, Math.min(count, TW_LINE1.length)),
