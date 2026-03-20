@@ -8,11 +8,16 @@ import com.star.wishhourbe.analysis.keyword.dto.KeywordExtractionResult;
 import com.star.wishhourbe.common.ai.llm.client.LlmClient;
 import com.star.wishhourbe.common.ai.llm.dto.LlmMessage;
 import lombok.RequiredArgsConstructor;
+import org.openkoreantext.processor.tokenizer.KoreanTokenizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.openkoreantext.processor.OpenKoreanTextProcessorJava;
+import scala.collection.Seq;
+import org.openkoreantext.processor.tokenizer.KoreanTokenizer.KoreanToken;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -46,7 +51,9 @@ public class KeywordExtractionServiceImpl implements KeywordExtractionService {
         messages.add(new LlmMessage("assistant", "{\"keywords\":[\"잠\",\"10시간 수면\"]}"));
 
         // Real input
-        messages.add(new LlmMessage("user", request.content()));
+        // 조사 제거
+        String normalized = removeStopWord(request.content());
+        messages.add(new LlmMessage("user", normalized));
 
         String llmContent = llmClient.chat(messages, llmModel);
         List<String> keywords = parseKeywords(llmContent);
@@ -72,5 +79,20 @@ public class KeywordExtractionServiceImpl implements KeywordExtractionService {
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("LLM response is not valid JSON: " + content, e);
         }
+    }
+
+    // 불용어, 조사 제거
+    private static String removeStopWord(String text) {
+        CharSequence normalized = OpenKoreanTextProcessorJava.normalize(text);
+        Seq<KoreanToken> tokens = OpenKoreanTextProcessorJava.tokenize(normalized);
+
+        List<KoreanToken> tokenList = scala.collection.JavaConverters.seqAsJavaList(tokens);
+
+        return tokenList.stream()
+                .filter(token ->
+                        !token.pos().toString().equals("Josa") && !token.pos().toString().equals("Eomi")
+                )
+                .map(KoreanToken::text)
+                .collect(Collectors.joining(" "));
     }
 }
