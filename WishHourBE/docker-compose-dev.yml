@@ -2,6 +2,8 @@ services:
   postgres:
     image: pgvector/pgvector:pg16
     container_name: star-postgres-dev
+    entrypoint: ["/bin/bash", "/usr/local/bin/start-postgres-with-repeatable-seed.sh"]
+    command: ["postgres"]
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USERNAME}
@@ -12,6 +14,9 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./docker/postgres/initdb:/docker-entrypoint-initdb.d
+      - ./docker/postgres/manual:/docker-postgres/manual:ro
+      - ./docker/postgres/migration:/docker-postgres/migration:ro
+      - ./docker/postgres/start-postgres-with-repeatable-seed.sh:/usr/local/bin/start-postgres-with-repeatable-seed.sh:ro
     networks:
       - star-network
 
