@@ -1,7 +1,6 @@
 ﻿-- Auto-generated from 2026-03-11_1724_국가코드4컬럼_seed.csv
--- Target schema: country(country_id, country_name, continent, country_code)
+-- Legacy consolidated file. Prefer docker/postgres/initdb and docker/postgres/manual.
 BEGIN;
-
 -- 1) Ensure base table and columns
 CREATE TABLE IF NOT EXISTS country (
     country_id BIGINT PRIMARY KEY,
@@ -10,28 +9,20 @@ CREATE TABLE IF NOT EXISTS country (
     country_code VARCHAR(2) NOT NULL
 );
 
--- 2) Migrate legacy columns if present
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'country' AND column_name = 'iso2')
-       AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'country' AND column_name = 'country_code') THEN
-        ALTER TABLE country RENAME COLUMN iso2 TO country_code;
-    END IF;
-END $$;
-
-ALTER TABLE country ADD COLUMN IF NOT EXISTS country_code VARCHAR(2);
-ALTER TABLE country DROP COLUMN IF EXISTS iso2;
-ALTER TABLE country DROP COLUMN IF EXISTS country_name_ko;
-
 -- Normalize shape
 ALTER TABLE country ALTER COLUMN country_name TYPE VARCHAR(100);
 ALTER TABLE country ALTER COLUMN continent TYPE VARCHAR(50);
 ALTER TABLE country ALTER COLUMN country_code TYPE VARCHAR(2);
+ALTER TABLE country ALTER COLUMN created_at SET DEFAULT NOW();
+ALTER TABLE country ALTER COLUMN updated_at SET DEFAULT NOW();
 
 UPDATE country
 SET country_name = TRIM(country_name),
     continent = TRIM(continent),
-    country_code = UPPER(TRIM(country_code));
+    country_code = UPPER(TRIM(country_code))
+WHERE country_name IS NOT NULL;;
+
+
 
 -- 3) Seed data (PK_숫자 -> country_id, country_code -> country_code, 대륙명 -> continent, 한글명 -> country_name)
 INSERT INTO country (country_id, country_name, continent, country_code) VALUES (4, '아프가니스탄', '아시아', 'AF') ON CONFLICT (country_id) DO UPDATE SET country_name = EXCLUDED.country_name, continent = EXCLUDED.continent, country_code = EXCLUDED.country_code;

@@ -29,7 +29,7 @@ function isClickable(el: Element | null): boolean {
     if (el.getAttribute('role') === 'button') return true;
     const propsKey = Object.keys(el).find(k => k.startsWith('__reactProps'));
     if (propsKey) {
-      const props = (el as Record<string, Record<string, unknown>>)[propsKey];
+      const props = (el as unknown as Record<string, Record<string, unknown>>)[propsKey];
       if (typeof props?.onClick === 'function') return true;
     }
     el = el.parentElement;
