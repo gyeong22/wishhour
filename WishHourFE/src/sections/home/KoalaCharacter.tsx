@@ -4,10 +4,14 @@ import SpeechBubble from '../../components/common/SpeechBubble';
 /** 건물 벽체 / 난간 색상 */
 const COLOR_WALL = '#33303c';
 
-/** 동물 이미지 크기 */
-const KOALA_WIDTH = '12vw';
+/** 동물 이미지 높이 — 높이를 고정해야 종횡비가 달라도 동물 크기가 일정함 */
+const KOALA_HEIGHT = '12vw';
 /** 동물이 난간 뒤로 겹치는 양 (클수록 더 많이 가려짐) */
-const KOALA_BEHIND_RAILING = '5.3vw';
+const KOALA_BEHIND_RAILING = '4vw';
+/** 말풍선 아래쪽 기준 위치 — 동물 바닥에서 얼마나 위에 띄울지 (KOALA_HEIGHT와 독립) */
+const BUBBLE_BOTTOM = '14vw';
+/** 동물 래퍼 고정 너비 — 동물 너비와 무관하게 말풍선 left:50% 기준점을 통일 */
+const ANIMAL_SLOT_WIDTH = '14vw';
 
 /** 난간 설정 */
 const RAILING_BAR_WIDTH = 85;       // 가로 바 길이 (%, 0~100)
@@ -32,7 +36,7 @@ const Koala = memo(function Koala() {
     <img
       src={src}
       alt="animal"
-      style={{ width: KOALA_WIDTH, height: 'auto' }}
+      style={{ height: KOALA_HEIGHT, width: 'auto' }}
     />
   );
 });
@@ -45,7 +49,7 @@ const Railing = memo(function Railing() {
   return (
     <div style={{
       position: 'relative',
-      zIndex: 1,
+      zIndex: 3,
       width: '100%',
       height: '4vw',        // 난간 높이
     }}>
@@ -90,36 +94,32 @@ const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisib
       left: '0%',
       zIndex: 2,
       width: '30vw',           // 건물 전체 너비 기준
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'flex-start',
     }}>
 
-      {/* 코알라 + 말풍선 — 클릭 시 onClick 호출 */}
+      {/* 동물 + 말풍선 — 고정 너비 슬롯 안에서 가운데 정렬, 말풍선 left:50% 기준 통일 */}
       <div
         onClick={onClick}
         style={{
-          position: 'relative',
-          zIndex: 0,
+          position: 'absolute',
+          bottom: `calc(8vw + 4vw - ${KOALA_BEHIND_RAILING})`,
+          left: '45%',
+          width: ANIMAL_SLOT_WIDTH,
           display: 'flex',
-          alignItems: 'flex-end',
-          paddingLeft: '45%',
-          marginBottom: `-${KOALA_BEHIND_RAILING}`,
+          justifyContent: 'center',
+          zIndex: 0,
           cursor: onClick ? 'pointer' : 'default',
         }}
       >
-        {/* 말풍선 — 코알라 중심 x에 정렬 */}
         {text && (
           <div style={{
             position: 'absolute',
-            bottom: '115%',
-            left: `calc(52% + ${KOALA_WIDTH} / 2)`,
+            bottom: BUBBLE_BOTTOM,
+            left: '50%',
             transform: 'translateX(-50%)',
           }}>
             <SpeechBubble text={text} isVisible={isBubbleVisible} durationMs={300} />
           </div>
         )}
-
         <Koala />
       </div>
 
