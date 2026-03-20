@@ -1,83 +1,116 @@
 .signup-card {
-  width: 500px;
-  padding: 32px 24px 36px;
+  width: 26vw;
+  padding: 1.7vw 1.25vw 1.9vw;
 }
 
 .signup-title {
   text-align: center;
-  font-size: 36px;
+  font-size: 1.9vw;
   color: #2f2b4a;
-  margin: 0 0 24px;
+  margin: 0 0 1.25vw;
 }
 
 .signup-form-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 0.6vw;
+  margin-bottom: 0.8vw;
   width: fit-content;
   margin-left: auto;
   margin-right: auto;
 }
 
 .signup-form-row label {
-  width: 96px;
-  font-size: 15px;
+  width: 5vw;
+  font-size: 0.8vw;
   color: #3e3959;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .signup-form-row input {
-  flex: 0 0 300px;
-  width: 300px;
-  height: 52px;
-  border: 2px solid #f1eef6;
-  border-radius: 6px;
+  flex: 0 0 15.6vw;
+  width: 15.6vw;
+  height: 2.7vw;
+  border: 0.1vw solid #f1eef6;
+  border-radius: 0.3vw;
   background: #d9d5df;
-  padding: 0 12px;
-  font-size: 16px;
+  padding: 0 0.6vw;
+  font-size: 0.8vw;
   box-sizing: border-box;
 }
 
-.embedded-input-group {
-  position: relative;
-  flex: 0 0 300px;
-}
-
-.embedded-input-group input {
-  width: 100%;
-  height: 52px;
-  padding-right: 140px;
-}
-
-.embedded-input-group.code input {
-  padding-right: 72px;
-}
-
-.embedded-actions {
-  position: absolute;
-  top: 50%;
-  right: 8px;
+.email-actions-row {
   display: flex;
-  gap: 6px;
-  transform: translateY(-50%);
+  justify-content: flex-end;
+  gap: 0.4vw;
+  width: 21.2vw;
+  margin: -0.4vw auto 0.8vw;
 }
 
-.embedded-actions button {
-  width: 58px;
-  height: 38px;
+.email-action-button {
+  height: 1.98vw;
+  padding: 0 0.8vw;
   border: none;
-  border-radius: 6px;
+  border-radius: 0.3vw;
   background: #5b4f83;
   color: #ffffff;
-  font-size: 13px;
-  line-height: 1.05;
+  font-size: 0.68vw;
+  line-height: 1;
   font-family: 'DungGeunMo', system-ui, sans-serif;
   cursor: pointer;
 }
 
-.embedded-actions button.is-complete {
+.email-action-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.code-input-group {
+  display: flex;
+  align-items: center;
+  flex: 0 0 15.6vw;
+  height: 2.7vw;
+  border: 0.1vw solid #f1eef6;
+  border-radius: 0.3vw;
+  background: #d9d5df;
+}
+
+.signup-form-row .code-input-group input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0 0.6vw;
+  font-size: 0.8vw;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.code-verify-button {
+  flex-shrink: 0;
+  width: 3vw;
+  height: 2vw;
+  margin: 0 0.3vw;
+  border: none;
+  border-radius: 0.2vw;
+  background: #5b4f83;
+  color: #ffffff;
+  font-size: 0.68vw;
+  line-height: 1;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.code-verify-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.code-verify-button.is-complete {
   background: #ecc497;
   color: #362f4f;
 }
@@ -86,30 +119,28 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 14px;
-  min-height: 24px;
-  margin: -4px 0 18px;
-  width: 404px;
-  margin-left: auto;
-  margin-right: auto;
+  gap: 0.73vw;
+  min-height: 1.25vw;
+  margin: -0.2vw auto 0.94vw;
+  width: 21.04vw;
 }
 
 .verification-placeholder {
   display: block;
   width: 100%;
-  height: 24px;
+  height: 1.25vw;
 }
 
 .verification-timer {
   color: #4b47ff;
-  font-size: 15px;
+  font-size: 0.8vw;
 }
 
 .resend-button {
   border: none;
   background: transparent;
   color: #362f4f;
-  font-size: 15px;
+  font-size: 0.8vw;
   font-family: 'DungGeunMo', system-ui, sans-serif;
   cursor: pointer;
   padding: 0;
@@ -117,12 +148,10 @@
 
 .password-message {
   text-align: right;
-  font-size: 14px;
-  margin: 8px 0 16px;
+  font-size: 0.73vw;
+  margin: 0.4vw auto 0.8vw;
   color: #3e3959;
-  width: 404px;
-  margin-left: auto;
-  margin-right: auto;
+  width: 21.04vw;
 }
 
 .password-message.success {
@@ -140,17 +169,17 @@
 .signup-button-group {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin-top: 12px;
+  gap: 0.6vw;
+  margin-top: 0.6vw;
 }
 
 .sub-button,
 .main-button {
-  width: 100px;
-  height: 44px;
+  width: 5.2vw;
+  height: 2.3vw;
   border: none;
-  border-radius: 6px;
-  font-size: 16px;
+  border-radius: 0.3vw;
+  font-size: 0.8vw;
   font-weight: 400;
   cursor: pointer;
   font-family: 'DungGeunMo', system-ui, sans-serif;

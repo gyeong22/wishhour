@@ -668,32 +668,20 @@ const TOP_BL_BUBBLE_INTERVAL_MS = 5000;
 const TOP_WINDOWS_BASE: WindowConfig[] = [
   { id: 'top-tl' },
   {
+    // bubble과 bubbleVisible은 HomeHero에서 동적으로 주입된다 (순환 말풍선)
     id: 'top-tr',
     windowBoxProps: {
       isLit: true,
     },
-    bubble: (
-        <>
-          오늘까지 빈 소원은
-          <br />
-          <span style={styles.bubbleCountText}>{TOTAL_WISH_COUNT}</span> 개야 ...
-        </>
-    ),
     bubbleStyle: {
       bottom: '130%',
       left: '25%',
       transform: 'translateX(-50%)',
+      zIndex: TOKENS.zIndex.bubbleFront,
     },
   },
   {
-    // bubble과 bubbleVisible은 HomeHero에서 동적으로 주입된다
     id: 'top-bl',
-    bubbleStyle: {
-      bottom: '130%',
-      left: '50%',
-      transform: 'translateX(-50%)',
-      zIndex: TOKENS.zIndex.bubbleFront,
-    },
   },
   { id: 'top-br' },
 ];
@@ -766,12 +754,12 @@ export default function HomeHero() {
     return () => clearInterval(interval);
   }, []);
 
-  // top-bl 창문에 현재 cycling 상태를 주입한 창문 배열
+  // top-tr 창문에 현재 cycling 상태를 주입한 창문 배열
   // bubble은 항상 유지하고 bubbleVisible로 등장/퇴장 애니메이션을 제어한다
   const topWindows = useMemo<WindowConfig[]>(
       () =>
           TOP_WINDOWS_BASE.map((w) =>
-              w.id === 'top-bl'
+              w.id === 'top-tr'
                   ? { ...w, bubble: TOP_BL_BUBBLES[cycleIndex], bubbleVisible: cycleVisible }
                   : w,
           ),
@@ -799,6 +787,20 @@ export default function HomeHero() {
           <div style={styles.buildingWindowContainer}>
             {/* 상단 창문 영역 */}
             <WindowGrid windows={topWindows} showWishForm={showWishForm} />
+
+            {/* 오늘까지 빈 소원 수 말풍선 */}
+            <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+              <SpeechBubble
+                text={
+                  <>
+                    오늘까지 빈 소원은
+                    <br />
+                    <span style={styles.bubbleCountText}>{TOTAL_WISH_COUNT}</span> 개야 ...
+                  </>
+                }
+                isVisible={!showWishForm}
+              />
+            </div>
 
             {/* 소원 작성 버튼 */}
             <WishButton onClick={() => openWishModal(WISH_EVENT_ID)} />
