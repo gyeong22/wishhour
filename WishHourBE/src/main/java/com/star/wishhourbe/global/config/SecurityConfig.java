@@ -8,6 +8,7 @@ import com.star.wishhourbe.global.auth.jwt.JwtUtil;
 import com.star.wishhourbe.global.auth.service.RefreshTokenService;
 import com.star.wishhourbe.global.auth.service.TokenBlacklistService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -21,6 +22,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.filter.ForwardedHeaderFilter;
 
 import java.io.IOException;
 
@@ -128,6 +130,16 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+
+    // Spring이 X-Forwarded-Proto: https를 읽고
+    // HTTPS 요청으로 인식해서 Secure 쿠키를 정상적으로 처리하도록 처리
+    @Bean
+    public FilterRegistrationBean<ForwardedHeaderFilter> forwardedHeaderFilter() {
+        FilterRegistrationBean<ForwardedHeaderFilter> bean = new FilterRegistrationBean<>();
+        bean.setFilter(new ForwardedHeaderFilter());
+        bean.setOrder(0);
+        return bean;
+    }
 
 
 }
