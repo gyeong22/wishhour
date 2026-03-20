@@ -99,7 +99,7 @@
 
   <div class="card">
     <h1>국가 조회 테스트</h1>
-    <p class="desc">Cloudflare의 <code>CF-IPCountry</code> 값을 보내서 <code>/api/country</code> 상세 응답을 확인하고, 별도로 <code>countryCode=KR</code> 같은 값을 보내서 <code>/api/country/country_id</code>가 숫자 PK를 반환하는지 확인합니다.</p>
+    <p class="desc">Cloudflare의 <code>CF-IPCountry</code> 값을 보내서 <code>/api/v1/country</code> 상세 응답을 확인하고, 별도로 <code>countryCode=KR</code> 같은 값을 보내서 <code>/api/v1/country/country_id</code>가 숫자 PK를 반환하는지 확인합니다.</p>
     <div>
       <span class="badge" id="countryId">countryId: -</span>
       <span class="badge" id="countryName">countryName: -</span>
@@ -160,17 +160,17 @@
   async function loadCountryApis(code, includeHeader) {
     const headers = includeHeader ? { "CF-IPCountry": (code || "").trim() } : {};
     try {
-      const countryRes = await fetchJson("/api/country", headers);
-      const apiRes = await fetchJson(`/api/country/country_id?countryCode=${encodeURIComponent((code || "").trim())}`, {});
+      const countryRes = await fetchJson("/api/v1/country", headers);
+      const apiRes = await fetchJson(`/api/v1/country/country_id?countryCode=${encodeURIComponent((code || "").trim())}`, {});
 
       if (typeof countryRes.data !== "string") {
         updateSummary(countryRes.data);
       }
 
       rawEl.textContent =
-        `GET /api/country (status=${countryRes.status})\n` +
+        `GET /api/v1/country (status=${countryRes.status})\n` +
         `${typeof countryRes.data === "string" ? countryRes.data : JSON.stringify(countryRes.data, null, 2)}\n\n` +
-        `GET /api/country/country_id?countryCode=${(code || "").trim()} (status=${apiRes.status})\n` +
+        `GET /api/v1/country/country_id?countryCode=${(code || "").trim()} (status=${apiRes.status})\n` +
         `${typeof apiRes.data === "string" ? apiRes.data : JSON.stringify(apiRes.data, null, 2)}`;
     } catch (e) {
       rawEl.textContent = `국가 조회 오류: ${e.message}`;

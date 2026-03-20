@@ -83,8 +83,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/wishes/**").permitAll()
                         .requestMatchers("/api/v1/events/**", "/api/v1/share-links/**").permitAll()
                         // 국가 조회 API는 비인증 허용
-                        .requestMatchers("/api/country").permitAll()
-                        .requestMatchers("/api/country/country_id").permitAll()
+                        .requestMatchers("/api/v1/country", "/api/v1/country/").permitAll()
+                        .requestMatchers("/api/v1/country/country_id").permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/signup",
