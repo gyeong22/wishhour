@@ -708,7 +708,7 @@ export default function EarthHourPage() {
   }, [isEnded]);
 
   return (
-    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col">
+    <CityBackground fixedToViewport scrollable contentClassName="flex min-h-screen flex-col">
       <Header />
       <SideMenu />
 

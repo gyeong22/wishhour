@@ -30,6 +30,8 @@ function isClickable(el: Element | null): boolean {
   for (let depth = 0; depth < MAX_DEPTH && el && el !== document.documentElement; depth++) {
     if (NATIVE_CLICKABLE.has(el.tagName.toLowerCase())) return true;
     if (el.getAttribute('role') === 'button') return true;
+    // data-no-cursor가 있는 요소에서 탐색 중단 (stopPropagation 전용 onClick 등 오탐 방지)
+    if (el.hasAttribute('data-no-cursor')) break;
     const propsKey = Object.keys(el).find(k => k.startsWith('__reactProps'));
     if (propsKey) {
       const props = (el as unknown as Record<string, Record<string, unknown>>)[propsKey];

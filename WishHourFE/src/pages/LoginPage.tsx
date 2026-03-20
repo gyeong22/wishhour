@@ -1,30 +1,132 @@
-import { type KeyboardEvent, useEffect, useState } from 'react';
+import { type KeyboardEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import FormCard from '../components/ui/FormCard';
+import GoldButton from '../components/ui/GoldButton';
 import Input from '../components/ui/Input';
 import { loginApi } from '../features/auth/api';
 import { storeAccessToken } from '../lib/axios';
 
 const SAVED_EMAIL_KEY = 'savedLoginEmail';
 
+// ============================================
+// 로그인 페이지 디자인 토큰
+// ============================================
+const TOKENS = {
+  card: {
+    maxWidth: '26.39vw',
+    paddingX: '1.67vw',
+    paddingY: '2.22vw',
+  },
+  title: {
+    marginBottom: '2.22vw',
+  },
+  findPassword: {
+    marginTop: '-0.28vw',
+    marginBottom: '1.39vw',
+  },
+  saveEmail: {
+    marginBottom: '1.67vw',
+    gap: '0.83vw',            // (label 내부 checkbox ↔ 텍스트 간격)
+  },
+  checkbox: {
+    size: '0.83vw',
+    borderRadius: '0.07vw',
+  },
+  buttons: {
+    gap: '0.83vw',
+    signupWidth: '5.2vw',
+    signupHeight: '2.3vw',
+    signupRadius: '0.2vw',
+    signupFontSize: '0.85vw',
+  },
+  divider: {
+    margin: '1.39vw 0',
+  },
+  social: {
+    gap: '1.67vw',
+    size: '2.78vw',
+  },
+  message: {
+    marginTop: '1.39vw',
+  },
+  font: {
+    xs: '0.83vw',
+    sm: '0.97vw',
+    base: '1.11vw',
+    billboard: '2.5vw',
+  },
+};
+
+// ============================================
+// 스타일 객체
+// ============================================
+const styles = {
+  card: {
+    maxWidth: TOKENS.card.maxWidth,
+    padding: `${TOKENS.card.paddingY} ${TOKENS.card.paddingX}`,
+  },
+  title: {
+    marginBottom: TOKENS.title.marginBottom,
+    fontSize: TOKENS.font.billboard,
+  },
+  findPassword: {
+    marginTop: TOKENS.findPassword.marginTop,
+    marginBottom: TOKENS.findPassword.marginBottom,
+  },
+  saveEmailRow: {
+    marginBottom: TOKENS.saveEmail.marginBottom,
+  },
+  saveEmailLabel: {
+    gap: TOKENS.saveEmail.gap,
+  },
+  checkbox: {
+    width: TOKENS.checkbox.size,
+    height: TOKENS.checkbox.size,
+    borderRadius: TOKENS.checkbox.borderRadius,
+  },
+  buttonsRow: {
+    gap: TOKENS.buttons.gap,
+  },
+  signupButton: {
+    width: TOKENS.buttons.signupWidth,
+    height: TOKENS.buttons.signupHeight,
+    borderRadius: TOKENS.buttons.signupRadius,
+    fontSize: TOKENS.buttons.signupFontSize,
+  },
+  divider: {
+    margin: TOKENS.divider.margin,
+  },
+  socialRow: {
+    gap: TOKENS.social.gap,
+  },
+  socialButton: {
+    width: TOKENS.social.size,
+    height: TOKENS.social.size,
+  },
+  findPasswordText: {
+    fontSize: TOKENS.font.xs,
+  },
+  saveEmailText: {
+    fontSize: TOKENS.font.xs,
+  },
+  socialButtonText: {
+    fontSize: TOKENS.font.sm,
+  },
+  message: {
+    marginTop: TOKENS.message.marginTop,
+    fontSize: TOKENS.font.sm,
+  },
+} as const;
+
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => window.localStorage.getItem(SAVED_EMAIL_KEY) ?? '');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
-  const [saveEmail, setSaveEmail] = useState(false);
-
-  useEffect(() => {
-    const savedEmail = window.localStorage.getItem(SAVED_EMAIL_KEY);
-
-    if (savedEmail) {
-      setEmail(savedEmail);
-      setSaveEmail(true);
-    }
-  }, []);
+  const [saveEmail, setSaveEmail] = useState(() => Boolean(window.localStorage.getItem(SAVED_EMAIL_KEY)));
 
   const handleLoginKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Enter') {
@@ -65,25 +167,33 @@ export default function LoginPage() {
   };
 
   return (
-    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-44">
+    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-[12.22vw]">
       <Header showTitle={false} />
       <SideMenu />
       <button type="button" aria-label="메뉴" className="hidden">
-        <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
-        <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
-        <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
+        <span className="block h-1 w-6.75 rounded-full bg-text-accent" />
+        <span className="ml-1.25 block h-1 w-6.75 rounded-full bg-text-accent" />
+        <span className="block h-1 w-6.75 rounded-full bg-text-accent" />
       </button>
 
-      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-[calc(5vh+6vw)] sm:px-6">
+      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center pt-[calc(5vh+6vw)]" style={{ paddingLeft: '1.67vw', paddingRight: '1.67vw' }}>
         <h1
           id="project-title"
-          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[6vw] font-[300] tracking-[0.2vw] text-text-white"
+          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[6vw] font-light tracking-[0.2vw] text-text-white"
         >
           WISH HOUR
         </h1>
 
-        <FormCard className="w-full max-w-[380px] border border-white/70 bg-white/55 px-6 py-8 sm:px-7 sm:py-9">
-          <h2 className="mb-8 text-center font-ui text-billboard text-text-main">로그인</h2>
+        <FormCard
+          className="w-full border border-white/70 bg-white/55"
+          style={styles.card}
+        >
+          <h2
+            className="text-center font-ui text-text-main"
+            style={styles.title}
+          >
+            로그인
+          </h2>
 
           <Input
             id="email"
@@ -92,9 +202,8 @@ export default function LoginPage() {
             value={email}
             onChange={setEmail}
             onKeyDown={handleLoginKeyDown}
-            className="gap-1.5 sm:gap-2"
-            labelClassName="w-14 text-left sm:w-16"
-            inputClassName="w-[240px]"
+            labelClassName="w-[3.89vw] text-left"
+            inputClassName="w-[16.67vw]"
           />
           <Input
             id="password"
@@ -103,77 +212,86 @@ export default function LoginPage() {
             value={password}
             onChange={setPassword}
             onKeyDown={handleLoginKeyDown}
-            className="gap-1.5 sm:gap-2"
-            labelClassName="w-14 whitespace-nowrap text-left sm:w-16"
-            inputClassName="w-[240px]"
+            labelClassName="w-[3.89vw] whitespace-nowrap text-left"
+            inputClassName="w-[16.67vw]"
           />
 
-          <div className="-mt-1 mb-5 flex justify-end sm:mb-6">
+          <div className="flex justify-end" style={styles.findPassword}>
             <button
               type="button"
               onClick={() => navigate('/password-reset')}
-              className="font-ui text-xs text-text-main underline underline-offset-2 transition hover:brightness-90"
+              className="font-ui text-text-main underline underline-offset-2 transition hover:brightness-90"
+              style={styles.findPasswordText}
             >
               비밀번호 찾기
             </button>
           </div>
 
-          <div className="mb-6 flex items-center justify-end gap-3 text-xs text-text-main sm:mb-7">
-            <label className="flex items-center gap-1.5">
+          <div className="flex items-center justify-end text-text-main" style={{ ...styles.saveEmailRow, ...styles.saveEmailText }}>
+            <label className="flex items-center" style={styles.saveEmailLabel}>
               <input
                 type="checkbox"
                 checked={saveEmail}
                 onChange={(event) => setSaveEmail(event.target.checked)}
-                className="h-3 w-3 appearance-none rounded-[1px] border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
+                className="appearance-none border border-window-mid/70 bg-white/70 checked:border-window-center checked:bg-window-center"
+                style={styles.checkbox}
               />
               아이디 저장
             </label>
           </div>
 
-          <div className="flex justify-center gap-3">
-            <button
-              type="button"
+          <div className="flex justify-center" style={styles.buttonsRow}>
+            <GoldButton
               onClick={() => navigate('/signup')}
-              className="h-11 w-[100px] rounded bg-[#D9D9D9] font-ui text-base text-text-main transition hover:brightness-95"
+              color="#D9D9D9"
+              hoverColor="#cacaca"
+              textColor="#4c2d1f"
+              style={{ ...styles.signupButton, fontFamily: 'inherit' }}
             >
               회원가입
-            </button>
-            <button
-              type="button"
-              onClick={handleLogin}
-              className="h-11 w-[100px] rounded bg-window-center font-ui text-base text-text-main transition hover:brightness-105"
+            </GoldButton>
+            <GoldButton
+              onClick={() => void handleLogin()}
+              style={{ width: '5.2vw', height: '2.3vw', borderRadius: '0.2vw', fontSize: '0.85vw', fontFamily: 'inherit' }}
             >
               로그인
-            </button>
+            </GoldButton>
           </div>
 
-          <div className="my-5 border-t border-white/70" />
+          <div className="border-t border-white/70" style={styles.divider} />
 
-          <div className="flex items-center justify-center gap-6">
+          <div className="flex items-center justify-center" style={styles.socialRow}>
             <button
               type="button"
               aria-label="네이버 로그인"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25c322] text-sm font-bold text-white"
+              className="flex items-center justify-center rounded-full bg-[#25c322] font-bold text-white"
+              style={{ ...styles.socialButton, ...styles.socialButtonText }}
             >
               N
             </button>
             <button
               type="button"
               aria-label="카카오 로그인"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fee500] text-sm font-bold text-[#3c1e1e]"
+              className="flex items-center justify-center rounded-full bg-[#fee500] font-bold text-[#3c1e1e]"
+              style={{ ...styles.socialButton, ...styles.socialButtonText }}
             >
               K
             </button>
             <button
               type="button"
               aria-label="구글 로그인"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-sm font-bold text-[#4285f4]"
+              className="flex items-center justify-center rounded-full bg-white font-bold text-[#4285f4]"
+              style={{ ...styles.socialButton, ...styles.socialButtonText }}
             >
               G
             </button>
           </div>
 
-          {message ? <p className="mt-5 text-center font-ui text-sm text-text-main">{message}</p> : null}
+          {message ? (
+            <p className="text-center font-ui text-text-main" style={styles.message}>
+              {message}
+            </p>
+          ) : null}
         </FormCard>
       </div>
     </CityBackground>

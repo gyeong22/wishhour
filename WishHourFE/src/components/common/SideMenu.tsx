@@ -333,8 +333,9 @@ const SideMenu = memo(function SideMenu() {
 
   const handleWishModal = useCallback(() => {
     closeMenu();
+    navigate('/');
     openWishModal();
-  }, [closeMenu, openWishModal]);
+  }, [closeMenu, navigate, openWishModal]);
 
   const [searchValue, setSearchValue] = useState('');
 
