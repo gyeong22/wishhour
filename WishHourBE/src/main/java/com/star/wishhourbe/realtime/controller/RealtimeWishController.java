@@ -12,7 +12,6 @@ import java.time.Instant;
 @RestController
 @RequestMapping("/api/v1/wishes")
 @RequiredArgsConstructor
-@CrossOrigin(origins = {"http://127.0.0.1:5500", "http://localhost:5500"})
 public class RealtimeWishController {
     private final RealtimeWishService realtimeWishService;
 
@@ -22,20 +21,5 @@ public class RealtimeWishController {
         return realtimeWishService.connect("global");
     }
 
-    // 테스트용 API
-    @PostMapping("/stream/test")
-    public ResponseEntity<Void> testBroadcast() {
-        realtimeWishService.broadcast(
-                "global",
-                new RealtimeWishEventResponse(
-                        1L,
-                        "앵은",
-                        "테스트 소원입니다.",
-                        "KR",
-                        Instant.now()
-                )
-        );
-        return ResponseEntity.ok().build();
-    }
 
 }
