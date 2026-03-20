@@ -1,7 +1,9 @@
 package com.star.wishhourbe.common.ai.llm.client;
 
-import com.star.wishhourbe.common.ai.llm.dto.LlmResult;
+import com.star.wishhourbe.common.ai.llm.dto.LlmMessage;
+
+import java.util.List;
 
 public interface LlmClient {
-    public LlmResult callLlm(String text);
+    String chat(List<LlmMessage> messages, String model);
 }
