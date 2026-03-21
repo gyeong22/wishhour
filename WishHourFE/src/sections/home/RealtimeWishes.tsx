@@ -151,8 +151,10 @@ export default function RealtimeWishes() {
           return;
         }
 
+        const initialWishes = response.data.data;
+
         setPendingWishes((prev) => {
-          const dedupedQueue = [...prev, ...[...response.data.data].reverse().map(toWish)].filter(
+          const dedupedQueue = [...prev, ...[...initialWishes].reverse().map(toWish)].filter(
             (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
           );
 
