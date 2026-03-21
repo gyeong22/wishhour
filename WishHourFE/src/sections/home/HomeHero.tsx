@@ -312,6 +312,7 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
+    transition: 'filter 0.2s ease',
   } satisfies CSSProperties,
 
   wishButtonRoughBorder: {
@@ -380,6 +381,15 @@ const styles = {
 // props나 상태에 따라 바뀌는 스타일은 함수로 분리한다.
 // 이렇게 하면 정적 스타일과 역할이 분명히 나뉘어서 읽기 쉬워진다.
 // ============================================
+
+/** WishButton — hover/active 상태에 따라 밝기를 동적으로 변경 */
+type WishButtonState = 'idle' | 'hover' | 'active';
+const getWishButtonStyle = (state: WishButtonState): CSSProperties => {
+  if (state === 'hover') {
+    return { ...styles.wishButton, filter: 'brightness(1.15)' };
+  }
+  return styles.wishButton;
+};
 
 /** 난간 상단 가로선 스타일 */
 const getRailTopBarStyle = (color: string): CSSProperties => ({
@@ -576,6 +586,8 @@ function WindowGrid({ windows, showWishForm }: WindowGridProps) {
 // 클릭하면 소원 입력 폼을 연다.
 // ============================================
 function WishButton({ onClick }: WishButtonProps) {
+  const [btnState, setBtnState] = useState<WishButtonState>('idle');
+
   return (
       <div style={styles.wishButtonWrapper}>
         {/* rough-border 필터 정의 */}
@@ -600,7 +612,15 @@ function WishButton({ onClick }: WishButtonProps) {
           </defs>
         </svg>
 
-        <button type="button" onClick={onClick} style={styles.wishButton}>
+        <button
+          type="button"
+          onClick={onClick}
+          onMouseEnter={() => setBtnState('hover')}
+          onMouseLeave={() => setBtnState('idle')}
+          onMouseDown={() => setBtnState('active')}
+          onMouseUp={() => setBtnState('hover')}
+          style={getWishButtonStyle(btnState)}
+        >
           <div style={styles.wishButtonRoughBorder} />
           <span style={styles.wishButtonStar}>⭐</span>
           <span style={styles.wishButtonLabel}>불 끄고 소원 빌기</span>
