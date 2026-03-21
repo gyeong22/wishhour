@@ -66,7 +66,7 @@ const WINDOW_2 = '#71688a';
 /** 뒷 레이어 — 창문 없는 실루엣 */
 const backBuildings: BuildingData[] = [
   // ✅ 항상 표시
-  { left: '5%',  width: '14%', height: '80%', color: BUILDING_1 },
+  { left: '5%',  width: '12%', height: '80%', color: BUILDING_1 },
   // 🖥️ 데스크톱만
   { left: '30%', width: '11%', height: '70%', color: BUILDING_1, hideBelow: 'lg' },
   // 📱 태블릿부터
@@ -79,36 +79,36 @@ const backBuildings: BuildingData[] = [
 const midBuildings: BuildingData[] = [
   // ✅ 항상 표시
   {
-    left: '10%', width: '14%', height: '70%', color: BUILDING_1,
-    windows: { cols: 6, rows: 5, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '1.4vw', left: '1.8vw' },
+    left: '10%', width: '12%', height: '70%', color: BUILDING_1,
+    windows: { cols: 6, rows: 5, size: '0.7vw', gap: '0.9vw', color: WINDOW_1, top: '1.4vw', left: '1.8vw' },
   },
   // 🖥️ 데스크톱만
   {
     left: '0%', width: '10%', height: '73%', color: BUILDING_1,
-    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '1.4vw', left: '2vw' },
+    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.9vw', color: WINDOW_1, top: '1.4vw', left: '2vw' },
     hideBelow: 'lg',
   },
   // 📱 태블릿부터
   {
     left: '33%', width: '11%', height: '84%', color: BUILDING_1,
-    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '1.4vw', left: '3.2vw' },
+    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.8vw', color: WINDOW_1, top: '1.4vw', left: '3.2vw' },
     hideBelow: 'md',
   },
   // ✅ 항상 표시
   {
     left: '65.5%', width: '22%', height: '80%', color: BUILDING_1,
-    windows: { cols: 5, rows: 7, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '2.5vw', left: '3.2vw' },
+    windows: { cols: 5, rows: 7, size: '0.7vw', gap: '0.9vw', color: WINDOW_1, top: '2.5vw', left: '3.2vw' },
   },
   // 🖥️ 데스크톱만
   {
     left: '74%', width: '12%', height: '90%', color: BUILDING_1,
-    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '1.4vw', left: '3.5vw' },
+    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.9vw', color: WINDOW_1, top: '1.4vw', left: '3.5vw' },
     hideBelow: 'lg',
   },
   // 📱 태블릿부터
   {
     right: '-1%', width: '7%', height: '79%', color: BUILDING_1,
-    windows: { cols: 3, rows: 5, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '1.4vw', left: '2vw' },
+    windows: { cols: 3, rows: 5, size: '0.7vw', gap: '0.9vw', color: WINDOW_1, top: '1.4vw', left: '2vw' },
     hideBelow: 'md',
   },
 ];
@@ -117,14 +117,14 @@ const midBuildings: BuildingData[] = [
 const frontBuildings: BuildingData[] = [
   // ✅ 항상 표시
   {
-    left: '15.5%', width: '22%', height: '40%', color: BUILDING_2,
-    windows:  { cols: 9, rows: 7,  size: '0.7vw', gap: '0.65vw', color: WINDOW_2, top: '1.7vw', left: '2vw' },
+    left: '15.5%', width: '20%', height: '40%', color: BUILDING_2,
+    windows:  { cols: 9, rows: 7,  size: '0.7vw', gap: '1vw', color: WINDOW_2, top: '1.7vw', left: '2vw' },
     topBlock: { width: '70%', height: '6%', offsetX: '0%', color: '#373150' },
   },
   // 📱 태블릿부터
   {
     left: '64%', width: '16%', height: '25%', color: BUILDING_2,
-    windows:  { cols: 5, rows: 10, size: '0.7vw', gap: '0.65vw', color: WINDOW_2, top: '2.1vw', left: '3vw' },
+    windows:  { cols: 5, rows: 10, size: '0.7vw', gap: '1vw', color: WINDOW_2, top: '2.1vw', left: '3vw' },
     topBlock: { width: '90%', height: '8%', offsetX: '10%', color: '#373150' },
     hideBelow: 'md',
   },
@@ -139,13 +139,14 @@ const LAYERS: LayerConfig[] = [
 
 // ============================================
 // 반응형 스케일 — 모바일 퍼스트
-// --win-sz : 창문 타일 크기   (모바일 ×3 / 태블릿 ×1.8 / 데스크톱 ×1)
-// --bld-w  : 건물 너비 배율   (모바일 ×2 / 태블릿 ×1.5 / 데스크톱 ×1)
+// --win-sz  : 창문 타일 크기   (모바일 ×3 / 태블릿 ×1.8 / 데스크톱 ×1)
+// --win-gap : 창문 간격 배율   (모바일 ×0.7 / 태블릿 ×0.85 / 데스크톱 ×1)
+// --bld-w   : 건물 너비 배율   (모바일 ×2 / 태블릿 ×1.4 / 데스크톱 ×1)
 // ============================================
 const SCALE_CSS = `
-  :root { --win-sz: 3; --bld-w: 1.5; }
-  @media (min-width: 768px) { :root { --win-sz: 1.8; --bld-w: 1.2; } }
-  @media (min-width: 1024px) { :root { --win-sz: 1; --bld-w: 1; } }
+  :root { --win-sz: 3; --win-gap: 0.7; --bld-w: 2; }
+  @media (min-width: 768px) { :root { --win-sz: 1.8; --win-gap: 0.85; --bld-w: 1.4; } }
+  @media (min-width: 1024px) { :root { --win-sz: 1; --win-gap: 1; --bld-w: 1; } }
 `;
 
 // ============================================
@@ -177,7 +178,7 @@ const getWindowBgStyle = (windows: WindowsConfig): CSSProperties => {
     bottom: windows.top,
     width:  `calc(${totalW}vw * var(--win-sz))`,
     backgroundImage:    `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
-    backgroundSize:     `calc((${windows.size} + ${windows.gap}) * var(--win-sz)) calc((${windows.size} * 1.6 + ${windows.gap}) * var(--win-sz))`,
+    backgroundSize:     `calc((${windows.size} + ${windows.gap} * var(--win-gap)) * var(--win-sz)) calc((${windows.size} * 1.6 + ${windows.gap} * var(--win-gap)) * var(--win-sz))`,
     backgroundRepeat:   'repeat',
     backgroundPosition: '0 0',
   };
