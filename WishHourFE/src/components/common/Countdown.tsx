@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import billboardRabbitImage from '../../assets/images/billboard_rabbit.svg';
 import SpeechBubble from './SpeechBubble';
@@ -64,6 +64,12 @@ const COLOR_SEARCH_BORDER = '#d36fd3';
 const COLOR_SEARCH_TEXT = '#ffffff';
 /** SEARCH 버튼 배경색 */
 const COLOR_SEARCH_BG = '#782478';
+/** SEARCH 버튼 호버 배경색 */
+const COLOR_SEARCH_BG_HOVER = '#d36fd3';
+/** SEARCH 버튼 호버 테두리 색상 */
+const COLOR_SEARCH_BORDER_HOVER = '#e080e0';
+/** SEARCH 버튼 클릭(active) 배경색 */
+const COLOR_SEARCH_BG_ACTIVE = '#5a1a5a';
 
 // ============================================
 // 네온 펄스 애니메이션 설정
@@ -176,6 +182,35 @@ export function TimeBox({ value, label }: { value: number; label: string }) {
 const TOTAL_WISH_COUNT = 0;
 
 // ============================================
+// SEARCH 버튼 스타일
+// ============================================
+const searchButtonStyle: CSSProperties = {
+  border: `0.17vw solid ${COLOR_SEARCH_BORDER}`,
+  borderRadius: '0.4vw',
+  background: COLOR_SEARCH_BG,
+  color: COLOR_SEARCH_TEXT,
+  fontSize: '1vw',
+  fontWeight: 700,
+  marginTop: '0.3vw',
+  padding: '0vw 1.5vw',
+  letterSpacing: '0.1vw',
+  cursor: 'pointer',
+  transition: 'background 0.2s ease, border-color 0.2s ease',
+};
+
+/** SEARCH 버튼 — hover/active 상태에 따라 배경·테두리 색상을 동적으로 변경 */
+type SearchButtonState = 'idle' | 'hover' | 'active';
+const getSearchButtonStyle = (state: SearchButtonState): CSSProperties => {
+  if (state === 'active') {
+    return { ...searchButtonStyle, background: COLOR_SEARCH_BG_ACTIVE, borderColor: COLOR_SEARCH_BORDER };
+  }
+  if (state === 'hover') {
+    return { ...searchButtonStyle, background: COLOR_SEARCH_BG_HOVER, borderColor: COLOR_SEARCH_BORDER_HOVER };
+  }
+  return searchButtonStyle;
+};
+
+// ============================================
 // Countdown 메인 컴포넌트
 // ============================================
 /**
@@ -189,6 +224,8 @@ export default function Countdown() {
   const navigate = useNavigate();
   // 남은 시간 상태 관리
   const [timeLeft, setTimeLeft] = useState(getTimeLeft);
+  // SEARCH 버튼 인터랙션 상태 (idle → hover → active)
+  const [searchBtnState, setSearchBtnState] = useState<SearchButtonState>('idle');
 
   // 1초마다 남은 시간 갱신하는 타이머 설정
   useEffect(() => {
@@ -282,18 +319,11 @@ export default function Countdown() {
               <button
                 type="button"
                 onClick={() => navigate('/search')}
-                style={{
-                  border: `0.17vw solid ${COLOR_SEARCH_BORDER}`,
-                  borderRadius: '0.4vw',
-                  background: COLOR_SEARCH_BG,
-                  color: COLOR_SEARCH_TEXT,
-                  fontSize: '1vw',
-                  fontWeight: 700,
-                  marginTop: '0.3vw',
-                  padding: '0vw 1.5vw',
-                  letterSpacing: '0.1vw',
-                  cursor: 'pointer',
-                }}
+                onMouseEnter={() => setSearchBtnState('hover')}
+                onMouseLeave={() => setSearchBtnState('idle')}
+                onMouseDown={() => setSearchBtnState('active')}
+                onMouseUp={() => setSearchBtnState('hover')}
+                style={getSearchButtonStyle(searchBtnState)}
               >
                 SEARCH
               </button>
