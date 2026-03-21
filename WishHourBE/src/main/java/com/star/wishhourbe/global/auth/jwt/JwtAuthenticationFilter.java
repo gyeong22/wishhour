@@ -36,13 +36,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // 신고 API인지 먼저 판별
         boolean isWishReportRequest =
                 "POST".equals(method) && requestURI.matches("^/api/v1/wishes/\\d+/reports$");
+        // 신고 상세 조회
+        boolean isWishDetailRequest =
+                "GET".equals(method) && requestURI.matches("^/api/v1/wishes/\\d+$");
 
         // JWT 검증 스킵할 경로들
         if ("/api/v1/auth/login".equals(requestURI) ||
                 "/api/v1/auth/signup".equals(requestURI) ||
                 "/api/v1/auth/token/refresh".equals(requestURI) ||
                 // 신고API는 스킵X
-                (requestURI.startsWith("/api/v1/wishes") && !isWishReportRequest) ||
+                (requestURI.startsWith("/api/v1/wishes") && !isWishReportRequest && !isWishDetailRequest) ||
                 requestURI.startsWith("/api/v1/events") ||
                 requestURI.startsWith("/api/v1/share-links") ||
                 // 국가 조회 API는 JWT 없이 호출
