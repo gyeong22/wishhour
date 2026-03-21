@@ -176,9 +176,6 @@ const TOKENS = {
 // 기타 상수
 // ============================================
 
-/** 오늘까지 접수된 소원 총 개수 (추후 API 연동 예정) */
-const TOTAL_WISH_COUNT = 0;
-
 /** 소원 빌기 버튼에 연결할 이벤트 ID (변경 시 이 값만 수정) */
 const WISH_EVENT_ID = 1;
 
@@ -288,11 +285,6 @@ const styles = {
   windowCellPlain: {
     width: TOKENS.size.windowWidth,
     height: TOKENS.size.windowHeight,
-  } satisfies CSSProperties,
-
-  bubbleCountText: {
-    fontSize: TOKENS.size.bubbleCountFontSize,
-    fontWeight: TOKENS.typo.bubbleCountWeight,
   } satisfies CSSProperties,
 
   // ------------------------------------------
@@ -787,20 +779,6 @@ export default function HomeHero() {
           <div style={styles.buildingWindowContainer}>
             {/* 상단 창문 영역 */}
             <WindowGrid windows={topWindows} showWishForm={showWishForm} />
-
-            {/* 오늘까지 빈 소원 수 말풍선 */}
-            <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-              <SpeechBubble
-                text={
-                  <>
-                    오늘까지 빈 소원은
-                    <br />
-                    <span style={styles.bubbleCountText}>{TOTAL_WISH_COUNT}</span> 개야 ...
-                  </>
-                }
-                isVisible={!showWishForm}
-              />
-            </div>
 
             {/* 소원 작성 버튼 */}
             <WishButton onClick={() => openWishModal(WISH_EVENT_ID)} />
