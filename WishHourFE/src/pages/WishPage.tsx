@@ -304,6 +304,20 @@ const styles = {
         lineHeight: '1.2em',
         overflow: 'hidden',
     } satisfies CSSProperties,
+
+    closeXButton: {
+        position: 'fixed',
+        top: '3vw',
+        right: '3vw',
+        background: 'none',
+        border: 'none',
+        color: '#ffffff',
+        fontSize: '4vw',
+        cursor: 'pointer',
+        zIndex: TOKENS.zIndex.overlay + 1,
+        lineHeight: 1,
+        padding: '1vw',
+    } satisfies CSSProperties,
 } as const;
 
 // ============================================
@@ -557,6 +571,15 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     return (
         // 배경 영역 (오버레이)
         <div style={styles.overlay}>
+            {/* 화면 우상단 닫기 버튼 */}
+            <button
+                type="button"
+                onClick={onClose}
+                aria-label="닫기"
+                style={styles.closeXButton}
+            >
+                ✕
+            </button>
             {/* 폼 카드 컨테이너 - 클릭 이벤트가 부모(overlay)로 전파되지 않도록 차단 */}
             <div onClick={(e) => e.stopPropagation()} data-no-cursor style={styles.cardContainer}>
                 <FormCard style={isSubmitted ? styles.completionCard : styles.card}>

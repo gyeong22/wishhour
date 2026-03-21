@@ -263,8 +263,8 @@ export default function SignupPage() {
     }
   };
 
-  // 폼 행 내부 총 너비: label(5.56vw) + gap(0.69vw) + input(16.67vw) = 22.92vw
-  // → 태블릿 ×1.7 = 39vw, 모바일 ×2.84 = 65.1vw
+  // 폼 행 내부 총 너비: label(6.3vw) + gap(0.69vw) + input(16.67vw) = 23.66vw
+  // → 태블릿: 10.7 + 1.2 + 28.3 = 40.2vw, 모바일: 17.9 + 2 + 47.3 = 67.2vw
 
   return (
     <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-[12.22vw]">
@@ -292,7 +292,7 @@ export default function SignupPage() {
         {/* 비율 기준: LoginPage와 동일 — 데스크톱 26.39vw → 태블릿 ×1.7 → 모바일 ×2.84 */}
         {/* ============================================ */}
         <FormCard
-          className="w-full max-w-[75vw] border border-white/70 bg-white/55 md:max-w-[45vw] lg:max-w-[26.39vw]"
+          className="w-full max-w-[77vw] border border-white/70 bg-white/55 md:max-w-[46vw] lg:max-w-[27vw]"
           style={{ padding: 0 }}
         >
           <div className="px-[4.7vw] py-[6.3vw] md:px-[2.8vw] md:py-[3.8vw] lg:px-[1.67vw] lg:py-[2.22vw]">
@@ -306,7 +306,7 @@ export default function SignupPage() {
           {/* 이메일 입력 */}
           {/* ============================================ */}
           <div className="mx-auto mb-[3.2vw] flex w-fit items-center gap-[2vw] md:mb-[1.9vw] md:gap-[1.2vw] lg:mb-[1.11vw] lg:gap-[0.69vw]">
-            <label htmlFor="email" className="w-[15.8vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[9.5vw] md:text-[1.65vw] lg:w-[5.56vw] lg:text-[0.97vw]">
+            <label htmlFor="email" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               이메일
             </label>
             <input
@@ -323,7 +323,7 @@ export default function SignupPage() {
           </div>
 
           {/* 이메일 액션 버튼 (중복확인 / 인증발송) */}
-          <div className="mx-auto -mt-[1.4vw] mb-[3.2vw] flex w-[65vw] justify-end gap-[1.1vw] md:-mt-[0.83vw] md:mb-[1.9vw] md:w-[39vw] md:gap-[0.7vw] lg:-mt-[0.49vw] lg:mb-[1.11vw] lg:w-[22.92vw] lg:gap-[0.4vw]">
+          <div className="mx-auto -mt-[1.4vw] mb-[3.2vw] flex w-[67.2vw] justify-end gap-[1.1vw] md:-mt-[0.83vw] md:mb-[1.9vw] md:w-[40.2vw] md:gap-[0.7vw] lg:-mt-[0.49vw] lg:mb-[1.11vw] lg:w-[23.66vw] lg:gap-[0.4vw]">
             <button
               type="button"
               onClick={handleCheckEmail}
@@ -346,7 +346,7 @@ export default function SignupPage() {
           {/* 인증코드 입력 */}
           {/* ============================================ */}
           <div className="mx-auto mb-[3.2vw] flex w-fit items-center gap-[2vw] md:mb-[1.9vw] md:gap-[1.2vw] lg:mb-[1.11vw] lg:gap-[0.69vw]">
-            <label htmlFor="emailCode" className="w-[15.8vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[9.5vw] md:text-[1.65vw] lg:w-[5.56vw] lg:text-[0.97vw]">
+            <label htmlFor="emailCode" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               인증코드
             </label>
             <div className="flex h-[7.9vw] w-[47.3vw] items-center rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 md:h-[4.7vw] md:w-[28.3vw] md:rounded-[0.48vw] md:border-[0.24vw] lg:h-[2.78vw] lg:w-[16.67vw] lg:rounded-[0.28vw] lg:border-[0.14vw]">
@@ -371,7 +371,7 @@ export default function SignupPage() {
 
           {/* 인증 상태 (타이머 / 재전송 / 완료) */}
           {(isEmailVerified || (isCodeSent && remainingSeconds !== null)) && (
-            <div className="mx-auto -mt-[1.4vw] mb-[3.2vw] flex w-[65vw] items-center justify-end gap-[2vw] md:-mt-[0.83vw] md:mb-[1.9vw] md:w-[39vw] md:gap-[1.2vw] lg:-mt-[0.49vw] lg:mb-[1.11vw] lg:w-[22.92vw] lg:gap-[0.69vw]">
+            <div className="mx-auto -mt-[1.4vw] mb-[3.2vw] flex w-[67.2vw] items-center justify-end gap-[2vw] md:-mt-[0.83vw] md:mb-[1.9vw] md:w-[40.2vw] md:gap-[1.2vw] lg:-mt-[0.49vw] lg:mb-[1.11vw] lg:w-[23.66vw] lg:gap-[0.69vw]">
               {isEmailVerified ? (
                 <p className="font-ui text-[2.4vw] text-[#4b47ff] md:text-[1.4vw] lg:text-[0.83vw]">
                   이메일 인증이 완료되었습니다.
@@ -397,7 +397,7 @@ export default function SignupPage() {
           {/* 닉네임 입력 */}
           {/* ============================================ */}
           <div className="mx-auto mb-[3.2vw] flex w-fit items-center gap-[2vw] md:mb-[1.9vw] md:gap-[1.2vw] lg:mb-[1.11vw] lg:gap-[0.69vw]">
-            <label htmlFor="nickname" className="w-[15.8vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[9.5vw] md:text-[1.65vw] lg:w-[5.56vw] lg:text-[0.97vw]">
+            <label htmlFor="nickname" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               닉네임
             </label>
             <input
@@ -413,7 +413,7 @@ export default function SignupPage() {
           {/* 비밀번호 입력 */}
           {/* ============================================ */}
           <div className="mx-auto mb-[3.2vw] flex w-fit items-center gap-[2vw] md:mb-[1.9vw] md:gap-[1.2vw] lg:mb-[1.11vw] lg:gap-[0.69vw]">
-            <label htmlFor="password" className="w-[15.8vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[9.5vw] md:text-[1.65vw] lg:w-[5.56vw] lg:text-[0.97vw]">
+            <label htmlFor="password" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               비밀번호
             </label>
             <input
@@ -429,7 +429,7 @@ export default function SignupPage() {
           {/* 비밀번호 확인 */}
           {/* ============================================ */}
           <div className="mx-auto flex w-fit items-center gap-[2vw] md:gap-[1.2vw] lg:gap-[0.69vw]">
-            <label htmlFor="passwordConfirm" className="w-[15.8vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[9.5vw] md:text-[1.65vw] lg:w-[5.56vw] lg:text-[0.97vw]">
+            <label htmlFor="passwordConfirm" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               비밀번호 확인
             </label>
             <input
