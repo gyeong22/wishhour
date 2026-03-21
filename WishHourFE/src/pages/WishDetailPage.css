@@ -50,7 +50,7 @@
   border: 1px solid #59506f;
   border-bottom: none;
   border-radius: 10px 10px 0 0;
-  background: rgba(125, 116, 141, 0.82);
+  background: var(--color-window-mid);
   color: var(--color-text-white);
   font-family: 'DungGeunMo', system-ui, sans-serif;
   font-size: var(--text-xs);
@@ -74,6 +74,8 @@
   background: rgba(243, 242, 245, 0.96);
   box-shadow: 0 8px 18px rgba(34, 27, 54, 0.12);
   padding: 18px 24px 20px;
+  display: flex;
+  flex-direction: column;
 }
 
 .wish-detail-back {
@@ -85,12 +87,21 @@
   cursor: pointer;
   padding: 0;
   margin-bottom: 20px;
+  align-self: flex-start;
 }
 
 .wish-detail-content {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 18px;
+}
+
+.wish-detail-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .wish-detail-date,
@@ -98,7 +109,7 @@
 .wish-detail-to {
   margin: 0;
   color: #4a4666;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   line-height: 1.5;
 }
 
@@ -114,11 +125,12 @@
 .wish-detail-body {
   border-top: 1px dashed rgba(73, 68, 97, 0.45);
   padding: 24px 0;
+  flex: 1;
 }
 
 .wish-detail-from {
   position: relative;
-  margin-top: 18px;
+  margin-top: auto;
   padding-top: 24px;
 }
 
@@ -134,7 +146,7 @@
 .wish-detail-body-text {
   margin: 0;
   color: #4a4666;
-  font-size: var(--text-base);
+  font-size: var(--text-xs);
   line-height: 1.85;
   white-space: pre-wrap;
   word-break: break-word;
@@ -166,7 +178,7 @@
   margin: 80px 0 0;
   text-align: center;
   color: #4a4666;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 .wish-detail-modal-overlay {
@@ -344,6 +356,10 @@
 
   .wish-detail-actions {
     gap: 12px;
+  }
+
+  .wish-detail-meta-row {
+    align-items: flex-start;
   }
 
   .wish-detail-modal {

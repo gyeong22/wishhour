@@ -46,7 +46,7 @@ function formatDateTime(value?: string | null) {
     return value;
   }
 
-  return parsed.toLocaleString('ko-KR', {
+  const formatted = parsed.toLocaleString('ko-KR', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -54,6 +54,15 @@ function formatDateTime(value?: string | null) {
     minute: '2-digit',
     hour12: false,
   });
+
+  const dateTimeMatch = formatted.match(/^(.+?\.)\s+(\d{2}:\d{2})$/);
+
+  if (!dateTimeMatch) {
+    return formatted;
+  }
+
+  const [, datePart, timePart] = dateTimeMatch;
+  return `${datePart.replace(/\. /g, '.')} ${timePart}`;
 }
 
 function extractErrorMessage(error: unknown, fallbackMessage: string) {
@@ -256,8 +265,10 @@ export default function WishDetailPage() {
               <p className="wish-detail-message">소원 정보를 불러오는 중입니다.</p>
             ) : wishDetail ? (
               <div className="wish-detail-content">
-                <p className="wish-detail-date">{formatDateTime(wishDetail.createdAt)}</p>
-                <p className="wish-detail-to">TO. {myNickname || '익명'}</p>
+                <div className="wish-detail-meta-row">
+                  <p className="wish-detail-to">TO. {myNickname || '익명'}</p>
+                  <p className="wish-detail-date">{formatDateTime(wishDetail.createdAt)}</p>
+                </div>
                 <div className="wish-detail-body">
                   <p className="wish-detail-body-text">
                     {wishDetail.status === 'REPORTED' ? '신고된 소원입니다.' : wishDetail.content}
