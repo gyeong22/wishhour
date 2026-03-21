@@ -1,47 +1,43 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import apiClient from '../../lib/axios';
 
-// ============================================
-// Mock 데이터
-// ============================================
-const MOCK_WISHES = [
-  { user: '차만아기코알이', text: '모두가 블로그를 쓰게 해주세요' },
-  { user: '춤추는황금복음밥', text: '전 세계 토끼가 행복하게 풀 먹어. 그리고 한국에도 토끼가 들어왔으면 좋겠음. 진짜 제발 작하게 살게요.' },
-  { user: '노루궁댕이는몰랐다', text: '친구가 스페인에 갔으면 좋겠어요. 근데 나도 대려가는 거임. 그럼 친구도 좋고 나도 즐거잖아.' },
-  { user: '아프지마사랑둥아', text: '모두가 아프지 않았으면 좋겠어요. 그러면 병원에 아무도 오지 않겠지? 그럼 알도 없겠지? 개꿀' },
-  { user: '가끔나르는늘을흘린다', text: '우리 양강이가 취직했으면 좋겠이' },
-  { user: '수많은경우의수를돌고돌아론드에진출한대한민국', text: '야구시즌이 1년 내내 끝나지 않았으면 조켓내' },
-  { user: '별을좋아하는사람', text: '올해는 꼭 여행 가고 싶어요. 제주도라도 좋으니까!' },
-  { user: '고양이집사123', text: '우리 고양이가 건강하게 오래오래 살았으면 좋겠어요' },
-  { user: '새벽세시독서클럽', text: '이번 달 안에 책 한 권 다 읽기... 할 수 있겠지?' },
-  { user: '졸업하고싶다제발', text: '논문 통과되게 해주세요 교수님이 착해지게 해주세요' },
-];
+const REALTIME_STREAM_URL = '/api/v1/wishes/stream';
+const INITIAL_REALTIME_WISHES_SIZE = 3;
+const MAX_VISIBLE = 10;
+const MAX_PENDING_WISHES = 30;
+const DISPLAY_INTERVAL_MS = 1000;
+const MASK_FADE_TOP_END = '30%';
+const MASK_FADE_BOTTOM_START = '40%';
+const MASK_GRADIENT = `linear-gradient(to bottom, transparent 0%, black ${MASK_FADE_TOP_END}, black ${MASK_FADE_BOTTOM_START}, transparent 100%)`;
 
-// ============================================
-// 타입 정의
-// ============================================
+type RealtimeWishListItem = {
+  wishId: number;
+  nickname: string | null;
+  content: string;
+  country: string;
+};
+
+type RealtimeWishEventPayload = {
+  wishId: number;
+  nickname: string | null;
+  content: string;
+  country: string;
+};
+
 type Wish = {
   id: number;
   user: string;
   text: string;
+  countryCode: string;
 };
 
-/** 새 소원이 추가될 때마다 고유 ID 생성용 카운터 */
-let nextId = 1;
+type RealtimeWishListResponse = {
+  success: boolean;
+  code: string;
+  message: string | null;
+  data: RealtimeWishListItem[] | null;
+};
 
-/** 소원이 추가되는 간격 (ms) */
-const WISH_INTERVAL_MS = 2500;
-
-/** 화면에 표시할 최대 소원 개수 */
-const MAX_VISIBLE = 10;
-
-/** 상단 페이드 끝 위치 — 이 지점까지 투명 → 불투명으로 전환 */
-const MASK_FADE_TOP_END = '30%';
-/** 하단 페이드 시작 위치 — 이 지점부터 불투명 → 투명으로 전환 */
-const MASK_FADE_BOTTOM_START = '40%';
-/** 상하 페이드 마스크 그라데이션 */
-const MASK_GRADIENT = `linear-gradient(to bottom, transparent 0%, black ${MASK_FADE_TOP_END}, black ${MASK_FADE_BOTTOM_START}, transparent 100%)`;
-
-// 슬라이드 진입 애니메이션 — 렌더마다 문자열 재생성 방지
 const SLIDE_IN_CSS = `
   @keyframes wishSlideIn {
     from { opacity: 0; transform: translateY(1vh); }
@@ -82,35 +78,148 @@ const styles = {
     color: '#f7d9a7',
     fontWeight: 700,
   } satisfies CSSProperties,
+
+  empty: {
+    color: 'rgba(255, 255, 255, 0.65)',
+    fontSize: '0.9vw',
+    lineHeight: 1.5,
+  } satisfies CSSProperties,
 } as const;
 
-// ============================================
-// RealtimeWishes 컴포넌트
-// ============================================
-/**
- * 실시간 소원 피드 컴포넌트
- *
- * 구성:
- * 1. 고정 컨테이너 — 화면 왼쪽, 헤더 아래
- * 2. mask-image — 상단으로 갈수록 점점 투명하게 페이드
- * 3. 소원 목록 — 새 소원이 아래에 추가되면 기존 소원이 위로 밀림
- * 4. 진입 애니메이션 — 새 소원이 아래에서 위로 슬라이드
- */
+function isRealtimeWishPayload(value: unknown): value is RealtimeWishEventPayload {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  const payload = value as Record<string, unknown>;
+  return (
+    typeof payload.wishId === 'number' &&
+    (typeof payload.nickname === 'string' || payload.nickname === null) &&
+    typeof payload.content === 'string' &&
+    typeof payload.country === 'string'
+  );
+}
+
+function toWish(payload: RealtimeWishListItem): Wish {
+  return {
+    id: payload.wishId,
+    user: payload.nickname?.trim() || '익명',
+    text: payload.content,
+    countryCode: payload.country,
+  };
+}
+
+function toWishFromEvent(payload: RealtimeWishEventPayload): Wish {
+  return {
+    id: payload.wishId,
+    user: payload.nickname?.trim() || '익명',
+    text: payload.content,
+    countryCode: payload.country,
+  };
+}
+
+function mergeVisibleWishes(prev: Wish[], incoming: Wish[]) {
+  const next = [...prev, ...incoming];
+  const deduped = next.filter(
+    (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
+  );
+
+  return deduped.slice(-MAX_VISIBLE);
+}
+
 export default function RealtimeWishes() {
   const [wishes, setWishes] = useState<Wish[]>([]);
+  const [pendingWishes, setPendingWishes] = useState<Wish[]>([]);
+  const [statusMessage, setStatusMessage] = useState(
+    '실시간 소원이 도착하면 이 영역에 바로 표시됩니다.'
+  );
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      const random = MOCK_WISHES[Math.floor(Math.random() * MOCK_WISHES.length)];
-      setWishes((prev) => {
-        const newWish: Wish = { ...random, id: nextId++ };
-        const updated = [...prev, newWish];
-        // 최대 개수 초과 시 가장 오래된 소원 제거
-        return updated.slice(-MAX_VISIBLE);
-      });
-    }, WISH_INTERVAL_MS);
+    let isMounted = true;
+    const eventSource = new EventSource(REALTIME_STREAM_URL);
 
-    return () => clearInterval(interval);
+    const loadInitialRealtimeWishes = async () => {
+      try {
+        const response = await apiClient.get<RealtimeWishListResponse>('/api/v1/wishes/realtime', {
+          params: { size: INITIAL_REALTIME_WISHES_SIZE },
+        });
+
+        if (!isMounted || !response.data.success || !Array.isArray(response.data.data)) {
+          if (isMounted) {
+            setStatusMessage(response.data.message ?? '최신 소원 정보를 불러오지 못했습니다.');
+          }
+          return;
+        }
+
+        setPendingWishes((prev) => {
+          const dedupedQueue = [...prev, ...[...response.data.data].reverse().map(toWish)].filter(
+            (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
+          );
+
+          return dedupedQueue.slice(-MAX_PENDING_WISHES);
+        });
+        if (response.data.data.length === 0) {
+          setStatusMessage('아직 표시할 최신 소원이 없습니다.');
+        }
+      } catch (error) {
+        console.error('Failed to load initial realtime wishes.', error);
+        if (isMounted) {
+          setStatusMessage('최신 소원 조회에 실패했습니다.');
+        }
+      }
+    };
+
+    const handleWishCreated = (event: Event) => {
+      const messageEvent = event as MessageEvent<string>;
+
+      try {
+        const payload = JSON.parse(messageEvent.data) as unknown;
+
+        if (!isRealtimeWishPayload(payload)) {
+          return;
+        }
+
+        const nextWish = toWishFromEvent(payload);
+
+        setStatusMessage('실시간 소원이 도착하면 이 영역에 바로 표시됩니다.');
+        setPendingWishes((prev) => {
+          const dedupedQueue = [...prev, nextWish].filter(
+            (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
+          );
+
+          return dedupedQueue.slice(-MAX_PENDING_WISHES);
+        });
+      } catch (error) {
+        console.error('Failed to parse realtime wish event.', error);
+      }
+    };
+
+    void loadInitialRealtimeWishes();
+    eventSource.addEventListener('wish-created', handleWishCreated);
+
+    return () => {
+      isMounted = false;
+      eventSource.removeEventListener('wish-created', handleWishCreated);
+      eventSource.close();
+    };
+  }, []);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setPendingWishes((prev) => {
+        if (prev.length === 0) {
+          return prev;
+        }
+
+        const [nextWish, ...rest] = prev;
+        setWishes((current) => mergeVisibleWishes(current, [nextWish]));
+        return rest;
+      });
+    }, DISPLAY_INTERVAL_MS);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
   }, []);
 
   return (
@@ -118,20 +227,24 @@ export default function RealtimeWishes() {
       <style>{SLIDE_IN_CSS}</style>
 
       <div style={styles.container}>
-        {wishes.map((wish, index) => (
-          <div
-            key={wish.id}
-            style={{
-              ...styles.wishItem,
-              borderTop: index !== 0 ? '0.05vw solid rgba(255, 255, 255, 0.2)' : 'none',
-              marginTop: index !== 0 ? '0.5vh' : '0',
-            }}
-          >
-            <span style={styles.wishNickname}>{wish.user}</span>
-            {': '}
-            {wish.text}
-          </div>
-        ))}
+        {wishes.length > 0 ? (
+          wishes.map((wish, index) => (
+            <div
+              key={wish.id}
+              style={{
+                ...styles.wishItem,
+                borderTop: index !== 0 ? '0.05vw solid rgba(255, 255, 255, 0.2)' : 'none',
+                marginTop: index !== 0 ? '0.5vh' : '0',
+              }}
+            >
+              <span style={styles.wishNickname}>{wish.user}</span>
+              {': '}
+              {wish.text}
+            </div>
+          ))
+        ) : (
+          <div style={styles.empty}>{statusMessage}</div>
+        )}
       </div>
     </>
   );

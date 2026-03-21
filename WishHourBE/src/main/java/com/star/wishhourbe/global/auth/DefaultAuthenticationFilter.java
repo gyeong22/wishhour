@@ -98,7 +98,7 @@ public class DefaultAuthenticationFilter extends AbstractAuthenticationProcessin
 	@Override
 	protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response, AuthenticationException failed) throws IOException, ServletException {
 		response.setContentType("application/json;charset=UTF-8");
-ㅇ
+
 		ErrorCode errorCode;
 
 		if (failed instanceof InternalAuthenticationServiceException) {
