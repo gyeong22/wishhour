@@ -62,10 +62,10 @@ const SHADOW_LIT =
 // vh → vw 환산 (16:9 기준): 9.5vh≈5.9vw, 7.5vh≈4.7vw, 1.5vh≈0.9vw, 1vh≈0.6vw, 0.8vh≈0.5vw
 // ============================================
 // 건물 너비 비율에 맞춰 내부 요소도 동일 비율로 스케일
-// 모바일 60%/25%=2.4 / 태블릿 38%/25%=1.52 / 데스크톱 1
+// 모바일 80%/25%=3.2 / 태블릿 45%/25%=1.8 / 데스크톱 1
 const HERO_SCALE_CSS = `
-  :root { --h: 2.4; }
-  @media (min-width: 768px) { :root { --h: 1.52; } }
+  :root { --h: 3; }
+  @media (min-width: 768px) { :root { --h: 1.8; } }
   @media (min-width: 1024px) { :root { --h: 1; } }
 `;
 
@@ -128,6 +128,12 @@ const BOTTOM_WINDOWS: WindowConfig[] = [
   { id: 'bottom-tr' },
   { id: 'bottom-bl' },
   { id: 'bottom-br' },
+];
+
+/** 모바일/태블릿 전용 — 하단 추가 창문 행 */
+const EXTRA_BOTTOM_WINDOWS: WindowConfig[] = [
+  { id: 'extra-bl' },
+  { id: 'extra-br' },
 ];
 
 // ============================================
@@ -246,6 +252,26 @@ function WindowGrid({ windows, showWishForm }: { windows: WindowConfig[]; showWi
               />
             </div>
           )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** 모바일/태블릿 전용 추가 창문 행 — 데스크톱에서 숨김 */
+function ExtraWindowRow({ windows }: { windows: WindowConfig[] }) {
+  return (
+    <div
+      className="grid lg:hidden"
+      style={{
+        gridTemplateColumns: `repeat(2, ${s('8vw')})`,
+        gap: `0 ${s('3vw')}`,
+        marginTop: s('4.7vw'),
+      }}
+    >
+      {windows.map(({ id, windowBoxProps }) => (
+        <div key={id} style={{ width: s('8vw'), height: s('5.9vw') }}>
+          <WindowBox {...(windowBoxProps ?? {})} />
         </div>
       ))}
     </div>
@@ -380,7 +406,7 @@ export default function HomeHero() {
 
       {/* 중앙 빌딩 */}
       <div
-        className="fixed bottom-0 left-1/2 h-[50%] w-[60%] md:h-[60%] md:w-[38%] lg:h-[70%] lg:w-[25%]"
+        className="fixed bottom-0 left-1/2 h-[70%] w-[75%] md:h-[72%] md:w-[45%] lg:h-[70%] lg:w-[25%]"
         style={{
           transform: 'translateX(-50%)',
           background: `linear-gradient(to bottom, ${C.purpleDark}, ${C.purpleLight})`,
@@ -405,6 +431,7 @@ export default function HomeHero() {
           <WindowGrid windows={topWindows} showWishForm={showWishForm} />
           <WishButton onClick={() => openWishModal(WISH_EVENT_ID)} />
           <WindowGrid windows={BOTTOM_WINDOWS} showWishForm={showWishForm} />
+          <ExtraWindowRow windows={EXTRA_BOTTOM_WINDOWS} />
         </div>
       </div>
 
