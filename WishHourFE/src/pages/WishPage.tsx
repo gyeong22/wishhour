@@ -59,6 +59,7 @@ const TOKENS = {
     color: {
         text: '#2a2535', // 기본 텍스트 색상
         placeholder: 'rgba(61,57,74,0.5)', // input/textarea placeholder 텍스트 색상
+        subtitle: 'rgba(30,30,30,0.5)', // 이곳에서는 ~ 텍스트색상
         cardBackground: 'rgba(255, 255, 255, 0.75)', // 폼 카드 배경 (반투명 흰색)
         inputBackground: 'rgba(255,255,255,0.6)', // input/textarea/select 배경 색상
         inputBorder: 'rgba(255, 255, 255, 0.8)', // input/textarea/select 테두리 색상
@@ -68,7 +69,7 @@ const TOKENS = {
     },
 
     size: {
-        cardMaxWidth: '18vw', // 폼 카드의 최대 너비
+        cardMaxWidth: '20vw', // 폼 카드의 최대 너비
         cardPadding: '3vh 2vw', // 카드 내부 여백 (위아래 3vh, 좌우 2vw)
         cardGap: '1vh', // 카드 내 요소들 사이의 간격
 
@@ -92,7 +93,7 @@ const TOKENS = {
     spacing: {
         titlePaddingBottom: '2vh', // 제목 하단 여백
         submitButtonMarginTop: '1vh', // 제출 버튼 상단 여백
-        closeButtonMarginTop: '1.6vh', // 닫기/이전 버튼 상단 여백 (없음)
+        closeButtonMarginTop: '0vh', // 닫기/이전 버튼 상단 여백 (없음)
     },
 
     typo: {
@@ -236,6 +237,15 @@ const styles = {
         fontWeight: TOKENS.typo.bold,
         fontSize: TOKENS.size.titleFontSize,
         lineHeight: TOKENS.typo.titleLineHeight,
+        paddingBottom: '0.5vh',
+    } satisfies CSSProperties,
+
+    subtitle: {
+        textAlign: 'center',
+        color: TOKENS.color.subtitle,
+        fontSize: '0.8vw',
+        lineHeight: 1.2,
+        margin: 0,
         paddingBottom: TOKENS.spacing.titlePaddingBottom,
     } satisfies CSSProperties,
 
@@ -287,7 +297,7 @@ const styles = {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginTop: '-0.4vh',
+        marginTop: '-0.7vh',
     } satisfies CSSProperties,
 
     charCount: {
@@ -340,9 +350,10 @@ type SubmitButtonProps = {
     onClick: () => void;
     disabled: boolean;
     errorToast: string;
+    label?: string;
 };
 
-function SubmitButton({ onClick, disabled, errorToast }: SubmitButtonProps) {
+function SubmitButton({ onClick, disabled, errorToast, label = '위하여!' }: SubmitButtonProps) {
     return (
         <div style={{ position: 'relative', width: TOKENS.size.submitButtonWidth }}>
             {errorToast && <div style={styles.toast}>{errorToast}</div>}
@@ -357,7 +368,7 @@ function SubmitButton({ onClick, disabled, errorToast }: SubmitButtonProps) {
                     fontSize: TOKENS.size.submitButtonFontSize,
                 }}
             >
-                {disabled ? '전송 중...' : '위하여!'}
+                {disabled ? '전송 중...' : label}
             </GoldButton>
         </div>
     );
@@ -376,15 +387,22 @@ function WishStep1({
     return (
         <>
             <h2 style={styles.title}>
-                무엇을 위한
+                지구의 모든 것을
                 <br />
-                소원이야...?
+                위하여...!
             </h2>
+
+            <p style={styles.subtitle}>
+                이곳에서는 나를 위한 소원보다
+                지구 위의 다른 존재를 위한 소원을 빌어 볼래?
+                <br />
+                누군가, 혹은 무언가를 떠올려 줘...
+            </p>
 
             {/* 소원 대상 입력 필드 */}
             <input
                 type="text"
-                placeholder="대상을 입력해줘"
+                placeholder="누구를, 무엇을 위해...?"
                 value={target}
                 onChange={(e) => onChangeTarget(e.target.value)}
                 maxLength={8}
@@ -502,7 +520,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     // Step 1에서 "위하여!" 버튼 클릭 시 → 유효성 검사 후 Step 2로 이동
     const handleStep1Submit = () => {
         const errors: { target?: string; category?: string } = {};
-        if (target.trim() === '') errors.target = '대상을 입력해줘';
+        if (target.trim() === '') errors.target = '한 글자 이상 입력해야 해';
         if (target.length > 8) errors.target = '최대 8자까지 입력할 수 있어';
         if (category === '') errors.category = '카테고리를 선택해줘';
         if (Object.keys(errors).length > 0) {
@@ -516,7 +534,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     // Step 2에서 "위하여!" 버튼 클릭 시 → 완료 상태로 변경 후 자동으로 모달 닫음
     const handleStep2Submit = async () => {
         const errors: { nickname?: string; wish?: string } = {};
-        if (nickname.trim() === '') errors.nickname = '닉네임을 입력해줘';
+        if (nickname.trim() === '') errors.nickname = '한 글자 이상 입력해야 해';
         if (nickname.length > 8) errors.nickname = '최대 8자까지 입력할 수 있어';
         if (wish.trim() === '') errors.wish = '소원을 입력해줘';
         if (wish.length > 1000) errors.wish = '최대 1,000자까지 입력할 수 있어';
@@ -672,6 +690,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                                 onClick={handleSubmit}
                                 disabled={isSubmitting}
                                 errorToast={errorToast}
+                                label={step === 1 ? '정했다!' : '위하여!'}
                             />
 
                             {/* 보조 버튼 (이전/돌아가기) */}

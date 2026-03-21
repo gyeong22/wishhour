@@ -42,11 +42,8 @@ type LayerConfig = {
 // ============================================
 // hideBelow → Tailwind 클래스 변환
 // ============================================
-const visibilityClass = (hideBelow?: 'md' | 'lg') => {
-  if (hideBelow === 'md') return 'hidden md:block';
-  if (hideBelow === 'lg') return 'hidden lg:block';
-  return '';
-};
+// 모바일에서도 데스크톱 레이아웃을 가로 스크롤로 보여주므로 모든 건물 항상 표시
+const visibilityClass = (_hideBelow?: 'md' | 'lg') => '';
 
 // ============================================
 // 그라디언트 — 건물 배경색
