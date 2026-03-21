@@ -1,29 +1,44 @@
 package com.star.wishhourbe.report.controller;
 
 import com.star.wishhourbe.common.response.ApiResponse;
+import com.star.wishhourbe.global.auth.UserDetailsImpl;
+import com.star.wishhourbe.report.dto.ReportCreateRequest;
+import com.star.wishhourbe.report.dto.ReportCreateResponse;
 import com.star.wishhourbe.report.dto.ReportDetailResponse;
 import com.star.wishhourbe.report.service.ReportService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/support/reports")
 public class ReportController {
     private final ReportService reportService;
 
     // 내가 한 신고 단건 조회
-    // TODO : userId 제대로 꺼내기
-    @GetMapping("/{reportId}")
-    public ApiResponse<ReportDetailResponse> getMyReportDetail(
-            @PathVariable Long reportId
-            //Long userId
+    @GetMapping("/api/v1/support/reports/{reportId}")
+    public ResponseEntity<ApiResponse<ReportDetailResponse>> getMyReportDetail(
+            @PathVariable Long reportId,
+            @AuthenticationPrincipal UserDetailsImpl userDetails
     ){
-        Long userId = 1L;
+        Long userId = userDetails.getUserId();
         ReportDetailResponse response = reportService.getMyReportDetail(reportId, userId);
-        return ApiResponse.success("내 신고 내역 조회 성공", response);
+        return ResponseEntity.ok(ApiResponse.success("내 신고 내역 조회 성공", response));
     }
+
+    @PostMapping("/api/v1/wishes/{wishId}/reports")
+    public ResponseEntity<ApiResponse<ReportCreateResponse>> createReport(
+            @PathVariable Long wishId,
+            @Valid @RequestBody ReportCreateRequest request,
+            @AuthenticationPrincipal UserDetailsImpl userDetails
+            ){
+        ReportCreateResponse response = reportService.createReport(
+                wishId, userDetails.getUserId(), request
+        );
+
+        return ResponseEntity.ok(ApiResponse.success("신고 완료", response));
+    }
+
 }
