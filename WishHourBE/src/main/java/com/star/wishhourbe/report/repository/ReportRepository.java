@@ -7,4 +7,7 @@ import java.util.List;
 
 public interface ReportRepository extends JpaRepository<Report, Long> {
 
+    boolean existsByWishIdAndReporterUserId(Long wishId, Long reporterUserId);
+
+    long countByWishId(Long wishId);
 }
