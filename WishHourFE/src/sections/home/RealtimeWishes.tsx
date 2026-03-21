@@ -129,7 +129,7 @@ function mergeVisibleWishes(prev: Wish[], incoming: Wish[]) {
 
 export default function RealtimeWishes() {
   const [wishes, setWishes] = useState<Wish[]>([]);
-  const [pendingWishes, setPendingWishes] = useState<Wish[]>([]);
+  const [, setPendingWishes] = useState<Wish[]>([]);
   const [statusMessage, setStatusMessage] = useState(
     '실시간 소원이 도착하면 이 영역에 바로 표시됩니다.'
   );
