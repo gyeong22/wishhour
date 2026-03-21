@@ -4,6 +4,8 @@ import apiClient from '../../lib/axios';
 const REALTIME_STREAM_URL = '/api/v1/wishes/stream';
 const INITIAL_REALTIME_WISHES_SIZE = 3;
 const MAX_VISIBLE = 10;
+const MAX_PENDING_WISHES = 30;
+const DISPLAY_INTERVAL_MS = 1000;
 const MASK_FADE_TOP_END = '30%';
 const MASK_FADE_BOTTOM_START = '40%';
 const MASK_GRADIENT = `linear-gradient(to bottom, transparent 0%, black ${MASK_FADE_TOP_END}, black ${MASK_FADE_BOTTOM_START}, transparent 100%)`;
@@ -77,13 +79,6 @@ const styles = {
     fontWeight: 700,
   } satisfies CSSProperties,
 
-  countryCode: {
-    color: 'rgba(255, 255, 255, 0.6)',
-    marginLeft: '0.45vw',
-    fontSize: '0.78vw',
-    letterSpacing: '0.08vw',
-  } satisfies CSSProperties,
-
   empty: {
     color: 'rgba(255, 255, 255, 0.65)',
     fontSize: '0.9vw',
@@ -123,8 +118,18 @@ function toWishFromEvent(payload: RealtimeWishEventPayload): Wish {
   };
 }
 
+function mergeVisibleWishes(prev: Wish[], incoming: Wish[]) {
+  const next = [...prev, ...incoming];
+  const deduped = next.filter(
+    (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
+  );
+
+  return deduped.slice(-MAX_VISIBLE);
+}
+
 export default function RealtimeWishes() {
   const [wishes, setWishes] = useState<Wish[]>([]);
+  const [pendingWishes, setPendingWishes] = useState<Wish[]>([]);
   const [statusMessage, setStatusMessage] = useState(
     '실시간 소원이 도착하면 이 영역에 바로 표시됩니다.'
   );
@@ -132,17 +137,6 @@ export default function RealtimeWishes() {
   useEffect(() => {
     let isMounted = true;
     const eventSource = new EventSource(REALTIME_STREAM_URL);
-
-    const mergeWishes = (incoming: Wish[]) => {
-      setWishes((prev) => {
-        const next = [...incoming, ...prev];
-        const deduped = next.filter(
-          (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
-        );
-
-        return deduped.slice(0, MAX_VISIBLE);
-      });
-    };
 
     const loadInitialRealtimeWishes = async () => {
       try {
@@ -157,7 +151,13 @@ export default function RealtimeWishes() {
           return;
         }
 
-        mergeWishes(response.data.data.map(toWish));
+        setPendingWishes((prev) => {
+          const dedupedQueue = [...prev, ...[...response.data.data].reverse().map(toWish)].filter(
+            (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
+          );
+
+          return dedupedQueue.slice(-MAX_PENDING_WISHES);
+        });
         if (response.data.data.length === 0) {
           setStatusMessage('아직 표시할 최신 소원이 없습니다.');
         }
@@ -182,7 +182,13 @@ export default function RealtimeWishes() {
         const nextWish = toWishFromEvent(payload);
 
         setStatusMessage('실시간 소원이 도착하면 이 영역에 바로 표시됩니다.');
-        mergeWishes([nextWish]);
+        setPendingWishes((prev) => {
+          const dedupedQueue = [...prev, nextWish].filter(
+            (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
+          );
+
+          return dedupedQueue.slice(-MAX_PENDING_WISHES);
+        });
       } catch (error) {
         console.error('Failed to parse realtime wish event.', error);
       }
@@ -195,6 +201,24 @@ export default function RealtimeWishes() {
       isMounted = false;
       eventSource.removeEventListener('wish-created', handleWishCreated);
       eventSource.close();
+    };
+  }, []);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setPendingWishes((prev) => {
+        if (prev.length === 0) {
+          return prev;
+        }
+
+        const [nextWish, ...rest] = prev;
+        setWishes((current) => mergeVisibleWishes(current, [nextWish]));
+        return rest;
+      });
+    }, DISPLAY_INTERVAL_MS);
+
+    return () => {
+      window.clearInterval(intervalId);
     };
   }, []);
 
@@ -214,7 +238,6 @@ export default function RealtimeWishes() {
               }}
             >
               <span style={styles.wishNickname}>{wish.user}</span>
-              <span style={styles.countryCode}>{wish.countryCode}</span>
               {': '}
               {wish.text}
             </div>
