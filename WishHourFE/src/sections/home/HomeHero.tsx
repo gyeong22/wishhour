@@ -10,6 +10,7 @@ import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble, { SPEECH_BUBBLE_DURATION_MS } from '../../components/common/SpeechBubble';
 import { useUIStore } from '../../stores/uiStore';
+import Countdown from '../../components/common/Countdown';
 
 // ============================================
 // 상수
@@ -58,15 +59,18 @@ const SHADOW_LIT =
 
 // ============================================
 // 반응형 스케일 — 모바일 퍼스트
-// --h : 모든 요소 vw 기반 배율 (모바일 ×2 / 태블릿 ×1.4 / 데스크톱 ×1)
-// vh → vw 환산 (16:9 기준): 9.5vh≈5.9vw, 7.5vh≈4.7vw, 1.5vh≈0.9vw, 1vh≈0.6vw, 0.8vh≈0.5vw
+// --h : 창문 등 내부 요소 vw 기반 배율
+//       모바일 60%/25%=2.4 / 태블릿 38%/25%=1.52 / 데스크톱 1
+// --scene-s : 원경(far view) 씬 스케일 (zoomed=false 일 때만 사용)
 // ============================================
-// 건물 너비 비율에 맞춰 내부 요소도 동일 비율로 스케일
-// 모바일 60%/25%=2.4 / 태블릿 38%/25%=1.52 / 데스크톱 1
 const HERO_SCALE_CSS = `
-  :root { --h: 2.4; }
-  @media (min-width: 768px) { :root { --h: 1.52; } }
-  @media (min-width: 1024px) { :root { --h: 1; } }
+  :root { --h: 3.2; --scene-s: 0.5; }
+  @media (min-width: 768px) { :root { --h: 1.9; --scene-s: 0.55; } }
+  @media (min-width: 1024px) { :root { --h: 1; --scene-s: 1; } }
+  @keyframes buildingGlowPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
 `;
 
 /** calc(vw값 * --h) 헬퍼 */
@@ -317,6 +321,12 @@ export default function HomeHero() {
   const { isWishModalOpen, openWishModal } = useUIStore();
   const showWishForm = isWishModalOpen;
 
+  /**
+   * 모바일/태블릿: false → 원경(far view), true → 근접(zoomed in)
+   * 데스크톱: --scene-s: 1 이므로 zoomed 여부와 무관하게 동일한 시각 결과
+   */
+  const [zoomed, setZoomed] = useState(false);
+
   const [cycleIndex, setCycleIndex] = useState(0);
   const [cycleVisible, setCycleVisible] = useState(true);
 
@@ -368,52 +378,76 @@ export default function HomeHero() {
     <div className="relative h-full w-full">
       <style>{HERO_SCALE_CSS}</style>
 
-      {/* 빌딩 뒤 은은한 빛 */}
+      {/* 씬 컨테이너 — 건물 + 글로우 + 코알라
+          uniform scale로 원경/근접 전환. 건물 비율(가로세로)은 항상 동일.
+          transform-origin: 50% 100% → 하단 중앙 기준으로 축소/확대
+          → 건물이 하단에 유지되고, 원경 시 상단에 밤하늘 공간 확보 */}
       <div
-        className="pointer-events-none fixed bottom-0 left-1/2 z-0 h-[90%] w-[55%] will-change-[opacity,transform]"
+        className="fixed inset-0 z-[2]"
         style={{
-          transform: 'translateX(-50%)',
-          background: `radial-gradient(ellipse 60% 100% at 50% 100%, ${C.glowInner} 20%, ${C.glowOuter} 35%, transparent 100%)`,
-          animation: 'buildingGlowPulse 3s ease-in-out infinite',
-        }}
-      />
-
-      {/* 중앙 빌딩 */}
-      <div
-        className="fixed bottom-0 left-1/2 h-[50%] w-[60%] md:h-[60%] md:w-[38%] lg:h-[70%] lg:w-[25%]"
-        style={{
-          transform: 'translateX(-50%)',
-          background: `linear-gradient(to bottom, ${C.purpleDark}, ${C.purpleLight})`,
-          borderRadius: `${s('0.2vw')} ${s('0.2vw')} 0 0`,
+          transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s))',
+          transformOrigin: '50% 100%',
+          transition: zoomed ? 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)' : 'none',
         }}
       >
-        {/* 빌딩 상단 돌출 블록 */}
+        {/* 원경 상태일 때 씬 클릭 → 확대 (데스크톱에서는 숨김) */}
+        {!zoomed && (
+          <div
+            className="absolute inset-0 z-[100] cursor-zoom-in lg:hidden"
+            onClick={() => setZoomed(true)}
+          />
+        )}
+
+        {/* 빌딩 뒤 은은한 빛 */}
         <div
-          className="absolute"
+          className="pointer-events-none fixed bottom-0 left-1/2 z-0 h-[90%] w-[55%] will-change-[opacity,transform]"
           style={{
-            top: '-4%',
-            left: '10%',
-            width: '80%',
-            height: '4%',
-            borderRadius: `${s('0.2vw')} ${s('0.2vw')} 0 0`,
-            background: C.purpleDark,
+            transform: 'translateX(-50%)',
+            background: `radial-gradient(ellipse 60% 100% at 50% 100%, ${C.glowInner} 20%, ${C.glowOuter} 35%, transparent 100%)`,
+            animation: 'buildingGlowPulse 3s ease-in-out infinite',
           }}
         />
 
-        {/* 창문 컨테이너 */}
-        <div className="absolute top-[10%] left-1/2 z-[2] flex -translate-x-1/2 flex-col items-center">
-          <WindowGrid windows={topWindows} showWishForm={showWishForm} />
-          <WishButton onClick={() => openWishModal(WISH_EVENT_ID)} />
-          <WindowGrid windows={BOTTOM_WINDOWS} showWishForm={showWishForm} />
+        {/* 중앙 빌딩 — 비율은 항상 동일, 원경/근접은 씬 scale로만 처리 */}
+        <div
+          className="fixed bottom-0 left-1/2 h-[80%] w-[80%] md:h-[75%] md:w-[48%] lg:h-[70%] lg:w-[25%]"
+          style={{
+            transform: 'translateX(-50%)',
+            background: `linear-gradient(to bottom, ${C.purpleDark}, ${C.purpleLight})`,
+            borderRadius: `${s('0.2vw')} ${s('0.2vw')} 0 0`,
+          }}
+        >
+          {/* 빌딩 상단 돌출 블록 */}
+          <div
+            className="absolute"
+            style={{
+              top: '-4%',
+              left: '10%',
+              width: '80%',
+              height: '4%',
+              borderRadius: `${s('0.2vw')} ${s('0.2vw')} 0 0`,
+              background: C.purpleDark,
+            }}
+          />
+
+          {/* 창문 컨테이너 */}
+          <div className="absolute top-[10%] left-1/2 z-[2] flex -translate-x-1/2 flex-col items-center">
+            <WindowGrid windows={topWindows} showWishForm={showWishForm} />
+            <WishButton onClick={() => openWishModal(WISH_EVENT_ID)} />
+            <WindowGrid windows={BOTTOM_WINDOWS} showWishForm={showWishForm} />
+          </div>
         </div>
+
+        {/* 코알라 캐릭터 — 씬 내부에서 함께 축소 */}
+        <KoalaBuilding
+          text={koalaBubbleText}
+          isBubbleVisible={koalaBubbleVisible && !showWishForm}
+          onClick={handleKoalaClick}
+        />
       </div>
 
-      {/* 코알라 캐릭터 */}
-      <KoalaBuilding
-        text={koalaBubbleText}
-        isBubbleVisible={koalaBubbleVisible && !showWishForm}
-        onClick={handleKoalaClick}
-      />
+      {/* 카운트다운 — 씬 외부, 항상 원래 크기로 우하단 고정 */}
+      <Countdown />
 
       {/* 실시간 소원 패널 */}
       {showWishes && <RealtimeWishes />}
