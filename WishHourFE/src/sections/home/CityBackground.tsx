@@ -3,33 +3,6 @@ import type { CSSProperties } from 'react';
 import StarField from './StarField';
 
 // ============================================
-// 디자인 토큰
-// ============================================
-const TOKENS = {
-  color: {
-    building1Top:    '#504478',
-    building1Bottom: '#75698e',
-    building2Top:    '#373150',
-    building2Bottom: '#494267',
-    window1: '#7e768a',
-    window2: '#71688a',
-    star:    'rgba(255,255,255,0.8)',
-  },
-  borderRadius: {
-    building: '0.2vw 0.2vw 0 0',
-  },
-  animation: {
-    back:  'swayBack  15s ease-in-out infinite',
-    mid:   'swayMid   15s ease-in-out infinite',
-    front: 'swayFront 15s ease-in-out infinite',
-  },
-} as const;
-
-// 그라디언트는 토큰에서 조합
-const BUILDING_1 = `linear-gradient(to bottom, ${TOKENS.color.building1Top}, ${TOKENS.color.building1Bottom})`;
-const BUILDING_2 = `linear-gradient(to bottom, ${TOKENS.color.building2Top}, ${TOKENS.color.building2Bottom})`;
-
-// ============================================
 // 타입 정의
 // ============================================
 type WindowsConfig = {
@@ -57,6 +30,8 @@ type BuildingData = {
   color:     string;
   windows?:  WindowsConfig;
   topBlock?: TopBlockConfig;
+  /** 이 브레이크포인트 미만에서 숨김 — 미지정 시 항상 표시 */
+  hideBelow?: 'md' | 'lg';
 };
 
 type LayerConfig = {
@@ -65,128 +40,117 @@ type LayerConfig = {
 };
 
 // ============================================
-// 빌딩 레이어 데이터 (뒤 → 앞 순서)
+// hideBelow → Tailwind 클래스 변환
+// ============================================
+const visibilityClass = (hideBelow?: 'md' | 'lg') => {
+  if (hideBelow === 'md') return 'hidden md:block';
+  if (hideBelow === 'lg') return 'hidden lg:block';
+  return '';
+};
+
+// ============================================
+// 그라디언트 — 건물 배경색
+// ============================================
+const BUILDING_1 = 'linear-gradient(to bottom, #504478, #75698e)';
+const BUILDING_2 = 'linear-gradient(to bottom, #373150, #494267)';
+
+// 창문 색상
+const WINDOW_1 = '#7e768a';
+const WINDOW_2 = '#71688a';
+
+// ============================================
+// 빌딩 레이어 데이터 (뒤 → 앞)
+// hideBelow를 추가/제거하면 반응형 표시를 쉽게 제어 가능
 // ============================================
 
-/** 뒷 레이어 — 창문 없는 실루엣, 가장 느리게 이동 */
+/** 뒷 레이어 — 창문 없는 실루엣 */
 const backBuildings: BuildingData[] = [
-  { left: '5%',  width: '12%', height: '80%', color: BUILDING_1 },
-  { left: '30%', width: '11%', height: '70%', color: BUILDING_1 },
-  { left: '55%', width: '9%',  height: '75%', color: BUILDING_1 },
-  { left: '78%', width: '10%', height: '68%', color: BUILDING_1 },
+  // ✅ 항상 표시
+  { left: '5%',  width: '14%', height: '80%', color: BUILDING_1 },
+  // 🖥️ 데스크톱만
+  { left: '30%', width: '11%', height: '70%', color: BUILDING_1, hideBelow: 'lg' },
+  // 📱 태블릿부터
+  { left: '55%', width: '9%',  height: '75%', color: BUILDING_1, hideBelow: 'md' },
+  // 🖥️ 데스크톱만
+  { left: '78%', width: '10%', height: '68%', color: BUILDING_1, hideBelow: 'lg' },
 ];
 
 /** 중간 레이어 — 창문 있는 중거리 빌딩 */
 const midBuildings: BuildingData[] = [
+  // ✅ 항상 표시
   {
-    left: '10%', width: '12%', height: '70%', color: BUILDING_1,
-    windows: { cols: 6, rows: 5, size: '0.7vw', gap: '0.9vw', color: TOKENS.color.window1, top: '1.4vw', left: '1.8vw' },
+    left: '10%', width: '14%', height: '70%', color: BUILDING_1,
+    windows: { cols: 6, rows: 5, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '1.4vw', left: '1.8vw' },
   },
+  // 🖥️ 데스크톱만
   {
     left: '0%', width: '10%', height: '73%', color: BUILDING_1,
-    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.9vw', color: TOKENS.color.window1, top: '1.4vw', left: '2vw' },
+    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '1.4vw', left: '2vw' },
+    hideBelow: 'lg',
   },
+  // 📱 태블릿부터
   {
     left: '33%', width: '11%', height: '84%', color: BUILDING_1,
-    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.8vw', color: TOKENS.color.window1, top: '1.4vw', left: '3.2vw' },
+    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '1.4vw', left: '3.2vw' },
+    hideBelow: 'md',
   },
+  // ✅ 항상 표시
   {
     left: '65.5%', width: '22%', height: '80%', color: BUILDING_1,
-    windows: { cols: 5, rows: 7, size: '0.7vw', gap: '0.9vw', color: TOKENS.color.window1, top: '2.5vw', left: '3.2vw' },
+    windows: { cols: 5, rows: 7, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '2.5vw', left: '3.2vw' },
   },
+  // 🖥️ 데스크톱만
   {
     left: '74%', width: '12%', height: '90%', color: BUILDING_1,
-    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.9vw', color: TOKENS.color.window1, top: '1.4vw', left: '3.5vw' },
+    windows: { cols: 5, rows: 5, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '1.4vw', left: '3.5vw' },
+    hideBelow: 'lg',
   },
+  // 📱 태블릿부터
   {
     right: '-1%', width: '7%', height: '79%', color: BUILDING_1,
-    windows: { cols: 3, rows: 5, size: '0.7vw', gap: '0.9vw', color: TOKENS.color.window1, top: '1.4vw', left: '2vw' },
+    windows: { cols: 3, rows: 5, size: '0.7vw', gap: '0.6vw', color: WINDOW_1, top: '1.4vw', left: '2vw' },
+    hideBelow: 'md',
   },
 ];
 
-/** 앞 레이어 — 진한 빌딩(BUILDING_2), 가장 빠르게 이동, 가장 위에 렌더링 */
+/** 앞 레이어 — 진한 빌딩, 가장 빠르게 이동 */
 const frontBuildings: BuildingData[] = [
+  // ✅ 항상 표시
   {
-    left: '15.5%', width: '20%', height: '40%', color: BUILDING_2,
-    windows:  { cols: 9, rows: 7,  size: '0.7vw', gap: '1vw', color: TOKENS.color.window2, top: '1.7vw', left: '2vw' },
-    topBlock: { width: '70%', height: '6%', offsetX: '0%',  color: TOKENS.color.building2Top },
+    left: '15.5%', width: '22%', height: '40%', color: BUILDING_2,
+    windows:  { cols: 9, rows: 7,  size: '0.7vw', gap: '0.65vw', color: WINDOW_2, top: '1.7vw', left: '2vw' },
+    topBlock: { width: '70%', height: '6%', offsetX: '0%', color: '#373150' },
   },
+  // 📱 태블릿부터
   {
     left: '64%', width: '16%', height: '25%', color: BUILDING_2,
-    windows:  { cols: 5, rows: 10, size: '0.7vw', gap: '1vw', color: TOKENS.color.window2, top: '2.1vw', left: '3vw' },
-    topBlock: { width: '90%', height: '8%', offsetX: '10%', color: TOKENS.color.building2Top },
+    windows:  { cols: 5, rows: 10, size: '0.7vw', gap: '0.65vw', color: WINDOW_2, top: '2.1vw', left: '3vw' },
+    topBlock: { width: '90%', height: '8%', offsetX: '10%', color: '#373150' },
+    hideBelow: 'md',
   },
 ];
 
 /** 레이어 설정: 앞 레이어일수록 진폭 크고 속도 빠름 */
 const LAYERS: LayerConfig[] = [
-  { buildings: backBuildings,  animation: TOKENS.animation.back },
-  { buildings: midBuildings,   animation: TOKENS.animation.mid },
-  { buildings: frontBuildings, animation: TOKENS.animation.front },
+  { buildings: backBuildings,  animation: 'swayBack  15s ease-in-out infinite' },
+  { buildings: midBuildings,   animation: 'swayMid   15s ease-in-out infinite' },
+  { buildings: frontBuildings, animation: 'swayFront 15s ease-in-out infinite' },
 ];
 
 // ============================================
-// 정적 스타일
+// 반응형 스케일 — 모바일 퍼스트
+// --win-sz : 창문 타일 크기   (모바일 ×3 / 태블릿 ×1.8 / 데스크톱 ×1)
+// --bld-w  : 건물 너비 배율   (모바일 ×2 / 태블릿 ×1.5 / 데스크톱 ×1)
 // ============================================
-const styles = {
-  container: {
-    position: 'absolute',
-    inset: 0,
-    zIndex: 1,
-    overflow: 'hidden',
-  } satisfies CSSProperties,
-
-  swayingLayerBase: {
-    position: 'absolute',
-    inset: 0,
-  } satisfies CSSProperties,
-
-  buildingBase: {
-    position: 'absolute',
-    bottom: 0,
-    borderRadius: TOKENS.borderRadius.building,
-  } satisfies CSSProperties,
-
-  topBlockBase: {
-    position: 'absolute',
-    bottom: '100%',
-    borderRadius: TOKENS.borderRadius.building,
-  } satisfies CSSProperties,
-
-};
-
-// ============================================
-// 동적 스타일 함수
-// ============================================
-const getSwayingLayerStyle = (animation: string): CSSProperties => ({
-  ...styles.swayingLayerBase,
-  animation,
-  // transform 애니메이션을 GPU 레이어로 올려 메인 스레드 부담 제거
-  willChange: 'transform',
-});
-
-const getBuildingStyle = (data: BuildingData): CSSProperties => ({
-  ...styles.buildingBase,
-  left:       data.left,
-  right:      data.right,
-  width:      data.width,
-  height:     data.height,
-  background: data.color,
-});
-
-const getTopBlockStyle = (topBlock: TopBlockConfig): CSSProperties => ({
-  ...styles.topBlockBase,
-  left:       topBlock.offsetX,
-  width:      topBlock.width,
-  height:     topBlock.height,
-  background: topBlock.color,
-});
+const SCALE_CSS = `
+  :root { --win-sz: 3; --bld-w: 1.5; }
+  @media (min-width: 768px) { :root { --win-sz: 1.8; --bld-w: 1.2; } }
+  @media (min-width: 1024px) { :root { --win-sz: 1; --bld-w: 1; } }
+`;
 
 // ============================================
 // 창문 그리드 → CSS background-image (SVG 패턴)
-//
-// 기존: cols × 30 = 최대 270개 span div/건물 (전체 ~1,290개)
-// 변경: 건물당 div 1개, SVG 타일로 창문 반복
+// backgroundSize에 var(--win-sz)를 적용하여 반응형 스케일
 // ============================================
 const getWindowBgStyle = (windows: WindowsConfig): CSSProperties => {
   const sizeF = parseFloat(windows.size);
@@ -195,25 +159,25 @@ const getWindowBgStyle = (windows: WindowsConfig): CSSProperties => {
   const tileW = sizeF + gapF;
   const tileH = cellH + gapF;
 
-  // SVG viewBox(100×100) 내에서 창문이 차지하는 비율
   const wPct = ((sizeF / tileW) * 100).toFixed(2);
   const hPct = ((cellH / tileH) * 100).toFixed(2);
-
-  // 그리드 전체 너비 = cols개 창문 + (cols-1)개 간격
-  const totalW = windows.cols * sizeF + (windows.cols - 1) * gapF;
 
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
     `<rect width="${wPct}" height="${hPct}" fill="${windows.color}"/></svg>`;
 
+  const totalW = windows.cols * sizeF + (windows.cols - 1) * gapF;
+
+  // 위치·영역은 데스크톱 기준 고정, 타일 크기만 --win-sz로 스케일
+  // → 모바일에서 타일이 커지면 개수가 자연스럽게 줄어듦
   return {
     position: 'absolute',
     top:    windows.top,
     left:   windows.left,
     bottom: windows.top,
-    width:  `${totalW}vw`,
+    width:  `calc(${totalW}vw * var(--win-sz))`,
     backgroundImage:    `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
-    backgroundSize:     `calc(${windows.size} + ${windows.gap}) calc(${windows.size} * 1.6 + ${windows.gap})`,
+    backgroundSize:     `calc((${windows.size} + ${windows.gap}) * var(--win-sz)) calc((${windows.size} * 1.6 + ${windows.gap}) * var(--win-sz))`,
     backgroundRepeat:   'repeat',
     backgroundPosition: '0 0',
   };
@@ -222,15 +186,30 @@ const getWindowBgStyle = (windows: WindowsConfig): CSSProperties => {
 // ============================================
 // 컴포넌트
 // ============================================
-
 const Building = memo(function Building({ data }: { data: BuildingData }) {
   return (
-    <div style={getBuildingStyle(data)}>
+    <div
+      className={`absolute bottom-0 overflow-hidden rounded-t-[0.2vw] ${visibilityClass(data.hideBelow)}`}
+      style={{
+        left: data.left,
+        right: data.right,
+        width: `calc(${data.width} * var(--bld-w))`,
+        height: data.height,
+        background: data.color,
+      }}
+    >
       {data.topBlock && (
-        <div style={getTopBlockStyle(data.topBlock)} />
+        <div
+          className="absolute bottom-full rounded-t-[0.2vw]"
+          style={{
+            left: data.topBlock.offsetX,
+            width: data.topBlock.width,
+            height: data.topBlock.height,
+            background: data.topBlock.color,
+          }}
+        />
       )}
 
-      {/* 창문: div 1개 + CSS SVG 패턴 (기존 cols×30 span 제거) */}
       {data.windows && (
         <div style={getWindowBgStyle(data.windows)} />
       )}
@@ -240,7 +219,7 @@ const Building = memo(function Building({ data }: { data: BuildingData }) {
 
 const SwayingLayer = memo(function SwayingLayer({ buildings, animation }: LayerConfig) {
   return (
-    <div style={getSwayingLayerStyle(animation)}>
+    <div className="absolute inset-0 will-change-transform" style={{ animation }}>
       {buildings.map((building, index) => (
         <Building key={index} data={building} />
       ))}
@@ -250,10 +229,10 @@ const SwayingLayer = memo(function SwayingLayer({ buildings, animation }: LayerC
 
 const CityBackground = memo(function CityBackground() {
   return (
-    <div style={styles.container}>
+    <div className="absolute inset-0 z-1 overflow-hidden">
+      <style>{SCALE_CSS}</style>
       <StarField />
 
-      {/* 빌딩 레이어 — 뒤에서 앞 순서, 앞일수록 진폭 크고 빠름 */}
       {LAYERS.map((layer, i) => (
         <SwayingLayer key={i} {...layer} />
       ))}
