@@ -21,6 +21,8 @@ import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
 import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
 import com.star.wishhourbe.sharelink.entity.ShareLink;
 import com.star.wishhourbe.sharelink.repository.ShareLinkRepository;
+import com.star.wishhourbe.stats.service.WishStatsProjectionService;
+import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.target.service.TargetService;
 import com.star.wishhourbe.user.entity.Role;
 import com.star.wishhourbe.wish.dto.*;
@@ -57,6 +59,7 @@ public class WishServiceImpl implements WishService {
     private final OutboxEventRepository outboxEventRepository;
     private final WishKeywordRepository wishKeywordRepository;
 
+    private final WishStatsProjectionService wishStatsProjectionService;
     private final ObjectMapper objectMapper;
 
     // service
@@ -137,13 +140,15 @@ public class WishServiceImpl implements WishService {
             log.info("-------------------------처리하는 키워드: " + keyword);
             // 1. 소원 키워드 있는지 확인하고 get -> 없으면 임베딩까지 생성
             Long keywordId = keywordService.getOrCreateKeywordId(keyword);
-        
+
             // 2. wishKeyword에 추가
             log.info("-------------------------키워드 저장: " + keyword);
             WishKeyword wishKeyword = new WishKeyword(wishId, keywordId);
             wishKeywordRepository.save(wishKeyword);
         }
 
+        // kjs: createWish 성공 직후 stats projection/after-commit 집계를 연결한다.
+        wishStatsProjectionService.recordWishActivated(savedWish, categoryId);
         enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }
@@ -214,6 +219,8 @@ public class WishServiceImpl implements WishService {
 
         // 4. 저장
         Wish savedWish = wishRepository.save(wish);
+        // kjs: 링크 생성 소원도 동일하게 stats projection/after-commit 집계 대상으로 반영한다.
+        wishStatsProjectionService.recordWishActivated(savedWish, null);
 //        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }
