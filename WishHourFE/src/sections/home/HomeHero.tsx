@@ -689,9 +689,31 @@ export default function HomeHero() {
           <button
             type="button"
             onClick={() => setZoomed(false)}
-            className="absolute right-4 top-4 z-[50] flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white/40"
+            className="absolute right-4 top-4 z-[50] flex h-10 w-10 items-center justify-center bg-gray-800 text-white transition-colors hover:bg-gray-600 active:bg-gray-900"
+            style={{
+              border: '2px solid #fff',
+              boxShadow: '2px 2px 0 rgba(0,0,0,0.5), inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.2)',
+              imageRendering: 'pixelated',
+            }}
           >
-            ✕
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              {/* 픽셀 X 아이콘 */}
+              <rect x="3" y="3" width="2" height="2" fill="currentColor" />
+              <rect x="5" y="5" width="2" height="2" fill="currentColor" />
+              <rect x="7" y="7" width="2" height="2" fill="currentColor" />
+              <rect x="9" y="9" width="2" height="2" fill="currentColor" />
+              <rect x="11" y="11" width="2" height="2" fill="currentColor" />
+              <rect x="13" y="13" width="2" height="2" fill="currentColor" />
+              <rect x="15" y="15" width="2" height="2" fill="currentColor" />
+
+              <rect x="15" y="3" width="2" height="2" fill="currentColor" />
+              <rect x="13" y="5" width="2" height="2" fill="currentColor" />
+              <rect x="11" y="7" width="2" height="2" fill="currentColor" />
+              <rect x="9" y="9" width="2" height="2" fill="currentColor" />
+              <rect x="7" y="11" width="2" height="2" fill="currentColor" />
+              <rect x="5" y="13" width="2" height="2" fill="currentColor" />
+              <rect x="3" y="15" width="2" height="2" fill="currentColor" />
+            </svg>
           </button>
         </div>
       )}
