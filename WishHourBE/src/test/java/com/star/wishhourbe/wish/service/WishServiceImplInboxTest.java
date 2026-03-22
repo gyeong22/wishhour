@@ -6,6 +6,7 @@ import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.country.repository.CountryRepository;
 import com.star.wishhourbe.wish.dto.InboxWishDto;
 import com.star.wishhourbe.wish.dto.InboxWishSearchRequest;
+import com.star.wishhourbe.wish.dto.WishSummaryResponse;
 import com.star.wishhourbe.wish.entity.Wish;
 import com.star.wishhourbe.wish.entity.WishStatus;
 import com.star.wishhourbe.wish.repository.WishRepository;
@@ -152,7 +153,7 @@ class WishServiceImplInboxTest {
                     .thenReturn(wishPage);
 
             // when
-            OffsetPageResponse<InboxWishDto> result = wishService.searchInboxWishes(USER_ID, request);
+            OffsetPageResponse<WishSummaryResponse> result = wishService.searchInboxWishes(USER_ID, request);
 
             // then
             assertThat(result.getContent()).hasSize(2);
@@ -172,7 +173,7 @@ class WishServiceImplInboxTest {
                     .thenReturn(wishPage);
 
             // when
-            OffsetPageResponse<InboxWishDto> result = wishService.searchInboxWishes(USER_ID, request);
+            OffsetPageResponse<WishSummaryResponse> result = wishService.searchInboxWishes(USER_ID, request);
 
             // then
             assertThat(result.getContent()).isEmpty();
@@ -203,11 +204,11 @@ class WishServiceImplInboxTest {
                     .thenReturn(wishPage);
 
             // when
-            OffsetPageResponse<InboxWishDto> result = wishService.searchInboxWishes(USER_ID, request);
+            OffsetPageResponse<WishSummaryResponse> result = wishService.searchInboxWishes(USER_ID, request);
 
             // then
             assertThat(result.getContent()).hasSize(1);
-            assertThat(result.getContent().get(0).getPreview()).isEqualTo("프로젝트 잘 되게 해주세요!");
+            assertThat(result.getContent().get(0).getContent()).isEqualTo("프로젝트 잘 되게 해주세요!");
         }
     }
 
@@ -231,11 +232,11 @@ class WishServiceImplInboxTest {
                     .thenReturn(wishPage);
 
             // when
-            OffsetPageResponse<InboxWishDto> result = wishService.searchInboxWishes(USER_ID, request);
+            OffsetPageResponse<WishSummaryResponse> result = wishService.searchInboxWishes(USER_ID, request);
 
             // then
-            assertThat(result.getContent().get(0).getPreview()).hasSize(33);
-            assertThat(result.getContent().get(0).getPreview()).endsWith("...");
+            assertThat(result.getContent().get(0).getContent()).hasSize(33);
+            assertThat(result.getContent().get(0).getContent()).endsWith("...");
         }
 
         @Test
@@ -255,12 +256,12 @@ class WishServiceImplInboxTest {
                     .thenReturn(wishPage);
 
             // when
-            OffsetPageResponse<InboxWishDto> result = wishService.searchInboxWishes(USER_ID, request);
+            OffsetPageResponse<WishSummaryResponse> result = wishService.searchInboxWishes(USER_ID, request);
 
             // then
-            assertThat(result.getContent().get(0).getPreview()).isEqualTo("숨겨진 소원입니다.");
-            assertThat(result.getContent().get(1).getPreview()).isEqualTo("삭제된 소원입니다.");
-            assertThat(result.getContent().get(2).getPreview()).isEqualTo("신고된 소원입니다.");
+            assertThat(result.getContent().get(0).getContent()).isEqualTo("숨겨진 소원입니다.");
+            assertThat(result.getContent().get(1).getContent()).isEqualTo("삭제된 소원입니다.");
+            assertThat(result.getContent().get(2).getContent()).isEqualTo("신고된 소원입니다.");
         }
     }
 }

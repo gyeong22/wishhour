@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -31,6 +32,16 @@ public class EmbeddingServiceImpl implements EmbeddingService {
 
     @Override
     public List<EmbeddingResult> embedAll(List<String> texts) {
-        return List.of();
-    }
+        if (texts == null || texts.isEmpty()) return List.of();
+
+        List<EmbeddingResult> clientResults = embeddingClient.embedAll(texts);
+        List<EmbeddingResult> results = new ArrayList<>(clientResults.size());
+
+        for (int i = 0; i < clientResults.size(); i++) {
+            EmbeddingResult r = clientResults.get(i);
+            String hash = hashUtil.hash(texts.get(i));
+            results.add(new EmbeddingResult(r.embedding(), r.embeddingModel(), hash));
+        }
+
+        return results;    }
 }

@@ -3,7 +3,7 @@ package com.star.wishhourbe.moderation.client;
 import com.star.wishhourbe.moderation.dto.ModerationRequest;
 import com.star.wishhourbe.moderation.dto.ModerationBatchRequest;
 import com.star.wishhourbe.moderation.dto.ModerationBatchResponse;
-import com.star.wishhourbe.moderation.dto.ModerationResult;
+import com.star.wishhourbe.moderation.dto.ModerationResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpEntity;
@@ -26,14 +26,14 @@ public class ModerationClient {
     @Value("${ml.scoring.batch-url}")
     private String batchScoreUrl;
 
-    public ModerationResult score(ModerationRequest request) {
+    public ModerationResponse score(ModerationRequest request) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         HttpEntity<ModerationRequest> entity = new HttpEntity<>(request, headers);
 
-        ResponseEntity<ModerationResult> response =
-                restTemplate.postForEntity(scoreUrl, entity, ModerationResult.class);
+        ResponseEntity<ModerationResponse> response =
+                restTemplate.postForEntity(scoreUrl, entity, ModerationResponse.class);
 
         return response.getBody();
     }

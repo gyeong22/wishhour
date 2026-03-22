@@ -1,7 +1,8 @@
 package com.star.wishhourbe.analysis.keyword.service;
 
-import com.star.wishhourbe.analysis.keyword.dto.KeywordExtractionRequest;
-import com.star.wishhourbe.analysis.keyword.dto.KeywordExtractionResult;
+import com.star.wishhourbe.keyword.dto.KeywordExtractionRequest;
+import com.star.wishhourbe.keyword.dto.KeywordExtractionResult;
+import com.star.wishhourbe.keyword.service.KeywordExtractionService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

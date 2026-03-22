@@ -47,7 +47,7 @@ public class WishStatsProjectionService {
 
         wishStatsSourceRepository.save(WishStatsSource.builder()
                 .wishId(wish.getId())
-                .eventId(wish.getEvent_id())
+                .eventId(wish.getEventId())
                 .bucketHour(bucketHour)
                 .counted(true)
                 .countedAt(countedAt)
@@ -58,15 +58,15 @@ public class WishStatsProjectionService {
                 .categoryId(normalizedCategoryId)
                 .build());
 
-        incrementHourly(wish.getEvent_id(), bucketHour, ALL_COUNTRIES, ALL_CATEGORIES);
-        incrementHourly(wish.getEvent_id(), bucketHour, countryId, ALL_CATEGORIES);
+        incrementHourly(wish.getEventId(), bucketHour, ALL_COUNTRIES, ALL_CATEGORIES);
+        incrementHourly(wish.getEventId(), bucketHour, countryId, ALL_CATEGORIES);
 
         if (normalizedCategoryId != null) {
-            incrementHourly(wish.getEvent_id(), bucketHour, countryId, normalizedCategoryId);
+            incrementHourly(wish.getEventId(), bucketHour, countryId, normalizedCategoryId);
         }
 
         if (wish.getRecipientType() == RecipientType.TARGET && wish.getRecipientTargetId() != null) {
-            incrementTargetStats(wish.getEvent_id(), wish.getRecipientTargetId());
+            incrementTargetStats(wish.getEventId(), wish.getRecipientTargetId());
         }
 
         // kjs: DB projection 적재가 끝나면 after-commit Redis 집계를 위한 이벤트를 발행한다.

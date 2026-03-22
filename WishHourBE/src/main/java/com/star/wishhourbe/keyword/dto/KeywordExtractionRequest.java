@@ -1,4 +1,4 @@
-package com.star.wishhourbe.analysis.keyword.dto;
+package com.star.wishhourbe.keyword.dto;
 
 public record KeywordExtractionRequest(
         String content

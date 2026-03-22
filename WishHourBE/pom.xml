@@ -115,6 +115,22 @@
             <scope>compile</scope>
         </dependency>
 
+        <!-- 조사 제거를 위한...-->
+        <!-- Source: https://mvnrepository.com/artifact/org.openkoreantext/open-korean-text -->
+        <dependency>
+            <groupId>org.openkoreantext</groupId>
+            <artifactId>open-korean-text</artifactId>
+            <version>2.3.1</version>
+            <scope>compile</scope>
+        </dependency>
+
+        <!-- Source: https://mvnrepository.com/artifact/org.hibernate.orm/hibernate-vector -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-vector</artifactId>
+            <version>6.6.41.Final</version>
+        </dependency>
+
     </dependencies>
 
     <build>
