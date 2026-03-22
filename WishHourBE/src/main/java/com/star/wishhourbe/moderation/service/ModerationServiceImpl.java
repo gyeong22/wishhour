@@ -5,6 +5,8 @@ import com.star.wishhourbe.moderation.dto.ModerationBatchRequest;
 import com.star.wishhourbe.moderation.dto.ModerationBatchResponse;
 import com.star.wishhourbe.moderation.dto.ModerationRequest;
 import com.star.wishhourbe.moderation.dto.ModerationResponse;
+import com.star.wishhourbe.moderation.entity.ModerationResult;
+import com.star.wishhourbe.moderation.repository.ModerationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -17,14 +19,23 @@ public class ModerationServiceImpl implements ModerationService {
     private final ModerationClient moderationClient;
 
     @Override
-    public ModerationResponse score(String text, Double threshold) {
+    public ModerationResponse score(String text, Double threshold, Long wishId) {
         ModerationResponse response = moderationClient.score(new ModerationRequest(text, threshold));
+
+        ModerationResult res = ModerationResult.builder()
+                .wishId(wishId)
+                .score(response.score())
+                .build();
+
         return Objects.requireNonNull(response, "Moderation score response is null");
     }
 
     @Override
-    public ModerationBatchResponse scoreBatch(List<String> texts, Double threshold) {
+    public ModerationBatchResponse scoreBatch(List<String> texts, Double threshold, List<Long> wishIds) {
         ModerationBatchResponse response = moderationClient.scoreBatch(new ModerationBatchRequest(texts, threshold));
+
+        // TODO 배치 결과들 저장
+
         return Objects.requireNonNull(response, "Moderation batch response is null");
     }
 }
