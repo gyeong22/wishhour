@@ -6,6 +6,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -22,21 +23,21 @@ public class KeywordEmbedding extends BaseEntity {
     @Column(name = "keyword_id", nullable = false)
     private Long keywordId;
 
-    @JdbcTypeCode(SqlTypes.ARRAY)
+    @JdbcTypeCode(SqlTypes.VECTOR)
     @Column(name = "embedding", nullable = false, columnDefinition = "vector")
-    private PGvector embedding;
-//    private float[] embedding;
+    private float[] embedding;
 
     @Column(name = "embedding_model", nullable = false, length = 100)
     private String embeddingModel;
 
-    public KeywordEmbedding(Long keywordId, PGvector embedding, String embeddingModel) {
+    @Builder
+    public KeywordEmbedding(Long keywordId, float[] embedding, String embeddingModel) {
         this.keywordId = keywordId;
         this.embedding = embedding;
         this.embeddingModel = embeddingModel;
     }
 
-    public void updateEmbedding(PGvector embedding, String embeddingModel) {
+    public void updateEmbedding(float[] embedding, String embeddingModel) {
         this.embedding = embedding;
         this.embeddingModel = embeddingModel;
     }
