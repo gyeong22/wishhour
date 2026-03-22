@@ -5,9 +5,12 @@ import com.star.wishhourbe.country.dto.CountryInfoResponse;
 import com.star.wishhourbe.country.service.CountryInfoService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 국가 조회 API의 HTTP 진입점이다.
@@ -89,5 +92,17 @@ public class CountryInfoController {
     @GetMapping("/country_id")
     public CountryIdResponse countryId(@RequestParam("countryCode") String countryCode) {
         return countryInfoService.resolveCountryId(countryCode);
+    }
+
+    @GetMapping("/list")
+    public List<CountryInfoResponse> countries() {
+        // kjs: stats FE에서 국가 라벨 매핑용으로 쓰는 국가 메타 목록 API
+        return countryInfoService.getCountries();
+    }
+
+    @GetMapping("/{countryId}")
+    public CountryInfoResponse countryById(@PathVariable Long countryId) {
+        // kjs: stats FE에서 국가 단건 라벨 확인에 쓰는 메타 API
+        return countryInfoService.getCountry(countryId);
     }
 }

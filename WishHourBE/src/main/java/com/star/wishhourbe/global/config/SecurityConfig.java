@@ -87,11 +87,13 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/wishes/*/reports").authenticated()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/wishes/*").authenticated()
                         .requestMatchers("/api/v1/wishes/**").permitAll()
+                        .requestMatchers("/api/stats/**").permitAll()
 
                         .requestMatchers("/api/v1/events/**", "/api/v1/share-links/**").permitAll()
                         // 국가 조회 API는 비인증 허용
-                        .requestMatchers("/api/v1/country", "/api/v1/country/").permitAll()
-                        .requestMatchers("/api/v1/country/country_id").permitAll()
+                        // kjs: stats FE에서 category/country 메타 API를 바로 호출할 수 있도록 공개한다.
+                        .requestMatchers("/api/v1/categories/**").permitAll()
+                        .requestMatchers("/api/v1/country/**").permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/signup",
