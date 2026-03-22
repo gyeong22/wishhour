@@ -64,9 +64,9 @@ const SHADOW_LIT =
 // --scene-s : 원경(far view) 씬 스케일 (zoomed=false 일 때만 사용)
 // ============================================
 const HERO_SCALE_CSS = `
-  :root { --h: 2.7; --scene-s: 0.5; }
-  @media (min-width: 768px) { :root { --h: 1.9; --scene-s: 0.55; } }
-  @media (min-width: 1024px) { :root { --h: 1; --scene-s: 1; } }
+  :root { --h: 2.55; --scene-s: 0.5; --scene-ty: 15vh; }
+  @media (min-width: 768px) { :root { --h: 1.9; --scene-s: 0.55; --scene-ty: 0vh; } }
+  @media (min-width: 1024px) { :root { --h: 1; --scene-s: 1; --scene-ty: 0vh; } }
   @keyframes buildingGlowPulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.6; }
@@ -448,7 +448,7 @@ export default function HomeHero() {
         className="fixed inset-0 z-[2]"
         style={{
           display: zoomed ? 'none' : 'block',
-          transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s))',
+          transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s)) translateY(var(--scene-ty))',
           transformOrigin: '50% 100%',
           transition: zoomed ? 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)' : 'none',
         }}
