@@ -91,7 +91,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/stats/**").permitAll()
 
                         .requestMatchers("/api/v1/events/**", "/api/v1/share-links/**").permitAll()
-                        // 국가 조회 API는 비인증 허용
+                        .requestMatchers("/api/v1/support/inquiries").permitAll()
+
                         // kjs: stats FE에서 category/country 메타 API를 바로 호출할 수 있도록 공개한다.
                         .requestMatchers("/api/v1/categories/**").permitAll()
                         .requestMatchers("/api/v1/country/**").permitAll()
