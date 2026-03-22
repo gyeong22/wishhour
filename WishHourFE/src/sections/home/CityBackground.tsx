@@ -147,28 +147,28 @@ const backBuildings: BuildingData[] = [
   {
     left: '5%', width: '12%', height: '80%', color: BUILDING_1,
     sm: { left: '14%',  width: '20%', height: '42%' },
-    md: { left: '5%',  width: '16%', height: '80%' },
+    md: { left: '10%',  width: '16%', height: '52%' },
     lg: { left: '5%',  width: '12%', height: '80%' },
   },
   // 📱 태블릿부터
   {
     left: '30%', width: '11%', height: '70%', color: BUILDING_1,
     sm: { left: '33%', width: '0%', height: '45%' }, // 모바일에서 안보임
-    md: { left: '30%', width: '11%', height: '70%' },
+    md: { left: '30%', width: '0%', height: '70%' }, // 태블릿에서 안보임
     lg: { left: '30%', width: '11%', height: '70%' },
   },
   // 📱 태블릿부터
   {
     left: '55%', width: '9%', height: '75%', color: BUILDING_1,
     sm: { left: '33%', width: '0%', height: '45%' }, // 모바일에서 안보임
-    md: { left: '55%', width: '9%',  height: '75%' },
+    md: { left: '42%', width: '9%',  height: '55%' },
     lg: { left: '55%', width: '9%',  height: '75%' },
   },
-  // 📱 태블릿부터
+  // 📱 데스크탑부터
   {
     left: '78%', width: '10%', height: '68%', color: BUILDING_1,
     sm: { left: '33%', width: '0%', height: '45%' }, // 모바일에서 안보임
-    md: { left: '78%', width: '10%', height: '68%' },
+    md: { left: '78%', width: '0%', height: '68%' }, // 태블릿에서 안보임
     lg: { left: '78%', width: '10%', height: '68%' },
   },
 ];
@@ -180,11 +180,11 @@ const midBuildings: BuildingData[] = [
     left: '10%', width: '12%', height: '70%', color: BUILDING_1,
     windows: { cols: 6, rows: 5, size: WIN_SIZE_LG, gap: '0.9vw', color: WINDOW_1, top: '1.4vw', left: '1.8vw',
       sm: { cols: 4, rows: 5, size: WIN_SIZE_SM, gap: '2.3vw', top: '3.5vw', left: '4vw' },
-      md: { cols: 6, rows: 5, size: WIN_SIZE_MD, gap: '0.9vw', top: '1.4vw', left: '1.8vw' },
+      md: { cols: 5, rows: 7, size: WIN_SIZE_MD, gap: '1.3vw', top: '3vw', left: '3vw' },
       lg: { cols: 6, rows: 5, size: WIN_SIZE_LG, gap: '0.9vw', top: '1.4vw', left: '1.8vw' },
     },
     sm: { left: '7%', width: '22%', height: '40%' },
-    md: { left: '10%', width: '17%', height: '70%' },
+    md: { left: '3%', width: '17%', height: '40%' },
     lg: { left: '10%', width: '12%', height: '70%' },
   },
   // 📱 태블릿부터
@@ -192,11 +192,11 @@ const midBuildings: BuildingData[] = [
     left: '0%', width: '10%', height: '73%', color: BUILDING_1,
     windows: { cols: 5, rows: 5, size: WIN_SIZE_LG, gap: '0.9vw', color: WINDOW_1, top: '1.4vw', left: '2vw',
       sm: { cols: 0, rows: 7, size: WIN_SIZE_SM, gap: '2.3vw', top: '3.5vw', left: '3vw' },
-      md: { cols: 5, rows: 5, size: WIN_SIZE_LG, gap: '0.9vw', top: '1.4vw', left: '2vw' },
+      md: { cols: 5, rows: 7, size: WIN_SIZE_MD, gap: '1.3vw', top: '3vw', left: '3vw' },
       lg: { cols: 5, rows: 5, size: WIN_SIZE_LG, gap: '0.9vw', top: '1.4vw', left: '2vw' },
     },
     sm: { left: '33%', width: '0%', height: '45%' }, // 모바일에서 안보임
-    md: { left: '0%', width: '10%', height: '73%' },
+    md: { left: '6%', width: '17%', height: '50%' },
     lg: { left: '0%', width: '10%', height: '73%' },
   },
   // 📱 태블릿부터
@@ -204,11 +204,11 @@ const midBuildings: BuildingData[] = [
     left: '33%', width: '11%', height: '84%', color: BUILDING_1,
     windows: { cols: 5, rows: 5, size: WIN_SIZE_LG, gap: '0.8vw', color: WINDOW_1, top: '1.4vw', left: '3.2vw',
       sm: { cols: 0, rows: 7, size: WIN_SIZE_SM, gap: '2.3vw', top: '3.5vw', left: '3vw' },
-      md: { cols: 5, rows: 5, size: WIN_SIZE_MD, gap: '0.8vw', top: '1.4vw', left: '3.2vw' },
+      md: { cols: 5, rows: 7, size: WIN_SIZE_MD, gap: '1.3vw', top: '3vw', left: '3vw' },
       lg: { cols: 5, rows: 5, size: WIN_SIZE_LG, gap: '0.8vw', top: '1.4vw', left: '3.2vw' },
     },
     sm: { left: '33%', width: '0%', height: '45%' }, // 모바일에서 안보임
-    md: { left: '33%', width: '11%', height: '84%' },
+    md: { left: '33%', width: '16%', height: '60%' },
     lg: { left: '33%', width: '11%', height: '84%' },
   },
   // 📱 태블릿부터
@@ -216,11 +216,11 @@ const midBuildings: BuildingData[] = [
     left: '65.5%', width: '22%', height: '80%', color: BUILDING_1,
     windows: { cols: 0, rows: 7, size: WIN_SIZE_LG, gap: '0.9vw', color: WINDOW_1, top: '2.5vw', left: '3.2vw',
       sm: { cols: 0, rows: 7, size: WIN_SIZE_SM, gap: '2.3vw', top: '3.5vw', left: '3vw' }, // 창문없는 실루엣
-      md: { cols: 5, rows: 7, size: WIN_SIZE_MD, gap: '0.9vw', top: '2.5vw', left: '3.2vw' },
+      md: { cols: 6, rows: 7, size: WIN_SIZE_MD, gap: '1.5vw', top: '3vw', left: '3vw' },
       lg: { cols: 5, rows: 7, size: WIN_SIZE_LG, gap: '0.9vw', top: '2.5vw', left: '3.2vw' },
     },
     sm: { left: '80.5%', width: '14%', height: '45%' },
-    md: { left: '65.5%', width: '31%', height: '80%' },
+    md: { left: '65.5%', width: '31%', height: '70%' },
     lg: { left: '65.5%', width: '22%', height: '80%' },
   },
   // ✅ 항상 표시
@@ -228,11 +228,11 @@ const midBuildings: BuildingData[] = [
     left: '74%', width: '12%', height: '90%', color: BUILDING_1,
     windows: { cols: 5, rows: 5, size: WIN_SIZE_LG, gap: '0.9vw', color: WINDOW_1, top: '1.4vw', left: '3.5vw',
       sm: { cols: 5, rows: 7, size: WIN_SIZE_SM, gap: '2.3vw', top: '3.5vw', left: '3vw' },
-      md: { cols: 3, rows: 5, size: WIN_SIZE_MD, gap: '0.9vw', top: '1.4vw', left: '2vw' },
+      md: { cols: 6, rows: 7, size: WIN_SIZE_MD, gap: '1.5vw', top: '3vw', left: '3vw' },
       lg: { cols: 5, rows: 5, size: WIN_SIZE_LG, gap: '0.9vw', top: '1.4vw', left: '3.5vw' },
     },
     sm: { left: '60%', width: '30%', height: '50%' },
-    md: { left: '74%', width: '12%', height: '90%' },
+    md: { left: '76%', width: '23%', height: '48%' },
     lg: { left: '74%', width: '12%', height: '90%' },
   },
   // ✅ 항상 표시
@@ -240,11 +240,11 @@ const midBuildings: BuildingData[] = [
     right: '-1%', width: '7%', height: '79%', color: BUILDING_1,
     windows: { cols: 3, rows: 5, size: WIN_SIZE_LG, gap: '0.9vw', color: WINDOW_1, top: '1.4vw', left: '2vw',
       sm: { cols: 4, rows: 7, size: WIN_SIZE_SM, gap: '2.3vw', top: '3.5vw', left: '3vw' },
-      md: { cols: 3, rows: 5, size: WIN_SIZE_MD, gap: '0.9vw', top: '1.4vw', left: '2vw' },
+      md: { cols: 6, rows: 7, size: WIN_SIZE_MD, gap: '1.5vw', top: '3vw', left: '3vw' },
       lg: { cols: 3, rows: 5, size: WIN_SIZE_LG, gap: '0.9vw', top: '1.4vw', left: '2vw' },
     },
     sm: { left: '74%', width: '26%', height: '39%' },
-    md: { right: '-1%', width: '7%', height: '79%' },
+    md: { right: '10%', width: '22%', height: '35%' },
     lg: { right: '-1%', width: '7%', height: '79%' },
   },
 ];
@@ -255,8 +255,8 @@ const frontBuildings: BuildingData[] = [
   {
     left: '15.5%', width: '20%', height: '40%', color: BUILDING_2,
     windows:  { cols: 9, rows: 7,  size: WIN_SIZE_LG, gap: '1vw', color: WINDOW_2, top: '1.7vw', left: '2vw',
-      sm: { cols: 6, rows: 7, size: WIN_SIZE_SM, gap: '2.3vw', top: '3.5vw', left: '4vw' },
-      md: { cols: 9, rows: 7, size: WIN_SIZE_MD, gap: '1vw', top: '1.7vw', left: '2vw' },
+      sm: { cols: 4, rows: 7, size: WIN_SIZE_SM, gap: '2.3vw', top: '3.5vw', left: '5vw' },
+      md: { cols: 6, rows: 7, size: WIN_SIZE_MD, gap: '1.5vw', top: '3vw', left: '3vw' },
       lg: { cols: 9, rows: 7, size: WIN_SIZE_LG, gap: '1vw', top: '1.7vw', left: '2vw' },
     },
     topBlock: { width: '70%', height: '6%', offsetX: '0%', color: '#373150',
@@ -264,8 +264,8 @@ const frontBuildings: BuildingData[] = [
       md: { width: '70%', height: '6%', offsetX: '0%' },
       lg: { width: '70%', height: '6%', offsetX: '0%' },
     },
-    sm: { left: '15.5%', width: '32%', height: '34%' },
-    md: { left: '15.5%', width: '20%', height: '40%' },
+    sm: { left: '15.5%', width: '28%', height: '34%' },
+    md: { left: '10.5%', width: '20%', height: '27%' },
     lg: { left: '15.5%', width: '20%', height: '40%' },
   },
   // ✅ 항상 표시
@@ -273,16 +273,16 @@ const frontBuildings: BuildingData[] = [
     left: '64%', width: '16%', height: '25%', color: BUILDING_2,
     windows:  { cols: 5, rows: 10, size: WIN_SIZE_LG, gap: '1vw', color: WINDOW_2, top: '2.1vw', left: '3vw',
       sm: { cols: 6, rows: 7, size: WIN_SIZE_SM, gap: '2.3vw', top: '3.5vw', left: '4vw' },
-      md: { cols: 5, rows: 10, size: WIN_SIZE_MD, gap: '1vw', top: '2.1vw', left: '3vw' },
+      md: { cols: 5, rows: 7, size: WIN_SIZE_MD, gap: '1.5vw', top: '3vw', left: '3vw' },
       lg: { cols: 5, rows: 10, size: WIN_SIZE_LG, gap: '1vw', top: '2.1vw', left: '3vw' },
     },
     topBlock: { width: '90%', height: '8%', offsetX: '10%', color: '#373150',
       sm: { width: '70%', height: '5%', offsetX: '10%' },
-      md: { width: '90%', height: '8%', offsetX: '10%' },
+      md: { width: '90%', height: '7%', offsetX: '10%' },
       lg: { width: '90%', height: '8%', offsetX: '10%' },
     },
     sm: { left: '77%', width: '32%', height: '20%' },
-    md: { left: '64%', width: '16%', height: '25%' },
+    md: { left: '55%', width: '19%', height: '18%' },
     lg: { left: '64%', width: '16%', height: '25%' },
   },
 ];
