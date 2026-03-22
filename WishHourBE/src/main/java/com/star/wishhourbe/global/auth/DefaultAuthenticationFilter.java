@@ -16,9 +16,12 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -83,7 +86,7 @@ public class DefaultAuthenticationFilter extends AbstractAuthenticationProcessin
 				.secure(true)
 				.path("/")
 				.maxAge(Duration.ofSeconds(jwtUtil.getRefreshTokenExpireSeconds()))
-				.sameSite("Strict")
+				.sameSite("Lax")
 				.build();
 		response.setHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
@@ -95,9 +98,24 @@ public class DefaultAuthenticationFilter extends AbstractAuthenticationProcessin
 	@Override
 	protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response, AuthenticationException failed) throws IOException, ServletException {
 		response.setContentType("application/json;charset=UTF-8");
-		response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 
-		ApiResponse<Object> failResponse = ApiResponse.fail(new CustomException(ErrorCode.FAILURE_LOGIN));
+		ErrorCode errorCode;
+
+		if (failed instanceof InternalAuthenticationServiceException) {
+			// 내부 서버 오류 (DB 장애 등) → 500
+			response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+			errorCode = ErrorCode.INTERNAL_SERVER_ERROR;
+		} else if (failed instanceof BadCredentialsException || failed instanceof UsernameNotFoundException) {
+			// 잘못된 이메일 또는 비밀번호 → 401
+			response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+			errorCode = ErrorCode.FAILURE_LOGIN;
+		} else {
+			// 기타 인증 실패 → 401
+			response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+			errorCode = ErrorCode.FAILURE_LOGIN;
+		}
+
+		ApiResponse<Object> failResponse = ApiResponse.fail(new CustomException(errorCode));
 		objectMapper.writeValue(response.getWriter(), failResponse);
 	}
 

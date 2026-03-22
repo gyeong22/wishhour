@@ -29,6 +29,7 @@
   --color-bg-bottom: #6B5B8D;
   --color-panel-bg: rgba(25, 18, 45, 0.88);
   --color-accent-purple: #8D2DFF;
+  --color-accept-button: #4C4473;
   --font-ui: 'DungGeunMo', system-ui, sans-serif;
   --font-title: 'STARGAZE', sans-serif;
   --text-xs: 13px;
@@ -44,7 +45,7 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light dark;
+  color-scheme: only light;
   color: rgba(255, 255, 255, 0.87);
   background-color: #242424;
 
@@ -69,6 +70,17 @@ body,
 
 body {
   overflow-x: hidden;
+}
+
+html.earth-hour-scroll-hidden,
+body.earth-hour-scroll-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html.earth-hour-scroll-hidden::-webkit-scrollbar,
+body.earth-hour-scroll-hidden::-webkit-scrollbar {
+  display: none;
 }
 
 

@@ -56,6 +56,8 @@ public enum ErrorCode {
     // 도메인 조회
     COUNTRY_NOT_FOUND(HttpStatus.NOT_FOUND, "COUNTRY_NOT_FOUND", "존재하지 않는 국가입니다."),
     TARGET_NOT_FOUND(HttpStatus.NOT_FOUND, "TARGET_NOT_FOUND", "존재하지 않는 대상입니다."),
+    DUPLICATED_TARGET(HttpStatus.CONFLICT, "DUPLICATED_TARGET", "이미 존재하는 대상입니다."),
+    TARGET_IN_USE(HttpStatus.CONFLICT, "TARGET_IN_USE", "소원에서 사용 중인 대상은 삭제할 수 없습니다."),
     KEYWORD_NOT_FOUND(HttpStatus.NOT_FOUND, "KEYWORD_NOT_FOUND", "존재하지 않는 키워드입니다."),
 
     // JWT
@@ -84,11 +86,17 @@ public enum ErrorCode {
 
     // 신고
     REPORT_NOT_FOUND(HttpStatus.NOT_FOUND, "REPORT_NOT_FOUND", "신고id를 찾을 수 없습니다."),
+    CANNOT_REPORT_OWN_WISH(HttpStatus.BAD_REQUEST, "CANNOT_REPORT_OWN_WISH", "본인 소원은 신고할 수 없습니다."),
+    ALREADY_REPORTED(HttpStatus.CONFLICT, "ALREADY_REPORTED", "이미 신고한 소원입니다."),
+    WISH_NOT_REPORTABLE(HttpStatus.BAD_REQUEST, "WISH_NOT_REPORTABLE", "신고할 수 없는 소원입니다."),
+    DETAIL_REASON_REQUIRED(HttpStatus.BAD_REQUEST, "DETAIL_REASON_REQUIRED", "기타 신고 사유는 상세 내용을 입력해야 합니다."),
 
 
     EMAIL_VERIFICATION_CODE_INVALID(HttpStatus.BAD_REQUEST, "EMAIL_VERIFICATION_CODE_INVALID", "인증코드가 올바르지 않습니다."),
     EMAIL_VERIFICATION_CODE_EXPIRED(HttpStatus.BAD_REQUEST, "EMAIL_VERIFICATION_CODE_EXPIRED", "인증코드가 만료되었습니다."),
-    EMAIL_VERIFICATION_TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS, "EMAIL_VERIFICATION_TOO_MANY_REQUESTS", "인증코드 재요청은 잠시 후 다시 시도해주세요.");
+    EMAIL_VERIFICATION_TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS, "EMAIL_VERIFICATION_TOO_MANY_REQUESTS", "인증코드 재요청은 잠시 후 다시 시도해주세요."),
+
+    SAME_AS_OLD_PASSWORD(HttpStatus.BAD_REQUEST, "SAME_AS_OLD_PASSWORD", "기존 비밀번호와 동일한 비밀번호로 변경할 수 없습니다.");
 
     private final HttpStatus status;
     private final String code;

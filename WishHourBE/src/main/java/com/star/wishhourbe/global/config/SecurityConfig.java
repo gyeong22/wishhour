@@ -8,6 +8,7 @@ import com.star.wishhourbe.global.auth.jwt.JwtUtil;
 import com.star.wishhourbe.global.auth.service.RefreshTokenService;
 import com.star.wishhourbe.global.auth.service.TokenBlacklistService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -21,6 +22,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.filter.ForwardedHeaderFilter;
 
 import java.io.IOException;
 
@@ -80,15 +82,28 @@ public class SecurityConfig {
                         .requestMatchers("/", "/index.html", "/*.html", "/*.js", "/*.css").permitAll()
                         // 인증 (로그인, 회원가입, 토큰 갱신)
                         .requestMatchers("/api/v1/auth/login", "/api/v1/auth/signup", "/api/v1/auth/token/refresh").permitAll()
+                        // 신고하기, 소원 상세조회는 permitAll 타면 안 됨
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/wishes/realtime").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/wishes/*/reports").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/wishes/*").authenticated()
                         .requestMatchers("/api/v1/wishes/**").permitAll()
+
                         .requestMatchers("/api/v1/events/**", "/api/v1/share-links/**").permitAll()
+                        // 국가 조회 API는 비인증 허용
+                        .requestMatchers("/api/v1/country", "/api/v1/country/").permitAll()
+                        .requestMatchers("/api/v1/country/country_id").permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/signup",
                                 "/api/v1/auth/token/refresh",
+                                // kjs: 구글 소셜 로그인 엔드포인트 비인증 허용
+                                "/api/v1/auth/social/google/**",
+                                "/api/v1/auth/email/check",
                                 "/api/v1/auth/email-verifications",
                                 "/api/v1/auth/email-verifications/confirm",
-                                "/api/v1/auth/password-resets/email-verifications"
+                                "/api/v1/auth/password-resets/email-verifications",
+                                "/api/v1/auth/password-resets/email-verifications/confirm",
+                                "/api/v1/users/password/reset"
                         ).permitAll()
 
 
@@ -120,6 +135,16 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+
+    // Spring이 X-Forwarded-Proto: https를 읽고
+    // HTTPS 요청으로 인식해서 Secure 쿠키를 정상적으로 처리하도록 처리
+    @Bean
+    public FilterRegistrationBean<ForwardedHeaderFilter> forwardedHeaderFilter() {
+        FilterRegistrationBean<ForwardedHeaderFilter> bean = new FilterRegistrationBean<>();
+        bean.setFilter(new ForwardedHeaderFilter());
+        bean.setOrder(0);
+        return bean;
+    }
 
 
 }

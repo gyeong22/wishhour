@@ -1,39 +1,155 @@
 import apiClient from '../../lib/axios';
 import type { ApiResponse } from '../auth/types';
 
-export interface WishListItem {
-  id: number | string;
-  recipient?: string | null;
-  sender?: string | null;
-  title?: string | null;
-  content?: string | null;
-  message?: string | null;
-  createdAt?: string | null;
-  sentAt?: string | null;
-  receivedAt?: string | null;
-  date?: string | null;
+export interface SentWishItem {
+  wishId: number;
+  countryId: number | null;
+  recipientNickname?: string | null;
+  content: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface InboxWishItem {
+  wishId: number;
+  countryId: number | null;
+  senderNickname?: string | null;
+  preview: string;
+  createdAt: string;
+}
+
+export interface CursorPageData<T> {
+  items: T[];
+  nextCursor: string | null;
+  hasNext: boolean;
+}
+
+export interface OffsetPageData<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  hasNext: boolean;
+}
+
+export interface SentWishParams {
+  cursor?: string;
+  size?: number;
+  sortField?: 'createdAt';
+  keyword?: string;
+}
+
+export interface InboxWishParams {
+  page?: number;
+  size?: number;
+  searchField?: 'content';
+  keyword?: string;
+  sortField?: 'createdAt';
+  sortType?: 'DESC' | 'ASC';
 }
 
 export interface MyProfile {
+  userId?: number | null;
   email?: string | null;
   nickname?: string | null;
+  role?: string | null;
+  allowAnonymousWish?: boolean | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
 }
 
-export interface UpdateNicknameRequest {
-  nickname: string;
+export interface WishCountry {
+  id: number;
+  countryName: string;
+  continent: string;
+  countryCode: string;
 }
 
-export type WishListResponse = ApiResponse<WishListItem[] | { content?: WishListItem[] } | null>;
+export interface WishDetail {
+  wishId: number;
+  writerId?: number | null;
+  country?: WishCountry | null;
+  nickname?: string | null;
+  content: string;
+  status: 'ACTIVE' | 'HIDDEN' | 'DELETED' | 'REPORTED';
+  recipientType: 'USER' | 'TARGET';
+  recipientUserId?: number | null;
+  recipientTargetId?: number | null;
+  createdAt: string;
+  updatedAt?: string | null;
+  eventId?: number | null;
+}
+
+export interface UpdateMyProfileRequest {
+  nickname?: string | null;
+  allowAnonymousWish?: boolean | null;
+}
+
+export interface UpdateMyProfileResponseData {
+  userId?: number | null;
+  nickname?: string | null;
+  allowAnonymousWish?: boolean | null;
+  updatedAt?: string | null;
+}
+
+export interface UpdateMyPasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface UpdateMyPasswordResponseData {
+  updatedAt?: string | null;
+}
+
+export type ReportReasonType =
+  | 'SPAM'
+  | 'ADVERTISEMENT'
+  | 'POLITICAL'
+  | 'ILLEGAL_CONTENT'
+  | 'SEXUAL'
+  | 'ABUSE'
+  | 'FRAUD'
+  | 'OTHER';
+
+export interface ReportWishRequest {
+  reasonType: ReportReasonType;
+  detailReason?: string | null;
+}
+
+export interface ReportWishResponseData {
+  reportId?: number | null;
+  wishId?: number | null;
+  reportStatus?: string | null;
+  createdAt?: string | null;
+}
+
+export type SentWishListResponse = ApiResponse<CursorPageData<SentWishItem> | null>;
+export type InboxWishListResponse = ApiResponse<OffsetPageData<InboxWishItem> | null>;
+export type WishDetailResponse = ApiResponse<WishDetail | null>;
 export type MyProfileResponse = ApiResponse<MyProfile | null>;
-export type UpdateNicknameResponse = ApiResponse<MyProfile | null>;
+export type UpdateMyProfileResponse = ApiResponse<UpdateMyProfileResponseData | null>;
+export type UpdateMyPasswordResponse = ApiResponse<UpdateMyPasswordResponseData | null>;
+export type ReportWishResponse = ApiResponse<ReportWishResponseData | null>;
 
-export async function getSentWishesApi(): Promise<WishListResponse> {
-  const response = await apiClient.get('/api/v1/users/me/sentWishes');
+export async function getSentWishesApi(params: SentWishParams = {}): Promise<SentWishListResponse> {
+  const response = await apiClient.get('/api/v1/users/me/sentWishes', {
+    params,
+  });
   return response.data;
 }
 
-export async function getInboxWishesApi(): Promise<WishListResponse> {
-  const response = await apiClient.get('/api/v1/users/me/inbox');
+export async function getInboxWishesApi(
+  params: InboxWishParams = {}
+): Promise<InboxWishListResponse> {
+  const response = await apiClient.get('/api/v1/users/me/inbox', {
+    params,
+  });
+  return response.data;
+}
+
+export async function getWishDetailApi(wishId: number): Promise<WishDetailResponse> {
+  const response = await apiClient.get(`/api/v1/wishes/${wishId}`);
   return response.data;
 }
 
@@ -42,9 +158,24 @@ export async function getMyProfileApi(): Promise<MyProfileResponse> {
   return response.data;
 }
 
-export async function updateNicknameApi(
-  data: UpdateNicknameRequest
-): Promise<UpdateNicknameResponse> {
-  const response = await apiClient.patch('/api/v1/users/nickname', data);
+export async function updateMyProfileApi(
+  data: UpdateMyProfileRequest
+): Promise<UpdateMyProfileResponse> {
+  const response = await apiClient.patch('/api/v1/users/me', data);
+  return response.data;
+}
+
+export async function updateMyPasswordApi(
+  data: UpdateMyPasswordRequest
+): Promise<UpdateMyPasswordResponse> {
+  const response = await apiClient.patch('/api/v1/users/me/password', data);
+  return response.data;
+}
+
+export async function reportWishApi(
+  wishId: number,
+  data: ReportWishRequest
+): Promise<ReportWishResponse> {
+  const response = await apiClient.post(`/api/v1/wishes/${wishId}/reports`, data);
   return response.data;
 }

@@ -2,7 +2,8 @@ package com.star.wishhourbe.mail.service;
 
 import com.star.wishhourbe.mail.config.SmtpMailProperties;
 import com.star.wishhourbe.mail.exception.MailSendException;
-import com.star.wishhourbe.redis.verificationcode.RedisVerificationCodeStore;
+import com.star.wishhourbe.redis.service.RedisService;
+import com.star.wishhourbe.user.service.UserService;
 import jakarta.mail.Session;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
@@ -32,14 +33,17 @@ class MailServiceTest {
     private JavaMailSender mailSender;
 
     @Mock
-    private RedisVerificationCodeStore verificationCodeStore;
+    private RedisService redisService;
+
+    @Mock
+    private UserService userService;
 
     private MailService mailService;
 
     @BeforeEach
     void setUp() {
         SmtpMailProperties properties = new SmtpMailProperties("sender@gmail.com", "WishHour");
-        mailService = new MailService(mailSender, properties, verificationCodeStore);
+        mailService = new MailService(mailSender, properties, redisService, userService);
     }
 
     @Test

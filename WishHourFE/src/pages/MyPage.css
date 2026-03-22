@@ -1,77 +1,178 @@
-.mypage-layout {
+﻿.mypage-layout {
   position: relative;
   z-index: 10;
-  margin: -4px auto 0;
+  margin: 0 auto 0;
   display: flex;
   width: 100%;
   flex: 1;
   flex-direction: column;
   align-items: center;
+  padding-top: calc(5vh + 6vw);
 }
 
 .mypage-logo {
-  margin: 0 0 42px;
+  position: fixed;
+  top: 2.5vh;
+  left: 50%;
+  z-index: 20;
+  margin: 0;
+  transform: translateX(-50%);
   white-space: nowrap;
   text-align: center;
-  font-size: clamp(52px, 9vw, 96px);
+  font-size: 6vw;
+  font-weight: 300;
+  letter-spacing: 0.2vw;
+  line-height: 1;
   color: #f7f4ff;
+}
+
+@media (min-width: 640px) {
+  .mypage-layout {
+    padding-top: calc(5vh + 6vw);
+  }
 }
 
 .mypage-board {
   display: flex;
-  width: min(100%, 480px);
+  width: min(100%, 400px);
   flex-direction: column;
   align-items: center;
 }
 
 .mypage-tabs {
   display: flex;
-  width: 100%;
+  width: auto;
   gap: 2px;
+  align-self: flex-start;
   padding: 0 8px;
+  margin-bottom: -2px;
+  position: relative;
+  z-index: 2;
 }
 
 .mypage-tab {
-  min-width: 0;
-  flex: 1;
-  height: 42px;
-  border: 1px solid #746a8e;
+  width: 110px;
+  height: 32px;
+  border: 1px solid #59506f;
   border-bottom: none;
   border-radius: 10px 10px 0 0;
   background: rgba(125, 116, 141, 0.82);
-  color: #f5efff;
+  color: var(--color-text-white);
   font-family: 'DungGeunMo', system-ui, sans-serif;
-  font-size: 15px;
+  font-size: var(--text-xs);
   cursor: pointer;
+  transform: translateY(8px);
 }
 
 .mypage-tab.is-active {
   background: #e4c28f;
-  color: #3e3959;
+  color: var(--color-text-main);
+  height: 40px;
+  border-color: #59506f;
+  transform: translateY(0);
 }
 
 .mypage-panel {
   width: 100%;
-  min-height: 620px;
-  border: 1px solid rgba(109, 102, 138, 0.95);
+  min-height: 500px;
+  border: 2px solid #4a435d;
   border-radius: 8px;
   background: rgba(243, 242, 245, 0.96);
   box-shadow: 0 8px 18px rgba(34, 27, 54, 0.12);
-  padding: 24px 26px 28px;
+  padding: 18px 24px 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  margin-top: 0;
 }
 
 .mypage-list {
   display: flex;
   flex-direction: column;
-  min-height: 420px;
+  min-height: 292px;
+}
+
+.mypage-countdown-panel {
+  display: flex;
+  min-height: 360px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.mypage-countdown-date,
+.mypage-countdown-title {
+  margin: 0;
+  color: var(--color-text-main);
+}
+
+.mypage-countdown-date {
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.mypage-countdown-title {
+  font-size: var(--text-billboard);
+  line-height: 1.15;
+}
+
+.mypage-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 296px;
+  margin-top: 22px;
+}
+
+.mypage-countdown-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.mypage-countdown-box {
+  display: flex;
+  min-width: 67px;
+  min-height: 96px;
+  padding: 0 8px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.mypage-countdown-value {
+  color: var(--color-text-main);
+  font-size: var(--text-countdown);
+  line-height: 1;
+}
+
+.mypage-countdown-label {
+  color: var(--color-text-main);
+  font-size: var(--text-base);
+  line-height: 1;
+  opacity: 0.8;
 }
 
 .mypage-letter {
-  padding: 16px 6px 18px;
+  padding: 10px 0 10px;
   border-bottom: 1px dashed rgba(73, 68, 97, 0.45);
+}
+
+.mypage-letter-button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mypage-letter-button:last-child .mypage-letter-divider {
+  display: none;
 }
 
 .mypage-letter:last-child {
@@ -82,26 +183,32 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
-  color: #4a4666;
-  font-size: 15px;
+  margin-bottom: 4px;
+  color: var(--color-text-main);
+  font-size: var(--text-xs);
 }
 
 .mypage-letter-message {
   margin: 0;
-  color: #4a4666;
-  font-size: 15px;
-  line-height: 1.35;
+  color: var(--color-text-main);
+  font-size: var(--text-xs);
+  line-height: 1.2;
   word-break: keep-all;
+}
+
+.mypage-letter-divider {
+  display: block;
+  margin-top: 10px;
+  border-top: 2px dotted rgba(92, 86, 122, 0.45);
 }
 
 .mypage-pagination {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding-top: 26px;
-  color: #3e3959;
+  gap: 6px;
+  padding-top: 16px;
+  color: var(--color-text-main);
 }
 
 .mypage-settings {
@@ -123,7 +230,7 @@
 .mypage-section-title {
   margin: 0 0 16px;
   color: #4a4666;
-  font-size: 18px;
+  font-size: var(--text-base);
 }
 
 .mypage-profile-row {
@@ -131,12 +238,17 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 12px;
+  width: 100%;
+  max-width: 292px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .mypage-profile-label {
-  width: 96px;
+  width: 112px;
   color: #4a4666;
-  font-size: 15px;
+  font-size: var(--text-xs);
+  white-space: nowrap;
 }
 
 .mypage-profile-value {
@@ -145,8 +257,38 @@
   word-break: break-all;
 }
 
+.mypage-toggle-group {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.mypage-toggle-button {
+  min-width: 68px;
+  height: 30px;
+  border: 1px solid #59506f;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--color-text-main);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.mypage-toggle-button.is-active {
+  background: #e4c28f;
+}
+
+.mypage-toggle-button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
 .mypage-input-row {
   margin-bottom: 14px;
+  width: 100%;
+  max-width: 292px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .mypage-settings-description {
@@ -179,6 +321,83 @@
   filter: none;
 }
 
+.mypage-inline-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 292px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.mypage-inline-label {
+  width: 112px;
+  color: #4a4666;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.mypage-inline-control {
+  position: relative;
+  flex: 0 0 168px;
+  max-width: 168px;
+}
+
+.mypage-inline-input {
+  width: 100%;
+  height: 42px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.45);
+  padding: 0 44px 0 12px;
+  color: var(--color-text-main);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: var(--text-xs);
+  outline: none;
+}
+
+.mypage-inline-input:focus {
+  border-color: var(--color-text-accent);
+}
+
+.mypage-input-row input#current-password {
+  width: 168px;
+  flex: 0 0 168px;
+}
+
+.mypage-input-row label[for='current-password'] {
+  width: 112px;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+}
+
+
+.mypage-inline-button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  min-width: 0;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  padding: 0 5px;
+  background: var(--color-accept-button);
+  color: #ffffff;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: var(--text-xs);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mypage-inline-button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+
+
 .mypage-empty {
   margin: auto 0;
   text-align: center;
@@ -187,8 +406,8 @@
 }
 
 .mypage-list-footer {
-  min-height: 28px;
-  padding-top: 16px;
+  min-height: 36px;
+  padding-top: 6px;
 }
 
 .mypage-feedback {
@@ -199,51 +418,145 @@
   line-height: 1.5;
 }
 
+.mypage-inline-feedback {
+  width: 100%;
+  max-width: 292px;
+  margin: -6px auto 10px;
+  text-align: right;
+  color: #4a4666;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.mypage-inline-feedback.success {
+  color: #4b47ff;
+}
+
+.mypage-inline-feedback.error {
+  color: #b14a2f;
+}
+
 .mypage-page,
 .mypage-page-arrow {
   border: none;
   background: transparent;
   color: inherit;
   font-family: 'DungGeunMo', system-ui, sans-serif;
-  font-size: 15px;
+  font-size: var(--text-xs);
   cursor: pointer;
+}
+
+.mypage-page-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mypage-page-separator {
+  color: inherit;
+  font-size: var(--text-xs);
+}
+
+.mypage-page:disabled,
+.mypage-page-arrow:disabled {
+  cursor: default;
+  opacity: 0.45;
 }
 
 .mypage-page.is-current {
   display: inline-flex;
-  height: 22px;
-  width: 22px;
+  height: 16px;
+  min-width: 16px;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
   background: #e4c28f;
+  padding: 0 2px;
 }
 
 @media (max-width: 640px) {
-  .mypage-layout {
-    margin-top: 0;
-  }
-
-  .mypage-logo {
-    margin-bottom: 28px;
-  }
-
   .mypage-tabs {
     padding: 0 4px;
+    margin-bottom: -2px;
   }
 
   .mypage-tab {
-    height: 38px;
-    font-size: 13px;
+    width: 92px;
+    height: 28px;
+    font-size: var(--text-xs);
+    transform: translateY(6px);
+  }
+
+  .mypage-tab.is-active {
+    height: 36px;
+    transform: translateY(0);
   }
 
   .mypage-panel {
-    min-height: 540px;
-    padding: 18px 16px 22px;
+    min-height: 468px;
+    padding: 14px 18px 16px;
+    margin-top: 0;
+  }
+
+  .mypage-inline-field {
+    gap: 8px;
+  }
+
+  .mypage-inline-label {
+    width: 96px;
+    font-size: var(--text-xs);
+  }
+
+  .mypage-inline-input {
+    height: 38px;
+    padding: 0 40px 0 10px;
+  }
+
+  .mypage-inline-button {
+    right: 5px;
+    height: 22px;
+    padding: 0 4px;
   }
 
   .mypage-letter {
-    padding: 14px 2px 16px;
+    padding: 8px 0;
+  }
+
+  .mypage-countdown-panel {
+    min-height: 320px;
+    gap: 8px;
+  }
+
+  .mypage-countdown-date {
+    font-size: 28px;
+  }
+
+  .mypage-countdown-title {
+    font-size: 30px;
+  }
+
+  .mypage-countdown-grid {
+    max-width: 264px;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .mypage-countdown-item {
+    gap: 6px;
+  }
+
+  .mypage-countdown-box {
+    min-width: 60px;
+    min-height: 84px;
+    padding: 0 6px;
+  }
+
+  .mypage-countdown-label {
+    font-size: 14px;
+  }
+
+  .mypage-countdown-value {
+    font-size: 32px;
   }
 
   .mypage-letter-header,
@@ -252,7 +565,12 @@
   .mypage-profile-value,
   .mypage-page,
   .mypage-page-arrow {
-    font-size: 13px;
+    font-size: var(--text-xs);
+  }
+
+  .mypage-toggle-button {
+    min-width: 60px;
+    height: 28px;
   }
 
   .mypage-section-title {

@@ -31,10 +31,33 @@ public class User extends BaseEntity {
 
 
     @Builder
-    public User(String email, String password, String nickname) {
+    public User(String email, String password, String nickname, Role role, Boolean allowAnonymousWish) {
         this.email = email;
         this.password = password;
         this.nickname = nickname;
+        this.role = (role != null) ? role : Role.USER;
+        this.allowAnonymousWish = (allowAnonymousWish != null) ? allowAnonymousWish : true;
+    }
+
+    public void updateInfo(String nickname, Boolean allowAnonymousWish) {
+        if (nickname != null) {
+            this.nickname = nickname;
+        }
+        if (allowAnonymousWish != null) {
+            this.allowAnonymousWish = allowAnonymousWish;
+        }
+    }
+
+    public void updateNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    public void updateAllowAnonymousWish(Boolean allowAnonymousWish) {
+        this.allowAnonymousWish = allowAnonymousWish;
+    }
+
+    public void updatePassword(String password) {
+        this.password = password;
     }
 }
 

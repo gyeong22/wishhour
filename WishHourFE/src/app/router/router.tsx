@@ -4,9 +4,11 @@ import HomePage from '../../pages/HomePage';
 import LoginPage from '../../pages/LoginPage';
 import MyPage from '../../pages/MyPage';
 import NotFoundPage from '../../pages/NotFoundPage';
+import PasswordResetPage from '../../pages/PasswordResetPage';
 import SearchPage from '../../pages/SearchPage';
 import SignupPage from '../../pages/SignupPage';
 import WishDetailPage from '../../pages/WishDetailPage';
+import EarthHourPage from '../../pages/EarthHourPage';
 
 export const router = createBrowserRouter([
   {
@@ -31,12 +33,20 @@ export const router = createBrowserRouter([
         element: <LoginPage />,
       },
       {
+        path: 'password-reset',
+        element: <PasswordResetPage />,
+      },
+      {
         path: 'signup',
         element: <SignupPage />,
       },
       {
         path: 'wish/:wishId',
         element: <WishDetailPage />,
+      },
+      {
+        path: 'earthhour',
+        element: <EarthHourPage />,
       },
     ],
   },

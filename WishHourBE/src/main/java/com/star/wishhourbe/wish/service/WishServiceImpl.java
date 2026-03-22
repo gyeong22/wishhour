@@ -1,13 +1,21 @@
 package com.star.wishhourbe.wish.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.country.repository.CountryRepository;
+import com.star.wishhourbe.outbox.dto.WishCreatedEvent;
+import com.star.wishhourbe.outbox.entity.OutboxEvent;
+import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
+import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
 import com.star.wishhourbe.sharelink.entity.ShareLink;
 import com.star.wishhourbe.sharelink.repository.ShareLinkRepository;
 import com.star.wishhourbe.target.repository.TargetRepository;
+import com.star.wishhourbe.target.service.TargetService;
+import com.star.wishhourbe.user.entity.Role;
 import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.entity.*;
 import com.star.wishhourbe.wish.repository.WishRepository;
@@ -35,16 +43,23 @@ public class WishServiceImpl implements WishService {
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("createdAt");
     private static final Set<String> ALLOWED_SORT_TYPES = Set.of("ASC", "DESC");
 
+    private final TargetService targetService;
     private final WishRepository wishRepository;
     private final CountryRepository countryRepository;
     private final TargetRepository targetRepository;
     private final ShareLinkRepository shareLinkRepository;
-    // TYPE: user: 존재하는 유저에게 보내는지, 자기 자신과 동일한지
+    private final OutboxEventRepository outboxEventRepository;
+    private final ObjectMapper objectMapper;
+
+    private static final int WISH_CONTENT_MAX_LENGTH = 500;
+    private static final Long DUMMY_COUNTRY_ID = 1L;
+    private static final Long DUMMY_TARGET_ID = 1L;
+
 
 
     @Override
     @Transactional
-    public Long createWish(WishCreateRequest request) {
+    public Long createWish(WishCreateRequest request, Long writerUserId) {
         // TODO 소원 기본 validate
         // 1. validate(빈 소원, length, 누구에게 보내는지)
             // req에서 확인하는 것: 길이, null. recipientType 존재 여부
@@ -61,7 +76,6 @@ public class WishServiceImpl implements WishService {
 //        validateCreateRequest(request);
 
         // TODO target deleted 확인
-
         // TODO 중복 확인(레디스에 넣고 일정 초 이후에 같은 내용 등록 가능)
 
         // TODO 소원 내용에서 키워드 추출 후 저장
@@ -70,26 +84,34 @@ public class WishServiceImpl implements WishService {
                 // 1) 소원 키워드 임베딩 생성
                 // 2) 소워 키워드 카테고리에 추가(클러스터링)
                 // 3) 해당 id 소원 별 키워드 테이블에 추가
+        String name = request.getRecipientTarget();
+        Long categoryId = request.getCategoryId();
+
+        Long targetId = targetService.getOrCreateTargetId(name, categoryId);
+        Long countryId = 410L;
+
         Wish wish = Wish.builder()
-                .writerUserId(null) // TODO UserPrincipal에서 꺼내서 넣기
-                .country(null) // TODO 엔티티 nullable 없애기
+                .writerUserId(writerUserId) // UserPrincipal에서 꺼내서 넣기
+                .countryId(countryId) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
-                .recipientTargetId(request.getRecipientTargetId())
+                .recipientTargetId(targetId)
                 .recipientType(RecipientType.TARGET)
                 .eventId(request.getEventId())
                 .build();
 
+
+
         Wish savedWish = wishRepository.save(wish);
+        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }
 
 
     @Override
     @Transactional
-    public Long createWishByLink(String token, WishCreateByLinkRequest request) {
-        // TODO writerUserId로 User 조회
+    public Long createWishByLink(String token, WishCreateByLinkRequest request, Long userId) {
         // TODO recipientUserId로 User 조회
         // TODO 소원 기본 validate
         // 1. validate(빈 소원, length, 누구에게 보내는지)
@@ -133,8 +155,8 @@ public class WishServiceImpl implements WishService {
 
         // 3. Wish 생성
         Wish wish = Wish.builder()
-                .writerUserId(null) // TODO UserPrincipal에서 꺼내서 넣기
-                .country(null) // TODO 엔티티 nullable 없애기
+                .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
+                .countryId(410L) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
@@ -146,13 +168,46 @@ public class WishServiceImpl implements WishService {
 
         // 4. 저장
         Wish savedWish = wishRepository.save(wish);
+//        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }
 
+    private void enqueueWishCreatedEvent(Long wishId, String country, String nickname, String content) {
+        OutboxEvent outboxEvent = OutboxEvent.builder()
+                .aggregateType("WISH")
+                .aggregateId(wishId)
+                .eventType("WISH_CREATED")
+                .payload(serializeWishCreatedPayload(wishId, country, nickname, content))
+                .status(OutboxEventStatus.PENDING)
+                .attempts(0)
+                .nextRetryAt(Instant.now())
+                .build();
+        outboxEventRepository.save(outboxEvent);
+    }
+
+    private String serializeWishCreatedPayload(Long wishId, String country, String nickname, String content) {
+        try {
+            return objectMapper.writeValueAsString(new WishCreatedEvent(wishId, nickname, content, country));
+        } catch (JsonProcessingException e) {
+            throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
+    }
+
     @Override
-    public WishDetailResponse getWish(Long wishId) {
+    public WishDetailResponse getWish(Long wishId, Long userId, Role role) {
         Wish wish = wishRepository.findById(wishId)
                 .orElseThrow(() -> new CustomException(ErrorCode.NOT_FOUND));
+
+
+        // 소원 type이 user고 role이 USER인데 -> recipientID가 loginUserId가 아니면
+//        if(wish.getRecipientType()==RecipientType.USER && role == Role.USER && !(userId.equals(wish.getRecipientUserId())) || userId.equals(wish.getWriterUserId())) {
+//            throw new CustomException(ErrorCode.FORBIDDEN);
+//        }
+        if(wish.getRecipientType()==RecipientType.USER) {
+            if(role == Role.USER) {
+                if(!userId.equals(wish.getWriterUserId()) && !userId.equals(wish.getRecipientUserId())) throw new CustomException(ErrorCode.FORBIDDEN);
+            }
+        }
         // TODO status 확인: hidden이면 관리자만 볼 수 있도록
 
         // TODO countryCode로 나라 조회
@@ -160,14 +215,14 @@ public class WishServiceImpl implements WishService {
 
         WishDetailResponse wishDetail = WishDetailResponse.builder()
                 .wishId(wish.getId())
-                .writerId(wish.getWriterUserId()) // TODO User로
-                .country(wish.getCountry()) // TODO country로
+                .writerId(wish.getWriterUserId()) // User로
+                .countryId(wish.getCountryId()) // country로
                 .nickname(wish.getNickname())
                 .content(wish.getContent())
                 .status(wish.getStatus())
                 .recipientType(wish.getRecipientType())
-                .recipientUserId(wish.getRecipientUserId()) // TODO User로
-                .recipientTargetId(wish.getRecipientTargetId()) // TODO Target으로
+                .recipientUserId(wish.getRecipientUserId()) // User로
+                .recipientTargetId(wish.getRecipientTargetId()) // Target으로
                 .createdAt(wish.getCreatedAt())
                 .updatedAt(wish.getUpdatedAt())
                 .eventId(wish.getEvent_id())

@@ -6,6 +6,12 @@ type RetryableRequestConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
 };
 
+const AUTH_REFRESH_EXCLUDED_PATHS = [
+  '/api/v1/auth/login',
+  '/api/v1/auth/signup',
+  '/api/v1/auth/token/refresh',
+];
+
 type RefreshResponse = {
   success: boolean;
   code: string;
@@ -17,7 +23,8 @@ type RefreshResponse = {
 };
 
 const apiClient = axios.create({
-  baseURL: 'http://localhost:8080',
+  //baseURL: 'http://localhost:8080',
+  baseURL:'',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -25,7 +32,8 @@ const apiClient = axios.create({
 });
 
 const refreshClient = axios.create({
-  baseURL: 'http://localhost:8080',
+  //baseURL: 'http://localhost:8080',
+  baseURL: '',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -34,16 +42,21 @@ const refreshClient = axios.create({
 
 let refreshPromise: Promise<string | null> | null = null;
 
-function getStoredAccessToken() {
-  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
+export function getStoredAccessToken() {
+  return window.sessionStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
-function storeAccessToken(token: string) {
-  window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+export function storeAccessToken(token: string) {
+  window.sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
 }
 
-function clearAccessToken() {
+export function clearAccessToken() {
+  window.sessionStorage.removeItem(ACCESS_TOKEN_KEY);
   window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+}
+
+export function hasStoredAccessToken() {
+  return Boolean(getStoredAccessToken());
 }
 
 async function refreshAccessToken() {
@@ -99,8 +112,19 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryableRequestConfig | undefined;
+    const requestUrl = originalRequest?.url ?? '';
+    const hasStoredToken = hasStoredAccessToken();
+    const isRefreshExcludedRequest = AUTH_REFRESH_EXCLUDED_PATHS.some((path) =>
+      requestUrl.includes(path)
+    );
 
-    if (!originalRequest || error.response?.status !== 401 || originalRequest._retry) {
+    if (
+      !originalRequest ||
+      error.response?.status !== 401 ||
+      originalRequest._retry ||
+      isRefreshExcludedRequest ||
+      !hasStoredToken
+    ) {
       return Promise.reject(error);
     }
 

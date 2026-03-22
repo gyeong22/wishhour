@@ -22,7 +22,6 @@ export interface LoginResponse {
   data: LoginData | null;
 }
 
-// 이메일 인증코드 발송
 export interface SendEmailCodeRequest {
   email: string;
 }
@@ -33,14 +32,18 @@ export interface SendPasswordResetEmailVerificationRequest {
 }
 export type SendPasswordResetEmailVerificationResponse = ApiResponse<null>;
 
-// 이메일 인증번호 확인
+export interface ResetPasswordRequest {
+  email: string;
+  newPassword: string;
+}
+export type ResetPasswordResponse = ApiResponse<null>;
+
 export interface VerifyEmailCodeRequest {
   email: string;
   code: string;
 }
 export type VerifyEmailCodeResponse = ApiResponse<null>;
 
-// 회원가입
 export interface SignupRequest {
   email: string;
   password: string;
@@ -48,7 +51,6 @@ export interface SignupRequest {
 }
 export type SignupResponse = ApiResponse<null>;
 
-// 이메일 중복 검사
 export interface CheckEmailResponseData {
   available?: boolean;
   has_email?: boolean;

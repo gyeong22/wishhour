@@ -5,6 +5,7 @@ import com.star.wishhourbe.realtime.sse.EmitterManager;
 import com.star.wishhourbe.wish.dto.RealtimeWishDto;
 import com.star.wishhourbe.wish.service.WishService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -16,6 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class RealtimeWishService {
     private final EmitterManager emitterManager;
     private final WishService wishService;
@@ -80,6 +82,7 @@ public class RealtimeWishService {
                         .data(event));
             } catch (Exception e) {
                 emitterManager.remove(channel, emitterId);
+                log.warn("SSE send failed. channel={}, emitterId={}", channel, emitterId, e);
                 try {
                     emitter.complete();
                 } catch (Exception ignored) {
@@ -89,34 +92,34 @@ public class RealtimeWishService {
         }
     }
 
-    // 카프카 연결 전 임시 TODO 영은: 중복으로 나오는 거 체크하기
-    // TODO 영은: 임시 구현이라 서버 전역 상태. Kafka 기반 consumer로 전환시 다시 확인
-    @Scheduled(fixedRate = 3000)
-    public void sendRealtimeWish() {
-        Map<String, SseEmitter> emitters = emitterManager.getEmitters("global");
-
-        if (emitters.isEmpty()) {
-            return;
-        }
-
-        List<RealtimeWishDto> wishes = wishService.getRealtimeWishes(10);
-
-        if (wishes.isEmpty()) {
-            return;
-        }
-
-        int index = Math.floorMod(realtimeIndex.getAndIncrement(), wishes.size());
-        RealtimeWishDto wish = wishes.get(index);
-
-        RealtimeWishEventResponse event = new RealtimeWishEventResponse(
-                wish.getWishId(),
-                wish.getNickname(),
-                wish.getContent(),
-                wish.getCountryCode(),
-                wish.getCreatedAt()
-        );
-
-        broadcast("global", event);
-    }
+//    // TODO 영은: 임시 구현이라 서버 전역 상태. Kafka 기반 consumer로 전환시 다시 확인
+//    // TODO 영은: Kafka 기반 실시간 송출로 전환되어 polling 방식 비활성화
+//    @Scheduled(fixedRate = 3000)
+//    public void sendRealtimeWish() {
+//        Map<String, SseEmitter> emitters = emitterManager.getEmitters("global");
+//
+//        if (emitters.isEmpty()) {
+//            return;
+//        }
+//
+//        List<RealtimeWishDto> wishes = wishService.getRealtimeWishes(10);
+//
+//        if (wishes.isEmpty()) {
+//            return;
+//        }
+//
+//        int index = Math.floorMod(realtimeIndex.getAndIncrement(), wishes.size());
+//        RealtimeWishDto wish = wishes.get(index);
+//
+//        RealtimeWishEventResponse event = new RealtimeWishEventResponse(
+//                wish.getWishId(),
+//                wish.getNickname(),
+//                wish.getContent(),
+//                wish.getCountryCode(),
+//                wish.getCreatedAt()
+//        );
+//
+//        broadcast("global", event);
+//    }
 
 }

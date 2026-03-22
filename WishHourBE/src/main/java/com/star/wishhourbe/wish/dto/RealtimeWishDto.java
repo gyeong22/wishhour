@@ -15,7 +15,7 @@ public class RealtimeWishDto {
     private Long wishId;
     private String nickname;
     private String content;
-    private String countryCode;
+    private String country;
     private Instant createdAt;
 
     // TODO 영은: 닉네임 없어서 익명처리 << 이거 제대로 수정
@@ -26,7 +26,7 @@ public class RealtimeWishDto {
                         wish.getNickname() != null ? wish.getNickname() : "닉네임 없어서 익명처리"
                 )
                 .content(wish.getContent())
-                .countryCode(wish.getCountry() != null ? wish.getCountry().getContinent(): null)
+                .country("KR") // TODO countryRepository에서 조회해서 찾기
                 .createdAt(wish.getCreatedAt())
                 .build();
     }

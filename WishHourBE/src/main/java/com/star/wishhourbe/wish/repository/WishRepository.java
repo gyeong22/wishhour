@@ -19,6 +19,8 @@ import java.util.List;
 @Repository
 public interface WishRepository extends JpaRepository<Wish, Long> {
 
+    boolean existsByRecipientTargetId(Long recipientTargetId);
+
     // ===== 첫 페이지 (cursor 없음) =====
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
@@ -55,7 +57,7 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
-            "AND w.country.id = :countryId " +
+            "AND w.countryId = :countryId " +
             "ORDER BY w.createdAt DESC, w.id DESC")
     List<Wish> searchFirstPageDescWithCountry(@Param("keyword") String keyword,
                                               @Param("countryId") Long countryId,
@@ -63,7 +65,7 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
-            "AND w.country.id = :countryId " +
+            "AND w.countryId = :countryId " +
             "ORDER BY w.createdAt ASC, w.id ASC")
     List<Wish> searchFirstPageAscWithCountry(@Param("keyword") String keyword,
                                              @Param("countryId") Long countryId,
@@ -73,7 +75,7 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
-            "AND w.country.id = :countryId " +
+            "AND w.countryId = :countryId " +
             "AND (w.createdAt < :cursorCreatedAt OR (w.createdAt = :cursorCreatedAt AND w.id < :cursorId)) " +
             "ORDER BY w.createdAt DESC, w.id DESC")
     List<Wish> searchNextPageDescWithCountry(@Param("keyword") String keyword,
@@ -84,7 +86,7 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
-            "AND w.country.id = :countryId " +
+            "AND w.countryId = :countryId " +
             "AND (w.createdAt > :cursorCreatedAt OR (w.createdAt = :cursorCreatedAt AND w.id > :cursorId)) " +
             "ORDER BY w.createdAt ASC, w.id ASC")
     List<Wish> searchNextPageAscWithCountry(@Param("keyword") String keyword,

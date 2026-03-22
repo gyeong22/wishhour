@@ -1,10 +1,18 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
+import SideMenu from './SideMenu';
 import CityBackground from '../../sections/home/CityBackground';
 
 export default function Layout() {
   const { pathname } = useLocation();
-  const isStandalonePage = pathname === '/login' || pathname === '/signup' || pathname === '/mypage';
+  const isStandalonePage =
+    pathname === '/login' ||
+    pathname === '/password-reset' ||
+    pathname === '/signup' ||
+    pathname === '/mypage' ||
+    pathname === '/earthhour' ||
+    pathname === '/search' ||
+    pathname.startsWith('/wish/');
 
   if (isStandalonePage) {
     return <Outlet />;
@@ -23,6 +31,7 @@ export default function Layout() {
     >
       <CityBackground />
       <Header />
+      <SideMenu />
 
       <main
         style={{

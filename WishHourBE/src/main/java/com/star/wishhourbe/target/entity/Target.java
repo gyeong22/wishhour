@@ -2,7 +2,9 @@ package com.star.wishhourbe.target.entity;
 
 import com.star.wishhourbe.common.entity.BaseEntity;
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,8 +23,9 @@ import java.util.List;
 @Entity
 @Table(name = "target")
 @Getter
+@NoArgsConstructor
+@AttributeOverride(name = "id", column = @Column(name = "target_id"))
 public class Target extends BaseEntity {
-
     /**
      * 소원 대상의 기본 이름
      * 예: "나무", "연예인이름" 등
@@ -30,10 +33,53 @@ public class Target extends BaseEntity {
     @Column(name = "name")
     private String name;
 
+    // TargetCategoryCode enum
+//    @Enumerated(EnumType.STRING)
+    @Column(name = "category_id", nullable = false)
+    private Long categoryId;
+
     /**
      * 이 Target이 가지고 있는 별칭 목록
      * 같은 대상을 여러 이름으로 부를 수 있음
      */
-    @OneToMany(mappedBy = "target", cascade = CascadeType.ALL)
-    private List<TargetAlias> aliases = new ArrayList<>();
+//    @OneToMany(mappedBy = "target", cascade = CascadeType.ALL)
+//    private List<TargetAlias> aliases = new ArrayList<>();
+//
+
+    public Target(String name) {
+        this.name = name;
+    }
+
+    @Builder
+    public Target(String name, Long categoryId) {
+        this.name = name;
+        this.categoryId = categoryId;
+    }
+
+
+    public static Target of(String name) {
+        return new Target(name);
+    }
+
+    public void updateName(String name) {
+        this.name = name;
+    }
+
+//    public void replaceAliases(List<TargetAlias> newAliases) {
+//        this.aliases.clear();
+//        if (newAliases == null) {
+//            return;
+//        }
+//
+//        for (TargetAlias alias : newAliases) {
+//            addAlias(alias);
+//        }
+//    }
+
+//    public void addAlias(TargetAlias alias) {
+//        alias.setTarget(this);
+//        this.aliases.add(alias);
+//    }
+
+
 }
