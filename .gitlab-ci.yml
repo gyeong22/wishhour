@@ -80,3 +80,22 @@ deploy_frontend:
     - ssh -i /home/gitlab-runner/.ssh/frontend_deploy_key ubuntu@3.39.206.42 "sudo /home/ubuntu/deploy/deploy_frontend.sh ${RELEASE_DIR}"
 
     - echo "=== Frontend Deploy Done ==="
+
+restore_ssh_access:
+  stage: deploy
+  tags:
+    - spring-deploy
+  only:
+    - develop
+  script:
+    - echo "=== Restore local SSH public key ==="
+    - sudo mkdir -p /home/ubuntu/.ssh
+    - sudo touch /home/ubuntu/.ssh/authorized_keys
+    - sudo chmod 700 /home/ubuntu/.ssh
+    - sudo chmod 600 /home/ubuntu/.ssh/authorized_keys
+    - |
+      if ! sudo grep -qxF "${MY_PC_PUBLIC_KEY}" /home/ubuntu/.ssh/authorized_keys; then
+        echo "${MY_PC_PUBLIC_KEY}" | sudo tee -a /home/ubuntu/.ssh/authorized_keys > /dev/null
+      fi
+    - sudo chown -R ubuntu:ubuntu /home/ubuntu/.ssh
+    - echo "=== SSH key restored ==="
