@@ -319,14 +319,20 @@ const styles = {
         position: 'fixed',
         top: '3vw',
         right: '3vw',
-        background: 'none',
-        border: 'none',
+        background: '#1a1a1a',
+        border: '2px solid #ffffff',
         color: '#ffffff',
-        fontSize: '4vw',
         cursor: 'pointer',
         zIndex: TOKENS.zIndex.overlay + 1,
         lineHeight: 1,
-        padding: '1vw',
+        padding: '0.8vw',
+        width: '4vw',
+        height: '4vw',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        boxShadow: '2px 2px 0 rgba(0,0,0,0.5), inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.2)',
+        transition: 'background 0.2s, box-shadow 0.2s',
     } satisfies CSSProperties,
 } as const;
 
@@ -596,7 +602,24 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                 aria-label="닫기"
                 style={styles.closeXButton}
             >
-                ✕
+                <svg width="100%" height="100%" viewBox="0 0 20 20" fill="none">
+                    {/* 픽셀 X 아이콘 */}
+                    <rect x="3" y="3" width="2" height="2" fill="currentColor" />
+                    <rect x="5" y="5" width="2" height="2" fill="currentColor" />
+                    <rect x="7" y="7" width="2" height="2" fill="currentColor" />
+                    <rect x="9" y="9" width="2" height="2" fill="currentColor" />
+                    <rect x="11" y="11" width="2" height="2" fill="currentColor" />
+                    <rect x="13" y="13" width="2" height="2" fill="currentColor" />
+                    <rect x="15" y="15" width="2" height="2" fill="currentColor" />
+
+                    <rect x="15" y="3" width="2" height="2" fill="currentColor" />
+                    <rect x="13" y="5" width="2" height="2" fill="currentColor" />
+                    <rect x="11" y="7" width="2" height="2" fill="currentColor" />
+                    <rect x="9" y="9" width="2" height="2" fill="currentColor" />
+                    <rect x="7" y="11" width="2" height="2" fill="currentColor" />
+                    <rect x="5" y="13" width="2" height="2" fill="currentColor" />
+                    <rect x="3" y="15" width="2" height="2" fill="currentColor" />
+                </svg>
             </button>
             {/* 폼 카드 컨테이너 - 클릭 이벤트가 부모(overlay)로 전파되지 않도록 차단 */}
             <div onClick={(e) => e.stopPropagation()} data-no-cursor style={styles.cardContainer}>
