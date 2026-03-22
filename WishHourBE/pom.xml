@@ -124,6 +124,13 @@
             <scope>compile</scope>
         </dependency>
 
+        <!-- Source: https://mvnrepository.com/artifact/org.hibernate.orm/hibernate-vector -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-vector</artifactId>
+            <version>6.6.41.Final</version>
+        </dependency>
+
     </dependencies>
 
     <build>
