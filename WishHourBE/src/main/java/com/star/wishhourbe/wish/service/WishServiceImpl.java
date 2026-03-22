@@ -10,7 +10,7 @@ import com.star.wishhourbe.country.repository.CountryRepository;
 import com.star.wishhourbe.country.service.CountryInfoService;
 import com.star.wishhourbe.keyword.dto.KeywordExtractionRequest;
 import com.star.wishhourbe.keyword.dto.KeywordExtractionResult;
-import com.star.wishhourbe.keyword.repository.WishKeywordRepository;
+import com.star.wishhourbe.wish.repository.WishKeywordRepository;
 import com.star.wishhourbe.keyword.service.KeywordExtractionService;
 import com.star.wishhourbe.keyword.service.KeywordService;
 import com.star.wishhourbe.moderation.dto.ModerationResponse;
@@ -22,7 +22,6 @@ import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
 import com.star.wishhourbe.sharelink.entity.ShareLink;
 import com.star.wishhourbe.sharelink.repository.ShareLinkRepository;
 import com.star.wishhourbe.stats.service.WishStatsProjectionService;
-import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.target.service.TargetService;
 import com.star.wishhourbe.user.entity.Role;
 import com.star.wishhourbe.wish.dto.*;
@@ -143,7 +142,7 @@ public class WishServiceImpl implements WishService {
 
             // 2. wishKeyword에 추가
             log.info("-------------------------키워드 저장: " + keyword);
-            WishKeyword wishKeyword = new WishKeyword(wishId, keywordId);
+            WishKeywords wishKeyword = new WishKeywords(wishId, keywordId);
             wishKeywordRepository.save(wishKeyword);
         }
 
@@ -219,7 +218,7 @@ public class WishServiceImpl implements WishService {
 
             // 2. wishKeyword에 추가
             log.info("-------------------------키워드 저장: " + keyword);
-            WishKeyword wishKeyword = new WishKeyword(wishId, keywordId);
+            WishKeywords wishKeyword = new WishKeywords(wishId, keywordId);
             wishKeywordRepository.save(wishKeyword);
         }
 
@@ -263,6 +262,7 @@ public class WishServiceImpl implements WishService {
 //            throw new CustomException(ErrorCode.FORBIDDEN);
 //        }
         if(wish.getRecipientType()==RecipientType.USER) {
+            if(role == null) throw new CustomException(ErrorCode.FORBIDDEN);
             if(role == Role.USER) {
                 if(!userId.equals(wish.getWriterUserId()) && !userId.equals(wish.getRecipientUserId())) throw new CustomException(ErrorCode.FORBIDDEN);
             }
@@ -284,7 +284,7 @@ public class WishServiceImpl implements WishService {
                 .recipientTargetId(wish.getRecipientTargetId()) // Target으로
                 .createdAt(wish.getCreatedAt())
                 .updatedAt(wish.getUpdatedAt())
-                .eventId(wish.getEvent_id())
+                .eventId(wish.getEventId())
                 .build();
 
         return wishDetail;
@@ -330,7 +330,7 @@ public class WishServiceImpl implements WishService {
     }
 
     @Override
-    public CursorPageResponse<WishDto> searchWishes(WishSearchRequest request) {
+    public CursorPageResponse<WishSummaryResponse> searchWishes(WishSearchRequest request) {
         validate(request);
 
         int fetchSize = request.getSize() + 1;
@@ -343,13 +343,13 @@ public class WishServiceImpl implements WishService {
             wishes = wishes.subList(0, request.getSize());
         }
 
-        List<WishDto> items = wishes.stream()
-                .map(WishDto::from)
+        List<WishSummaryResponse> items = wishes.stream()
+                .map(WishSummaryResponse::from)
                 .toList();
 
         String nextCursor = null;
         if (hasNext && !items.isEmpty()) {
-            WishDto last = items.get(items.size() - 1);
+            WishSummaryResponse last = items.get(items.size() - 1);
             nextCursor = last.getCreatedAt().toString() + "_" + last.getWishId();
         }
 
@@ -433,7 +433,7 @@ public class WishServiceImpl implements WishService {
     }
 
     @Override
-    public CursorPageResponse<SentWishDto> searchSentWishes(Long userId, SentWishSearchRequest request) {
+    public CursorPageResponse<WishSummaryResponse> searchSentWishes(Long userId, SentWishSearchRequest request) {
         validateSentWishRequest(request);
 
         int fetchSize = request.getSize() + 1;
@@ -446,13 +446,13 @@ public class WishServiceImpl implements WishService {
             wishes = wishes.subList(0, request.getSize());
         }
 
-        List<SentWishDto> items = wishes.stream()
-                .map(SentWishDto::from)
+        List<WishSummaryResponse> items = wishes.stream()
+                .map(WishSummaryResponse::from)
                 .toList();
 
         String nextCursor = null;
         if (hasNext && !items.isEmpty()) {
-            SentWishDto last = items.get(items.size() - 1);
+            WishSummaryResponse last = items.get(items.size() - 1);
             nextCursor = last.getCreatedAt().toString() + "_" + last.getWishId();
         }
 
@@ -491,7 +491,7 @@ public class WishServiceImpl implements WishService {
     }
 
     @Override
-    public OffsetPageResponse<InboxWishDto> searchInboxWishes(Long userId, InboxWishSearchRequest request) {
+    public OffsetPageResponse<WishSummaryResponse> searchInboxWishes(Long userId, InboxWishSearchRequest request) {
         validateInboxRequest(request);
 
         Sort sort = "ASC".equalsIgnoreCase(request.getSortType())
@@ -506,7 +506,7 @@ public class WishServiceImpl implements WishService {
                 ? wishRepository.findInboxWishesWithKeyword(userId, request.getKeyword(), pageable)
                 : wishRepository.findInboxWishes(userId, pageable);
 
-        Page<InboxWishDto> dtoPage = wishPage.map(InboxWishDto::from);
+        Page<WishSummaryResponse> dtoPage = wishPage.map(WishSummaryResponse::from);
         return OffsetPageResponse.from(dtoPage);
     }
 

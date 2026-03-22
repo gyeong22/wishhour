@@ -25,10 +25,10 @@ public class WishController {
     private final WishService wishService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<CursorPageResponse<WishDto>>> searchWishes(
+    public ResponseEntity<ApiResponse<CursorPageResponse<WishSummaryResponse>>> searchWishes(
             @ModelAttribute WishSearchRequest request) {
 
-        CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+        CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
         return ResponseEntity.ok(ApiResponse.success("소원 검색 성공", result));
     }
 

@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @Entity
 @Table(
-        name = "wish_keyword",
+        name = "wish_keyworsd",
         uniqueConstraints = {
                 @UniqueConstraint(
                         name = "uk_wish_keyword_wish_keyword",
@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 )
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AttributeOverride(name = "id", column = @Column(name = "wish_keyword_id"))
-public class WishKeyword extends BaseEntity {
+public class WishKeywords extends BaseEntity {
 
     @Column(name = "wish_id", nullable = false)
     private Long wishId;
@@ -27,7 +27,7 @@ public class WishKeyword extends BaseEntity {
     @Column(name = "keyword_id", nullable = false)
     private Long keywordId;
 
-    public WishKeyword(Long wishId, Long keywordId) {
+    public WishKeywords(Long wishId, Long keywordId) {
         this.wishId = wishId;
         this.keywordId = keywordId;
     }
