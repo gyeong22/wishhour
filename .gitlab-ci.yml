@@ -67,14 +67,14 @@ deploy_frontend:
     - echo "$RELEASE_DIR"
 
     # 6. nginx 서버에 폴더 생성
-    - sudo -u gitlab-runner ssh -i /home/gitlab-runner/.ssh/frontend_deploy_key ubuntu@3.39.206.42 "mkdir -p ${RELEASE_DIR}"
+    - ssh -i /home/gitlab-runner/.ssh/frontend_deploy_key ubuntu@3.39.206.42 "mkdir -p ${RELEASE_DIR}"
 
     # 7. dist 업로드
-    - sudo -u gitlab-runner scp -i /home/gitlab-runner/.ssh/frontend_deploy_key -r dist/* ubuntu@3.39.206.42:${RELEASE_DIR}/
+    - scp -i /home/gitlab-runner/.ssh/frontend_deploy_key -r dist/* ubuntu@3.39.206.42:${RELEASE_DIR}/
 
     - echo "=== Deploy ==="
 
     # 8. 배포 스크립트 실행
-    - sudo -u gitlab-runner ssh -i /home/gitlab-runner/.ssh/frontend_deploy_key ubuntu@3.39.206.42 "sudo /home/ubuntu/deploy/deploy_frontend.sh ${RELEASE_DIR}"
+    - - ssh -i /home/gitlab-runner/.ssh/frontend_deploy_key ubuntu@3.39.206.42 "sudo /home/ubuntu/deploy/deploy_frontend.sh ${RELEASE_DIR}"
 
     - echo "=== Frontend Deploy Done ==="
