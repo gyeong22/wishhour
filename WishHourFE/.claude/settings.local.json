@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(find C:/Users/answe/Documents/GitHub/S14P21C107/WishHourFE/src -name \"*.tsx\" | xargs grep -l \"WishModal\\\\|wishModal\\\\|openWishModal\\\\|WishForm\" 2>/dev/null)"
     ]
   }
 }

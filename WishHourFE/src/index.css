@@ -1,5 +1,6 @@
 @import "./styles/globals.css";
 @import "tailwindcss";
+@source "../src/**/*.{js,ts,jsx,tsx}";
 
 @font-face {
   font-family: 'DungGeunMo';
@@ -32,6 +33,11 @@
   --color-panel-bg: rgba(25, 18, 45, 0.88);
   --color-accent-purple: #8D2DFF;
   --color-accept-button: #4C4473;
+
+  /* 검색 페이지 — @theme 색상 */
+  --color-search-card-text: #2a2535;
+  --color-search-gold-icon: rgba(255,213,145,0.5);
+  --color-search-gold-placeholder: rgba(247,217,167,0.4);
   --font-ui: 'DungGeunMo', system-ui, sans-serif;
   --font-title: 'STARGAZE', sans-serif;
   --text-xs: 13px;
@@ -43,6 +49,9 @@
 }
 
 :root {
+  /* 검색 페이지 — CSS 변수 (bg-[var(--search-card-bg)]로 참조) */
+  --search-card-bg: rgba(221,221,221,0.85);
+
   font-family: 'DungGeunMo', system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;

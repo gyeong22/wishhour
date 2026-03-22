@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { type CSSProperties } from 'react';
 
 // ============================================
 // 골드 버튼 디자인 토큰
@@ -42,18 +42,20 @@ export default function GoldButton({
     hoverColor = GOLD_COLOR_HOVER,
     textColor = GOLD_TEXT_COLOR,
 }: GoldButtonProps) {
-    const [hovered, setHovered] = useState(false);
+    const applyColor = (bg: string) => (e: React.MouseEvent<HTMLButtonElement>) => {
+        if (!disabled) e.currentTarget.style.background = bg;
+    };
 
     return (
         <button
             type={type}
             onClick={onClick}
             disabled={disabled}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
+            onMouseEnter={applyColor(hoverColor)}
+            onMouseLeave={applyColor(color)}
             className={`font-bold ${className}`}
             style={{
-                background: !disabled && hovered ? hoverColor : color,
+                background: color,
                 color: textColor,
                 border: 'none',
                 cursor: disabled ? 'not-allowed' : 'pointer',

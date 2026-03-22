@@ -30,12 +30,18 @@ type WishPageProps = {
     eventId?: number | null;
 };
 
+type RecipientMode = 'direct' | 'id';
+
 type Step1Props = {
+    mode: RecipientMode;
     target: string;
+    targetId: string;
     category: CategoryCode | '';
+    onChangeMode: (v: RecipientMode) => void;
     onChangeTarget: (v: string) => void;
+    onChangeTargetId: (v: string) => void;
     onChangeCategory: (v: CategoryCode | '') => void;
-    errors: { target?: string; category?: string };
+    errors: { target?: string; targetId?: string; category?: string };
 };
 
 type Step2Props = {
@@ -87,6 +93,14 @@ const SELECT =
     ' h-[9.2vw] px-[5.2vw]' +
     ' md:h-[5.8vw] md:px-[3.3vw]' +
     ' lg:h-[2.3vw]  lg:px-[1.3vw]';
+
+const MODE_TAB_BASE =
+    'flex-1 cursor-pointer rounded-[1.2vw] py-[2vw] text-center text-[3.2vw] font-bold transition-colors ' +
+    'md:rounded-[0.75vw] md:py-[1.2vw] md:text-[2vw] ' +
+    'lg:rounded-[0.3vw] lg:py-[0.5vw] lg:text-[0.8vw]';
+
+const MODE_TAB_ACTIVE = MODE_TAB_BASE + ' bg-[#5a437c] text-white';
+const MODE_TAB_INACTIVE = MODE_TAB_BASE + ' bg-[rgba(255,255,255,0.4)] text-[rgba(42,37,53,0.6)]';
 
 // ============================================
 // WishFooter — 에러 메시지 + 글자 수 카운터
@@ -173,7 +187,7 @@ function SubmitButton({
 // ============================================
 // Step 1: 소원 대상 + 카테고리
 // ============================================
-function WishStep1({ target, category, onChangeTarget, onChangeCategory, errors }: Step1Props) {
+function WishStep1({ mode, target, targetId, category, onChangeMode, onChangeTarget, onChangeTargetId, onChangeCategory, errors }: Step1Props) {
     return (
         <>
             <h2 className="pb-[1.3vw] text-center text-[6vw] font-bold leading-tight text-[#2a2535] md:pb-[0.8vw] md:text-[3.8vw] lg:pb-[0.5vw] lg:text-[1.5vw]">
@@ -189,33 +203,70 @@ function WishStep1({ target, category, onChangeTarget, onChangeCategory, errors 
                 누군가, 혹은 무언가를 떠올려 줘...
             </p>
 
-            <input
-                type="text"
-                placeholder="누구를, 무엇을 위해...?"
-                value={target}
-                onChange={(e) => onChangeTarget(e.target.value)}
-                maxLength={8}
-                className={`${INPUT} wish-placeholder`}
-            />
-            <WishFooter error={errors.target} count={target.length} max={8} maxError="최대 8자까지 입력할 수 있어" />
-
-            <SelectWrapper>
-                <select
-                    value={category}
-                    onChange={(e) => onChangeCategory(e.target.value as CategoryCode | '')}
-                    className={SELECT}
+            {/* 모드 토글 탭 */}
+            <div className="flex w-full gap-[2vw] md:gap-[1.2vw] lg:gap-[0.5vw]">
+                <button
+                    type="button"
+                    onClick={() => onChangeMode('direct')}
+                    className={mode === 'direct' ? MODE_TAB_ACTIVE : MODE_TAB_INACTIVE}
                 >
-                    <option value="" disabled>카테고리</option>
-                    {CATEGORIES.map((c) => (
-                        <option key={c.code} value={c.code}>{c.label}</option>
-                    ))}
-                </select>
-            </SelectWrapper>
-            <span
-                className={`w-full -mt-[1vw] text-[3vw] leading-[1.2em] text-[#e05c5c] md:-mt-[0.6vw] md:text-[1.9vw] lg:-mt-[0.3vw] lg:text-[0.75vw] ${errors.category ? 'visible' : 'invisible'}`}
-            >
-                {errors.category || '\u00A0'}
-            </span>
+                    직접 입력
+                </button>
+                <button
+                    type="button"
+                    onClick={() => onChangeMode('id')}
+                    className={mode === 'id' ? MODE_TAB_ACTIVE : MODE_TAB_INACTIVE}
+                >
+                    ID 입력
+                </button>
+            </div>
+
+            {mode === 'direct' ? (
+                <>
+                    <input
+                        type="text"
+                        placeholder="누구를, 무엇을 위해...?"
+                        value={target}
+                        onChange={(e) => onChangeTarget(e.target.value)}
+                        maxLength={8}
+                        className={`${INPUT} wish-placeholder`}
+                    />
+                    <WishFooter error={errors.target} count={target.length} max={8} maxError="최대 8자까지 입력할 수 있어" />
+
+                    <SelectWrapper>
+                        <select
+                            value={category}
+                            onChange={(e) => onChangeCategory(e.target.value as CategoryCode | '')}
+                            className={SELECT}
+                        >
+                            <option value="" disabled>카테고리</option>
+                            {CATEGORIES.map((c) => (
+                                <option key={c.code} value={c.code}>{c.label}</option>
+                            ))}
+                        </select>
+                    </SelectWrapper>
+                    <span
+                        className={`w-full -mt-[1vw] text-[3vw] leading-[1.2em] text-[#e05c5c] md:-mt-[0.6vw] md:text-[1.9vw] lg:-mt-[0.3vw] lg:text-[0.75vw] ${errors.category ? 'visible' : 'invisible'}`}
+                    >
+                        {errors.category || '\u00A0'}
+                    </span>
+                </>
+            ) : (
+                <>
+                    <input
+                        type="text"
+                        placeholder="소원 대상의 ID를 입력해줘"
+                        value={targetId}
+                        onChange={(e) => onChangeTargetId(e.target.value)}
+                        className={`${INPUT} wish-placeholder`}
+                    />
+                    <span
+                        className={`w-full -mt-[1vw] text-[3vw] leading-[1.2em] text-[#e05c5c] md:-mt-[0.6vw] md:text-[1.9vw] lg:-mt-[0.3vw] lg:text-[0.75vw] ${errors.targetId ? 'visible' : 'invisible'}`}
+                    >
+                        {errors.targetId || '\u00A0'}
+                    </span>
+                </>
+            )}
         </>
     );
 }
@@ -261,12 +312,14 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const [isCloseHovered, setIsCloseHovered] = useState(false);
     const [isCloseActive, setIsCloseActive] = useState(false);
 
+    const [recipientMode, setRecipientMode] = useState<RecipientMode>('direct');
     const [target, setTarget] = useState('');
+    const [targetId, setTargetId] = useState('');
     const [category, setCategory] = useState<CategoryCode | ''>('');
     const [nickname, setNickname] = useState('');
     const [wish, setWish] = useState('');
 
-    const [step1Errors, setStep1Errors] = useState<{ target?: string; category?: string }>({});
+    const [step1Errors, setStep1Errors] = useState<{ target?: string; targetId?: string; category?: string }>({});
     const [step2Errors, setStep2Errors] = useState<{ nickname?: string; wish?: string }>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isCloseButtonHovered, setIsCloseButtonHovered] = useState(false);
