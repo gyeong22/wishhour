@@ -129,7 +129,7 @@ function mergeVisibleWishes(prev: Wish[], incoming: Wish[]) {
 
 export default function RealtimeWishes() {
   const [wishes, setWishes] = useState<Wish[]>([]);
-  const [pendingWishes, setPendingWishes] = useState<Wish[]>([]);
+  const [, setPendingWishes] = useState<Wish[]>([]);
   const [statusMessage, setStatusMessage] = useState(
     '실시간 소원이 도착하면 이 영역에 바로 표시됩니다.'
   );
@@ -151,8 +151,10 @@ export default function RealtimeWishes() {
           return;
         }
 
+        const initialWishes = response.data.data;
+
         setPendingWishes((prev) => {
-          const dedupedQueue = [...prev, ...[...response.data.data].reverse().map(toWish)].filter(
+          const dedupedQueue = [...prev, ...[...initialWishes].reverse().map(toWish)].filter(
             (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
           );
 

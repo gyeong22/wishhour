@@ -31,7 +31,9 @@ public class ReportAdminServiceImpl implements ReportAdminService{
                         wish.getContent()
                 ),
                 report.getReporterUserId(),
-                report.getReason(),
+                report.getReasonType(),
+                report.getReasonType().getDisplayName(),
+                report.getDetailReason(),
                 report.getStatus(),
                 report.getCreatedAt()
         );
