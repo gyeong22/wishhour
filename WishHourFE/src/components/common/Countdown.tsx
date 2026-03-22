@@ -120,7 +120,7 @@ export default function Countdown({ mobileCarousel = false }: CountdownProps) {
 
     {/* 전체 컨테이너: 화면 우하단 고정 (캐러셀 모드: relative 위치) */}
     <div
-      className="fixed bottom-0 right-0 z-10 flex flex-col items-end gap-0"
+      className={`fixed bottom-0 right-0 z-10 flex flex-col items-end gap-0${!mobileCarousel ? ' scale-[0.55] origin-bottom-right lg:scale-100' : ''}`}
       style={mobileCarousel ? { position: 'relative', bottom: 'auto', right: 'auto' } : {}}
     >
 
