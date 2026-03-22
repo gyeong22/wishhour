@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
  * 사용자의 문의 사항을 기록합니다.
  */
 @Entity
-@Table(name = "inquire")
+@Table(name = "inquiry")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AttributeOverride(name="id", column=@Column(name="inquiry_id"))
