@@ -6,10 +6,16 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble, { SPEECH_BUBBLE_DURATION_MS } from '../../components/common/SpeechBubble';
 import { useUIStore } from '../../stores/uiStore';
+import Countdown from '../../components/common/Countdown';
+
+// ============================================
+// 타이밍 상수
+// ============================================
 
 /** 창문 말풍선 — 퇴장 후 다음 등장까지 추가 공백 시간 (ms) */
 const BUBBLE_PAUSE_MS = 1000;
@@ -19,634 +25,170 @@ const KOALA_BUBBLE_DURATION_MS = 300;
 /** 코알라 말풍선 — 퇴장 후 텍스트 교체까지 기다리는 시간 (ms) */
 const KOALA_BUBBLE_TOGGLE_DELAY_MS = KOALA_BUBBLE_DURATION_MS + 50;
 
+/** 소원 빌기 버튼에 연결할 이벤트 ID */
+const WISH_EVENT_ID = 1;
+
+/** top-tr 창문의 순환 주기 (ms) */
+const TOP_BL_BUBBLE_INTERVAL_MS = 5000;
+
+/** 말풍선 퇴장 → 텍스트 교체까지 대기 (ms) */
+const BUBBLE_TOGGLE_DELAY_MS = SPEECH_BUBBLE_DURATION_MS + BUBBLE_PAUSE_MS;
+
 // ============================================
-// 타입 정의
+// 색상 상수 (동적 스타일에서 참조)
+// ============================================
+const C = {
+  darkBg: '#271b5a',
+  windowBox: '#1a1a2e',
+  purpleDark: '#322057',
+  purpleLight: '#504c81',
+  windowLit: '#cd9c68',
+  windowLitPanel: '#ddbe98',
+  person: '#3c3843',
+  specialFrom: '#b6aea2',
+  specialTo: '#545161',
+  specialFrame: '#504436',
+  glowInner: 'rgba(255,235,156,0.3)',
+  glowOuter: 'rgba(255,237,212,0.2)',
+} as const;
+
+const SHADOW_WHITE =
+  '-0.07vw -0.07vw 0 #fff, 0.07vw -0.07vw 0 #fff, -0.07vw 0.07vw 0 #fff, 0.07vw 0.07vw 0 #fff';
+
+const SHADOW_LIT =
+  '0 0 0.4vw 0.15vw rgba(236,196,151,0.5), 0 0 2vw 0.7vw rgba(236,196,151,0.2)';
+
+// ============================================
+// 반응형 CSS 변수
+// --h        : 창문 등 내부 요소 vw 기반 배율
+// --scene-s  : 원경 씬 스케일
+// --scene-ty : 원경 씬 세로 오프셋 (건물 위치 조정)
+// --koala-s  : 원경 코알라 스케일
+// ============================================
+const HERO_SCALE_CSS = `
+  :root { --h: 2.25; --scene-s: 0.5; --scene-ty: 15vh; --koala-s: 0.9; }
+  @media (min-width: 768px) { :root { --h: 1.9; --scene-s: 0.55; --scene-ty: 0vh; --koala-s: 0.75; } }
+  @media (min-width: 1024px) { :root { --h: 1; --scene-s: 1; --scene-ty: 0vh; --koala-s: 1; } }
+  @keyframes buildingGlowPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+`;
+
+/** calc(vw값 * --h) 헬퍼 */
+const s = (v: string) => `calc(${v} * var(--h))`;
+
+// ============================================
+// 배경·그라디언트 상수
 // ============================================
 
-/** 창문 난간 패널 1개에 필요한 props */
-type RailPanelProps = {
-  id: string;
-  railColor: string;
-};
+/** 빌딩 배경 그라디언트 */
+const BUILDING_BG = `linear-gradient(to bottom, ${C.purpleDark}, ${C.purpleLight})`;
+/** 빌딩 뒤 글로우 그라디언트 */
+const GLOW_BG = `radial-gradient(ellipse 60% 100% at 50% 100%, ${C.glowInner} 20%, ${C.glowOuter} 35%, transparent 100%)`;
+/** 글로우 애니메이션 */
+const GLOW_ANIMATION = 'buildingGlowPulse 3s ease-in-out infinite';
 
-/** 창문 1칸(WindowBox)에 필요한 옵션 */
+/** 소원 빌기 버튼 배경 그라디언트 */
+const WISH_BTN_BG = 'linear-gradient(90deg, #7e68df, #b8faae, #ff7c7c, #fff2a1)';
+/** 소원 빌기 버튼 텍스트 자간 */
+const WISH_BTN_LETTER_SPACING = '-0.05vw';
+
+/** 슬라이드·씬 전환 애니메이션 */
+const SLIDE_TRANSITION = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+
+// ============================================
+// ✏️ 크기 조절 — 여기서 수정하세요
+// ============================================
+
+// --- 빌딩 ---
+/** 빌딩 크기 (원경/데스크톱 씬용, 반응형) */
+const BUILDING_SIZE = 'h-[70%] w-[60%] md:h-[75%] md:w-[48%] lg:h-[70%] lg:w-[25%]';
+/** 빌딩 상단 돌출 블록 위치·크기 비율 */
+const BUILDING_CAP = { top: '-4%', left: '10%', width: '80%', height: '4%' };
+/** 빌딩 모서리 둥글기 (s() 헬퍼로 반응형 계산) */
+const BUILDING_RADIUS = '0.2vw';
+
+/** 빌딩 글로우 이펙트 크기 */
+const GLOW_SIZE = 'h-[83%] w-[143%] md:h-[96%] md:w-[106%] lg:h-[90%] lg:w-[55%]';
+
+// --- 창문 그리드 ---
+/** 창문 1칸 너비 */
+const WIN_W = '8vw';
+/** 창문 1칸 높이 */
+const WIN_H = '5.9vw';
+/** 창문 행 간격 (세로) */
+const WIN_ROW_GAP = '4.7vw';
+/** 창문 열 간격 (가로) */
+const WIN_COL_GAP = '3vw';
+
+// --- 난간 ---
+/** 난간 가로 바 & 세로 기둥 두께 */
+const RAIL_THICK = '0.2vw';
+
+// --- 창문 유리 ---
+/** 유리 패널 사이 간격 & 난간 사이 간격 */
+const WIN_GLASS_GAP = '0.35vw';
+/** 유리 패널 모서리 둥글기 */
+const WIN_GLASS_RADIUS = '0.15vw';
+
+// --- 사람 실루엣 ---
+/** 머리 크기 */
+const PERSON_HEAD = '1.2vw';
+/** 어깨 반너비 */
+const PERSON_SHOULDER = '0.9vw';
+/** 몸통 높이 */
+const PERSON_BODY = '2.5vw';
+/** 머리-몸통 겹침 (음수) */
+const PERSON_OVERLAP = '-0.8vw';
+
+// --- 소원 빌기 버튼 ---
+/** 버튼 영역 높이 (창문 그리드 사이) */
+const WISH_BTN_AREA_H = '4.7vw';
+/** 버튼 영역 상하 패딩 */
+const WISH_BTN_AREA_PAD = '0.9vw';
+/** 버튼 내부 좌우 패딩 */
+const WISH_BTN_PAD_X = '1vw';
+/** 버튼 내부 상하 패딩 */
+const WISH_BTN_PAD_Y = '0.5vw';
+/** 버튼 아이콘·텍스트 사이 간격 */
+const WISH_BTN_GAP = '0.8vw';
+/** 버튼 border-radius */
+const WISH_BTN_RADIUS = '0.3vw';
+/** 버튼 테두리 두께 */
+const WISH_BTN_BORDER = '0.2vw';
+/** 버튼 글자·아이콘 크기 */
+const WISH_BTN_FONT = '1.4vw';
+
+// --- 캐러셀 슬라이드 ---
+/** 캐러셀 슬라이드 0 — 코알라 확대 배율 */
+const CAROUSEL_KOALA_SCALE = 2.3;
+/** 캐러셀 슬라이드 2 — 카운트다운 확대 배율 */
+const CAROUSEL_COUNTDOWN_SCALE = 1.6;
+/** 캐러셀 슬라이드 1 — 빌딩 크기 (반응형) */
+const CAROUSEL_BUILDING_SIZE = 'h-[55%] w-[60%] md:h-[75%] md:w-[48%]';
+
+// ============================================
+// 타입
+// ============================================
 type WindowBoxProps = {
-  isLit?: boolean;        // 켜진 창문 여부
-  customBg?: string;      // 유리 패널 색상/그라데이션 override
-  customFrame?: string;   // 창틀 색상 override
-  customRail?: string;    // 난간 색상 override
+  isLit?: boolean;
+  customBg?: string;
+  customFrame?: string;
+  customRail?: string;
 };
 
-/** 창문 그리드에 들어가는 창문 1개의 설정 정보 */
 type WindowConfig = {
   id: string;
   windowBoxProps?: WindowBoxProps;
-  bubble?: ReactNode;           // 창문 위 말풍선 내용
-  bubbleStyle?: CSSProperties;  // 말풍선 위치 스타일
-  bubbleVisible?: boolean;      // 명시적 visibility 제어 (undefined이면 기본값 사용)
-};
-
-/** WindowGrid 컴포넌트 props */
-type WindowGridProps = {
-  windows: WindowConfig[];
-  showWishForm: boolean;
-};
-
-/** 소원 버튼 props */
-type WishButtonProps = {
-  onClick: () => void;
-};
-
-/** 메인 빌딩 데이터 */
-type BuildingData = {
-  width: string;
-  height: string;
-  color: string;
-  topBlock?: {
-    width: string;
-    height: string;
-    offsetX: string;
-  };
-};
-
-/** Building 컴포넌트 props */
-type BuildingProps = {
-  data: BuildingData;
-  children?: ReactNode;
+  bubble?: ReactNode;
+  bubbleStyle?: CSSProperties;
+  bubbleVisible?: boolean;
 };
 
 // ============================================
-// 디자인 토큰
+// 말풍선 데이터
 // ============================================
-// 색상, 크기, 간격, 그림자 같은 값들을 여기로 모아두면
-// 나중에 UI 수정할 때 여기만 바꾸면 돼서 유지보수가 편하다.
-// ============================================
-const TOKENS = {
-  color: {
-    darkBackground: '#271b5a',   // 어두운 배경 / 기본 창틀 색상
-    windowBox: '#1a1a2e',        // 꺼진 창문 유리 색상
-    purpleDark: '#322057',       // 빌딩 상단 진한 보라
-    purpleLight: '#504c81',      // 빌딩 하단 밝은 보라
-    windowLit: '#cd9c68',        // 켜진 창틀 / 난간 색상
-    windowLitPanel: '#ddbe98',   // 켜진 유리 패널 색상
-    person: '#3c3843',           // 실루엣 색상
-
-    specialWindowFrom: '#b6aea2', // 특수 창문 그라데이션 시작색
-    specialWindowTo: '#545161',   // 특수 창문 그라데이션 끝색
-    specialFrame: '#504436',      // 특수 창문 프레임 색상
-
-    gradient1: '#7e68df',
-    gradient2: '#b8faae',
-    gradient3: '#ff7c7c',
-    gradient4: '#fff2a1',
-
-    white: '#ffffff',
-    black: '#000000',
-
-    buildingGlowInner: 'rgba(255,235,156,0.3)',   // 빌딩 뒤 glow 중심색
-    buildingGlowOuter: 'rgba(255,237,212,0.2)',   // 빌딩 뒤 glow 외곽색
-  },
-
-  size: {
-    spacingMedium: '0.35vw',          // 유리/난간 사이 간격
-    borderRadius: '0.15vw',           // 창문 유리 둥글기
-    railThickness: '0.2vw',           // 난간 선 두께
-
-    windowWidth: '8vw',               // 창문 1칸 너비
-    windowHeight: '9.5vh',            // 창문 1칸 높이
-    windowGapX: '3vw',                // 창문 가로 간격
-    windowGapY: '7.5vh',              // 창문 세로 간격
-    windowCols: 2,                    // 창문 열 개수
-    windowTopStart: '10%',            // 빌딩 안에서 창문 시작 위치
-
-    buildingBorderRadius: '0.2vw 0.2vw 0 0', // 빌딩 상단 둥글기
-    wishButtonBorderRadius: '0.3vw',         // 버튼 둥글기
-
-    silhouetteHeadSize: '1.2vw',      // 사람 머리 크기
-    silhouetteBodyWidth: '0.9vw',     // 사람 몸통 삼각형 좌우 폭
-    silhouetteBodyHeight: '2.5vw',    // 사람 몸통 삼각형 높이
-    silhouetteBodyOffset: '-0.8vw',   // 머리와 몸통 겹침 정도
-
-    wishButtonPadding: '0.8vh 1vw',   // 버튼 내부 패딩
-    wishButtonInnerGap: '0.8vw',      // 버튼 내부 요소 간격
-    wishButtonVerticalPadding: '1.5vh 0', // 버튼 wrapper 패딩
-
-    wishButtonStarFontSize: '1.4vw',
-    wishButtonLabelFontSize: '1.4vw',
-    bubbleCountFontSize: '1.7vw',
-
-    roughBorderWidth: '0.2vw',
-
-    buildingGlowWidth: '60%',    // 빌딩 뒤 glow 가로 반경
-    buildingGlowHeight: '100%',  // 빌딩 뒤 glow 세로 반경
-    buildingGlowPosX: '50%',     // 빌딩 뒤 glow 중심 X
-    buildingGlowPosY: '100%',    // 빌딩 뒤 glow 중심 Y (바닥 기준)
-  },
-
-  typo: {
-    wishButtonLabelWeight: 700,
-    bubbleCountWeight: 900,
-    wishButtonLetterSpacing: '-0.05vw',
-  },
-
-  zIndex: {
-    person: 1,                   // 사람 실루엣
-    rail: 2,                     // 난간이 사람보다 앞에 보이게
-    buildingWindowContainer: 2,  // 빌딩 내부 창문 컨테이너
-    bubbleFront: 100,            // 말풍선을 최상단으로
-  },
-
-  shadow: {
-    // 별/텍스트 주변 흰색 외곽선 느낌
-    whiteOutline:
-        '-0.07vw -0.07vw 0 #fff, 0.07vw -0.07vw 0 #fff, -0.07vw 0.07vw 0 #fff, 0.07vw 0.07vw 0 #fff',
-
-    // 켜진 창문 glow 효과
-    litWindowGlow:
-        '0 0 0.4vw 0.15vw rgba(236, 196, 151, 0.5), 0 0 2vw 0.7vw rgba(236, 196, 151, 0.2)',
-  },
-
-  duration: {
-    bubbleToggleDelayMs: SPEECH_BUBBLE_DURATION_MS + BUBBLE_PAUSE_MS, // 퇴장 애니메이션 + 공백
-    buildingGlowPulse: '3s ease-in-out infinite', // 빌딩 뒤 glow 펄스 주기
-  },
-} as const;
-
-// ============================================
-// 기타 상수
-// ============================================
-
-/** 소원 빌기 버튼에 연결할 이벤트 ID (변경 시 이 값만 수정) */
-const WISH_EVENT_ID = 1;
-
-// ============================================
-// 정적 스타일
-// ============================================
-// 상태와 상관없이 항상 같은 스타일은 styles 객체에 모아둔다.
-// JSX 안에서 style={{ ... }}를 남발하지 않기 위한 구조.
-// ============================================
-const styles = {
-  root: {
-    position: 'relative',
-    width: '100%',
-    height: '100%',
-  } satisfies CSSProperties,
-
-  hiddenSvg: {
-    position: 'absolute',
-    width: 0,
-    height: 0,
-  } satisfies CSSProperties,
-
-  // ------------------------------------------
-  // RailPanel
-  // ------------------------------------------
-  railPanelRoot: {
-    flex: 1,
-    position: 'relative',
-  } satisfies CSSProperties,
-
-  railPanelPosts: {
-    width: '100%',
-    height: '100%',
-    display: 'flex',
-    justifyContent: 'space-evenly',
-  } satisfies CSSProperties,
-
-  // ------------------------------------------
-  // PersonSilhouette
-  // ------------------------------------------
-  personWrapper: {
-    position: 'absolute',
-    bottom: 0,
-    left: '25%',
-    transform: 'translateX(-50%)',
-    zIndex: TOKENS.zIndex.person,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-  } satisfies CSSProperties,
-
-  personHead: {
-    width: TOKENS.size.silhouetteHeadSize,
-    height: TOKENS.size.silhouetteHeadSize,
-    background: TOKENS.color.person,
-    borderRadius: '50%',
-  } satisfies CSSProperties,
-
-  personBody: {
-    width: 0,
-    height: 0,
-    borderLeft: `${TOKENS.size.silhouetteBodyWidth} solid transparent`,
-    borderRight: `${TOKENS.size.silhouetteBodyWidth} solid transparent`,
-    borderBottom: `${TOKENS.size.silhouetteBodyHeight} solid ${TOKENS.color.person}`,
-    marginTop: TOKENS.size.silhouetteBodyOffset,
-  } satisfies CSSProperties,
-
-  // ------------------------------------------
-  // WindowBox
-  // ------------------------------------------
-  windowGlassLayer: {
-    position: 'absolute',
-    inset: 0,
-    top: '1vh',
-    display: 'flex',
-    gap: TOKENS.size.spacingMedium,
-  } satisfies CSSProperties,
-
-  windowRailLayer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: '18%',
-    zIndex: TOKENS.zIndex.rail,
-    display: 'flex',
-    gap: TOKENS.size.spacingMedium,
-  } satisfies CSSProperties,
-
-  // ------------------------------------------
-  // WindowGrid
-  // ------------------------------------------
-  windowGrid: {
-    display: 'grid',
-    gridTemplateColumns: `repeat(${TOKENS.size.windowCols}, ${TOKENS.size.windowWidth})`,
-    gridTemplateRows: `repeat(2, ${TOKENS.size.windowHeight})`,
-    gap: `${TOKENS.size.windowGapY} ${TOKENS.size.windowGapX}`,
-  } satisfies CSSProperties,
-
-  windowCell: {
-    position: 'relative',
-    width: TOKENS.size.windowWidth,
-    height: TOKENS.size.windowHeight,
-  } satisfies CSSProperties,
-
-  // 말풍선이 없는 행에서는 굳이 relative가 필요 없어서 분리
-  windowCellPlain: {
-    width: TOKENS.size.windowWidth,
-    height: TOKENS.size.windowHeight,
-  } satisfies CSSProperties,
-
-  // ------------------------------------------
-  // WishButton
-  // ------------------------------------------
-  wishButtonWrapper: {
-    width: '100%',
-    height: TOKENS.size.windowGapY,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: TOKENS.size.wishButtonVerticalPadding,
-    boxSizing: 'content-box',
-  } satisfies CSSProperties,
-
-  wishButton: {
-    position: 'relative',
-    width: '100%',
-    padding: TOKENS.size.wishButtonPadding,
-    gap: TOKENS.size.wishButtonInnerGap,
-    background: `linear-gradient(90deg, ${TOKENS.color.gradient1}, ${TOKENS.color.gradient2}, ${TOKENS.color.gradient3}, ${TOKENS.color.gradient4})`,
-    border: 'none',
-    borderRadius: TOKENS.size.wishButtonBorderRadius,
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  } satisfies CSSProperties,
-
-  wishButtonRoughBorder: {
-    position: 'absolute',
-    inset: 0,
-    border: `${TOKENS.size.roughBorderWidth} solid ${TOKENS.color.white}`,
-    borderRadius: TOKENS.size.wishButtonBorderRadius,
-    filter: 'url(#rough-border)',
-    pointerEvents: 'none',
-  } satisfies CSSProperties,
-
-  wishButtonStar: {
-    fontSize: TOKENS.size.wishButtonStarFontSize,
-    textShadow: TOKENS.shadow.whiteOutline,
-  } satisfies CSSProperties,
-
-  wishButtonLabel: {
-    fontSize: TOKENS.size.wishButtonLabelFontSize,
-    fontWeight: TOKENS.typo.wishButtonLabelWeight,
-    color: TOKENS.color.black,
-    letterSpacing: TOKENS.typo.wishButtonLetterSpacing,
-    whiteSpace: 'nowrap',
-    textShadow: TOKENS.shadow.whiteOutline,
-  } satisfies CSSProperties,
-
-  // ------------------------------------------
-  // Building glow
-  // ------------------------------------------
-  buildingGlow: {
-    position: 'fixed',
-    left: '50%',
-    bottom: 0,
-    transform: 'translateX(-50%)',
-    width: '55%',
-    height: '90%',
-    background:
-      `radial-gradient(
-      ellipse ${TOKENS.size.buildingGlowWidth} ${TOKENS.size.buildingGlowHeight} at ${TOKENS.size.buildingGlowPosX} ${TOKENS.size.buildingGlowPosY},
-      ${TOKENS.color.buildingGlowInner} 20%,
-      ${TOKENS.color.buildingGlowOuter} 35%,
-      transparent 100%)`,
-    pointerEvents: 'none',
-    zIndex: 0,
-    animation: `buildingGlowPulse ${TOKENS.duration.buildingGlowPulse}`,
-    willChange: 'opacity, transform',
-  } satisfies CSSProperties,
-
-  // ------------------------------------------
-  // Building
-  // ------------------------------------------
-  buildingWindowContainer: {
-    position: 'absolute',
-    top: TOKENS.size.windowTopStart,
-    left: '50%',
-    transform: 'translateX(-50%)',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    zIndex: TOKENS.zIndex.buildingWindowContainer,
-  } satisfies CSSProperties,
-} as const;
-
-// ============================================
-// 동적 스타일
-// ============================================
-// props나 상태에 따라 바뀌는 스타일은 함수로 분리한다.
-// 이렇게 하면 정적 스타일과 역할이 분명히 나뉘어서 읽기 쉬워진다.
-// ============================================
-
-/** 난간 상단 가로선 스타일 */
-const getRailTopBarStyle = (color: string): CSSProperties => ({
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  height: TOKENS.size.railThickness,
-  background: color,
-});
-
-/** 난간 세로 기둥 1개 스타일 */
-const getRailPostStyle = (color: string): CSSProperties => ({
-  width: TOKENS.size.railThickness,
-  height: '100%',
-  background: color,
-});
-
-/** 창문 박스 바깥 프레임 스타일 */
-const getWindowBoxRootStyle = (
-    frameBackground: string,
-    isLit: boolean,
-): CSSProperties => ({
-  width: '100%',
-  height: '100%',
-  background: frameBackground,
-  position: 'relative',
-  paddingTop: '1vh',
-  boxSizing: 'border-box',
-  ...(isLit && {
-    boxShadow: TOKENS.shadow.litWindowGlow,
-  }),
-});
-
-/** 창문 유리 패널 1개 스타일 */
-const getGlassPanelStyle = (color: string): CSSProperties => ({
-  flex: 1,
-  background: color,
-  borderRadius: TOKENS.size.borderRadius,
-});
-
-/** 말풍선 wrapper 스타일 */
-const getBubbleWrapperStyle = (
-    bubbleStyle?: CSSProperties,
-): CSSProperties => ({
-  position: 'absolute',
-  ...bubbleStyle,
-});
-
-/** 빌딩 본체 스타일 */
-const getBuildingRootStyle = (data: BuildingData): CSSProperties => ({
-  position: 'fixed',
-  left: '50%',
-  bottom: 0,
-  transform: 'translateX(-50%)',
-  width: data.width,
-  height: data.height,
-  background: data.color,
-  borderRadius: TOKENS.size.buildingBorderRadius,
-});
-
-/** 빌딩 위쪽 돌출 블록 스타일 */
-const getBuildingTopBlockStyle = (
-    topBlock: NonNullable<BuildingData['topBlock']>,
-): CSSProperties => ({
-  position: 'absolute',
-  top: `-${topBlock.height}`,
-  left: topBlock.offsetX,
-  width: topBlock.width,
-  height: topBlock.height,
-  borderRadius: TOKENS.size.buildingBorderRadius,
-  background: TOKENS.color.purpleDark,
-});
-
-// ============================================
-// RailPanel — 창문 난간 패널 1개
-// ============================================
-// 좌우 창문마다 들어가는 난간 패널.
-// 상단 가로 바 + 세로 바 3개로 구성된다.
-// ============================================
-function RailPanel({ id, railColor }: RailPanelProps) {
-  return (
-      <div style={styles.railPanelRoot}>
-        <div style={getRailTopBarStyle(railColor)} />
-
-        <div style={styles.railPanelPosts}>
-          {[1, 2, 3].map((index) => (
-              <div key={`${id}-${index}`} style={getRailPostStyle(railColor)} />
-          ))}
-        </div>
-      </div>
-  );
-}
-
-// ============================================
-// PersonSilhouette — 켜진 창문 안 사람 실루엣
-// ============================================
-// 머리(원) + 몸통(삼각형) 조합으로 단순한 사람 실루엣을 표현.
-// 켜진 창문일 때만 렌더링된다.
-// ============================================
-function PersonSilhouette() {
-  return (
-      <div style={styles.personWrapper}>
-        <div style={styles.personHead} />
-        <div style={styles.personBody} />
-      </div>
-  );
-}
-
-// ============================================
-// WindowBox — 창문 1칸
-// ============================================
-// 1. 유리 레이어
-// 2. 사람 실루엣 레이어 (isLit일 때만)
-// 3. 난간 레이어
-//
-// 이 순서로 쌓여서 창문 하나를 구성한다.
-// ============================================
-function WindowBox({
-                     isLit = false,
-                     customBg,
-                     customFrame,
-                     customRail,
-                   }: WindowBoxProps) {
-  // 켜진 창문인지, 커스텀 색상을 받았는지에 따라
-  // 유리 / 난간 / 프레임 색상을 결정한다.
-  const glassColor =
-      customBg ?? (isLit ? TOKENS.color.windowLitPanel : TOKENS.color.windowBox);
-
-  const railColor =
-      customRail ?? (isLit ? TOKENS.color.windowLit : TOKENS.color.darkBackground);
-
-  const frameBackground =
-      customFrame ?? (isLit ? TOKENS.color.windowLit : TOKENS.color.darkBackground);
-
-  return (
-      <div style={getWindowBoxRootStyle(frameBackground, isLit)}>
-        {/* 유리 레이어 */}
-        <div style={styles.windowGlassLayer}>
-          <div style={getGlassPanelStyle(glassColor)} />
-          <div style={getGlassPanelStyle(glassColor)} />
-        </div>
-
-        {/* 켜진 창문일 때만 사람 실루엣 표시 */}
-        {isLit && <PersonSilhouette />}
-
-        {/* 난간 레이어 */}
-        <div style={styles.windowRailLayer}>
-          <RailPanel id="rail-left" railColor={railColor} />
-          <RailPanel id="rail-right" railColor={railColor} />
-        </div>
-      </div>
-  );
-}
-
-// ============================================
-// WindowGrid — 창문 그리드 (2열 × 2행)
-// ============================================
-// 창문 배열 데이터를 받아서 그리드 형태로 렌더링한다.
-// 말풍선이 하나라도 있으면 relative 셀 스타일을 써서
-// bubble absolute positioning이 가능하도록 한다.
-// ============================================
-function WindowGrid({ windows, showWishForm }: WindowGridProps) {
-  const hasBubbles = windows.some((windowItem) => windowItem.bubble);
-
-  return (
-      <div style={styles.windowGrid}>
-        {windows.map(({ id, windowBoxProps, bubble, bubbleStyle, bubbleVisible }) => (
-            <div
-                key={id}
-                style={hasBubbles ? styles.windowCell : styles.windowCellPlain}
-            >
-              <WindowBox {...(windowBoxProps ?? {})} />
-
-              {bubble && (
-                  <div style={getBubbleWrapperStyle(bubbleStyle)}>
-                    {/* bubbleVisible이 명시된 창문은 그 값을 우선 사용, 소원 폼이 열리면 항상 숨김 */}
-                    <SpeechBubble
-                        text={bubble}
-                        isVisible={(bubbleVisible ?? true) && !showWishForm}
-                    />
-                  </div>
-              )}
-            </div>
-        ))}
-      </div>
-  );
-}
-
-// ============================================
-// WishButton — "불 끄고 소원 빌기" 버튼
-// ============================================
-// 내부 SVG filter로 테두리를 자글자글하게 표현한 커스텀 버튼.
-// 클릭하면 소원 입력 폼을 연다.
-// ============================================
-function WishButton({ onClick }: WishButtonProps) {
-  return (
-      <div style={styles.wishButtonWrapper}>
-        {/* rough-border 필터 정의 */}
-        <svg style={styles.hiddenSvg}>
-          <defs>
-            <filter id="rough-border">
-              <feTurbulence
-                  type="fractalNoise"
-                  baseFrequency="0.065"
-                  numOctaves="3"
-                  seed="5"
-                  result="noise"
-              />
-              <feDisplacementMap
-                  in="SourceGraphic"
-                  in2="noise"
-                  scale="3"
-                  xChannelSelector="R"
-                  yChannelSelector="G"
-              />
-            </filter>
-          </defs>
-        </svg>
-
-        <button type="button" onClick={onClick} style={styles.wishButton}>
-          <div style={styles.wishButtonRoughBorder} />
-          <span style={styles.wishButtonStar}>⭐</span>
-          <span style={styles.wishButtonLabel}>불 끄고 소원 빌기</span>
-          <span style={styles.wishButtonStar}>⭐</span>
-        </button>
-      </div>
-  );
-}
-
-// ============================================
-// Building — 중앙 메인 빌딩
-// ============================================
-
-/** 현재 페이지에서 사용하는 메인 빌딩 데이터 */
-const MAIN_BUILDING: BuildingData = {
-  width: '25%',
-  height: '70%',
-  color: `linear-gradient(to bottom, ${TOKENS.color.purpleDark}, ${TOKENS.color.purpleLight})`,
-  topBlock: {
-    width: '80%',
-    height: '4%',
-    offsetX: '10%',
-  },
-};
-
-/**
- * 빌딩 본체 컴포넌트
- * 외형만 담당하고, 내부에 들어갈 창문/버튼은 children으로 받는다.
- */
-function Building({ data, children }: BuildingProps) {
-  return (
-      <div style={getBuildingRootStyle(data)}>
-        {data.topBlock && <div style={getBuildingTopBlockStyle(data.topBlock)} />}
-        {children}
-      </div>
-  );
-}
-
-// ============================================
-// 창문 데이터
-// ============================================
-// 실제 렌더링 로직과 창문 배치/내용 데이터를 분리해두면
-// 구조가 훨씬 읽기 편하고 수정도 쉬워진다.
-// ============================================
-
-/** top-bl 창문에서 주기적으로 순환할 말풍선 문구 목록 */
 const TOP_BL_BUBBLES: ReactNode[] = [
   <>불을 끄면 별에게<br />소원을 빌 수 있어 ...</>,
   <>오늘 밤엔 어떤<br />소원을 빌 거야 ...?</>,
@@ -654,37 +196,32 @@ const TOP_BL_BUBBLES: ReactNode[] = [
   <>소원, 빌어봐<br />이루어질지도 몰라 ...</>,
 ];
 
-/** top-bl 창문의 순환 주기 (ms) */
-const TOP_BL_BUBBLE_INTERVAL_MS = 5000;
-
 const TOP_WINDOWS_BASE: WindowConfig[] = [
   { id: 'top-tl' },
   {
-    // bubble과 bubbleVisible은 HomeHero에서 동적으로 주입된다 (순환 말풍선)
     id: 'top-tr',
-    windowBoxProps: {
-      isLit: true,
-    },
+    windowBoxProps: { isLit: true },
     bubbleStyle: {
       bottom: '130%',
       left: '25%',
       transform: 'translateX(-50%)',
-      zIndex: TOKENS.zIndex.bubbleFront,
+      zIndex: 100,
     },
   },
-  {
-    id: 'top-bl',
-  },
+  { id: 'top-bl' },
   { id: 'top-br' },
 ];
+
+/** 특수 창문(좌하단) 배경 그라디언트 */
+const SPECIAL_WINDOW_BG = `linear-gradient(to bottom, ${C.specialFrom}, ${C.specialTo})`;
 
 const BOTTOM_WINDOWS: WindowConfig[] = [
   {
     id: 'bottom-tl',
     windowBoxProps: {
-      customBg: `linear-gradient(to bottom, ${TOKENS.color.specialWindowFrom}, ${TOKENS.color.specialWindowTo})`,
-      customFrame: TOKENS.color.specialFrame,
-      customRail: TOKENS.color.specialFrame,
+      customBg: SPECIAL_WINDOW_BG,
+      customFrame: C.specialFrame,
+      customRail: C.specialFrame,
     },
   },
   { id: 'bottom-tr' },
@@ -693,110 +230,513 @@ const BOTTOM_WINDOWS: WindowConfig[] = [
 ];
 
 // ============================================
+// RailPanel — 창문 난간 패널 1개
+// ============================================
+function RailPanel({ id, railColor }: { id: string; railColor: string }) {
+  return (
+    <div className="relative flex-1">
+      <div
+        className="absolute top-0 right-0 left-0"
+        style={{ height: s(RAIL_THICK), background: railColor }}
+      />
+      <div className="flex h-full w-full justify-evenly">
+        {[1, 2, 3].map((i) => (
+          <div
+            key={`${id}-${i}`}
+            style={{ width: s(RAIL_THICK), height: '100%', background: railColor }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================
+// PersonSilhouette — 켜진 창문 안 사람 실루엣
+// ============================================
+function PersonSilhouette() {
+  return (
+    <div className="absolute bottom-0 left-1/4 z-[1] flex -translate-x-1/2 flex-col items-center">
+      <div
+        className="rounded-full"
+        style={{ width: s(PERSON_HEAD), height: s(PERSON_HEAD), background: C.person }}
+      />
+      <div
+        style={{
+          width: 0,
+          height: 0,
+          borderLeft: `${s(PERSON_SHOULDER)} solid transparent`,
+          borderRight: `${s(PERSON_SHOULDER)} solid transparent`,
+          borderBottom: `${s(PERSON_BODY)} solid ${C.person}`,
+          marginTop: s(PERSON_OVERLAP),
+        }}
+      />
+    </div>
+  );
+}
+
+// ============================================
+// WindowBox — 창문 1칸
+// ============================================
+function WindowBox({ isLit = false, customBg, customFrame, customRail }: WindowBoxProps) {
+  const glassColor = customBg ?? (isLit ? C.windowLitPanel : C.windowBox);
+  const railColor = customRail ?? (isLit ? C.windowLit : C.darkBg);
+  const frameColor = customFrame ?? (isLit ? C.windowLit : C.darkBg);
+
+  return (
+    <div
+      className="relative box-border h-full w-full"
+      style={{
+        background: frameColor,
+        paddingTop: s(BUILDING_RADIUS),
+        ...(isLit && { boxShadow: SHADOW_LIT }),
+      }}
+    >
+      {/* 유리 패널 */}
+      <div
+        className="absolute inset-0 flex"
+        style={{ top: s(BUILDING_RADIUS), gap: s(WIN_GLASS_GAP) }}
+      >
+        <div className="flex-1" style={{ background: glassColor, borderRadius: s(WIN_GLASS_RADIUS) }} />
+        <div className="flex-1" style={{ background: glassColor, borderRadius: s(WIN_GLASS_RADIUS) }} />
+      </div>
+
+      {/* 켜진 창문 사람 실루엣 */}
+      {isLit && <PersonSilhouette />}
+
+      {/* 난간 */}
+      <div
+        className="absolute right-0 bottom-0 left-0 z-[2] flex h-[18%]"
+        style={{ gap: s(WIN_GLASS_GAP) }}
+      >
+        <RailPanel id="rail-left" railColor={railColor} />
+        <RailPanel id="rail-right" railColor={railColor} />
+      </div>
+    </div>
+  );
+}
+
+// ============================================
+// WindowGrid — 창문 그리드 (2열 × 2행)
+// ============================================
+function WindowGrid({ windows, showWishForm }: { windows: WindowConfig[]; showWishForm: boolean }) {
+  return (
+    <div
+      className="grid"
+      style={{
+        gridTemplateColumns: `repeat(2, ${s(WIN_W)})`,
+        gridTemplateRows: `repeat(2, ${s(WIN_H)})`,
+        gap: `${s(WIN_ROW_GAP)} ${s(WIN_COL_GAP)}`,
+      }}
+    >
+      {windows.map(({ id, windowBoxProps, bubble, bubbleStyle, bubbleVisible }) => (
+        <div
+          key={id}
+          className="relative"
+          style={{ width: s(WIN_W), height: s(WIN_H) }}
+        >
+          <WindowBox {...(windowBoxProps ?? {})} />
+
+          {bubble && (
+            <div
+              className="absolute hidden md:block"
+              style={bubbleStyle}
+            >
+              <SpeechBubble
+                text={bubble}
+                isVisible={(bubbleVisible ?? true) && !showWishForm}
+              />
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ============================================
+// WishButton — "불 끄고 소원 빌기" 버튼
+// ============================================
+function WishButton({ onClick }: { onClick: () => void }) {
+  const [btnState, setBtnState] = useState<'idle' | 'hover'>('idle');
+
+  return (
+    <div
+      className="flex w-full items-center justify-center box-content"
+      style={{ height: s(WISH_BTN_AREA_H), padding: `${s(WISH_BTN_AREA_PAD)} 0` }}
+    >
+      {/* rough-border SVG 필터 */}
+      <svg className="absolute h-0 w-0">
+        <defs>
+          <filter id="rough-border">
+            <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="3" seed="5" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+      </svg>
+
+      <button
+        type="button"
+        onClick={onClick}
+        onMouseEnter={() => setBtnState('hover')}
+        onMouseLeave={() => setBtnState('idle')}
+        className="relative flex w-full cursor-pointer items-center justify-center border-none transition-[filter] duration-200"
+        style={{
+          padding: `${s(WISH_BTN_PAD_Y)} ${s(WISH_BTN_PAD_X)}`,
+          gap: s(WISH_BTN_GAP),
+          background: WISH_BTN_BG,
+          borderRadius: s(WISH_BTN_RADIUS),
+          filter: btnState === 'hover' ? 'brightness(1.15)' : undefined,
+        }}
+      >
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            border: `${s(WISH_BTN_BORDER)} solid #fff`,
+            borderRadius: s(WISH_BTN_RADIUS),
+            filter: 'url(#rough-border)', // SVG 필터 ID — rough-border filter 참조
+          }}
+        />
+        <span style={{ fontSize: s(WISH_BTN_FONT), textShadow: SHADOW_WHITE }}>⭐</span>
+        <span
+          className="whitespace-nowrap font-bold text-black"
+          style={{ fontSize: s(WISH_BTN_FONT), letterSpacing: WISH_BTN_LETTER_SPACING, textShadow: SHADOW_WHITE }}
+        >
+          불 끄고 소원 빌기
+        </span>
+        <span style={{ fontSize: s(WISH_BTN_FONT), textShadow: SHADOW_WHITE }}>⭐</span>
+      </button>
+    </div>
+  );
+}
+
+// ============================================
 // HomeHero
 // ============================================
-// 이 파일의 메인 컴포넌트.
-// - 빌딩 렌더링
-// - 실시간 소원 패널 표시 여부
-// - 소원 작성 폼 표시 여부
-// - 코알라 말풍선 토글 흐름
-// 을 관리한다.
-// ============================================
 export default function HomeHero() {
-  // ===== 상태 관리 =====
-  const [showWishes, setShowWishes] = useState(false); // 실시간 소원 패널 표시 여부
-  const [koalaBubbleVisible, setKoalaBubbleVisible] = useState(true); // 코알라 말풍선 표시 여부
+  const [showWishes, setShowWishes] = useState(false);
+  const [koalaBubbleVisible, setKoalaBubbleVisible] = useState(true);
   const { isWishModalOpen, openWishModal } = useUIStore();
   const showWishForm = isWishModalOpen;
 
-  // top-bl 창문 말풍선 순환 상태
+  /**
+   * 모바일/태블릿: false → 원경(far view), true → 근접(zoomed in)
+   * 데스크톱: --scene-s: 1 이므로 zoomed 여부와 무관하게 동일한 시각 결과
+   */
+  const [zoomed, setZoomed] = useState(false);
+
+  /**
+   * 모바일 캐러셀 슬라이드 인덱스
+   * 0: 코알라, 1: 빌딩(초기값), 2: 카운트다운
+   */
+  const [carouselIndex, setCarouselIndex] = useState(1);
+
+  /**
+   * 터치 스와이프 감지용
+   */
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+
   const [cycleIndex, setCycleIndex] = useState(0);
   const [cycleVisible, setCycleVisible] = useState(true);
 
-  // setTimeout 정리를 위해 ref로 timer id 보관
   const toggleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cycleTimerRef  = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cycleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // 현재 실시간 소원 패널 상태에 따라 코알라 문구 변경
   const koalaBubbleText = showWishes
-      ? '그만 볼래...?'
-      : '실시간 소원이 궁금해...?';
+    ? '그만 볼래...?'
+    : '실시간 소원이 궁금해...?';
 
-  // 컴포넌트 unmount 시 남아 있는 타이머 정리
   useEffect(() => {
     return () => {
       if (toggleTimerRef.current !== null) clearTimeout(toggleTimerRef.current);
-      if (cycleTimerRef.current  !== null) clearTimeout(cycleTimerRef.current);
+      if (cycleTimerRef.current !== null) clearTimeout(cycleTimerRef.current);
     };
   }, []);
 
-  // top-bl 말풍선 순환: 일정 간격마다 disappear → 텍스트 교체 → appear
   useEffect(() => {
     const interval = setInterval(() => {
-      // Step 1: 말풍선 퇴장
       setCycleVisible(false);
-
-      // Step 2: 퇴장 애니메이션이 끝난 뒤 텍스트 교체 후 등장
       cycleTimerRef.current = setTimeout(() => {
         setCycleIndex((prev) => (prev + 1) % TOP_BL_BUBBLES.length);
         setCycleVisible(true);
-      }, TOKENS.duration.bubbleToggleDelayMs);
+      }, BUBBLE_TOGGLE_DELAY_MS);
     }, TOP_BL_BUBBLE_INTERVAL_MS);
 
     return () => clearInterval(interval);
   }, []);
 
-  // top-tr 창문에 현재 cycling 상태를 주입한 창문 배열
-  // bubble은 항상 유지하고 bubbleVisible로 등장/퇴장 애니메이션을 제어한다
   const topWindows = useMemo<WindowConfig[]>(
-      () =>
-          TOP_WINDOWS_BASE.map((w) =>
-              w.id === 'top-tr'
-                  ? { ...w, bubble: TOP_BL_BUBBLES[cycleIndex], bubbleVisible: cycleVisible }
-                  : w,
-          ),
-      [cycleIndex, cycleVisible],
+    () =>
+      TOP_WINDOWS_BASE.map((w) =>
+        w.id === 'top-tr'
+          ? { ...w, bubble: TOP_BL_BUBBLES[cycleIndex], bubbleVisible: cycleVisible }
+          : w,
+      ),
+    [cycleIndex, cycleVisible],
   );
 
-  // 코알라 클릭 시 말풍선을 잠깐 숨겼다가
-  // 일정 시간 후 실시간 소원 패널 상태를 반전시키고 다시 말풍선을 보여줌
   const handleKoalaClick = () => {
     setKoalaBubbleVisible(false);
-
     toggleTimerRef.current = setTimeout(() => {
       setShowWishes((prev) => !prev);
       setKoalaBubbleVisible(true);
     }, KOALA_BUBBLE_TOGGLE_DELAY_MS);
   };
 
+  /**
+   * 원경 클릭 위치에 따라 해당 슬라이드로 이동
+   * 좌측 1/3 → 코알라 (0), 중앙 1/3 → 빌딩 (1), 우측 1/3 → 카운트다운 (2)
+   */
+  const handleSceneClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const clickX = (e.clientX / window.innerWidth) * 100;
+    let newIndex = 1;
+
+    if (clickX < 33.33) newIndex = 0;
+    else if (clickX < 66.66) newIndex = 1;
+    else newIndex = 2;
+
+    setCarouselIndex(newIndex);
+    setZoomed(true);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStart === null) return;
+
+    const touchEnd = e.changedTouches[0].clientX;
+    const distance = touchStart - touchEnd;
+    const threshold = 50;
+
+    if (distance > threshold) setCarouselIndex((prev) => (prev + 1) % 3);
+    else if (distance < -threshold) setCarouselIndex((prev) => (prev - 1 + 3) % 3);
+
+    setTouchStart(null);
+  };
+
   return (
-      <div style={styles.root}>
-        {/* 빌딩 뒤 은은한 빛 */}
-        <div style={styles.buildingGlow} />
+    <div className="relative h-full w-full">
+      <style>{HERO_SCALE_CSS}</style>
+
+      {/* 씬 컨테이너 — Portal로 body 바로 아래 렌더링 */}
+      {createPortal(
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 2,
+            display: zoomed ? 'none' : 'block',
+            transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s)) translateY(var(--scene-ty))',
+            transformOrigin: '50% 100%',
+            transition: zoomed ? SLIDE_TRANSITION : 'none',
+            pointerEvents: zoomed ? 'none' : 'auto',
+          }}
+        >
+        {/* 원경 클릭 → 캐러셀 진입 (데스크톱 숨김) */}
+        {!zoomed && (
+          <div
+            className="absolute inset-0 z-[100] cursor-zoom-in md:hidden"
+            onClick={handleSceneClick}
+          />
+        )}
+
+        {/* 빌딩 뒤 글로우 */}
+        <div
+          className={`pointer-events-none fixed bottom-0 left-1/2 z-0 will-change-[opacity,transform] ${GLOW_SIZE}`}
+          style={{
+            transform: 'translateX(-50%)',
+            background: GLOW_BG,
+            animation: GLOW_ANIMATION,
+          }}
+        />
 
         {/* 중앙 빌딩 */}
-        <Building data={MAIN_BUILDING}>
-          <div style={styles.buildingWindowContainer}>
-            {/* 상단 창문 영역 */}
+        <div
+          className={`fixed bottom-0 left-1/2 ${BUILDING_SIZE}`}
+          style={{
+            transform: 'translateX(-50%)',
+            background: BUILDING_BG,
+            borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
+          }}
+        >
+          {/* 빌딩 상단 돌출 블록 */}
+          <div
+            className="absolute"
+            style={{
+              ...BUILDING_CAP,
+              borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
+              background: C.purpleDark,
+            }}
+          />
+
+          {/* 창문 컨테이너 */}
+          <div className="absolute top-[10%] left-1/2 z-[2] flex -translate-x-1/2 flex-col items-center">
             <WindowGrid windows={topWindows} showWishForm={showWishForm} />
-
-            {/* 소원 작성 버튼 */}
             <WishButton onClick={() => openWishModal(WISH_EVENT_ID)} />
-
-            {/* 하단 창문 영역 */}
             <WindowGrid windows={BOTTOM_WINDOWS} showWishForm={showWishForm} />
           </div>
-        </Building>
+        </div>
+      </div>,
+      document.body
+      )}
 
-        {/* 코알라 캐릭터 */}
-        <KoalaBuilding
+      {/* 모바일 캐러셀 (zoomed=true일 때만 표시) */}
+      {zoomed && (
+        <div
+          className="fixed z-[2] md:hidden overflow-hidden"
+          style={{
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+          }}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          {/* 왼쪽 클릭 영역 — 이전 슬라이드 */}
+          <div
+            className="absolute inset-y-0 left-0 z-[30] w-1/4 cursor-pointer transition-colors hover:bg-white/5"
+            onClick={() => setCarouselIndex((prev) => (prev - 1 + 3) % 3)}
+          />
+
+          {/* 슬라이드 래퍼 */}
+          <div
+            className="flex h-full w-full"
+            style={{
+              transform: `translateX(calc(-${carouselIndex} * 100%))`,
+              transition: SLIDE_TRANSITION,
+            }}
+          >
+            {/* 슬라이드 0: 코알라 */}
+            <div className="relative w-full h-full flex-shrink-0 flex items-end justify-start">
+              <div style={{ transform: `scale(${CAROUSEL_KOALA_SCALE})`, transformOrigin: 'bottom left' }}>
+                <KoalaBuilding
+                  text={koalaBubbleText}
+                  isBubbleVisible={koalaBubbleVisible && !showWishForm}
+                  onClick={handleKoalaClick}
+                />
+              </div>
+            </div>
+
+            {/* 슬라이드 1: 빌딩 */}
+            <div className="relative w-full h-full flex-shrink-0 flex items-end justify-center">
+              {/* 빌딩 글로우 */}
+              <div
+                className={`pointer-events-none absolute bottom-0 left-1/2 z-0 ${GLOW_SIZE}`}
+                style={{
+                  transform: 'translateX(-50%)',
+                  background: GLOW_BG,
+                  animation: GLOW_ANIMATION,
+                }}
+              />
+
+              {/* 빌딩 */}
+              <div
+                className={`absolute bottom-0 left-1/2 ${CAROUSEL_BUILDING_SIZE}`}
+                style={{
+                  transform: 'translateX(-50%)',
+                  background: BUILDING_BG,
+                  borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
+                }}
+              >
+                <div
+                  className="absolute"
+                  style={{
+                    ...BUILDING_CAP,
+                    borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
+                    background: C.purpleDark,
+                  }}
+                />
+                <div className="absolute top-[10%] left-1/2 z-[2] flex -translate-x-1/2 flex-col items-center">
+                  <WindowGrid windows={topWindows} showWishForm={showWishForm} />
+                  <WishButton onClick={() => openWishModal(WISH_EVENT_ID)} />
+                  <WindowGrid windows={BOTTOM_WINDOWS} showWishForm={showWishForm} />
+                </div>
+              </div>
+            </div>
+
+            {/* 슬라이드 2: 카운트다운 */}
+            <div className="relative w-full h-full flex-shrink-0 flex items-end justify-end">
+              <div style={{ transform: `scale(${CAROUSEL_COUNTDOWN_SCALE})`, transformOrigin: 'bottom right' }}>
+                <Countdown mobileCarousel />
+              </div>
+            </div>
+          </div>
+
+          {/* 오른쪽 클릭 영역 — 다음 슬라이드 */}
+          <div
+            className="absolute inset-y-0 right-0 z-[30] w-1/4 cursor-pointer transition-colors hover:bg-white/5"
+            onClick={() => setCarouselIndex((prev) => (prev + 1) % 3)}
+          />
+
+          {/* Dots 인디케이터 */}
+          <div className="absolute bottom-[10vh] left-1/2 z-[50] flex -translate-x-1/2 gap-2">
+            {[0, 1, 2].map((i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setCarouselIndex(i)}
+                className={`h-2 w-2 rounded-full transition-all ${
+                  i === carouselIndex ? 'scale-125 bg-white' : 'bg-white/40'
+                }`}
+              />
+            ))}
+          </div>
+
+          {/* 닫기 버튼 */}
+          <button
+            type="button"
+            onClick={() => setZoomed(false)}
+            className="absolute right-4 top-4 z-[50] flex h-10 w-10 items-center justify-center bg-gray-800 text-white transition-colors hover:bg-gray-600 active:bg-gray-900"
+            style={{
+              border: '2px solid #fff',
+              boxShadow: '2px 2px 0 rgba(0,0,0,0.5), inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.2)',
+              imageRendering: 'pixelated',
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              {/* 픽셀 X 아이콘 */}
+              <rect x="3" y="3" width="2" height="2" fill="currentColor" />
+              <rect x="5" y="5" width="2" height="2" fill="currentColor" />
+              <rect x="7" y="7" width="2" height="2" fill="currentColor" />
+              <rect x="9" y="9" width="2" height="2" fill="currentColor" />
+              <rect x="11" y="11" width="2" height="2" fill="currentColor" />
+              <rect x="13" y="13" width="2" height="2" fill="currentColor" />
+              <rect x="15" y="15" width="2" height="2" fill="currentColor" />
+
+              <rect x="15" y="3" width="2" height="2" fill="currentColor" />
+              <rect x="13" y="5" width="2" height="2" fill="currentColor" />
+              <rect x="11" y="7" width="2" height="2" fill="currentColor" />
+              <rect x="9" y="9" width="2" height="2" fill="currentColor" />
+              <rect x="7" y="11" width="2" height="2" fill="currentColor" />
+              <rect x="5" y="13" width="2" height="2" fill="currentColor" />
+              <rect x="3" y="15" width="2" height="2" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+      )}
+
+      {/* 원경 코알라 — 씬 외부, 우하단 고정 */}
+      {!zoomed && (
+        <div style={{ transform: 'scale(var(--koala-s))', transformOrigin: 'bottom left', position: 'fixed', bottom: 0, left: 0 }}>
+          <KoalaBuilding
             text={koalaBubbleText}
             isBubbleVisible={koalaBubbleVisible && !showWishForm}
             onClick={handleKoalaClick}
-        />
+          />
+        </div>
+      )}
 
-        {/* 실시간 소원 패널 */}
-        {showWishes && <RealtimeWishes />}
-      </div>
+      {/* 카운트다운 — 씬 외부, 우하단 고정 (캐러셀 중 숨김) */}
+      {!zoomed && <Countdown />}
+
+      {/* 실시간 소원 패널 */}
+      {showWishes && <RealtimeWishes />}
+    </div>
   );
 }

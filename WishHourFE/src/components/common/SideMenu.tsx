@@ -74,7 +74,6 @@ const SideMenu = memo(function SideMenu() {
   const navigate = useNavigate();
   const isMenuOpen = useUIStore((state) => state.isMenuOpen);
   const closeMenu = useUIStore((state) => state.closeMenu);
-  const openWishModal = useUIStore((state) => state.openWishModal);
   const [isAuthenticated, setIsAuthenticated] = useState(() => hasStoredAccessToken());
 
   useEffect(() => {
@@ -108,12 +107,6 @@ const SideMenu = memo(function SideMenu() {
       navigate('/login');
     }
   }, [closeMenu, navigate]);
-
-  const handleWishModal = useCallback(() => {
-    closeMenu();
-    navigate('/');
-    openWishModal();
-  }, [closeMenu, navigate, openWishModal]);
 
   const [searchValue, setSearchValue] = useState('');
 
@@ -180,7 +173,6 @@ const SideMenu = memo(function SideMenu() {
           {menuItems.map((item) => (
             <MenuLinkItem key={item.label} label={item.label} to={item.to} onClick={handleClose} />
           ))}
-          <MenuActionItem label="소원 빌기" onClick={handleWishModal} />
           {isAuthenticated ? <MenuActionItem label="로그아웃" onClick={handleLogout} /> : null}
         </ul>
       </nav>

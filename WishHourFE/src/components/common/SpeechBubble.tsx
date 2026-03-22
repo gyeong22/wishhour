@@ -21,18 +21,18 @@ const TOKENS = {
     bubbleText: '#2a2535',
   },
   typography: {
-    fontSize: '1vw',
+    fontSize: 'calc(1vw * var(--h, 1))',
     fontWeight: 800,
     lineHeight: 1.4,
   },
   spacing: {
-    padding: '1.3vw 1.5vw',
+    padding: 'calc(1.3vw * var(--h, 1)) calc(1.5vw * var(--h, 1))',
   },
   size: {
-    borderRadius: '1.5vw',
-    tailWidth: '1vw',
-    tailHeight: '1.4vw',
-    tailBottomOffset: '-0.9vw',
+    borderRadius: 'calc(1.5vw * var(--h, 1))',
+    tailWidth: 'calc(1vw * var(--h, 1))',
+    tailHeight: 'calc(1.4vw * var(--h, 1))',
+    tailBottomOffset: 'calc(-0.9vw * var(--h, 1))',
   },
   animation: {
     // 등장/퇴장 애니메이션 지속 시간 — 이 값 하나만 바꾸면 CSS와 JS 타이머 모두 반영된다

@@ -23,24 +23,78 @@
 
 ### 1. 디자인 토큰 분리
 
-색상, 간격, 폰트 크기, z-index, border-radius 같은 값은 코드 곳곳에 하드코딩하지 말고, 아래처럼 토큰으로 모아둘 것.
+색상, 간격, 폰트 크기, z-index, border-radius 같은 값은 코드 곳곳에 하드코딩하지 말고, 파일 상단에 const로 모아둘 것.
+**JSX 안에서 값을 직접 쓰지 말고, 이름 있는 상수로 추출해야 수정이 쉽다.**
+
+#### 방식 A — TOKENS 객체 (구조화)
 
 ```ts
 const TOKENS = {
   color: {
     text: '#2a2535',
-    placeholder: 'rgba(61,57,74,0.5)',
     cardBackground: 'rgba(255, 255, 255, 0.6)',
   },
   size: {
     inputHeight: '5vh',
     borderRadius: '0.3vw',
-    titleFontSize: '1.5vw',
-  },
-  spacing: {
-    titlePaddingBottom: '2vh',
   },
 } as const;
+```
+
+#### 방식 B — 개별 named const (수정 포인트 명확화)
+
+값 하나하나를 named const로 추출하고, `// ✏️ 여기서 수정하세요` 섹션으로 묶는다.
+어디를 고쳐야 하는지 한눈에 보이도록 수정 포인트를 상단에 집중시킨다.
+
+```ts
+// ============================================
+// ✏️ 크기 조절 — 여기서 수정하세요
+// ============================================
+
+// --- 카드 ---
+const CARD_W      = '26vw';
+const CARD_RADIUS = '0.4vw';
+
+// --- 버튼 ---
+const BTN_H      = '2.3vw';
+const BTN_FONT   = '0.85vw';
+const BTN_RADIUS = '0.2vw';
+```
+
+#### Tailwind 클래스 문자열도 const로 추출
+
+Tailwind 반응형 클래스 조합이 길어지면 JSX 안에 직접 쓰지 않고 상수로 빼둔다.
+
+```ts
+// ❌ JSX 안에 직접 쓰면 찾기 어렵고 수정이 분산됨
+<div className="h-[6.5vw] w-[14.8vw] md:h-[3.9vw] md:w-[8.8vw] lg:h-[2.3vw] lg:w-[5.2vw]" />
+
+// ✅ 상단 const로 추출 — 수정 포인트 집중
+const BTN_SIZE = 'h-[6.5vw] w-[14.8vw] md:h-[3.9vw] md:w-[8.8vw] lg:h-[2.3vw] lg:w-[5.2vw]';
+
+<div className={BTN_SIZE} />
+```
+
+#### 색상 객체
+
+관련 색상은 하나의 객체로 모은다.
+색상을 조합한 그라디언트 등도 const로 추출한다.
+
+```ts
+const C = {
+  primary:   '#322057',
+  secondary: '#504c81',
+  accent:    '#cd9c68',
+} as const;
+
+const CARD_BG = `linear-gradient(to bottom, ${C.primary}, ${C.secondary})`;
+```
+
+#### CSS 문자열 / 애니메이션도 const로
+
+```ts
+const SHADOW = '0 0 0.4vw 0.15vw rgba(236,196,151,0.5)';
+const TRANSITION = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
 ```
 
 ### 2. 공통 스타일 먼저 만들기

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import FormCard from '../components/ui/FormCard';
 import GoldButton from '../components/ui/GoldButton';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
@@ -20,8 +20,6 @@ const CATEGORIES = [
     { id: 10, code: 'ETC',                label: '기타' },
 ] as const;
 
-// CATEGORIES의 code 필드만 추출하여 타입 생성
-// 예: 'PERSON' | 'ANIMAL' | 'PLANT_NATURE' | ...
 type CategoryCode = (typeof CATEGORIES)[number]['code'];
 
 // ============================================
@@ -32,445 +30,275 @@ type WishPageProps = {
     eventId?: number | null;
 };
 
+type RecipientMode = 'direct' | 'id';
+
 type Step1Props = {
+    mode: RecipientMode;
     target: string;
+    targetId: string;
     category: CategoryCode | '';
-    onChangeTarget: (value: string) => void;
-    onChangeCategory: (value: CategoryCode | '') => void;
-    errors: { target?: string; category?: string };
+    onChangeMode: (v: RecipientMode) => void;
+    onChangeTarget: (v: string) => void;
+    onChangeTargetId: (v: string) => void;
+    onChangeCategory: (v: CategoryCode | '') => void;
+    errors: { target?: string; targetId?: string; category?: string };
 };
 
 type Step2Props = {
     nickname: string;
     wish: string;
-    onChangeNickname: (value: string) => void;
-    onChangeWish: (value: string) => void;
+    onChangeNickname: (v: string) => void;
+    onChangeWish: (v: string) => void;
     errors: { nickname?: string; wish?: string };
 };
 
 // ============================================
-// 디자인 토큰
+// inline style 전용 상수 (Tailwind 표현 불가한 것만)
 // ============================================
-const TOKENS = {
-    zIndex: {
-        overlay: 100, // 모달 오버레이가 다른 요소 위에 표시되는 우선순위
-    },
-
-    color: {
-        text: '#2a2535', // 기본 텍스트 색상
-        placeholder: 'rgba(61,57,74,0.5)', // input/textarea placeholder 텍스트 색상
-        cardBackground: 'rgba(255, 255, 255, 0.75)', // 폼 카드 배경 (반투명 흰색)
-        inputBackground: 'rgba(255,255,255,0.6)', // input/textarea/select 배경 색상
-        inputBorder: 'rgba(255, 255, 255, 0.8)', // input/textarea/select 테두리 색상
-        submitButton: '#efc598', // "위하여!" 버튼 배경 색상
-        submitButtonText: '#4c2d1f', // "위하여!" 버튼 텍스트 색상
-        closeButtonText: 'rgba(42, 37, 53, 0.7)', // "이전으로" / "돌아가기" 버튼 텍스트 색상
-    },
-
-    size: {
-        cardMaxWidth: '18vw', // 폼 카드의 최대 너비
-        cardPadding: '3vh 2vw', // 카드 내부 여백 (위아래 3vh, 좌우 2vw)
-        cardGap: '1vh', // 카드 내 요소들 사이의 간격
-
-        inputHeight: '5vh', // input/select의 높이
-        textareaHeight: '16vh', // textarea의 높이
-
-        inputPaddingX: '1.3vw', // input 좌우 내부 여백
-        inputPaddingY: '1vh', // input 위아래 내부 여백
-
-        borderRadius: '0.3vw', // input/textarea/select/button의 모서리 둥글기
-        borderWidth: '0.15vw', // input/textarea/select의 테두리 두께
-
-        titleFontSize: '1.5vw', // 페이지 제목 폰트 크기
-        inputFontSize: '0.9vw', // input/textarea 폰트 크기
-        submitButtonFontSize: '1vw', // 제출 버튼 폰트 크기
-        closeButtonFontSize: '0.9vw', // 돌아가기/이전으로 버튼 폰트 크기
-
-        submitButtonWidth: '50%', // 제출 버튼의 너비 (카드 너비의 50%)
-    },
-
-    spacing: {
-        titlePaddingBottom: '2vh', // 제목 하단 여백
-        submitButtonMarginTop: '1vh', // 제출 버튼 상단 여백
-        closeButtonMarginTop: '1.6vh', // 닫기/이전 버튼 상단 여백 (없음)
-    },
-
-    typo: {
-        titleLineHeight: 1.1, // 제목 줄 높이 (글자 간 세로 거리)
-        textareaLineHeight: 1.5, // textarea 줄 높이
-        bold: 700, // 굵은 폰트 두께 (font-weight)
-    },
-
-    error: {
-        color: '#e05c5c', // 오류 메시지 텍스트 색상
-        fontSize: '0.75vw', // 오류 메시지 폰트 크기
-    },
+const CLOSE_BTN = {
+    bgDefault: '#5a437c',
+    bgHover:   '#7a5fa0',
+    bgActive:  '#3e2f5a',
+    shadowDefault: '2px 2px 0 rgba(0,0,0,0.5), inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.2)',
+    shadowActive:  'inset 2px 2px 0 rgba(0,0,0,0.5)',
 } as const;
 
 // ============================================
-// 공통 스타일 조립
+// 공통 Tailwind 필드 클래스
+// 비율: 모바일(×4) → md(×2.5) → lg(×1, 기준)
 // ============================================
-// 모든 input 필드 공통 스타일 (DRY: input/textarea/select가 공유)
-const baseFieldStyle: CSSProperties = {
-    width: '100%',
-    borderRadius: TOKENS.size.borderRadius,
-    border: `${TOKENS.size.borderWidth} solid ${TOKENS.color.inputBorder}`,
-    background: TOKENS.color.inputBackground,
-    fontSize: TOKENS.size.inputFontSize,
-    color: TOKENS.color.text,
-    outline: 'none', // focus 시 기본 outline 제거
-    boxSizing: 'border-box',
-};
+const FIELD =
+    'w-full box-border outline-none ' +
+    'bg-[rgba(255,255,255,0.6)] text-[#2a2535] ' +
+    'border-[0.6vw] border-white/80 rounded-[1.2vw] text-[3.6vw] ' +
+    'md:border-[0.4vw] md:rounded-[0.75vw] md:text-[2.3vw] ' +
+    'lg:border-[0.15vw] lg:rounded-[0.3vw]  lg:text-[0.9vw]';
 
-// input 태그 전용 스타일
-const inputStyle: CSSProperties = {
-    ...baseFieldStyle,
-    height: TOKENS.size.inputHeight,
-    padding: `0 ${TOKENS.size.inputPaddingX}`, // 좌우만 패딩 (높이 조절을 위해 위아래 패딩 없음)
-};
+const INPUT =
+    FIELD +
+    ' h-[9.2vw] px-[5.2vw]' +
+    ' md:h-[5.8vw] md:px-[3.3vw]' +
+    ' lg:h-[2.3vw]  lg:px-[1.3vw]';
 
-// select 태그 전용 스타일 (드롭다운 화살표 커스터마이징)
-const selectStyle: CSSProperties = {
-    ...inputStyle,
-    cursor: 'pointer',
-    appearance: 'none', // 기본 select 스타일 제거
-    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232a2535' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")`, // 드롭다운 화살표 SVG
-    backgroundRepeat: 'no-repeat',
-    backgroundPosition: `right ${TOKENS.size.inputPaddingX} center`, // 우측에 화살표 배치
-    backgroundColor: TOKENS.color.inputBackground,
-};
+const TEXTAREA =
+    FIELD +
+    ' resize-none leading-relaxed' +
+    ' h-[36vw]  px-[5.2vw] py-[2.8vw]' +
+    ' md:h-[22.5vw] md:px-[3.3vw] md:py-[1.8vw]' +
+    ' lg:h-[9vw]  lg:px-[1.3vw] lg:py-[0.7vw]';
 
-// textarea 태그 전용 스타일
-const textareaStyle: CSSProperties = {
-    ...baseFieldStyle,
-    height: TOKENS.size.textareaHeight,
-    padding: `${TOKENS.size.inputPaddingY} ${TOKENS.size.inputPaddingX}`, // 상하좌우 패딩
-    resize: 'none', // 사용자가 크기 조절 불가
-    lineHeight: TOKENS.typo.textareaLineHeight,
-};
+const SELECT =
+    FIELD +
+    ' appearance-none cursor-pointer' +
+    ' h-[9.2vw] px-[5.2vw]' +
+    ' md:h-[5.8vw] md:px-[3.3vw]' +
+    ' lg:h-[2.3vw]  lg:px-[1.3vw]';
 
-const styles = {
-    overlay: {
-        position: 'fixed',
-        inset: 0,
-        zIndex: TOKENS.zIndex.overlay,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'rgba(0, 0, 0, 0.45)',
-    } satisfies CSSProperties,
+const MODE_TAB_BASE =
+    'flex-1 cursor-pointer rounded-[1.2vw] py-[2vw] text-center text-[3.2vw] font-bold transition-colors ' +
+    'md:rounded-[0.75vw] md:py-[1.2vw] md:text-[2vw] ' +
+    'lg:rounded-[0.3vw] lg:py-[0.5vw] lg:text-[0.8vw]';
 
-    cardContainer: {
-        position: 'relative',
-    } satisfies CSSProperties,
-
-    card: {
-        width: '100%',
-        maxWidth: TOKENS.size.cardMaxWidth,
-        background: TOKENS.color.cardBackground,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: TOKENS.size.cardGap,
-        padding: TOKENS.size.cardPadding,
-        boxSizing: 'border-box',
-    } satisfies CSSProperties,
-
-    // 제출 완료 카드 - 폼 카드와 동일한 배경, 좌측 정렬
-    completionCard: {
-        width: '100%',
-        maxWidth: TOKENS.size.cardMaxWidth,
-        background: TOKENS.color.cardBackground,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        gap: '1.5vh',
-        padding: TOKENS.size.cardPadding,
-        boxSizing: 'border-box',
-    } satisfies CSSProperties,
-
-    // 별 아이콘 - 카드 위쪽에 겹치게 배치
-    completionStar: {
-        position: 'absolute',
-        top: '-2.2vw',
-        left: '-2.2vw',
-        width: '6vw',
-        height: 'auto',
-        zIndex: 1,
-    } satisfies CSSProperties,
-
-    // 완료 제목 - 중앙 정렬, 굵은 폰트
-    completionTitle: {
-        width: '100%',
-        textAlign: 'center',
-        color: TOKENS.color.text,
-        fontWeight: TOKENS.typo.bold,
-        fontSize: '1.5vw',
-        lineHeight: 1,
-        paddingBottom: '1vh',
-    } satisfies CSSProperties,
-
-    // 완료 본문 텍스트 - 좌측 정렬
-    completionBody: {
-        color: TOKENS.color.text,
-        fontSize: '0.9vw',
-        lineHeight: 1,
-    } satisfies CSSProperties,
-
-    // 완료 본문 내 굵은 텍스트
-    completionBodyBold: {
-        fontWeight: TOKENS.typo.bold,
-        fontSize: '1vw',
-    } satisfies CSSProperties,
-
-    // "Earth Hour" 강조 텍스트
-    completionHighlight: {
-        color: TOKENS.color.submitButton,
-        fontWeight: TOKENS.typo.bold,
-        fontSize: '2.3vw',
-    } satisfies CSSProperties,
-
-    title: {
-        textAlign: 'center',
-        color: TOKENS.color.text,
-        fontWeight: TOKENS.typo.bold,
-        fontSize: TOKENS.size.titleFontSize,
-        lineHeight: TOKENS.typo.titleLineHeight,
-        paddingBottom: TOKENS.spacing.titlePaddingBottom,
-    } satisfies CSSProperties,
-
-    input: inputStyle,
-    select: selectStyle,
-    textarea: textareaStyle,
-
-    submitButton: {
-        width: '100%', // wrapper div가 submitButtonWidth를 담당
-        height: TOKENS.size.inputHeight,
-        marginTop: TOKENS.spacing.submitButtonMarginTop,
-        borderRadius: TOKENS.size.borderRadius,
-        border: 'none',
-        background: TOKENS.color.submitButton,
-        color: TOKENS.color.submitButtonText,
-        fontWeight: TOKENS.typo.bold,
-        fontSize: TOKENS.size.submitButtonFontSize,
-        position: 'relative',
-        transition: 'opacity 0.3s ease',
-    } satisfies CSSProperties,
-
-    toast: {
-        position: 'absolute',
-        bottom: 'calc(100% + 10vh)',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        whiteSpace: 'nowrap',
-        background: 'rgba(0,0,0,0.6)',
-        color: '#f7a0a0',
-        fontSize: TOKENS.size.closeButtonFontSize,
-        padding: '0.6vh 1.2vw',
-        borderRadius: TOKENS.size.borderRadius,
-        pointerEvents: 'none',
-        zIndex: 10,
-    } satisfies CSSProperties,
-
-    closeButton: {
-        marginTop: TOKENS.spacing.closeButtonMarginTop,
-        background: 'none',
-        border: 'none',
-        color: TOKENS.color.closeButtonText,
-        fontSize: TOKENS.size.closeButtonFontSize,
-        cursor: 'pointer',
-        position: 'relative',
-    } satisfies CSSProperties,
-
-    wishFooter: {
-        width: '100%',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginTop: '-0.4vh',
-    } satisfies CSSProperties,
-
-    charCount: {
-        fontSize: '0.7vw',
-        color: TOKENS.color.placeholder,
-        flexShrink: 0,
-    } satisfies CSSProperties,
-
-    errorText: {
-        width: '100%',
-        color: TOKENS.error.color,
-        fontSize: TOKENS.error.fontSize,
-        height: '1.2em',
-        lineHeight: '1.2em',
-        overflow: 'hidden',
-    } satisfies CSSProperties,
-
-    closeXButton: {
-        position: 'fixed',
-        top: '3vw',
-        right: '3vw',
-        background: 'none',
-        border: 'none',
-        color: '#ffffff',
-        fontSize: '4vw',
-        cursor: 'pointer',
-        zIndex: TOKENS.zIndex.overlay + 1,
-        lineHeight: 1,
-        padding: '1vw',
-    } satisfies CSSProperties,
-} as const;
+const MODE_TAB_ACTIVE = MODE_TAB_BASE + ' bg-[#5a437c] text-white';
+const MODE_TAB_INACTIVE = MODE_TAB_BASE + ' bg-[rgba(255,255,255,0.4)] text-[rgba(42,37,53,0.6)]';
 
 // ============================================
-// 동적 스타일
+// WishFooter — 에러 메시지 + 글자 수 카운터
 // ============================================
-// hover 상태에 따라 닫기/이전 버튼의 배경을 동적으로 조정
-const getCloseButtonStyle = (hovered: boolean): CSSProperties => ({
-    ...styles.closeButton,
-    background: hovered ? 'rgba(0, 0, 0, 0.06)' : 'none',
-    padding: '0.6vw',
-    paddingTop: '0.4vw',
-    paddingBottom: '0.4vw',
-    borderRadius: 'inherit',
-});
+function WishFooter({
+    error,
+    count,
+    max,
+    maxError,
+}: {
+    error?: string;
+    count: number;
+    max: number;
+    maxError: string;
+}) {
+    const atMax = count >= max;
+    const msg = error ?? (atMax ? maxError : '');
+    return (
+        <div className="-mt-[1.6vw] flex w-full items-center justify-between md:-mt-[1vw] lg:-mt-[0.4vw]">
+            <span
+                className={`overflow-hidden text-[3vw] leading-[1.2em] text-[#e05c5c] md:text-[1.9vw] lg:text-[0.75vw] ${msg ? 'visible' : 'invisible'}`}
+            >
+                {msg || '\u00A0'}
+            </span>
+            <span
+                className={`shrink-0 text-[2.8vw] md:text-[1.8vw] lg:text-[0.7vw] ${atMax ? 'text-[#e05c5c]' : 'text-[rgba(61,57,74,0.5)]'}`}
+            >
+                {count}/{max}
+            </span>
+        </div>
+    );
+}
 
 // ============================================
-// 제출 버튼 컴포넌트 — 토스트 관리 + GoldButton 조합
+// SelectWrapper — 드롭다운 화살표 SVG 오버레이
 // ============================================
-type SubmitButtonProps = {
+function SelectWrapper({ children }: { children: React.ReactNode }) {
+    return (
+        <div className="relative w-full">
+            {children}
+            <svg
+                className="pointer-events-none absolute right-[5.2vw] top-1/2 -translate-y-1/2 h-[2.5vw] w-[2.5vw] md:right-[3.3vw] md:h-[1.5vw] md:w-[1.5vw] lg:right-[1.3vw] lg:h-[0.8vw] lg:w-[0.8vw]"
+                viewBox="0 0 12 8"
+                fill="none"
+            >
+                <path d="M1 1l5 5 5-5" stroke="#2a2535" strokeWidth="1.5" />
+            </svg>
+        </div>
+    );
+}
+
+// ============================================
+// SubmitButton — 제출 버튼 + 에러 토스트
+// ============================================
+function SubmitButton({
+    onClick,
+    disabled,
+    errorToast,
+    label = '위하여!',
+}: {
     onClick: () => void;
     disabled: boolean;
     errorToast: string;
-};
-
-function SubmitButton({ onClick, disabled, errorToast }: SubmitButtonProps) {
+    label?: string;
+}) {
     return (
-        <div style={{ position: 'relative', width: TOKENS.size.submitButtonWidth }}>
-            {errorToast && <div style={styles.toast}>{errorToast}</div>}
+        <div className="relative mt-[3.2vw] w-1/2 md:mt-[2vw] lg:mt-[0.8vw]">
+            {errorToast && (
+                <div className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-[1.2vw] bg-black/60 px-[5.2vw] py-[1.4vw] text-[3.6vw] text-[#f7a0a0] bottom-[calc(100%+2vw)] md:rounded-[0.75vw] md:px-[3.3vw] md:py-[0.9vw] md:text-[2.3vw] md:bottom-[calc(100%+1.2vw)] lg:rounded-[0.3vw] lg:px-[1.2vw] lg:py-[0.4vw] lg:text-[0.9vw] lg:bottom-[calc(100%+0.8vw)]">
+                    {errorToast}
+                </div>
+            )}
             <GoldButton
                 onClick={onClick}
                 disabled={disabled}
-                style={{
-                    width: '100%',
-                    height: TOKENS.size.inputHeight,
-                    marginTop: TOKENS.spacing.submitButtonMarginTop,
-                    borderRadius: TOKENS.size.borderRadius,
-                    fontSize: TOKENS.size.submitButtonFontSize,
-                }}
+                className="h-[9.2vw] w-full rounded-[1.2vw] text-[4vw] md:h-[5.8vw] md:rounded-[0.75vw] md:text-[2.5vw] lg:h-[2.3vw] lg:rounded-[0.3vw] lg:text-[1vw]"
             >
-                {disabled ? '전송 중...' : '위하여!'}
+                {disabled ? '전송 중...' : label}
             </GoldButton>
         </div>
     );
 }
 
 // ============================================
-// Step 1: 소원 대상과 카테고리 입력
+// Step 1: 소원 대상 + 카테고리
 // ============================================
-function WishStep1({
-                       target,
-                       category,
-                       onChangeTarget,
-                       onChangeCategory,
-                       errors,
-                   }: Step1Props) {
+function WishStep1({ mode, target, targetId, category, onChangeMode, onChangeTarget, onChangeTargetId, onChangeCategory, errors }: Step1Props) {
     return (
         <>
-            <h2 style={styles.title}>
-                무엇을 위한
+            <h2 className="pb-[1.3vw] text-center text-[6vw] font-bold leading-tight text-[#2a2535] md:pb-[0.8vw] md:text-[3.8vw] lg:pb-[0.5vw] lg:text-[1.5vw]">
+                지구의 모든 것을
                 <br />
-                소원이야...?
+                위하여...!
             </h2>
 
-            {/* 소원 대상 입력 필드 */}
-            <input
-                type="text"
-                placeholder="대상을 입력해줘"
-                value={target}
-                onChange={(e) => onChangeTarget(e.target.value)}
-                maxLength={8}
-                className="wish-placeholder"
-                style={styles.input}
-            />
-            <div style={styles.wishFooter}>
-                <span style={styles.errorText}>
-                    {errors.target ?? (target.length >= 8 ? '최대 8자까지 입력할 수 있어' : '')}
-                </span>
-                <span style={{ ...styles.charCount, color: target.length >= 8 ? TOKENS.error.color : TOKENS.color.placeholder }}>
-                    {target.length}/8
-                </span>
+            <p className="pb-[3.2vw] text-center text-[3.2vw] leading-snug text-[rgba(30,30,30,0.5)] md:pb-[2vw] md:text-[2vw] lg:pb-[0.8vw] lg:text-[0.8vw]">
+                이곳에서는 나를 위한 소원보다
+                지구 위의 다른 존재를 위한 소원을 빌어 볼래?
+                <br />
+                누군가, 혹은 무언가를 떠올려 줘...
+            </p>
+
+            {/* 모드 토글 탭 */}
+            <div className="flex w-full gap-[2vw] md:gap-[1.2vw] lg:gap-[0.5vw]">
+                <button
+                    type="button"
+                    onClick={() => onChangeMode('direct')}
+                    className={mode === 'direct' ? MODE_TAB_ACTIVE : MODE_TAB_INACTIVE}
+                >
+                    직접 입력
+                </button>
+                <button
+                    type="button"
+                    onClick={() => onChangeMode('id')}
+                    className={mode === 'id' ? MODE_TAB_ACTIVE : MODE_TAB_INACTIVE}
+                >
+                    ID 입력
+                </button>
             </div>
 
-            {/* 카테고리 선택 드롭다운 */}
-            <select
-                value={category}
-                onChange={(e) => onChangeCategory(e.target.value as CategoryCode | '')}
-                style={styles.select}
-            >
-                <option value="" disabled>
-                    카테고리
-                </option>
+            {mode === 'direct' ? (
+                <>
+                    <input
+                        type="text"
+                        placeholder="누구를, 무엇을 위해...?"
+                        value={target}
+                        onChange={(e) => onChangeTarget(e.target.value)}
+                        maxLength={8}
+                        className={`${INPUT} wish-placeholder`}
+                    />
+                    <WishFooter error={errors.target} count={target.length} max={8} maxError="최대 8자까지 입력할 수 있어" />
 
-                {CATEGORIES.map((categoryItem) => (
-                    <option key={categoryItem.code} value={categoryItem.code}>
-                        {categoryItem.label}
-                    </option>
-                ))}
-            </select>
-            <span style={{ ...styles.errorText, marginTop: '-0.4vh' }}>{errors.category ?? ''}</span>
+                    <SelectWrapper>
+                        <select
+                            value={category}
+                            onChange={(e) => onChangeCategory(e.target.value as CategoryCode | '')}
+                            className={SELECT}
+                        >
+                            <option value="" disabled>카테고리</option>
+                            {CATEGORIES.map((c) => (
+                                <option key={c.code} value={c.code}>{c.label}</option>
+                            ))}
+                        </select>
+                    </SelectWrapper>
+                    <span
+                        className={`w-full -mt-[1vw] text-[3vw] leading-[1.2em] text-[#e05c5c] md:-mt-[0.6vw] md:text-[1.9vw] lg:-mt-[0.3vw] lg:text-[0.75vw] ${errors.category ? 'visible' : 'invisible'}`}
+                    >
+                        {errors.category || '\u00A0'}
+                    </span>
+                </>
+            ) : (
+                <>
+                    <input
+                        type="text"
+                        placeholder="소원 대상의 ID를 입력해줘"
+                        value={targetId}
+                        onChange={(e) => onChangeTargetId(e.target.value)}
+                        className={`${INPUT} wish-placeholder`}
+                    />
+                    <span
+                        className={`w-full -mt-[1vw] text-[3vw] leading-[1.2em] text-[#e05c5c] md:-mt-[0.6vw] md:text-[1.9vw] lg:-mt-[0.3vw] lg:text-[0.75vw] ${errors.targetId ? 'visible' : 'invisible'}`}
+                    >
+                        {errors.targetId || '\u00A0'}
+                    </span>
+                </>
+            )}
         </>
     );
 }
 
 // ============================================
-// Step 2: 닉네임과 소원 내용 입력
+// Step 2: 닉네임 + 소원 내용
 // ============================================
-function WishStep2({
-                       nickname,
-                       wish,
-                       onChangeNickname,
-                       onChangeWish,
-                       errors,
-                   }: Step2Props) {
+function WishStep2({ nickname, wish, onChangeNickname, onChangeWish, errors }: Step2Props) {
     return (
         <>
-            <h2 style={styles.title}>소원을 빌어봐...</h2>
+            <h2 className="pb-[1.3vw] text-center text-[6vw] font-bold leading-tight text-[#2a2535] md:pb-[0.8vw] md:text-[3.8vw] lg:pb-[0.5vw] lg:text-[1.5vw]">
+                소원을 빌어봐...
+            </h2>
 
-            {/* 사용자 닉네임 입력 필드 */}
             <input
                 type="text"
                 placeholder="닉네임을 입력해줘"
                 value={nickname}
                 onChange={(e) => onChangeNickname(e.target.value)}
                 maxLength={8}
-                className="wish-placeholder"
-                style={styles.input}
+                className={`${INPUT} wish-placeholder`}
             />
-            <div style={styles.wishFooter}>
-                <span style={styles.errorText}>
-                    {errors.nickname ?? (nickname.length >= 8 ? '최대 8자까지 입력할 수 있어' : '')}
-                </span>
-                <span style={{ ...styles.charCount, color: nickname.length >= 8 ? TOKENS.error.color : TOKENS.color.placeholder }}>
-                    {nickname.length}/8
-                </span>
-            </div>
+            <WishFooter error={errors.nickname} count={nickname.length} max={8} maxError="최대 8자까지 입력할 수 있어" />
 
-            {/* 소원 내용 입력 필드 (여러 줄) */}
             <textarea
                 placeholder="소원을 입력해줘"
                 value={wish}
                 onChange={(e) => onChangeWish(e.target.value)}
                 maxLength={1000}
-                className="wish-placeholder"
-                style={styles.textarea}
+                className={`${TEXTAREA} wish-placeholder`}
             />
-            <div style={styles.wishFooter}>
-                <span style={styles.errorText}>
-                    {errors.wish ?? (wish.length >= 1000 ? '최대 1,000자까지 입력할 수 있어' : '')}
-                </span>
-                <span style={{ ...styles.charCount, color: wish.length >= 1000 ? TOKENS.error.color : TOKENS.color.placeholder }}>
-                    {wish.length}/1000
-                </span>
-            </div>
+            <WishFooter error={errors.wish} count={wish.length} max={1000} maxError="최대 1,000자까지 입력할 수 있어" />
         </>
     );
 }
@@ -479,54 +307,43 @@ function WishStep2({
 // 메인 컴포넌트
 // ============================================
 export default function WishPage({ onClose, eventId = null }: WishPageProps) {
-    // ===== 상태 관리 =====
-    const [step, setStep] = useState<1 | 2>(1); // 현재 단계 (1단계: 대상/카테고리 입력, 2단계: 닉네임/소원 입력)
-    const [isSubmitted, setIsSubmitted] = useState(false); // 제출 완료 여부 (완료 이미지 표시용)
+    const [step, setStep] = useState<1 | 2>(1);
+    const [isSubmitted, setIsSubmitted] = useState(false);
+    const [isCloseHovered, setIsCloseHovered] = useState(false);
+    const [isCloseActive, setIsCloseActive] = useState(false);
 
-    const [target, setTarget] = useState(''); // 소원 대상 (예: "엄마", "지구")
-    const [category, setCategory] = useState<CategoryCode | ''>(''); // 소원 대상 카테고리
-    const [nickname, setNickname] = useState(''); // 사용자 닉네임
-    const [wish, setWish] = useState(''); // 소원 내용
+    const [recipientMode, setRecipientMode] = useState<RecipientMode>('direct');
+    const [target, setTarget] = useState('');
+    const [targetId, setTargetId] = useState('');
+    const [category, setCategory] = useState<CategoryCode | ''>('');
+    const [nickname, setNickname] = useState('');
+    const [wish, setWish] = useState('');
 
-    const [step1Errors, setStep1Errors] = useState<{ target?: string; category?: string }>({});
+    const [step1Errors, setStep1Errors] = useState<{ target?: string; targetId?: string; category?: string }>({});
     const [step2Errors, setStep2Errors] = useState<{ nickname?: string; wish?: string }>({});
-    const [isSubmitting, setIsSubmitting] = useState(false); // API 호출 중 중복 제출 방지
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [isCloseButtonHovered, setIsCloseButtonHovered] = useState(false);
-    const [errorToast, setErrorToast] = useState(''); // 일시적 오류 팝업 메시지
+    const [errorToast, setErrorToast] = useState('');
 
-    // ===== 핸들러 함수들 =====
-    const goToPreviousStep = () => {
-        setStep(1);
-    };
-
-    // Step 1에서 "위하여!" 버튼 클릭 시 → 유효성 검사 후 Step 2로 이동
     const handleStep1Submit = () => {
         const errors: { target?: string; category?: string } = {};
-        if (target.trim() === '') errors.target = '대상을 입력해줘';
+        if (target.trim() === '') errors.target = '한 글자 이상 입력해야 해';
         if (target.length > 8) errors.target = '최대 8자까지 입력할 수 있어';
         if (category === '') errors.category = '카테고리를 선택해줘';
-        if (Object.keys(errors).length > 0) {
-            setStep1Errors(errors);
-            return;
-        }
+        if (Object.keys(errors).length > 0) { setStep1Errors(errors); return; }
         setStep1Errors({});
         setStep(2);
     };
 
-    // Step 2에서 "위하여!" 버튼 클릭 시 → 완료 상태로 변경 후 자동으로 모달 닫음
     const handleStep2Submit = async () => {
         const errors: { nickname?: string; wish?: string } = {};
-        if (nickname.trim() === '') errors.nickname = '닉네임을 입력해줘';
+        if (nickname.trim() === '') errors.nickname = '한 글자 이상 입력해야 해';
         if (nickname.length > 8) errors.nickname = '최대 8자까지 입력할 수 있어';
         if (wish.trim() === '') errors.wish = '소원을 입력해줘';
         if (wish.length > 1000) errors.wish = '최대 1,000자까지 입력할 수 있어';
-        if (Object.keys(errors).length > 0) {
-            setStep2Errors(errors);
-            return;
-        }
+        if (Object.keys(errors).length > 0) { setStep2Errors(errors); return; }
         setStep2Errors({});
         setIsSubmitting(true);
-
         try {
             await createWish({
                 recipientType: 'TARGET',
@@ -538,7 +355,6 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
             });
             setIsSubmitted(true);
         } catch {
-            // API 실패 시 토스트로 알림 후 3초 뒤 자동 제거
             setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
             setTimeout(() => setErrorToast(''), 3000);
         } finally {
@@ -546,109 +362,100 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
         }
     };
 
-    // "위하여!" 버튼 클릭 시 → 현재 단계에 맞는 제출 함수 실행
     const handleSubmit = async () => {
-        if (step === 1) {
-            handleStep1Submit();
-            return;
-        }
-
+        if (step === 1) { handleStep1Submit(); return; }
         await handleStep2Submit();
     };
 
-    // "이전" 또는 "돌아가기" 버튼 클릭 시
-    // - Step 2에서는 Step 1로 돌아감
-    // - Step 1에서는 모달 닫음
     const handleSecondaryButtonClick = () => {
-        if (step === 2) {
-            goToPreviousStep();
-            return;
-        }
-
+        if (step === 2) { setStep(1); return; }
         onClose();
     };
 
     return (
-        // 배경 영역 (오버레이)
-        <div style={styles.overlay}>
-            {/* 화면 우상단 닫기 버튼 */}
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45">
+            {/* 우상단 닫기 버튼 */}
             <button
                 type="button"
                 onClick={onClose}
                 aria-label="닫기"
-                style={styles.closeXButton}
+                className="fixed z-[101] flex cursor-pointer items-center justify-center text-white transition-colors top-[12vw] right-[12vw] h-[12vw] w-[12vw] p-[3.2vw] md:top-[7.5vw] md:right-[7.5vw] md:h-[10vw] md:w-[10vw] md:p-[2vw] lg:top-[3vw] lg:right-[3vw] lg:h-[4vw] lg:w-[4vw] lg:p-[0.8vw]"
+                style={{
+                    background: isCloseActive ? CLOSE_BTN.bgActive : isCloseHovered ? CLOSE_BTN.bgHover : CLOSE_BTN.bgDefault,
+                    border: '2px solid #ffffff',
+                    boxShadow: isCloseActive ? CLOSE_BTN.shadowActive : CLOSE_BTN.shadowDefault,
+                }}
+                onMouseEnter={() => setIsCloseHovered(true)}
+                onMouseLeave={() => { setIsCloseHovered(false); setIsCloseActive(false); }}
+                onMouseDown={() => setIsCloseActive(true)}
+                onMouseUp={() => setIsCloseActive(false)}
             >
-                ✕
+                <svg width="100%" height="100%" viewBox="0 0 20 20" fill="none">
+                    <rect x="3"  y="3"  width="2" height="2" fill="currentColor" />
+                    <rect x="5"  y="5"  width="2" height="2" fill="currentColor" />
+                    <rect x="7"  y="7"  width="2" height="2" fill="currentColor" />
+                    <rect x="9"  y="9"  width="2" height="2" fill="currentColor" />
+                    <rect x="11" y="11" width="2" height="2" fill="currentColor" />
+                    <rect x="13" y="13" width="2" height="2" fill="currentColor" />
+                    <rect x="15" y="15" width="2" height="2" fill="currentColor" />
+                    <rect x="15" y="3"  width="2" height="2" fill="currentColor" />
+                    <rect x="13" y="5"  width="2" height="2" fill="currentColor" />
+                    <rect x="11" y="7"  width="2" height="2" fill="currentColor" />
+                    <rect x="7"  y="11" width="2" height="2" fill="currentColor" />
+                    <rect x="5"  y="13" width="2" height="2" fill="currentColor" />
+                    <rect x="3"  y="15" width="2" height="2" fill="currentColor" />
+                </svg>
             </button>
-            {/* 폼 카드 컨테이너 - 클릭 이벤트가 부모(overlay)로 전파되지 않도록 차단 */}
-            <div onClick={(e) => e.stopPropagation()} data-no-cursor style={styles.cardContainer}>
-                <FormCard style={isSubmitted ? styles.completionCard : styles.card}>
-                    {/* placeholder 색상을 동적으로 주입 */}
-                    <style>{`
-            .wish-placeholder::placeholder {
-              color: ${TOKENS.color.placeholder};
-            }
-          `}</style>
 
-                    {/* 제출 완료 화면 */}
+            {/* 폼 카드 */}
+            <div onClick={(e) => e.stopPropagation()} data-no-cursor className="relative">
+                <FormCard
+                    className="w-[80vw] md:w-[50vw] lg:w-[20vw]"
+                    style={{ padding: 0 }}
+                >
+                    <style>{`.wish-placeholder::placeholder { color: rgba(61,57,74,0.5); }`}</style>
+
+                    {/* ── 제출 완료 화면 ── */}
                     {isSubmitted ? (
-                        <>
-                            {/* 별 아이콘 - 카드 위에 겹치게 배치 */}
+                        <div className="flex flex-col items-start gap-[3.2vw] px-[8vw] py-[10vw] md:gap-[2vw] md:px-[5vw] md:py-[6.3vw] lg:gap-[0.7vw] lg:px-[2vw] lg:py-[2.5vw]">
                             <img
                                 src={wishCompleteStarImage}
                                 alt="star"
-                                style={styles.completionStar}
+                                className="absolute z-[1] h-auto w-[24vw] -top-[8.8vw] -left-[8.8vw] md:w-[15vw] md:-top-[5.5vw] md:-left-[5.5vw] lg:w-[6vw] lg:-top-[2.2vw] lg:-left-[2.2vw]"
                             />
-
-                            {/* 완료 제목 */}
-                            <div style={styles.completionTitle}>
-                                별에게 보내는<br />
-                                소원이 접수됐어...
+                            <div className="w-full pb-[2.5vw] text-center text-[6vw] font-bold leading-none text-[#2a2535] md:pb-[1.6vw] md:text-[3.8vw] lg:pb-[1vw] lg:text-[1.5vw]">
+                                별에게 보내는<br />소원이 접수됐어...
                             </div>
-
-                            {/* 본문: 대상 안내 */}
-                            <div style={styles.completionBody}>
-                                <span style={styles.completionBodyBold}>
+                            <div className="text-[3.6vw] leading-snug text-[#2a2535] md:text-[2.3vw] lg:text-[0.9vw]">
+                                <span className="font-bold text-[4vw] md:text-[2.5vw] lg:text-[1vw]">
                                     친구에게 보내는 소원은
                                 </span>
                                 <br />
-                                <span style={styles.completionHighlight}>
+                                <span className="font-bold text-[9.2vw] text-[#efc598] md:text-[5.8vw] lg:text-[2.3vw]">
                                     Earth Hour
-                                </span>
-                                가<br />
+                                </span>가<br />
                                 끝난 뒤 전달돼...
                             </div>
-
-                            {/* 본문: Earth Hour 안내 */}
-                            <div style={styles.completionBody}>
+                            <div className="text-[3.6vw] leading-snug text-[#2a2535] md:text-[2.3vw] lg:text-[0.9vw]">
                                 별이 더 밝게 빛날 수 있도록<br />
                                 3/28 오후 8시 반부터<br />
                                 1시간 동안 전등을 꺼줄래...?
                             </div>
-
-                            {/* 본문: p.s. */}
-                            <div style={styles.completionBody}>
+                            <div className="text-[3.6vw] leading-snug text-[#2a2535] md:text-[2.3vw] lg:text-[0.9vw]">
                                 p.s. 만약 너를 위한 소원을 받고 싶다면 로그인 후 친구들에게 링크를 공유해줘...
                             </div>
-
-                            {/* 오케이! 버튼 */}
                             <button
                                 type="button"
                                 onClick={onClose}
-                                style={{
-                                    ...styles.submitButton,
-                                    cursor: 'pointer',
-                                    alignSelf: 'center',
-                                }}
+                                className="mt-[3.2vw] h-[9.2vw] w-full self-center cursor-pointer rounded-[1.2vw] bg-[#efc598] text-[4vw] font-bold text-[#4c2d1f] md:mt-[2vw] md:h-[5.8vw] md:rounded-[0.75vw] md:text-[2.5vw] lg:mt-[0.8vw] lg:h-[2.3vw] lg:rounded-[0.3vw] lg:text-[1vw]"
                             >
                                 오케이!
                             </button>
-                        </>
+                        </div>
                     ) : (
-                        <>
-                            {/* 현재 단계에 따라 다른 폼 렌더링 */}
+                        /* ── 입력 폼 ── */
+                        <div className="flex flex-col items-center gap-[2.8vw] px-[8vw] py-[10vw] md:gap-[1.8vw] md:px-[5vw] md:py-[6.3vw] lg:gap-[0.7vw] lg:px-[2vw] lg:py-[2.5vw]">
                             {step === 1 ? (
-                                // Step 1: 소원 대상과 카테고리 입력
                                 <WishStep1
                                     target={target}
                                     category={category}
@@ -657,7 +464,6 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                                     errors={step1Errors}
                                 />
                             ) : (
-                                // Step 2: 닉네임과 소원 내용 입력
                                 <WishStep2
                                     nickname={nickname}
                                     wish={wish}
@@ -667,24 +473,25 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                                 />
                             )}
 
-                            {/* 제출 버튼 */}
                             <SubmitButton
                                 onClick={handleSubmit}
                                 disabled={isSubmitting}
                                 errorToast={errorToast}
+                                label={step === 1 ? '정했다!' : '위하여!'}
                             />
 
-                            {/* 보조 버튼 (이전/돌아가기) */}
                             <button
                                 type="button"
                                 onClick={handleSecondaryButtonClick}
                                 onMouseEnter={() => setIsCloseButtonHovered(true)}
                                 onMouseLeave={() => setIsCloseButtonHovered(false)}
-                                style={getCloseButtonStyle(isCloseButtonHovered)}
+                                className="cursor-pointer rounded-[1.2vw] px-[2.4vw] py-[1.6vw] text-[3.6vw] text-[rgba(42,37,53,0.7)] transition-colors md:rounded-[0.75vw] md:px-[1.5vw] md:py-[1vw] md:text-[2.3vw] lg:rounded-[0.3vw] lg:px-[0.6vw] lg:py-[0.4vw] lg:text-[0.9vw]"
+                                style={{ background: isCloseButtonHovered ? 'rgb(58,46,90)' : 'none',
+                                         color: isCloseButtonHovered ? '#ffffff' : undefined }}
                             >
                                 {step === 2 ? '이전으로' : '돌아가기'}
                             </button>
-                        </>
+                        </div>
                     )}
                 </FormCard>
             </div>
