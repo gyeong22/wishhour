@@ -429,21 +429,27 @@ function StatsPlaceholderSection({
         <div style={styles.statsGrid}>
           <article style={styles.statsCard}>
             <div>
-              <p style={styles.statsEyebrow}>Placeholder A</p>
+              <p style={styles.statsEyebrow}>어스아워</p>
+              <p style={styles.statsEyebrow}> 함께 불을 끄고 지구를 생각하는 1시간</p>
               <p style={styles.statsValue}>--</p>
             </div>
             <p style={styles.statsHint}>
-              어스아워 관련 홈페이지나 설명이 들어갈 예정입니다.
+              어스아워(Earth Hour)는 전 세계가 동시에 불을 끄며 기후 변화 대응에 대한 메시지를 전하는 캠페인입니다.
+              매년 3월, 1시간 동안 조명을 끄는 이 행동은 지속 가능한 지구를 위한 상징적인 참여 방식입니다.
             </p>
           </article>
 
           <article style={styles.statsCard}>
             <div>
-              <p style={styles.statsEyebrow}>Placeholder B</p>
+              <p style={styles.statsEyebrow}>WishHour 서비스</p>
               <p style={styles.statsValue}>--</p>
             </div>
             <p style={styles.statsHint}>
-              어스아워 관련 홈페이지나 설명이 들어갈 예정입니다.
+              WishHour는 어스아워에 참여하는 사람들의
+소원과 메시지를 기록하고 공유하는 플랫폼입니다.
+
+사용자는 소원을 남기고,
+실시간으로 참여 현황과 변화를 확인할 수 있습니다.
             </p>
           </article>
         </div>
