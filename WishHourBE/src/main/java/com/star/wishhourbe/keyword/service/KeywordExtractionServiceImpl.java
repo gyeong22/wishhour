@@ -1,14 +1,13 @@
-package com.star.wishhourbe.analysis.keyword.service;
+package com.star.wishhourbe.keyword.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.star.wishhourbe.analysis.keyword.dto.KeywordExtractionRequest;
-import com.star.wishhourbe.analysis.keyword.dto.KeywordExtractionResult;
+import com.star.wishhourbe.keyword.dto.KeywordExtractionRequest;
+import com.star.wishhourbe.keyword.dto.KeywordExtractionResult;
 import com.star.wishhourbe.common.ai.llm.client.LlmClient;
 import com.star.wishhourbe.common.ai.llm.dto.LlmMessage;
 import lombok.RequiredArgsConstructor;
-import org.openkoreantext.processor.tokenizer.KoreanTokenizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.openkoreantext.processor.OpenKoreanTextProcessorJava;
