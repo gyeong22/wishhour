@@ -84,6 +84,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/login", "/api/v1/auth/signup", "/api/v1/auth/token/refresh").permitAll()
                         // 신고하기, 소원 상세조회는 permitAll 타면 안 됨
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/wishes/realtime").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/wishes/stream").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/wishes/*/reports").authenticated()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/wishes/*").authenticated()
                         .requestMatchers("/api/v1/wishes/**").permitAll()
