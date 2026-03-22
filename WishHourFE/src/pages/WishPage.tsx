@@ -150,6 +150,14 @@ const textareaStyle: CSSProperties = {
     lineHeight: TOKENS.typo.textareaLineHeight,
 };
 
+const CLOSE_BTN = {
+    bgDefault: '#5a437c',
+    bgHover: '#7a5fa0',
+    bgActive: '#3e2f5a',
+    shadowDefault: '2px 2px 0 rgba(0,0,0,0.5), inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.2)',
+    shadowActive: 'inset 2px 2px 0 rgba(0,0,0,0.5)',
+} as const;
+
 const styles = {
     overlay: {
         position: 'fixed',
@@ -319,7 +327,7 @@ const styles = {
         position: 'fixed',
         top: '3vw',
         right: '3vw',
-        background: '#1a1a1a',
+        background: CLOSE_BTN.bgDefault,
         border: '2px solid #ffffff',
         color: '#ffffff',
         cursor: 'pointer',
@@ -331,7 +339,7 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        boxShadow: '2px 2px 0 rgba(0,0,0,0.5), inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.2)',
+        boxShadow: CLOSE_BTN.shadowDefault,
         transition: 'background 0.2s, box-shadow 0.2s',
     } satisfies CSSProperties,
 } as const;
@@ -342,7 +350,7 @@ const styles = {
 // hover 상태에 따라 닫기/이전 버튼의 배경을 동적으로 조정
 const getCloseButtonStyle = (hovered: boolean): CSSProperties => ({
     ...styles.closeButton,
-    background: hovered ? 'rgba(0, 0, 0, 0.06)' : 'none',
+    background: hovered ? 'rgb(58,46,90)' : 'none',
     padding: '0.6vw',
     paddingTop: '0.4vw',
     paddingBottom: '0.4vw',
@@ -506,6 +514,8 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     // ===== 상태 관리 =====
     const [step, setStep] = useState<1 | 2>(1); // 현재 단계 (1단계: 대상/카테고리 입력, 2단계: 닉네임/소원 입력)
     const [isSubmitted, setIsSubmitted] = useState(false); // 제출 완료 여부 (완료 이미지 표시용)
+    const [isCloseHovered, setIsCloseHovered] = useState(false);
+    const [isCloseActive, setIsCloseActive] = useState(false);
 
     const [target, setTarget] = useState(''); // 소원 대상 (예: "엄마", "지구")
     const [category, setCategory] = useState<CategoryCode | ''>(''); // 소원 대상 카테고리
@@ -600,7 +610,15 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="닫기"
-                style={styles.closeXButton}
+                style={{
+                    ...styles.closeXButton,
+                    background: isCloseActive ? CLOSE_BTN.bgActive : isCloseHovered ? CLOSE_BTN.bgHover : CLOSE_BTN.bgDefault,
+                    boxShadow: isCloseActive ? CLOSE_BTN.shadowActive : CLOSE_BTN.shadowDefault,
+                }}
+                onMouseEnter={() => setIsCloseHovered(true)}
+                onMouseLeave={() => { setIsCloseHovered(false); setIsCloseActive(false); }}
+                onMouseDown={() => setIsCloseActive(true)}
+                onMouseUp={() => setIsCloseActive(false)}
             >
                 <svg width="100%" height="100%" viewBox="0 0 20 20" fill="none">
                     {/* 픽셀 X 아이콘 */}
