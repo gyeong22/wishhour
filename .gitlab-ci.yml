@@ -8,7 +8,7 @@ variables:
 build_backend:
   stage: build
   tags:
-    - spring-deploy
+    - spring-deploy-runner
   script:
     - cd WishHourBE
     - chmod +x mvnw
@@ -24,7 +24,7 @@ build_backend:
 deploy_backend:
   stage: deploy
   tags:
-    - spring-deploy
+    - spring-deploy-runner
   dependencies:
     - build_backend
   script:
