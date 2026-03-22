@@ -146,11 +146,11 @@ const backBuildings: BuildingData[] = [
   // ✅ 항상 표시
   {
     left: '5%', width: '12%', height: '80%', color: BUILDING_1,
-    sm: { left: '14%',  width: '20%', height: '42%' },
+    sm: { left: '14%',  width: '20%', height: '40%' },
     md: { left: '10%',  width: '16%', height: '52%' },
     lg: { left: '5%',  width: '12%', height: '80%' },
   },
-  // 📱 태블릿부터
+  // 📱 데스크탑부터
   {
     left: '30%', width: '11%', height: '70%', color: BUILDING_1,
     sm: { left: '33%', width: '0%', height: '45%' }, // 모바일에서 안보임
@@ -183,7 +183,7 @@ const midBuildings: BuildingData[] = [
       md: { cols: 5, rows: 7, size: WIN_SIZE_MD, gap: '1.3vw', top: '3vw', left: '3vw' },
       lg: { cols: 6, rows: 5, size: WIN_SIZE_LG, gap: '0.9vw', top: '1.4vw', left: '1.8vw' },
     },
-    sm: { left: '7%', width: '22%', height: '40%' },
+    sm: { left: '7%', width: '22%', height: '36%' },
     md: { left: '3%', width: '17%', height: '40%' },
     lg: { left: '10%', width: '12%', height: '70%' },
   },
@@ -243,7 +243,7 @@ const midBuildings: BuildingData[] = [
       md: { cols: 6, rows: 7, size: WIN_SIZE_MD, gap: '1.5vw', top: '3vw', left: '3vw' },
       lg: { cols: 3, rows: 5, size: WIN_SIZE_LG, gap: '0.9vw', top: '1.4vw', left: '2vw' },
     },
-    sm: { left: '74%', width: '26%', height: '39%' },
+    sm: { left: '74%', width: '26%', height: '30%' },
     md: { right: '10%', width: '22%', height: '35%' },
     lg: { right: '-1%', width: '7%', height: '79%' },
   },
@@ -264,7 +264,7 @@ const frontBuildings: BuildingData[] = [
       md: { width: '70%', height: '6%', offsetX: '0%' },
       lg: { width: '70%', height: '6%', offsetX: '0%' },
     },
-    sm: { left: '15.5%', width: '28%', height: '34%' },
+    sm: { left: '2.5%', width: '23%', height: '15%' },
     md: { left: '10.5%', width: '20%', height: '27%' },
     lg: { left: '15.5%', width: '20%', height: '40%' },
   },
