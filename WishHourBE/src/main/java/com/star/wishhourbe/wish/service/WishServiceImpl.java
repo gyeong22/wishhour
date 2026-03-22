@@ -163,34 +163,6 @@ public class WishServiceImpl implements WishService {
     @Override
     @Transactional
     public Long createWishByLink(String token, WishCreateByLinkRequest request, Long userId) {
-        // TODO recipientUserId로 User 조회
-        // TODO 소원 기본 validate
-        // 1. validate(빈 소원, length, 누구에게 보내는지)
-        // req에서 확인하는 것: 길이, null. recipientType 존재 여부
-        // TYPE: target: 존재하는지(있으면 ID get), 없으면 target insert 후 id
-        // TYPE: category 존재하는지, ID get해서 insert(없으면 예외)
-        // 국가: 요청 헤더에서 국가 코드 읽어서 해당 코드로 country 조회
-        // TODO 소원 내용 validate
-        // 1. 욕설 포함 여부
-        // 모델 검증 결과 테이블에 저장
-        // 점수 임계치 이상인 경우 바로 hidden
-
-        // 2. 개인정보 포함 여부
-        // TYPE: target: 계좌번호, 전화번호
-//        validateCreateRequest(request);
-
-        // TODO target deleted 확인
-
-        // TODO 중복 확인(레디스에 넣고 일정 초 이후에 같은 내용 등록 가능)
-
-        // TODO 소원 내용에서 키워드 추출 후 저장
-        // 1. O: Get해서 소원 별 키워드 테이블에 추가
-        // 2. X
-        // 1) 소원 키워드 임베딩 생성
-        // 2) 소워 키워드 카테고리에 추가(클러스터링)
-        // 3) 해당 id 소원 별 키워드 테이블에 추가
-
-
         // 1. 토큰으로 링크 조회
         ShareLink shareLink = shareLinkRepository.findByToken(token)
                 .orElseThrow(() -> new CustomException(ErrorCode.SHARE_LINK_NOT_FOUND));
@@ -203,7 +175,7 @@ public class WishServiceImpl implements WishService {
         if (shareLink.isExpired()) {
             throw new CustomException(ErrorCode.SHARE_LINK_EXPIRED);
         }
-
+        // TODO 욕설 검증 분리하기
         // 3. Wish 생성
         Wish wish = Wish.builder()
                 .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
@@ -219,6 +191,40 @@ public class WishServiceImpl implements WishService {
 
         // 4. 저장
         Wish savedWish = wishRepository.save(wish);
+        wishRepository.flush();
+
+        log.info("-------------------------저장 완료");
+        // 소원 내용 validate
+        // 1. 욕설 포함 여부
+        // 모델 검증 결과 테이블에 저장
+        // 점수 임계치 이상인 경우 바로 hidden
+        String content = request.getContent();
+        Long wishId = savedWish.getId();
+
+        // 임계치 이상이면 숨기기
+        boolean isValid = validateWishContent(content, wishId);
+        log.info("-------------------------욕설 검사 결과: " + isValid);
+        if(!isValid) {
+            patchModerationResult(savedWish, WishStatus.HIDDEN);
+        }
+
+        if(!isValid) return savedWish.getId();
+
+
+        KeywordExtractionResult keywordResult = keywordExtractionService.extract(new KeywordExtractionRequest(content));
+        for(String keyword : keywordResult.keywords()) {
+            log.info("-------------------------처리하는 키워드: " + keyword);
+            // 1. 소원 키워드 있는지 확인하고 get -> 없으면 임베딩까지 생성
+            Long keywordId = keywordService.getOrCreateKeywordId(keyword);
+
+            // 2. wishKeyword에 추가
+            log.info("-------------------------키워드 저장: " + keyword);
+            WishKeyword wishKeyword = new WishKeyword(wishId, keywordId);
+            wishKeywordRepository.save(wishKeyword);
+        }
+
+
+
         // kjs: 링크 생성 소원도 동일하게 stats projection/after-commit 집계 대상으로 반영한다.
         wishStatsProjectionService.recordWishActivated(savedWish, null);
 //        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
