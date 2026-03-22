@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble, { SPEECH_BUBBLE_DURATION_MS } from '../../components/common/SpeechBubble';
@@ -516,16 +517,23 @@ export default function HomeHero() {
     <div className="relative h-full w-full">
       <style>{HERO_SCALE_CSS}</style>
 
-      {/* 씬 컨테이너 — 원경/근접 전환. 모바일 캐러셀 시 display:none */}
-      <div
-        className="fixed inset-0 z-[2]"
-        style={{
-          display: zoomed ? 'none' : 'block',
-          transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s)) translateY(var(--scene-ty))',
-          transformOrigin: '50% 100%',
-          transition: zoomed ? SLIDE_TRANSITION : 'none',
-        }}
-      >
+      {/* 씬 컨테이너 — Portal로 body 바로 아래 렌더링 */}
+      {createPortal(
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 2,
+            display: zoomed ? 'none' : 'block',
+            transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s)) translateY(var(--scene-ty))',
+            transformOrigin: '50% 100%',
+            transition: zoomed ? SLIDE_TRANSITION : 'none',
+            pointerEvents: zoomed ? 'none' : 'auto',
+          }}
+        >
         {/* 원경 클릭 → 캐러셀 진입 (데스크톱 숨김) */}
         {!zoomed && (
           <div
@@ -570,12 +578,20 @@ export default function HomeHero() {
             <WindowGrid windows={BOTTOM_WINDOWS} showWishForm={showWishForm} />
           </div>
         </div>
-      </div>
+      </div>,
+      document.body
+      )}
 
       {/* 모바일 캐러셀 (zoomed=true일 때만 표시) */}
       {zoomed && (
         <div
-          className="fixed inset-0 z-[2] lg:hidden overflow-hidden"
+          className="fixed z-[2] lg:hidden overflow-hidden"
+          style={{
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+          }}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
