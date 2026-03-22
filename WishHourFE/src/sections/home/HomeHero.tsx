@@ -13,7 +13,7 @@ import { useUIStore } from '../../stores/uiStore';
 import Countdown from '../../components/common/Countdown';
 
 // ============================================
-// 상수
+// 타이밍 상수
 // ============================================
 
 /** 창문 말풍선 — 퇴장 후 다음 등장까지 추가 공백 시간 (ms) */
@@ -58,10 +58,11 @@ const SHADOW_LIT =
   '0 0 0.4vw 0.15vw rgba(236,196,151,0.5), 0 0 2vw 0.7vw rgba(236,196,151,0.2)';
 
 // ============================================
-// 반응형 스케일 — 모바일 퍼스트
-// --h : 창문 등 내부 요소 vw 기반 배율
-//       모바일 60%/25%=2.4 / 태블릿 38%/25%=1.52 / 데스크톱 1
-// --scene-s : 원경(far view) 씬 스케일 (zoomed=false 일 때만 사용)
+// 반응형 CSS 변수
+// --h        : 창문 등 내부 요소 vw 기반 배율
+// --scene-s  : 원경 씬 스케일
+// --scene-ty : 원경 씬 세로 오프셋 (건물 위치 조정)
+// --koala-s  : 원경 코알라 스케일
 // ============================================
 const HERO_SCALE_CSS = `
   :root { --h: 2.55; --scene-s: 0.5; --scene-ty: 15vh; --koala-s: 0.9; }
@@ -75,6 +76,96 @@ const HERO_SCALE_CSS = `
 
 /** calc(vw값 * --h) 헬퍼 */
 const s = (v: string) => `calc(${v} * var(--h))`;
+
+// ============================================
+// 배경·그라디언트 상수
+// ============================================
+
+/** 빌딩 배경 그라디언트 */
+const BUILDING_BG = `linear-gradient(to bottom, ${C.purpleDark}, ${C.purpleLight})`;
+/** 빌딩 뒤 글로우 그라디언트 */
+const GLOW_BG = `radial-gradient(ellipse 60% 100% at 50% 100%, ${C.glowInner} 20%, ${C.glowOuter} 35%, transparent 100%)`;
+/** 글로우 애니메이션 */
+const GLOW_ANIMATION = 'buildingGlowPulse 3s ease-in-out infinite';
+
+/** 소원 빌기 버튼 배경 그라디언트 */
+const WISH_BTN_BG = 'linear-gradient(90deg, #7e68df, #b8faae, #ff7c7c, #fff2a1)';
+/** 소원 빌기 버튼 텍스트 자간 */
+const WISH_BTN_LETTER_SPACING = '-0.05vw';
+
+/** 슬라이드·씬 전환 애니메이션 */
+const SLIDE_TRANSITION = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+
+// ============================================
+// ✏️ 크기 조절 — 여기서 수정하세요
+// ============================================
+
+// --- 빌딩 ---
+/** 빌딩 크기 (원경/데스크톱 씬용, 반응형) */
+const BUILDING_SIZE = 'h-[65%] w-[65%] md:h-[75%] md:w-[48%] lg:h-[70%] lg:w-[25%]';
+/** 빌딩 상단 돌출 블록 위치·크기 비율 */
+const BUILDING_CAP = { top: '-4%', left: '10%', width: '80%', height: '4%' };
+/** 빌딩 모서리 둥글기 (s() 헬퍼로 반응형 계산) */
+const BUILDING_RADIUS = '0.2vw';
+
+/** 빌딩 글로우 이펙트 크기 */
+const GLOW_SIZE = 'h-[90%] w-[55%]';
+
+// --- 창문 그리드 ---
+/** 창문 1칸 너비 */
+const WIN_W = '8vw';
+/** 창문 1칸 높이 */
+const WIN_H = '5.9vw';
+/** 창문 행 간격 (세로) */
+const WIN_ROW_GAP = '4.7vw';
+/** 창문 열 간격 (가로) */
+const WIN_COL_GAP = '3vw';
+
+// --- 난간 ---
+/** 난간 가로 바 & 세로 기둥 두께 */
+const RAIL_THICK = '0.2vw';
+
+// --- 창문 유리 ---
+/** 유리 패널 사이 간격 & 난간 사이 간격 */
+const WIN_GLASS_GAP = '0.35vw';
+/** 유리 패널 모서리 둥글기 */
+const WIN_GLASS_RADIUS = '0.15vw';
+
+// --- 사람 실루엣 ---
+/** 머리 크기 */
+const PERSON_HEAD = '1.2vw';
+/** 어깨 반너비 */
+const PERSON_SHOULDER = '0.9vw';
+/** 몸통 높이 */
+const PERSON_BODY = '2.5vw';
+/** 머리-몸통 겹침 (음수) */
+const PERSON_OVERLAP = '-0.8vw';
+
+// --- 소원 빌기 버튼 ---
+/** 버튼 영역 높이 (창문 그리드 사이) */
+const WISH_BTN_AREA_H = '4.7vw';
+/** 버튼 영역 상하 패딩 */
+const WISH_BTN_AREA_PAD = '0.9vw';
+/** 버튼 내부 좌우 패딩 */
+const WISH_BTN_PAD_X = '1vw';
+/** 버튼 내부 상하 패딩 */
+const WISH_BTN_PAD_Y = '0.5vw';
+/** 버튼 아이콘·텍스트 사이 간격 */
+const WISH_BTN_GAP = '0.8vw';
+/** 버튼 border-radius */
+const WISH_BTN_RADIUS = '0.3vw';
+/** 버튼 테두리 두께 */
+const WISH_BTN_BORDER = '0.2vw';
+/** 버튼 글자·아이콘 크기 */
+const WISH_BTN_FONT = '1.4vw';
+
+// --- 캐러셀 슬라이드 ---
+/** 캐러셀 슬라이드 0 — 코알라 확대 배율 */
+const CAROUSEL_KOALA_SCALE = 2.3;
+/** 캐러셀 슬라이드 2 — 카운트다운 확대 배율 */
+const CAROUSEL_COUNTDOWN_SCALE = 1.6;
+/** 캐러셀 슬라이드 1 — 빌딩 크기 (반응형) */
+const CAROUSEL_BUILDING_SIZE = 'h-[80%] w-[80%] md:h-[75%] md:w-[48%]';
 
 // ============================================
 // 타입
@@ -120,11 +211,14 @@ const TOP_WINDOWS_BASE: WindowConfig[] = [
   { id: 'top-br' },
 ];
 
+/** 특수 창문(좌하단) 배경 그라디언트 */
+const SPECIAL_WINDOW_BG = `linear-gradient(to bottom, ${C.specialFrom}, ${C.specialTo})`;
+
 const BOTTOM_WINDOWS: WindowConfig[] = [
   {
     id: 'bottom-tl',
     windowBoxProps: {
-      customBg: `linear-gradient(to bottom, ${C.specialFrom}, ${C.specialTo})`,
+      customBg: SPECIAL_WINDOW_BG,
       customFrame: C.specialFrame,
       customRail: C.specialFrame,
     },
@@ -142,13 +236,13 @@ function RailPanel({ id, railColor }: { id: string; railColor: string }) {
     <div className="relative flex-1">
       <div
         className="absolute top-0 right-0 left-0"
-        style={{ height: s('0.2vw'), background: railColor }}
+        style={{ height: s(RAIL_THICK), background: railColor }}
       />
       <div className="flex h-full w-full justify-evenly">
         {[1, 2, 3].map((i) => (
           <div
             key={`${id}-${i}`}
-            style={{ width: s('0.2vw'), height: '100%', background: railColor }}
+            style={{ width: s(RAIL_THICK), height: '100%', background: railColor }}
           />
         ))}
       </div>
@@ -164,16 +258,16 @@ function PersonSilhouette() {
     <div className="absolute bottom-0 left-1/4 z-[1] flex -translate-x-1/2 flex-col items-center">
       <div
         className="rounded-full"
-        style={{ width: s('1.2vw'), height: s('1.2vw'), background: C.person }}
+        style={{ width: s(PERSON_HEAD), height: s(PERSON_HEAD), background: C.person }}
       />
       <div
         style={{
           width: 0,
           height: 0,
-          borderLeft: `${s('0.9vw')} solid transparent`,
-          borderRight: `${s('0.9vw')} solid transparent`,
-          borderBottom: `${s('2.5vw')} solid ${C.person}`,
-          marginTop: s('-0.8vw'),
+          borderLeft: `${s(PERSON_SHOULDER)} solid transparent`,
+          borderRight: `${s(PERSON_SHOULDER)} solid transparent`,
+          borderBottom: `${s(PERSON_BODY)} solid ${C.person}`,
+          marginTop: s(PERSON_OVERLAP),
         }}
       />
     </div>
@@ -193,17 +287,17 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: WindowB
       className="relative box-border h-full w-full"
       style={{
         background: frameColor,
-        paddingTop: s('0.6vw'),
+        paddingTop: s(BUILDING_RADIUS),
         ...(isLit && { boxShadow: SHADOW_LIT }),
       }}
     >
       {/* 유리 패널 */}
       <div
         className="absolute inset-0 flex"
-        style={{ top: s('0.6vw'), gap: s('0.35vw') }}
+        style={{ top: s(BUILDING_RADIUS), gap: s(WIN_GLASS_GAP) }}
       >
-        <div className="flex-1" style={{ background: glassColor, borderRadius: s('0.15vw') }} />
-        <div className="flex-1" style={{ background: glassColor, borderRadius: s('0.15vw') }} />
+        <div className="flex-1" style={{ background: glassColor, borderRadius: s(WIN_GLASS_RADIUS) }} />
+        <div className="flex-1" style={{ background: glassColor, borderRadius: s(WIN_GLASS_RADIUS) }} />
       </div>
 
       {/* 켜진 창문 사람 실루엣 */}
@@ -212,7 +306,7 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: WindowB
       {/* 난간 */}
       <div
         className="absolute right-0 bottom-0 left-0 z-[2] flex h-[18%]"
-        style={{ gap: s('0.35vw') }}
+        style={{ gap: s(WIN_GLASS_GAP) }}
       >
         <RailPanel id="rail-left" railColor={railColor} />
         <RailPanel id="rail-right" railColor={railColor} />
@@ -229,16 +323,16 @@ function WindowGrid({ windows, showWishForm }: { windows: WindowConfig[]; showWi
     <div
       className="grid"
       style={{
-        gridTemplateColumns: `repeat(2, ${s('8vw')})`,
-        gridTemplateRows: `repeat(2, ${s('5.9vw')})`,
-        gap: `${s('4.7vw')} ${s('3vw')}`,
+        gridTemplateColumns: `repeat(2, ${s(WIN_W)})`,
+        gridTemplateRows: `repeat(2, ${s(WIN_H)})`,
+        gap: `${s(WIN_ROW_GAP)} ${s(WIN_COL_GAP)}`,
       }}
     >
       {windows.map(({ id, windowBoxProps, bubble, bubbleStyle, bubbleVisible }) => (
         <div
           key={id}
           className="relative"
-          style={{ width: s('8vw'), height: s('5.9vw') }}
+          style={{ width: s(WIN_W), height: s(WIN_H) }}
         >
           <WindowBox {...(windowBoxProps ?? {})} />
 
@@ -265,7 +359,7 @@ function WishButton({ onClick }: { onClick: () => void }) {
   return (
     <div
       className="flex w-full items-center justify-center box-content"
-      style={{ height: s('4.7vw'), padding: `${s('0.9vw')} 0` }}
+      style={{ height: s(WISH_BTN_AREA_H), padding: `${s(WISH_BTN_AREA_PAD)} 0` }}
     >
       {/* rough-border SVG 필터 */}
       <svg className="absolute h-0 w-0">
@@ -284,29 +378,29 @@ function WishButton({ onClick }: { onClick: () => void }) {
         onMouseLeave={() => setBtnState('idle')}
         className="relative flex w-full cursor-pointer items-center justify-center border-none transition-[filter] duration-200"
         style={{
-          padding: `${s('0.5vw')} ${s('1vw')}`,
-          gap: s('0.8vw'),
-          background: 'linear-gradient(90deg, #7e68df, #b8faae, #ff7c7c, #fff2a1)',
-          borderRadius: s('0.3vw'),
+          padding: `${s(WISH_BTN_PAD_Y)} ${s(WISH_BTN_PAD_X)}`,
+          gap: s(WISH_BTN_GAP),
+          background: WISH_BTN_BG,
+          borderRadius: s(WISH_BTN_RADIUS),
           filter: btnState === 'hover' ? 'brightness(1.15)' : undefined,
         }}
       >
         <div
           className="pointer-events-none absolute inset-0"
           style={{
-            border: `${s('0.2vw')} solid #fff`,
-            borderRadius: s('0.3vw'),
-            filter: 'url(#rough-border)',
+            border: `${s(WISH_BTN_BORDER)} solid #fff`,
+            borderRadius: s(WISH_BTN_RADIUS),
+            filter: 'url(#rough-border)', // SVG 필터 ID — rough-border filter 참조
           }}
         />
-        <span style={{ fontSize: s('1.4vw'), textShadow: SHADOW_WHITE }}>⭐</span>
+        <span style={{ fontSize: s(WISH_BTN_FONT), textShadow: SHADOW_WHITE }}>⭐</span>
         <span
           className="whitespace-nowrap font-bold text-black"
-          style={{ fontSize: s('1.4vw'), letterSpacing: '-0.05vw', textShadow: SHADOW_WHITE }}
+          style={{ fontSize: s(WISH_BTN_FONT), letterSpacing: WISH_BTN_LETTER_SPACING, textShadow: SHADOW_WHITE }}
         >
           불 끄고 소원 빌기
         </span>
-        <span style={{ fontSize: s('1.4vw'), textShadow: SHADOW_WHITE }}>⭐</span>
+        <span style={{ fontSize: s(WISH_BTN_FONT), textShadow: SHADOW_WHITE }}>⭐</span>
       </button>
     </div>
   );
@@ -391,46 +485,29 @@ export default function HomeHero() {
    */
   const handleSceneClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const clickX = (e.clientX / window.innerWidth) * 100;
-    let newIndex = 1; // 기본값: 빌딩
+    let newIndex = 1;
 
-    if (clickX < 33.33) {
-      newIndex = 0; // 코알라
-    } else if (clickX < 66.66) {
-      newIndex = 1; // 빌딩
-    } else {
-      newIndex = 2; // 카운트다운
-    }
+    if (clickX < 33.33) newIndex = 0;
+    else if (clickX < 66.66) newIndex = 1;
+    else newIndex = 2;
 
     setCarouselIndex(newIndex);
     setZoomed(true);
   };
 
-  /**
-   * 터치 스타트 — 스와이프 시작 위치 저장
-   */
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     setTouchStart(e.targetTouches[0].clientX);
   };
 
-  /**
-   * 터치 엔드 — 스와이프 방향 감지 및 슬라이드 이동
-   * 오른쪽 스와이프 (→): 이전 슬라이드
-   * 왼쪽 스와이프 (←): 다음 슬라이드
-   */
   const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
     if (touchStart === null) return;
 
     const touchEnd = e.changedTouches[0].clientX;
     const distance = touchStart - touchEnd;
-    const threshold = 50; // 최소 스와이프 거리 (px)
+    const threshold = 50;
 
-    if (distance > threshold) {
-      // 왼쪽 스와이프 — 다음 슬라이드
-      setCarouselIndex((prev) => (prev + 1) % 3);
-    } else if (distance < -threshold) {
-      // 오른쪽 스와이프 — 이전 슬라이드
-      setCarouselIndex((prev) => (prev - 1 + 3) % 3);
-    }
+    if (distance > threshold) setCarouselIndex((prev) => (prev + 1) % 3);
+    else if (distance < -threshold) setCarouselIndex((prev) => (prev - 1 + 3) % 3);
 
     setTouchStart(null);
   };
@@ -439,21 +516,17 @@ export default function HomeHero() {
     <div className="relative h-full w-full">
       <style>{HERO_SCALE_CSS}</style>
 
-      {/* 씬 컨테이너 — 건물 + 글로우 + 코알라
-          uniform scale로 원경/근접 전환. 건물 비율(가로세로)은 항상 동일.
-          transform-origin: 50% 100% → 하단 중앙 기준으로 축소/확대
-          → 건물이 하단에 유지되고, 원경 시 상단에 밤하늘 공간 확보
-          모바일 캐러셀 활성화 시 display: none으로 완전히 숨김 */}
+      {/* 씬 컨테이너 — 원경/근접 전환. 모바일 캐러셀 시 display:none */}
       <div
         className="fixed inset-0 z-[2]"
         style={{
           display: zoomed ? 'none' : 'block',
           transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s)) translateY(var(--scene-ty))',
           transformOrigin: '50% 100%',
-          transition: zoomed ? 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)' : 'none',
+          transition: zoomed ? SLIDE_TRANSITION : 'none',
         }}
       >
-        {/* 원경 상태일 때 씬 클릭 → 확대 (데스크톱에서는 숨김) */}
+        {/* 원경 클릭 → 캐러셀 진입 (데스크톱 숨김) */}
         {!zoomed && (
           <div
             className="absolute inset-0 z-[100] cursor-zoom-in lg:hidden"
@@ -461,34 +534,31 @@ export default function HomeHero() {
           />
         )}
 
-        {/* 빌딩 뒤 은은한 빛 */}
+        {/* 빌딩 뒤 글로우 */}
         <div
-          className="pointer-events-none fixed bottom-0 left-1/2 z-0 h-[90%] w-[55%] will-change-[opacity,transform]"
+          className={`pointer-events-none fixed bottom-0 left-1/2 z-0 will-change-[opacity,transform] ${GLOW_SIZE}`}
           style={{
             transform: 'translateX(-50%)',
-            background: `radial-gradient(ellipse 60% 100% at 50% 100%, ${C.glowInner} 20%, ${C.glowOuter} 35%, transparent 100%)`,
-            animation: 'buildingGlowPulse 3s ease-in-out infinite',
+            background: GLOW_BG,
+            animation: GLOW_ANIMATION,
           }}
         />
 
-        {/* 중앙 빌딩 — 비율은 항상 동일, 원경/근접은 씬 scale로만 처리 */}
+        {/* 중앙 빌딩 */}
         <div
-          className="fixed bottom-0 left-1/2 h-[65%] w-[65%] md:h-[75%] md:w-[48%] lg:h-[70%] lg:w-[25%]"
+          className={`fixed bottom-0 left-1/2 ${BUILDING_SIZE}`}
           style={{
             transform: 'translateX(-50%)',
-            background: `linear-gradient(to bottom, ${C.purpleDark}, ${C.purpleLight})`,
-            borderRadius: `${s('0.2vw')} ${s('0.2vw')} 0 0`,
+            background: BUILDING_BG,
+            borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
           }}
         >
           {/* 빌딩 상단 돌출 블록 */}
           <div
             className="absolute"
             style={{
-              top: '-4%',
-              left: '10%',
-              width: '80%',
-              height: '4%',
-              borderRadius: `${s('0.2vw')} ${s('0.2vw')} 0 0`,
+              ...BUILDING_CAP,
+              borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
               background: C.purpleDark,
             }}
           />
@@ -500,7 +570,6 @@ export default function HomeHero() {
             <WindowGrid windows={BOTTOM_WINDOWS} showWishForm={showWishForm} />
           </div>
         </div>
-
       </div>
 
       {/* 모바일 캐러셀 (zoomed=true일 때만 표시) */}
@@ -510,24 +579,23 @@ export default function HomeHero() {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {/* 왼쪽 클릭 영역 — 이전 슬라이드로 */}
+          {/* 왼쪽 클릭 영역 — 이전 슬라이드 */}
           <div
             className="absolute inset-y-0 left-0 z-[30] w-1/4 cursor-pointer transition-colors hover:bg-white/5"
             onClick={() => setCarouselIndex((prev) => (prev - 1 + 3) % 3)}
           />
 
-          {/* 슬라이드 래퍼 — 가로 이동 */}
+          {/* 슬라이드 래퍼 */}
           <div
             className="flex h-full w-full"
             style={{
               transform: `translateX(calc(-${carouselIndex} * 100%))`,
-              transition: 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)',
+              transition: SLIDE_TRANSITION,
             }}
           >
-            {/* 슬라이드 0: 코알라 (좌하단) */}
+            {/* 슬라이드 0: 코알라 */}
             <div className="relative w-full h-full flex-shrink-0 flex items-end justify-start">
-              {/* 코알라 확대 래퍼 — 좌하단 기준으로 확대 */}
-              <div style={{ transform: 'scale(2.3)', transformOrigin: 'bottom left' }}>
+              <div style={{ transform: `scale(${CAROUSEL_KOALA_SCALE})`, transformOrigin: 'bottom left' }}>
                 <KoalaBuilding
                   text={koalaBubbleText}
                   isBubbleVisible={koalaBubbleVisible && !showWishForm}
@@ -540,37 +608,31 @@ export default function HomeHero() {
             <div className="relative w-full h-full flex-shrink-0 flex items-end justify-center">
               {/* 빌딩 글로우 */}
               <div
-                className="pointer-events-none absolute bottom-0 left-1/2 z-0 h-[90%] w-[55%]"
+                className={`pointer-events-none absolute bottom-0 left-1/2 z-0 ${GLOW_SIZE}`}
                 style={{
                   transform: 'translateX(-50%)',
-                  background: `radial-gradient(ellipse 60% 100% at 50% 100%, ${C.glowInner} 20%, ${C.glowOuter} 35%, transparent 100%)`,
-                  animation: 'buildingGlowPulse 3s ease-in-out infinite',
+                  background: GLOW_BG,
+                  animation: GLOW_ANIMATION,
                 }}
               />
 
-              {/* 중앙 빌딩 */}
+              {/* 빌딩 */}
               <div
-                className="absolute bottom-0 left-1/2 h-[80%] w-[80%] md:h-[75%] md:w-[48%]"
+                className={`absolute bottom-0 left-1/2 ${CAROUSEL_BUILDING_SIZE}`}
                 style={{
                   transform: 'translateX(-50%)',
-                  background: `linear-gradient(to bottom, ${C.purpleDark}, ${C.purpleLight})`,
-                  borderRadius: `${s('0.2vw')} ${s('0.2vw')} 0 0`,
+                  background: BUILDING_BG,
+                  borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
                 }}
               >
-                {/* 빌딩 상단 돌출 블록 */}
                 <div
                   className="absolute"
                   style={{
-                    top: '-4%',
-                    left: '10%',
-                    width: '80%',
-                    height: '4%',
-                    borderRadius: `${s('0.2vw')} ${s('0.2vw')} 0 0`,
+                    ...BUILDING_CAP,
+                    borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
                     background: C.purpleDark,
                   }}
                 />
-
-                {/* 창문 컨테이너 */}
                 <div className="absolute top-[10%] left-1/2 z-[2] flex -translate-x-1/2 flex-col items-center">
                   <WindowGrid windows={topWindows} showWishForm={showWishForm} />
                   <WishButton onClick={() => openWishModal(WISH_EVENT_ID)} />
@@ -579,16 +641,15 @@ export default function HomeHero() {
               </div>
             </div>
 
-            {/* 슬라이드 2: 카운트다운 (우하단) */}
+            {/* 슬라이드 2: 카운트다운 */}
             <div className="relative w-full h-full flex-shrink-0 flex items-end justify-end">
-              {/* 카운트다운 확대 래퍼 — 우하단 기준으로 확대 (코알라보다 작게) */}
-              <div style={{ transform: 'scale(1.6)', transformOrigin: 'bottom right' }}>
+              <div style={{ transform: `scale(${CAROUSEL_COUNTDOWN_SCALE})`, transformOrigin: 'bottom right' }}>
                 <Countdown mobileCarousel />
               </div>
             </div>
           </div>
 
-          {/* 오른쪽 클릭 영역 — 다음 슬라이드로 */}
+          {/* 오른쪽 클릭 영역 — 다음 슬라이드 */}
           <div
             className="absolute inset-y-0 right-0 z-[30] w-1/4 cursor-pointer transition-colors hover:bg-white/5"
             onClick={() => setCarouselIndex((prev) => (prev + 1) % 3)}
@@ -619,7 +680,7 @@ export default function HomeHero() {
         </div>
       )}
 
-      {/* 원경 상태의 코알라 — 씬 외부, 항상 원래 크기로 좌하단 고정 */}
+      {/* 원경 코알라 — 씬 외부, 우하단 고정 */}
       {!zoomed && (
         <div style={{ transform: 'scale(var(--koala-s))', transformOrigin: 'bottom left', position: 'fixed', bottom: 0, left: 0 }}>
           <KoalaBuilding
@@ -630,7 +691,7 @@ export default function HomeHero() {
         </div>
       )}
 
-      {/* 카운트다운 — 씬 외부, 항상 원래 크기로 우하단 고정 (캐러셀 중일 때는 숨김) */}
+      {/* 카운트다운 — 씬 외부, 우하단 고정 (캐러셀 중 숨김) */}
       {!zoomed && <Countdown />}
 
       {/* 실시간 소원 패널 */}
