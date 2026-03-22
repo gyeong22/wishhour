@@ -64,7 +64,7 @@ const SHADOW_LIT =
 // --scene-s : 원경(far view) 씬 스케일 (zoomed=false 일 때만 사용)
 // ============================================
 const HERO_SCALE_CSS = `
-  :root { --h: 3.2; --scene-s: 0.5; }
+  :root { --h: 3; --scene-s: 0.5; }
   @media (min-width: 768px) { :root { --h: 1.9; --scene-s: 0.55; } }
   @media (min-width: 1024px) { :root { --h: 1; --scene-s: 1; } }
   @keyframes buildingGlowPulse {
@@ -473,7 +473,7 @@ export default function HomeHero() {
 
         {/* 중앙 빌딩 — 비율은 항상 동일, 원경/근접은 씬 scale로만 처리 */}
         <div
-          className="fixed bottom-0 left-1/2 h-[80%] w-[80%] md:h-[75%] md:w-[48%] lg:h-[70%] lg:w-[25%]"
+          className="fixed bottom-0 left-1/2 h-[75%] w-[75%] md:h-[75%] md:w-[48%] lg:h-[70%] lg:w-[25%]"
           style={{
             transform: 'translateX(-50%)',
             background: `linear-gradient(to bottom, ${C.purpleDark}, ${C.purpleLight})`,
@@ -501,12 +501,6 @@ export default function HomeHero() {
           </div>
         </div>
 
-        {/* 코알라 캐릭터 — 씬 내부에서 함께 축소 */}
-        <KoalaBuilding
-          text={koalaBubbleText}
-          isBubbleVisible={koalaBubbleVisible && !showWishForm}
-          onClick={handleKoalaClick}
-        />
       </div>
 
       {/* 모바일 캐러셀 (zoomed=true일 때만 표시) */}
@@ -530,13 +524,16 @@ export default function HomeHero() {
               transition: 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)',
             }}
           >
-            {/* 슬라이드 0: 코알라 */}
-            <div className="relative w-full h-full flex-shrink-0 flex items-end justify-center pb-[5vh]">
-              <KoalaBuilding
-                text={koalaBubbleText}
-                isBubbleVisible={koalaBubbleVisible && !showWishForm}
-                onClick={handleKoalaClick}
-              />
+            {/* 슬라이드 0: 코알라 (좌하단) */}
+            <div className="relative w-full h-full flex-shrink-0 flex items-end justify-start">
+              {/* 코알라 확대 래퍼 — 좌하단 기준으로 확대 */}
+              <div style={{ transform: 'scale(2.3)', transformOrigin: 'bottom left' }}>
+                <KoalaBuilding
+                  text={koalaBubbleText}
+                  isBubbleVisible={koalaBubbleVisible && !showWishForm}
+                  onClick={handleKoalaClick}
+                />
+              </div>
             </div>
 
             {/* 슬라이드 1: 빌딩 */}
@@ -582,9 +579,12 @@ export default function HomeHero() {
               </div>
             </div>
 
-            {/* 슬라이드 2: 카운트다운 */}
-            <div className="relative w-full h-full flex-shrink-0 flex items-end justify-end pb-[2vh] pr-[2vw]">
-              <Countdown mobileCarousel />
+            {/* 슬라이드 2: 카운트다운 (우하단) */}
+            <div className="relative w-full h-full flex-shrink-0 flex items-end justify-end">
+              {/* 카운트다운 확대 래퍼 — 우하단 기준으로 확대 (코알라보다 작게) */}
+              <div style={{ transform: 'scale(1.6)', transformOrigin: 'bottom right' }}>
+                <Countdown mobileCarousel />
+              </div>
             </div>
           </div>
 
@@ -616,6 +616,17 @@ export default function HomeHero() {
           >
             ✕
           </button>
+        </div>
+      )}
+
+      {/* 원경 상태의 코알라 — 씬 외부, 항상 원래 크기로 좌하단 고정 */}
+      {!zoomed && (
+        <div style={{ transform: 'scale(0.9)', transformOrigin: 'bottom left', position: 'fixed', bottom: 0, left: 0 }}>
+          <KoalaBuilding
+            text={koalaBubbleText}
+            isBubbleVisible={koalaBubbleVisible && !showWishForm}
+            onClick={handleKoalaClick}
+          />
         </div>
       )}
 
