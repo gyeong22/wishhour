@@ -126,7 +126,7 @@ export default function Countdown({ mobileCarousel = false }: CountdownProps) {
 
       {/* 오늘까지 빈 소원 수 말풍선 */}
       <div
-        className="pb-[3vw] pr-[7.5vw] md:pb-[2.4vw] md:pr-[6vw] lg:pb-[2vw] lg:pr-[5vw]"
+        className="hidden pb-[3vw] pr-[7.5vw] md:pb-[2.4vw] md:pr-[6vw] lg:block lg:pb-[2vw] lg:pr-[5vw]"
         style={mobileCarousel ? { paddingBottom: '1vh', paddingRight: 0 } : {}}
       >
         <SpeechBubble

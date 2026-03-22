@@ -64,7 +64,7 @@ const SHADOW_LIT =
 // --scene-s : 원경(far view) 씬 스케일 (zoomed=false 일 때만 사용)
 // ============================================
 const HERO_SCALE_CSS = `
-  :root { --h: 3; --scene-s: 0.5; }
+  :root { --h: 2.7; --scene-s: 0.5; }
   @media (min-width: 768px) { :root { --h: 1.9; --scene-s: 0.55; } }
   @media (min-width: 1024px) { :root { --h: 1; --scene-s: 1; } }
   @keyframes buildingGlowPulse {
@@ -243,7 +243,7 @@ function WindowGrid({ windows, showWishForm }: { windows: WindowConfig[]; showWi
           <WindowBox {...(windowBoxProps ?? {})} />
 
           {bubble && (
-            <div className="absolute" style={bubbleStyle}>
+            <div className="absolute hidden lg:block" style={bubbleStyle}>
               <SpeechBubble
                 text={bubble}
                 isVisible={(bubbleVisible ?? true) && !showWishForm}
@@ -473,7 +473,7 @@ export default function HomeHero() {
 
         {/* 중앙 빌딩 — 비율은 항상 동일, 원경/근접은 씬 scale로만 처리 */}
         <div
-          className="fixed bottom-0 left-1/2 h-[75%] w-[75%] md:h-[75%] md:w-[48%] lg:h-[70%] lg:w-[25%]"
+          className="fixed bottom-0 left-1/2 h-[65%] w-[65%] md:h-[75%] md:w-[48%] lg:h-[70%] lg:w-[25%]"
           style={{
             transform: 'translateX(-50%)',
             background: `linear-gradient(to bottom, ${C.purpleDark}, ${C.purpleLight})`,

@@ -111,7 +111,7 @@ const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisib
         }}
       >
         {text && (
-          <div style={{
+          <div className="hidden lg:block" style={{
             position: 'absolute',
             bottom: BUBBLE_BOTTOM,
             left: '50%',
