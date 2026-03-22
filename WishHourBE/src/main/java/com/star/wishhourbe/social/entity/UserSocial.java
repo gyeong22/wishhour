@@ -1,4 +1,4 @@
-package com.star.wishhourbe.social;
+package com.star.wishhourbe.social.entity;
 
 import com.star.wishhourbe.common.entity.BaseEntity;
 import com.star.wishhourbe.user.entity.User;

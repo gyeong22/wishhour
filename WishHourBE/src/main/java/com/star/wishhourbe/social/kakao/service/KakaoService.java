@@ -62,7 +62,6 @@ public class KakaoService {
         return jsonNode.get("access_token").asText();
     }
 
-    // 🔥 DTO 없이 id만 반환
     public Long getKakaoUserId(String accessToken) throws Exception {
         RestTemplate rt = new RestTemplate();
 

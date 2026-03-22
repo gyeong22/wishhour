@@ -1,5 +1,8 @@
-package com.star.wishhourbe.social;
+package com.star.wishhourbe.social.service;
 
+import com.star.wishhourbe.social.entity.Provider;
+import com.star.wishhourbe.social.repository.UserSocialRepository;
+import com.star.wishhourbe.social.entity.UserSocial;
 import com.star.wishhourbe.user.entity.Role;
 import com.star.wishhourbe.user.entity.User;
 import com.star.wishhourbe.user.repository.UserRepository;
@@ -21,7 +24,13 @@ public class SocialLoginService {
 
         return userSocialRepository
                 .findByProviderAndProviderUserId(provider, providerUserId)
-                .map(UserSocial::getUser)
+                .map(userSocial -> {
+                    User user = userSocial.getUser();
+                    // Transaction 안에서 필요한 필드를 초기화해 컨트롤러 구간에서 Lazy 예외를 방지
+                    user.getEmail();
+                    user.getRole();
+                    return user;
+                })
                 .orElseGet(() -> {
 
                     String resolvedEmail = (email != null && !email.isBlank())
