@@ -11,6 +11,14 @@ import { storeAccessToken } from '../lib/axios';
 
 const SAVED_EMAIL_KEY = 'savedLoginEmail';
 
+const kakaoClientId = import.meta.env.VITE_KAKAO_CLIENT_ID;
+const kakaoRedirectUri = import.meta.env.VITE_KAKAO_REDIRECT_URI;
+const KAKAO_AUTH_URL =
+  `https://kauth.kakao.com/oauth/authorize?client_id=${encodeURIComponent(kakaoClientId)}` +
+  `&redirect_uri=${encodeURIComponent(kakaoRedirectUri)}` +
+  '&response_type=code';
+
+
 export default function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState(() => window.localStorage.getItem(SAVED_EMAIL_KEY) ?? '');
@@ -175,6 +183,14 @@ export default function LoginPage() {
               type="button"
               aria-label="카카오 로그인"
               className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-[#fee500] text-[2.8vw] font-bold text-[#3c1e1e] md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
+              onClick={() => {
+                console.log('Kakao click, URL=', KAKAO_AUTH_URL);
+                try {
+                  void (window.location.assign(KAKAO_AUTH_URL));
+                } catch (e) {
+                  console.error('location.assign failed', e);
+                }
+              }}
             >
               K
             </button>

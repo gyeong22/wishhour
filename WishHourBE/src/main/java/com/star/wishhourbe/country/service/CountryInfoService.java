@@ -1,14 +1,18 @@
 package com.star.wishhourbe.country.service;
 
+import com.star.wishhourbe.common.exception.CustomException;
+import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.country.dto.CountryIdResponse;
 import com.star.wishhourbe.country.dto.CountryInfoResponse;
 import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.country.repository.CountryRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -145,6 +149,20 @@ public class CountryInfoService {
         return countryRepository.findByCountryCode(normalizedCountryCode)
                 .map(country -> new CountryIdResponse(country.getId()))
                 .orElseGet(this::fallbackCountryId);
+    }
+
+    public List<CountryInfoResponse> getCountries() {
+        // kjs: stats FE에서 countryId -> countryName 매핑용으로 국가 메타 전체를 제공한다.
+        return countryRepository.findAll(Sort.by(Sort.Direction.ASC, "id")).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public CountryInfoResponse getCountry(Long countryId) {
+        // kjs: stats FE에서 단건 country 메타를 확인할 때 사용한다.
+        return countryRepository.findById(countryId)
+                .map(this::toResponse)
+                .orElseThrow(() -> new CustomException(ErrorCode.COUNTRY_NOT_FOUND));
     }
 
     /**

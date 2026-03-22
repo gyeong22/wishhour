@@ -13,6 +13,7 @@ import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
 import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
 import com.star.wishhourbe.sharelink.entity.ShareLink;
 import com.star.wishhourbe.sharelink.repository.ShareLinkRepository;
+import com.star.wishhourbe.stats.service.WishStatsProjectionService;
 import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.target.service.TargetService;
 import com.star.wishhourbe.user.entity.Role;
@@ -49,6 +50,7 @@ public class WishServiceImpl implements WishService {
     private final TargetRepository targetRepository;
     private final ShareLinkRepository shareLinkRepository;
     private final OutboxEventRepository outboxEventRepository;
+    private final WishStatsProjectionService wishStatsProjectionService;
     private final ObjectMapper objectMapper;
 
     private static final int WISH_CONTENT_MAX_LENGTH = 500;
@@ -104,6 +106,8 @@ public class WishServiceImpl implements WishService {
 
 
         Wish savedWish = wishRepository.save(wish);
+        // kjs: createWish 성공 직후 stats projection/after-commit 집계를 연결한다.
+        wishStatsProjectionService.recordWishActivated(savedWish, categoryId);
         enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }
@@ -168,6 +172,8 @@ public class WishServiceImpl implements WishService {
 
         // 4. 저장
         Wish savedWish = wishRepository.save(wish);
+        // kjs: 링크 생성 소원도 동일하게 stats projection/after-commit 집계 대상으로 반영한다.
+        wishStatsProjectionService.recordWishActivated(savedWish, null);
 //        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }
