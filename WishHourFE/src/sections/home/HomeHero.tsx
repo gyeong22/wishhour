@@ -64,9 +64,9 @@ const SHADOW_LIT =
 // --scene-s : 원경(far view) 씬 스케일 (zoomed=false 일 때만 사용)
 // ============================================
 const HERO_SCALE_CSS = `
-  :root { --h: 2.55; --scene-s: 0.5; --scene-ty: 15vh; }
-  @media (min-width: 768px) { :root { --h: 1.9; --scene-s: 0.55; --scene-ty: 0vh; } }
-  @media (min-width: 1024px) { :root { --h: 1; --scene-s: 1; --scene-ty: 0vh; } }
+  :root { --h: 2.55; --scene-s: 0.5; --scene-ty: 15vh; --koala-s: 0.9; }
+  @media (min-width: 768px) { :root { --h: 1.9; --scene-s: 0.55; --scene-ty: 0vh; --koala-s: 0.75; } }
+  @media (min-width: 1024px) { :root { --h: 1; --scene-s: 1; --scene-ty: 0vh; --koala-s: 1; } }
   @keyframes buildingGlowPulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.6; }
@@ -621,7 +621,7 @@ export default function HomeHero() {
 
       {/* 원경 상태의 코알라 — 씬 외부, 항상 원래 크기로 좌하단 고정 */}
       {!zoomed && (
-        <div style={{ transform: 'scale(0.9)', transformOrigin: 'bottom left', position: 'fixed', bottom: 0, left: 0 }}>
+        <div style={{ transform: 'scale(var(--koala-s))', transformOrigin: 'bottom left', position: 'fixed', bottom: 0, left: 0 }}>
           <KoalaBuilding
             text={koalaBubbleText}
             isBubbleVisible={koalaBubbleVisible && !showWishForm}
