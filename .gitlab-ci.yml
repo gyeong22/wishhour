@@ -30,8 +30,7 @@ deploy_backend:
   dependencies:
     - build_backend
   script:
-    - cp $JAR_NAME /home/ubuntu/app/app/$JAR_NAME
     - chmod +x /home/ubuntu/app/deploy.sh
-    - /home/ubuntu/app/deploy.sh
+    - sudo /home/ubuntu/app/deploy.sh $JAR_NAME
   only:
     - develop
