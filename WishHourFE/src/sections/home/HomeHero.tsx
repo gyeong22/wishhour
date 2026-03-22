@@ -327,6 +327,17 @@ export default function HomeHero() {
    */
   const [zoomed, setZoomed] = useState(false);
 
+  /**
+   * 모바일 캐러셀 슬라이드 인덱스
+   * 0: 코알라, 1: 빌딩(초기값), 2: 카운트다운
+   */
+  const [carouselIndex, setCarouselIndex] = useState(1);
+
+  /**
+   * 터치 스와이프 감지용
+   */
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+
   const [cycleIndex, setCycleIndex] = useState(0);
   const [cycleVisible, setCycleVisible] = useState(true);
 
@@ -374,6 +385,56 @@ export default function HomeHero() {
     }, KOALA_BUBBLE_TOGGLE_DELAY_MS);
   };
 
+  /**
+   * 원경 클릭 위치에 따라 해당 슬라이드로 이동
+   * 좌측 1/3 → 코알라 (0), 중앙 1/3 → 빌딩 (1), 우측 1/3 → 카운트다운 (2)
+   */
+  const handleSceneClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const clickX = (e.clientX / window.innerWidth) * 100;
+    let newIndex = 1; // 기본값: 빌딩
+
+    if (clickX < 33.33) {
+      newIndex = 0; // 코알라
+    } else if (clickX < 66.66) {
+      newIndex = 1; // 빌딩
+    } else {
+      newIndex = 2; // 카운트다운
+    }
+
+    setCarouselIndex(newIndex);
+    setZoomed(true);
+  };
+
+  /**
+   * 터치 스타트 — 스와이프 시작 위치 저장
+   */
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  /**
+   * 터치 엔드 — 스와이프 방향 감지 및 슬라이드 이동
+   * 오른쪽 스와이프 (→): 이전 슬라이드
+   * 왼쪽 스와이프 (←): 다음 슬라이드
+   */
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStart === null) return;
+
+    const touchEnd = e.changedTouches[0].clientX;
+    const distance = touchStart - touchEnd;
+    const threshold = 50; // 최소 스와이프 거리 (px)
+
+    if (distance > threshold) {
+      // 왼쪽 스와이프 — 다음 슬라이드
+      setCarouselIndex((prev) => (prev + 1) % 3);
+    } else if (distance < -threshold) {
+      // 오른쪽 스와이프 — 이전 슬라이드
+      setCarouselIndex((prev) => (prev - 1 + 3) % 3);
+    }
+
+    setTouchStart(null);
+  };
+
   return (
     <div className="relative h-full w-full">
       <style>{HERO_SCALE_CSS}</style>
@@ -381,10 +442,12 @@ export default function HomeHero() {
       {/* 씬 컨테이너 — 건물 + 글로우 + 코알라
           uniform scale로 원경/근접 전환. 건물 비율(가로세로)은 항상 동일.
           transform-origin: 50% 100% → 하단 중앙 기준으로 축소/확대
-          → 건물이 하단에 유지되고, 원경 시 상단에 밤하늘 공간 확보 */}
+          → 건물이 하단에 유지되고, 원경 시 상단에 밤하늘 공간 확보
+          모바일 캐러셀 활성화 시 display: none으로 완전히 숨김 */}
       <div
         className="fixed inset-0 z-[2]"
         style={{
+          display: zoomed ? 'none' : 'block',
           transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s))',
           transformOrigin: '50% 100%',
           transition: zoomed ? 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)' : 'none',
@@ -394,7 +457,7 @@ export default function HomeHero() {
         {!zoomed && (
           <div
             className="absolute inset-0 z-[100] cursor-zoom-in lg:hidden"
-            onClick={() => setZoomed(true)}
+            onClick={handleSceneClick}
           />
         )}
 
@@ -446,8 +509,118 @@ export default function HomeHero() {
         />
       </div>
 
-      {/* 카운트다운 — 씬 외부, 항상 원래 크기로 우하단 고정 */}
-      <Countdown />
+      {/* 모바일 캐러셀 (zoomed=true일 때만 표시) */}
+      {zoomed && (
+        <div
+          className="fixed inset-0 z-[2] lg:hidden overflow-hidden"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          {/* 왼쪽 클릭 영역 — 이전 슬라이드로 */}
+          <div
+            className="absolute inset-y-0 left-0 z-[30] w-1/4 cursor-pointer transition-colors hover:bg-white/5"
+            onClick={() => setCarouselIndex((prev) => (prev - 1 + 3) % 3)}
+          />
+
+          {/* 슬라이드 래퍼 — 가로 이동 */}
+          <div
+            className="flex h-full w-full"
+            style={{
+              transform: `translateX(calc(-${carouselIndex} * 100%))`,
+              transition: 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)',
+            }}
+          >
+            {/* 슬라이드 0: 코알라 */}
+            <div className="relative w-full h-full flex-shrink-0 flex items-end justify-center pb-[5vh]">
+              <KoalaBuilding
+                text={koalaBubbleText}
+                isBubbleVisible={koalaBubbleVisible && !showWishForm}
+                onClick={handleKoalaClick}
+              />
+            </div>
+
+            {/* 슬라이드 1: 빌딩 */}
+            <div className="relative w-full h-full flex-shrink-0 flex items-end justify-center">
+              {/* 빌딩 글로우 */}
+              <div
+                className="pointer-events-none absolute bottom-0 left-1/2 z-0 h-[90%] w-[55%]"
+                style={{
+                  transform: 'translateX(-50%)',
+                  background: `radial-gradient(ellipse 60% 100% at 50% 100%, ${C.glowInner} 20%, ${C.glowOuter} 35%, transparent 100%)`,
+                  animation: 'buildingGlowPulse 3s ease-in-out infinite',
+                }}
+              />
+
+              {/* 중앙 빌딩 */}
+              <div
+                className="absolute bottom-0 left-1/2 h-[80%] w-[80%] md:h-[75%] md:w-[48%]"
+                style={{
+                  transform: 'translateX(-50%)',
+                  background: `linear-gradient(to bottom, ${C.purpleDark}, ${C.purpleLight})`,
+                  borderRadius: `${s('0.2vw')} ${s('0.2vw')} 0 0`,
+                }}
+              >
+                {/* 빌딩 상단 돌출 블록 */}
+                <div
+                  className="absolute"
+                  style={{
+                    top: '-4%',
+                    left: '10%',
+                    width: '80%',
+                    height: '4%',
+                    borderRadius: `${s('0.2vw')} ${s('0.2vw')} 0 0`,
+                    background: C.purpleDark,
+                  }}
+                />
+
+                {/* 창문 컨테이너 */}
+                <div className="absolute top-[10%] left-1/2 z-[2] flex -translate-x-1/2 flex-col items-center">
+                  <WindowGrid windows={topWindows} showWishForm={showWishForm} />
+                  <WishButton onClick={() => openWishModal(WISH_EVENT_ID)} />
+                  <WindowGrid windows={BOTTOM_WINDOWS} showWishForm={showWishForm} />
+                </div>
+              </div>
+            </div>
+
+            {/* 슬라이드 2: 카운트다운 */}
+            <div className="relative w-full h-full flex-shrink-0 flex items-end justify-end pb-[2vh] pr-[2vw]">
+              <Countdown mobileCarousel />
+            </div>
+          </div>
+
+          {/* 오른쪽 클릭 영역 — 다음 슬라이드로 */}
+          <div
+            className="absolute inset-y-0 right-0 z-[30] w-1/4 cursor-pointer transition-colors hover:bg-white/5"
+            onClick={() => setCarouselIndex((prev) => (prev + 1) % 3)}
+          />
+
+          {/* Dots 인디케이터 */}
+          <div className="absolute bottom-[10vh] left-1/2 z-[50] flex -translate-x-1/2 gap-2">
+            {[0, 1, 2].map((i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setCarouselIndex(i)}
+                className={`h-2 w-2 rounded-full transition-all ${
+                  i === carouselIndex ? 'scale-125 bg-white' : 'bg-white/40'
+                }`}
+              />
+            ))}
+          </div>
+
+          {/* 닫기 버튼 */}
+          <button
+            type="button"
+            onClick={() => setZoomed(false)}
+            className="absolute right-4 top-4 z-[50] flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white/40"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* 카운트다운 — 씬 외부, 항상 원래 크기로 우하단 고정 (캐러셀 중일 때는 숨김) */}
+      {!zoomed && <Countdown />}
 
       {/* 실시간 소원 패널 */}
       {showWishes && <RealtimeWishes />}

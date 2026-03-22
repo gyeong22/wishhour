@@ -99,7 +99,11 @@ const TOTAL_WISH_COUNT = 0;
 // Countdown 메인 컴포넌트
 // 비율 기준: 데스크톱 → 태블릿(×1.2) → 모바일(텍스트 ×2, 크기 ×1.5)
 // ============================================
-export default function Countdown() {
+type CountdownProps = {
+  mobileCarousel?: boolean;
+};
+
+export default function Countdown({ mobileCarousel = false }: CountdownProps) {
   const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState(getTimeLeft);
 
@@ -114,11 +118,17 @@ export default function Countdown() {
     <>
     <style>{NEON_PULSE_CSS}</style>
 
-    {/* 전체 컨테이너: 화면 우하단 고정 */}
-    <div className="fixed bottom-0 right-0 z-10 flex flex-col items-end gap-0">
+    {/* 전체 컨테이너: 화면 우하단 고정 (캐러셀 모드: relative 위치) */}
+    <div
+      className="fixed bottom-0 right-0 z-10 flex flex-col items-end gap-0"
+      style={mobileCarousel ? { position: 'relative', bottom: 'auto', right: 'auto' } : {}}
+    >
 
       {/* 오늘까지 빈 소원 수 말풍선 */}
-      <div className="pb-[3vw] pr-[7.5vw] md:pb-[2.4vw] md:pr-[6vw] lg:pb-[2vw] lg:pr-[5vw]">
+      <div
+        className="pb-[3vw] pr-[7.5vw] md:pb-[2.4vw] md:pr-[6vw] lg:pb-[2vw] lg:pr-[5vw]"
+        style={mobileCarousel ? { paddingBottom: '1vh', paddingRight: 0 } : {}}
+      >
         <SpeechBubble
           text={
             <>
