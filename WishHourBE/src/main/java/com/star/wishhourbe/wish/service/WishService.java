@@ -12,11 +12,11 @@ public interface WishService {
 
     Long createWish(WishCreateRequest request, Long userId);
 
-    CursorPageResponse<WishDto> searchWishes(WishSearchRequest request);
+    CursorPageResponse<WishSummaryResponse> searchWishes(WishSearchRequest request);
 
-    CursorPageResponse<SentWishDto> searchSentWishes(Long userId, SentWishSearchRequest request);
+    CursorPageResponse<WishSummaryResponse> searchSentWishes(Long userId, SentWishSearchRequest request);
 
-    OffsetPageResponse<InboxWishDto> searchInboxWishes(Long userId, InboxWishSearchRequest request);
+    OffsetPageResponse<WishSummaryResponse> searchInboxWishes(Long userId, InboxWishSearchRequest request);
 
 //    WishDetailResponse getWish(Long wishId);
 

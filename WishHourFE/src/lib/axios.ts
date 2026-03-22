@@ -59,7 +59,7 @@ export function hasStoredAccessToken() {
   return Boolean(getStoredAccessToken());
 }
 
-async function refreshAccessToken() {
+export async function refreshAccessToken() {
   if (!refreshPromise) {
     refreshPromise = (async () => {
       try {

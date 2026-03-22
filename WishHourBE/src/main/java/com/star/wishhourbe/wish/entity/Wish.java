@@ -47,7 +47,7 @@ public class Wish extends BaseEntity {
     private Long shareLinkId;
 
     @Column(name = "event_id", nullable = false)
-    private Long event_id;
+    private Long eventId;
 
     @Builder
     public Wish(
@@ -71,7 +71,7 @@ public class Wish extends BaseEntity {
         this.recipientUserId = recipientUserId;
         this.recipientType = recipientType;
         this.shareLinkId = shareLinkId;
-        this.event_id = eventId;
+        this.eventId = eventId;
         validateRecipient();
     }
 

@@ -45,7 +45,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 "/api/v1/auth/signup".equals(requestURI) ||
                 "/api/v1/auth/token/refresh".equals(requestURI) ||
                 // 신고API는 스킵X
-                (requestURI.startsWith("/api/v1/wishes") && !isWishReportRequest && !isWishDetailRequest) ||
+                (requestURI.startsWith("/api/v1/wishes") && !isWishReportRequest) ||
                 requestURI.startsWith("/api/v1/events") ||
                 requestURI.startsWith("/api/v1/share-links") ||
                 // 국가 조회 API는 JWT 없이 호출
@@ -58,6 +58,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 "/api/v1/auth/password-resets/email-verifications".equals(requestURI) ||
                 "/api/v1/auth/password-resets/email-verifications/confirm".equals(requestURI) ||
                 "/api/v1/users/password/reset".equals(requestURI) ||
+                "/api/v1/login/kakao/callback".equals(requestURI) ||
                 requestURI.startsWith("/api-docs") // 기존 api-docs 경로
         ) {
             log.debug("JwtAuthentication 스킵: {}", requestURI);

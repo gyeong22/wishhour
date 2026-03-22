@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @Entity
 @Table(
-        name = "wish_keywords",
+        name = "wish_keyword",
         uniqueConstraints = {
                 @UniqueConstraint(
                         name = "uk_wish_keyword_wish_keyword",
