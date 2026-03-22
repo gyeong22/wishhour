@@ -50,6 +50,8 @@ deploy_frontend:
     - node -v
     - npm -v
 
+    - echo "VITE_KAKAO_CLIENT_ID=${VITE_KAKAO_CLIENT_ID}" > .env.production
+    - echo "VITE_KAKAO_REDIRECT_URI=${VITE_KAKAO_REDIRECT_URI}" >> .env.production
     # 3. 의존성 설치
     - npm ci
 
@@ -75,6 +77,6 @@ deploy_frontend:
     - echo "=== Deploy ==="
 
     # 8. 배포 스크립트 실행
-    - - ssh -i /home/gitlab-runner/.ssh/frontend_deploy_key ubuntu@3.39.206.42 "sudo /home/ubuntu/deploy/deploy_frontend.sh ${RELEASE_DIR}"
+    - ssh -i /home/gitlab-runner/.ssh/frontend_deploy_key ubuntu@3.39.206.42 "sudo /home/ubuntu/deploy/deploy_frontend.sh ${RELEASE_DIR}"
 
     - echo "=== Frontend Deploy Done ==="
