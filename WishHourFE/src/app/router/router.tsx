@@ -9,6 +9,7 @@ import SearchPage from '../../pages/SearchPage';
 import SignupPage from '../../pages/SignupPage';
 import WishDetailPage from '../../pages/WishDetailPage';
 import EarthHourPage from '../../pages/EarthHourPage';
+import KakaoLoginCallbackPage from '../../pages/KakaoLoginCallbackPage';
 
 export const router = createBrowserRouter([
   {
@@ -31,6 +32,10 @@ export const router = createBrowserRouter([
       {
         path: 'login',
         element: <LoginPage />,
+      },
+      {
+        path: 'auth/kakao/callback',
+        element: <KakaoLoginCallbackPage />,
       },
       {
         path: 'password-reset',

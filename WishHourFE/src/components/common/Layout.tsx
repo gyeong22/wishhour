@@ -7,6 +7,7 @@ export default function Layout() {
   const { pathname } = useLocation();
   const isStandalonePage =
     pathname === '/login' ||
+    pathname === '/auth/kakao/callback' ||
     pathname === '/password-reset' ||
     pathname === '/signup' ||
     pathname === '/mypage' ||
