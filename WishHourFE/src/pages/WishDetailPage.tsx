@@ -5,7 +5,13 @@ import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import CityBackground from '../components/common/CityBackground';
 import type { ApiResponse } from '../features/auth/types';
-import { getMyProfileApi, getWishDetailApi, type WishDetail } from '../features/users/api';
+import {
+  getMyProfileApi,
+  getWishDetailApi,
+  reportWishApi,
+  type ReportReasonType,
+  type WishDetail,
+} from '../features/users/api';
 import './WishDetailPage.css';
 
 type TabKey = 'sent' | 'inbox' | 'settings';
@@ -16,6 +22,17 @@ const tabs: Array<{ key: TabKey; label: string }> = [
   { key: 'sent', label: '보낸 소원' },
   { key: 'inbox', label: '받은 소원' },
   { key: 'settings', label: '설정' },
+];
+
+const REPORT_REASON_OPTIONS: Array<{ value: ReportReasonType; label: string }> = [
+  { value: 'SPAM', label: '낚시/놀람/도배' },
+  { value: 'ADVERTISEMENT', label: '상업적 광고 및 판매' },
+  { value: 'POLITICAL', label: '정당/정치인 비하 및 선거운동' },
+  { value: 'ILLEGAL_CONTENT', label: '불법촬영물 등의 유통' },
+  { value: 'SEXUAL', label: '음란물/불건전한 만남 및 대화' },
+  { value: 'ABUSE', label: '욕설/비하' },
+  { value: 'FRAUD', label: '유출/사칭/사기' },
+  { value: 'OTHER', label: '기타' },
 ];
 
 function formatDateTime(value?: string | null) {
@@ -29,7 +46,7 @@ function formatDateTime(value?: string | null) {
     return value;
   }
 
-  return parsed.toLocaleString('ko-KR', {
+  const formatted = parsed.toLocaleString('ko-KR', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -37,6 +54,15 @@ function formatDateTime(value?: string | null) {
     minute: '2-digit',
     hour12: false,
   });
+
+  const dateTimeMatch = formatted.match(/^(.+?\.)\s+(\d{2}:\d{2})$/);
+
+  if (!dateTimeMatch) {
+    return formatted;
+  }
+
+  const [, datePart, timePart] = dateTimeMatch;
+  return `${datePart.replace(/\. /g, '.')} ${timePart}`;
 }
 
 function extractErrorMessage(error: unknown, fallbackMessage: string) {
@@ -63,12 +89,18 @@ export default function WishDetailPage() {
   const [myNickname, setMyNickname] = useState('');
   const [message, setMessage] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [isReportCompleteOpen, setIsReportCompleteOpen] = useState(false);
+  const [selectedReason, setSelectedReason] = useState<ReportReasonType | ''>('');
+  const [detailReason, setDetailReason] = useState('');
+  const [reportMessage, setReportMessage] = useState('');
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
 
   useEffect(() => {
     const numericWishId = Number(wishId);
 
     if (!Number.isFinite(numericWishId)) {
-      setMessage('올바르지 않은 소원 ID입니다.');
+      setMessage('유효하지 않은 소원 ID입니다.');
       setIsLoading(false);
       return;
     }
@@ -89,7 +121,7 @@ export default function WishDetailPage() {
       } catch (error) {
         if (axios.isAxiosError(error)) {
           if (error.response?.status === 403) {
-            setMessage('받은 소원만 상세 조회할 수 있습니다.');
+            setMessage('이 소원은 작성자 또는 수신자만 조회할 수 있습니다.');
             return;
           }
 
@@ -124,11 +156,82 @@ export default function WishDetailPage() {
     void loadMyProfile();
   }, []);
 
+  const handleOpenReportModal = () => {
+    setReportMessage('');
+    setIsReportModalOpen(true);
+  };
+
+  const handleCloseReportModal = () => {
+    if (isSubmittingReport) {
+      return;
+    }
+
+    setIsReportModalOpen(false);
+    setSelectedReason('');
+    setDetailReason('');
+    setReportMessage('');
+  };
+
+  const handleSubmitReport = async () => {
+    const numericWishId = Number(wishId);
+
+    if (!Number.isFinite(numericWishId)) {
+      setReportMessage('신고할 소원 정보를 확인할 수 없습니다.');
+      return;
+    }
+
+    if (!selectedReason) {
+      setReportMessage('신고 사유를 선택해 주세요.');
+      return;
+    }
+
+    const trimmedDetailReason = detailReason.trim();
+
+    if (selectedReason === 'OTHER' && !trimmedDetailReason) {
+      setReportMessage('기타 사유를 선택한 경우 상세 내용을 입력해 주세요.');
+      return;
+    }
+
+    if (trimmedDetailReason.length > 200) {
+      setReportMessage('상세 신고 사유는 200자 이하로 입력해 주세요.');
+      return;
+    }
+
+    setIsSubmittingReport(true);
+    setReportMessage('');
+
+    try {
+      const result = await reportWishApi(numericWishId, {
+        reasonType: selectedReason,
+        detailReason: selectedReason === 'OTHER' ? trimmedDetailReason : null,
+      });
+
+      if (!result.success) {
+        setReportMessage(result.message ?? '신고를 접수하지 못했습니다.');
+        return;
+      }
+
+      setIsReportModalOpen(false);
+      setSelectedReason('');
+      setDetailReason('');
+      setIsReportCompleteOpen(true);
+    } catch (error) {
+      if (axios.isAxiosError<ApiResponse<null>>(error)) {
+        setReportMessage(error.response?.data?.message ?? '신고를 접수하지 못했습니다.');
+        return;
+      }
+
+      setReportMessage('신고를 접수하지 못했습니다.');
+    } finally {
+      setIsSubmittingReport(false);
+    }
+  };
+
   return (
     <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-44">
       <Header />
       <SideMenu />
-      <button type="button" aria-label="메뉴 버튼" className="hidden">
+      <button type="button" aria-label="메뉴 열기" className="hidden">
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
         <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
@@ -162,12 +265,28 @@ export default function WishDetailPage() {
               <p className="wish-detail-message">소원 정보를 불러오는 중입니다.</p>
             ) : wishDetail ? (
               <div className="wish-detail-content">
-                <p className="wish-detail-date">{formatDateTime(wishDetail.createdAt)}</p>
-                <p className="wish-detail-to">TO. {myNickname || '나'}</p>
+                <div className="wish-detail-meta-row">
+                  <p className="wish-detail-to">TO. {myNickname || '익명'}</p>
+                  <p className="wish-detail-date">{formatDateTime(wishDetail.createdAt)}</p>
+                </div>
                 <div className="wish-detail-body">
-                  <p className="wish-detail-body-text">{wishDetail.content}</p>
+                  <p className="wish-detail-body-text">
+                    {wishDetail.status === 'REPORTED' ? '신고된 소원입니다.' : wishDetail.content}
+                  </p>
                 </div>
                 <p className="wish-detail-from">FROM. {wishDetail.nickname ?? '익명'}</p>
+                <div className="wish-detail-actions">
+                  <button type="button" className="wish-detail-action" disabled>
+                    공유하기
+                  </button>
+                  <button
+                    type="button"
+                    className="wish-detail-action"
+                    onClick={handleOpenReportModal}
+                  >
+                    신고하기
+                  </button>
+                </div>
               </div>
             ) : (
               <p className="wish-detail-message">{message || '소원 정보를 찾을 수 없습니다.'}</p>
@@ -175,6 +294,100 @@ export default function WishDetailPage() {
           </div>
         </section>
       </div>
+
+      {isReportModalOpen ? (
+        <div className="wish-detail-modal-overlay" role="presentation">
+          <div
+            className="wish-detail-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="wish-report-title"
+          >
+            <h2 id="wish-report-title" className="wish-detail-modal-title">
+              소원 신고하기
+            </h2>
+            <p className="wish-detail-modal-description">
+              더 나은 소원 공간을 위해 신고 사유를 선택해 주세요.
+              <br />
+              신고가 접수되면 운영 정책에 따라 순차적으로 검토됩니다.
+              <br />
+              기타 사유를 선택한 경우에만 상세 내용을 입력해 주세요.
+            </p>
+
+            <label className="wish-detail-modal-label" htmlFor="wish-report-reason">
+              신고 사유 선택
+            </label>
+            <select
+              id="wish-report-reason"
+              className="wish-detail-modal-select"
+              value={selectedReason}
+              onChange={(event) => setSelectedReason(event.target.value as ReportReasonType | '')}
+              disabled={isSubmittingReport}
+            >
+              <option value="">신고 사유를 선택해 주세요.</option>
+              {REPORT_REASON_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+
+            {selectedReason === 'OTHER' ? (
+              <>
+                <label className="wish-detail-modal-label" htmlFor="wish-report-detail">
+                  상세 신고 사유
+                </label>
+                <textarea
+                  id="wish-report-detail"
+                  className="wish-detail-modal-textarea"
+                  value={detailReason}
+                  onChange={(event) => setDetailReason(event.target.value)}
+                  maxLength={200}
+                  placeholder="상세 신고 사유를 입력해 주세요."
+                  disabled={isSubmittingReport}
+                />
+                <p className="wish-detail-modal-help">{detailReason.trim().length}/200</p>
+              </>
+            ) : null}
+
+            {reportMessage ? <p className="wish-detail-modal-error">{reportMessage}</p> : null}
+
+            <div className="wish-detail-modal-actions">
+              <button
+                type="button"
+                className="wish-detail-modal-button is-secondary"
+                onClick={handleCloseReportModal}
+                disabled={isSubmittingReport}
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                className="wish-detail-modal-button"
+                onClick={handleSubmitReport}
+                disabled={isSubmittingReport}
+              >
+                {isSubmittingReport ? '접수 중...' : '신고하기'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {isReportCompleteOpen ? (
+        <div className="wish-detail-modal-overlay" role="presentation">
+          <div className="wish-detail-confirm-modal" role="dialog" aria-modal="true">
+            <p className="wish-detail-confirm-message">신고가 정상적으로 접수되었습니다.</p>
+            <button
+              type="button"
+              className="wish-detail-modal-button"
+              onClick={() => setIsReportCompleteOpen(false)}
+            >
+              확인
+            </button>
+          </div>
+        </div>
+      ) : null}
     </CityBackground>
   );
 }

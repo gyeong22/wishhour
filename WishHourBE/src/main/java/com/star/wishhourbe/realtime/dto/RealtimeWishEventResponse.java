@@ -8,7 +8,6 @@ public record RealtimeWishEventResponse(
         Long wishId,
         String nickname,
         String content,
-        String countryCode,
-        Instant createdAt
+        String country
 ) {
 }

@@ -42,6 +42,7 @@ public class OutboxPublisher {
     private void publishOne(OutboxEvent event) {
         try {
             String topic = resolveTopic(event);
+
             kafkaTemplate.send(topic, String.valueOf(event.getAggregateId()), event.getPayload())
                     .get(outboxProperties.getPublishTimeoutMs(), TimeUnit.MILLISECONDS);
             event.markSent(Instant.now());

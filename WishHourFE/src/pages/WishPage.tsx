@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import FormCard from '../components/ui/FormCard';
+import GoldButton from '../components/ui/GoldButton';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
 import { createWish } from '../features/wishes/api';
 
@@ -28,6 +29,7 @@ type CategoryCode = (typeof CATEGORIES)[number]['code'];
 // ============================================
 type WishPageProps = {
     onClose: () => void;
+    eventId?: number | null;
 };
 
 type Step1Props = {
@@ -57,12 +59,12 @@ const TOKENS = {
     color: {
         text: '#2a2535', // 기본 텍스트 색상
         placeholder: 'rgba(61,57,74,0.5)', // input/textarea placeholder 텍스트 색상
-        cardBackground: 'rgba(255, 255, 255, 0.6)', // 폼 카드 배경 (반투명 흰색)
+        cardBackground: 'rgba(255, 255, 255, 0.75)', // 폼 카드 배경 (반투명 흰색)
         inputBackground: 'rgba(255,255,255,0.6)', // input/textarea/select 배경 색상
         inputBorder: 'rgba(255, 255, 255, 0.8)', // input/textarea/select 테두리 색상
         submitButton: '#efc598', // "위하여!" 버튼 배경 색상
         submitButtonText: '#4c2d1f', // "위하여!" 버튼 텍스트 색상
-        closeButtonText: 'rgba(42, 37, 53, 0.6)', // "이전" / "돌아가기" 버튼 텍스트 색상
+        closeButtonText: 'rgba(42, 37, 53, 0.7)', // "이전으로" / "돌아가기" 버튼 텍스트 색상
     },
 
     size: {
@@ -82,7 +84,7 @@ const TOKENS = {
         titleFontSize: '1.5vw', // 페이지 제목 폰트 크기
         inputFontSize: '0.9vw', // input/textarea 폰트 크기
         submitButtonFontSize: '1vw', // 제출 버튼 폰트 크기
-        closeButtonFontSize: '0.8vw', // 닫기/이전 버튼 폰트 크기
+        closeButtonFontSize: '0.9vw', // 돌아가기/이전으로 버튼 폰트 크기
 
         submitButtonWidth: '50%', // 제출 버튼의 너비 (카드 너비의 50%)
     },
@@ -90,7 +92,7 @@ const TOKENS = {
     spacing: {
         titlePaddingBottom: '2vh', // 제목 하단 여백
         submitButtonMarginTop: '1vh', // 제출 버튼 상단 여백
-        closeButtonMarginTop: '0vh', // 닫기/이전 버튼 상단 여백 (없음)
+        closeButtonMarginTop: '1.6vh', // 닫기/이전 버튼 상단 여백 (없음)
     },
 
     typo: {
@@ -155,6 +157,7 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        background: 'rgba(0, 0, 0, 0.45)',
     } satisfies CSSProperties,
 
     cardContainer: {
@@ -301,17 +304,64 @@ const styles = {
         lineHeight: '1.2em',
         overflow: 'hidden',
     } satisfies CSSProperties,
+
+    closeXButton: {
+        position: 'fixed',
+        top: '3vw',
+        right: '3vw',
+        background: 'none',
+        border: 'none',
+        color: '#ffffff',
+        fontSize: '4vw',
+        cursor: 'pointer',
+        zIndex: TOKENS.zIndex.overlay + 1,
+        lineHeight: 1,
+        padding: '1vw',
+    } satisfies CSSProperties,
 } as const;
 
 // ============================================
 // 동적 스타일
 // ============================================
-// disabled 상태에 따라 버튼(위하여!)의 커서와 투명도를 동적으로 조정
-const getSubmitButtonStyle = (disabled: boolean): CSSProperties => ({
-    ...styles.submitButton,
-    cursor: disabled ? 'not-allowed' : 'pointer', // disabled일 때 커서를 금지 아이콘으로 변경
-    opacity: disabled ? 0.7 : 1, // disabled일 때 40% 투명도로 비활성화 표현
+// hover 상태에 따라 닫기/이전 버튼의 배경을 동적으로 조정
+const getCloseButtonStyle = (hovered: boolean): CSSProperties => ({
+    ...styles.closeButton,
+    background: hovered ? 'rgba(0, 0, 0, 0.06)' : 'none',
+    padding: '0.6vw',
+    paddingTop: '0.4vw',
+    paddingBottom: '0.4vw',
+    borderRadius: 'inherit',
 });
+
+// ============================================
+// 제출 버튼 컴포넌트 — 토스트 관리 + GoldButton 조합
+// ============================================
+type SubmitButtonProps = {
+    onClick: () => void;
+    disabled: boolean;
+    errorToast: string;
+};
+
+function SubmitButton({ onClick, disabled, errorToast }: SubmitButtonProps) {
+    return (
+        <div style={{ position: 'relative', width: TOKENS.size.submitButtonWidth }}>
+            {errorToast && <div style={styles.toast}>{errorToast}</div>}
+            <GoldButton
+                onClick={onClick}
+                disabled={disabled}
+                style={{
+                    width: '100%',
+                    height: TOKENS.size.inputHeight,
+                    marginTop: TOKENS.spacing.submitButtonMarginTop,
+                    borderRadius: TOKENS.size.borderRadius,
+                    fontSize: TOKENS.size.submitButtonFontSize,
+                }}
+            >
+                {disabled ? '전송 중...' : '위하여!'}
+            </GoldButton>
+        </div>
+    );
+}
 
 // ============================================
 // Step 1: 소원 대상과 카테고리 입력
@@ -341,9 +391,14 @@ function WishStep1({
                 className="wish-placeholder"
                 style={styles.input}
             />
-            <span style={{ ...styles.errorText, marginTop: '-0.4vh' }}>
-                {errors.target ?? (target.length >= 8 ? '최대 8자까지 입력할 수 있어' : '')}
-            </span>
+            <div style={styles.wishFooter}>
+                <span style={styles.errorText}>
+                    {errors.target ?? (target.length >= 8 ? '최대 8자까지 입력할 수 있어' : '')}
+                </span>
+                <span style={{ ...styles.charCount, color: target.length >= 8 ? TOKENS.error.color : TOKENS.color.placeholder }}>
+                    {target.length}/8
+                </span>
+            </div>
 
             {/* 카테고리 선택 드롭다운 */}
             <select
@@ -390,9 +445,14 @@ function WishStep2({
                 className="wish-placeholder"
                 style={styles.input}
             />
-            <span style={styles.errorText}>
-                {errors.nickname ?? (nickname.length >= 8 ? '최대 8자까지 입력할 수 있어' : '')}
-            </span>
+            <div style={styles.wishFooter}>
+                <span style={styles.errorText}>
+                    {errors.nickname ?? (nickname.length >= 8 ? '최대 8자까지 입력할 수 있어' : '')}
+                </span>
+                <span style={{ ...styles.charCount, color: nickname.length >= 8 ? TOKENS.error.color : TOKENS.color.placeholder }}>
+                    {nickname.length}/8
+                </span>
+            </div>
 
             {/* 소원 내용 입력 필드 (여러 줄) */}
             <textarea
@@ -418,7 +478,7 @@ function WishStep2({
 // ============================================
 // 메인 컴포넌트
 // ============================================
-export default function WishPage({ onClose }: WishPageProps) {
+export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     // ===== 상태 관리 =====
     const [step, setStep] = useState<1 | 2>(1); // 현재 단계 (1단계: 대상/카테고리 입력, 2단계: 닉네임/소원 입력)
     const [isSubmitted, setIsSubmitted] = useState(false); // 제출 완료 여부 (완료 이미지 표시용)
@@ -431,6 +491,7 @@ export default function WishPage({ onClose }: WishPageProps) {
     const [step1Errors, setStep1Errors] = useState<{ target?: string; category?: string }>({});
     const [step2Errors, setStep2Errors] = useState<{ nickname?: string; wish?: string }>({});
     const [isSubmitting, setIsSubmitting] = useState(false); // API 호출 중 중복 제출 방지
+    const [isCloseButtonHovered, setIsCloseButtonHovered] = useState(false);
     const [errorToast, setErrorToast] = useState(''); // 일시적 오류 팝업 메시지
 
     // ===== 핸들러 함수들 =====
@@ -468,10 +529,11 @@ export default function WishPage({ onClose }: WishPageProps) {
 
         try {
             await createWish({
+                recipientType: 'TARGET',
                 content: wish.trim(),
                 nickname: nickname.trim(),
-                recipientTarget: target.trim() || null,
-                eventId: null,
+                recipientTarget: target.trim(),
+                eventId,
                 categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
             });
             setIsSubmitted(true);
@@ -509,8 +571,17 @@ export default function WishPage({ onClose }: WishPageProps) {
     return (
         // 배경 영역 (오버레이)
         <div style={styles.overlay}>
+            {/* 화면 우상단 닫기 버튼 */}
+            <button
+                type="button"
+                onClick={onClose}
+                aria-label="닫기"
+                style={styles.closeXButton}
+            >
+                ✕
+            </button>
             {/* 폼 카드 컨테이너 - 클릭 이벤트가 부모(overlay)로 전파되지 않도록 차단 */}
-            <div onClick={(e) => e.stopPropagation()} style={styles.cardContainer}>
+            <div onClick={(e) => e.stopPropagation()} data-no-cursor style={styles.cardContainer}>
                 <FormCard style={isSubmitted ? styles.completionCard : styles.card}>
                     {/* placeholder 색상을 동적으로 주입 */}
                     <style>{`
@@ -596,28 +667,22 @@ export default function WishPage({ onClose }: WishPageProps) {
                                 />
                             )}
 
-                            {/* 제출 버튼 — 오류 토스트는 버튼 위에 absolute로 띄움 */}
-                            <div style={{ position: 'relative', width: TOKENS.size.submitButtonWidth }}>
-                                {errorToast && (
-                                    <div style={styles.toast}>{errorToast}</div>
-                                )}
-                                <button
-                                    type="button"
-                                    onClick={handleSubmit}
-                                    disabled={isSubmitting}
-                                    style={getSubmitButtonStyle(isSubmitting)}
-                                >
-                                    {isSubmitting ? '전송 중...' : '위하여!'}
-                                </button>
-                            </div>
+                            {/* 제출 버튼 */}
+                            <SubmitButton
+                                onClick={handleSubmit}
+                                disabled={isSubmitting}
+                                errorToast={errorToast}
+                            />
 
                             {/* 보조 버튼 (이전/돌아가기) */}
                             <button
                                 type="button"
                                 onClick={handleSecondaryButtonClick}
-                                style={styles.closeButton}
+                                onMouseEnter={() => setIsCloseButtonHovered(true)}
+                                onMouseLeave={() => setIsCloseButtonHovered(false)}
+                                style={getCloseButtonStyle(isCloseButtonHovered)}
                             >
-                                {step === 2 ? '이전' : '돌아가기'}
+                                {step === 2 ? '이전으로' : '돌아가기'}
                             </button>
                         </>
                     )}

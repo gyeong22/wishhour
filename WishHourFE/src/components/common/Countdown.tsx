@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import billboardRabbitImage from '../../assets/images/billboard_rabbit.svg';
+import SpeechBubble from './SpeechBubble';
 
 // ============================================
 // Earth Hour 목표 시간 설정
@@ -171,6 +172,9 @@ export function TimeBox({ value, label }: { value: number; label: string }) {
   );
 }
 
+/** 오늘까지 접수된 소원 총 개수 (추후 API 연동 예정) */
+const TOTAL_WISH_COUNT = 0;
+
 // ============================================
 // Countdown 메인 컴포넌트
 // ============================================
@@ -206,11 +210,23 @@ export default function Countdown() {
         right: 0,                     // 우측에 밀착
         zIndex: 10,                   // 다른 요소 위에 표시
         display: 'flex',
-        flexDirection: 'column',      // 세로 배치 (배지 → 카운트다운)
+        flexDirection: 'column',      // 세로 배치 (말풍선 → 배지 → 카운트다운)
         alignItems: 'flex-end',       // 우측 정렬
         gap: 0,                       // 간격 없음 (기둥으로 연결)
       }}
     >
+      {/* 오늘까지 빈 소원 수 말풍선 */}
+      <div style={{ paddingRight: '5vw', paddingBottom: '2vw' }}>
+        <SpeechBubble
+          text={
+            <>
+              오늘까지 빈 소원은
+              <br />
+              <span style={{ fontWeight: 700, fontSize: '1.2vw' }}>{TOTAL_WISH_COUNT}</span> 개야 ...
+            </>
+          }
+        />
+      </div>
       {/* ========== EARTH HOUR 배지 박스 ========== */}
       <div
         style={{
@@ -220,6 +236,7 @@ export default function Countdown() {
           display: 'flex',
           flexDirection: 'column',                           // 세로 배치
           alignItems: 'center',                              // 가운데 정렬
+          borderRadius: '0.4vw 0 0 0.4vw',                   // 왼쪽 모서리만 둥글기
         }}
       >
         {/* EARTH HOUR 배지 (네온 테두리) */}
@@ -327,7 +344,7 @@ export default function Countdown() {
           alignItems: 'center',                              // 가운데 정렬
           justifyContent: 'center',                          // 세로 중앙 정렬
           gap: COUNTDOWN_BOX_GAP,                            // 라벨과 타이머 사이 간격
-          borderRadius: '0.4vw',                            // 모서리 둥글기
+          borderRadius: '0.4vw 0.4vw 0 0',                  // 위쪽 모서리만 둥글기
         }}
       >
         {/* 카운트다운 라벨 */}

@@ -101,8 +101,10 @@ public class WishServiceImpl implements WishService {
                 .eventId(request.getEventId())
                 .build();
 
+
+
         Wish savedWish = wishRepository.save(wish);
-        enqueueWishCreatedEvent(savedWish.getId());
+        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }
 
@@ -166,16 +168,16 @@ public class WishServiceImpl implements WishService {
 
         // 4. 저장
         Wish savedWish = wishRepository.save(wish);
-        enqueueWishCreatedEvent(savedWish.getId());
+//        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }
 
-    private void enqueueWishCreatedEvent(Long wishId) {
+    private void enqueueWishCreatedEvent(Long wishId, String country, String nickname, String content) {
         OutboxEvent outboxEvent = OutboxEvent.builder()
                 .aggregateType("WISH")
                 .aggregateId(wishId)
                 .eventType("WISH_CREATED")
-                .payload(serializeWishCreatedPayload(wishId))
+                .payload(serializeWishCreatedPayload(wishId, country, nickname, content))
                 .status(OutboxEventStatus.PENDING)
                 .attempts(0)
                 .nextRetryAt(Instant.now())
@@ -183,9 +185,9 @@ public class WishServiceImpl implements WishService {
         outboxEventRepository.save(outboxEvent);
     }
 
-    private String serializeWishCreatedPayload(Long wishId) {
+    private String serializeWishCreatedPayload(Long wishId, String country, String nickname, String content) {
         try {
-            return objectMapper.writeValueAsString(new WishCreatedEvent(wishId));
+            return objectMapper.writeValueAsString(new WishCreatedEvent(wishId, nickname, content, country));
         } catch (JsonProcessingException e) {
             throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
         }

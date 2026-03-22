@@ -8,13 +8,13 @@ type AppProviderProps = {
 };
 
 export function AppProvider({ children }: AppProviderProps) {
-  const { isWishModalOpen, closeWishModal } = useUIStore();
+  const { isWishModalOpen, wishEventId, closeWishModal } = useUIStore();
   useClickableCursor();
 
   return (
     <>
       {children}
-      {isWishModalOpen && <WishPage onClose={closeWishModal} />}
+      {isWishModalOpen && <WishPage onClose={closeWishModal} eventId={wishEventId} />}
     </>
   );
 }

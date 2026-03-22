@@ -25,6 +25,7 @@ const TOKENS = {
     wishCount: '#efc598',
     statsPanel: 'rgba(14, 18, 37, 0.62)',
     statsBorder: 'rgba(255, 255, 255, 0.14)',
+    scrollHint: 'rgba(255, 255, 255, 0.4)',
     statsLabel: 'rgba(255, 255, 255, 0.62)',
     statsValue: '#ffffff',
     statsHint: 'rgba(255, 255, 255, 0.72)',
@@ -44,6 +45,7 @@ const TOKENS = {
     statsNumberFontSize: '4.2vw',
     statsLabelFontSize: '1.1vw',
     statsHintFontSize: '1.2vw',
+    scrollHintFontSize: '1.2vw',
     statsTitleFontSize: '3.2vw',
   },
   spacing: {
@@ -256,6 +258,48 @@ const styles = {
     lineHeight: 1,
   } satisfies CSSProperties,
 
+  // 텍스트 힌트 — 첫 섹션에만 표시
+  scrollHint: {
+    position: 'absolute',
+    bottom: '20vh',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    fontSize: TOKENS.size.scrollHintFontSize,
+    color: TOKENS.color.scrollHint,
+    letterSpacing: '0.1vw',
+    whiteSpace: 'nowrap',
+    pointerEvents: 'none',
+    zIndex: 11,
+    margin: 0,
+    animation: 'scrollHintBlink 2s ease-in-out infinite',
+  } satisfies CSSProperties,
+
+  // 아래 화살표 — 섹션 하단
+  scrollArrow: {
+    position: 'absolute',
+    bottom: '9vh',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    width: '1.4vw',
+    zIndex: 11,
+    color: TOKENS.color.scrollHint,
+    pointerEvents: 'none',
+    animation: 'scrollArrowGlow 1.8s ease-in-out infinite',
+  } satisfies CSSProperties,
+
+  // 위 화살표 — 섹션 상단
+  scrollArrowTop: {
+    position: 'absolute',
+    top: '9vh',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    width: '1.4vw',
+    zIndex: 11,
+    color: TOKENS.color.scrollHint,
+    pointerEvents: 'none',
+    animation: 'scrollArrowGlow 1.8s ease-in-out infinite',
+  } satisfies CSSProperties,
+
   devButton: {
     position: 'fixed',
     bottom: '1.5vw',
@@ -271,27 +315,46 @@ const styles = {
   } satisfies CSSProperties,
 } as const;
 
+// 스크롤 힌트 깜빡임 애니메이션
+const SCROLL_HINT_CSS = `
+  @keyframes scrollHintBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.15; }
+  }
+  @keyframes scrollArrowGlow {
+    0%, 100% { opacity: 0.35; filter: drop-shadow(0 0 0px rgba(255,255,255,0)); }
+    50% { opacity: 1; filter: drop-shadow(0 0 6px rgba(255,255,255,0.75)); }
+  }
+`;
+
 const TW_LINE1 = '2026 어스아워가';
 const TW_LINE2 = '다가오는중...';
 const TW_TOTAL = TW_LINE1.length + TW_LINE2.length;
 
 function useTypewriter(isActive: boolean, speedMs = 120) {
   const [count, setCount] = useState(0);
-  const hasStartedRef = useRef(false);
+  const idRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    if (!isActive || hasStartedRef.current) return;
-    hasStartedRef.current = true;
+    // 이미 시작됐으면 재시작하지 않음
+    if (!isActive || idRef.current !== null) return;
 
-    const id = setInterval(() => {
+    idRef.current = setInterval(() => {
       setCount(c => {
-        if (c >= TW_TOTAL) { clearInterval(id); return c; }
+        if (c >= TW_TOTAL) {
+          clearInterval(idRef.current!);
+          idRef.current = null;
+          return c;
+        }
         return c + 1;
       });
     }, speedMs);
 
-    return () => clearInterval(id);
+    // cleanup 반환 없음 — isActive가 false로 바뀌어도(스크롤) interval 유지
   }, [isActive, speedMs]);
+
+  // 컴포넌트 언마운트 시에만 정리
+  useEffect(() => () => { if (idRef.current) clearInterval(idRef.current); }, []);
 
   return {
     line1: TW_LINE1.slice(0, Math.min(count, TW_LINE1.length)),
@@ -385,7 +448,32 @@ function StatsPlaceholderSection({
           </article>
         </div>
       </div>
+
+      {/* 위 화살표 — 이전 섹션이 있음을 표시 */}
+      <ScrollArrow direction="up" />
     </section>
+  );
+}
+
+// 선으로만 구성된 화살표 — direction에 따라 위/아래 방향 및 위치 결정
+function ScrollArrow({ direction = 'down' }: { direction?: 'down' | 'up' }) {
+  const arrowStyle = direction === 'up' ? styles.scrollArrowTop : styles.scrollArrow;
+  // up: ∧ / down: ∨
+  const points = direction === 'up' ? '1,13 12,1 23,13' : '1,1 12,13 23,1';
+
+  return (
+    <svg
+      style={arrowStyle}
+      viewBox="0 0 24 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points={points} />
+    </svg>
   );
 }
 
@@ -502,37 +590,84 @@ export default function EarthHourPage() {
       const previousScrollY = lastScrollYRef.current;
       const triggerScrollY = window.innerWidth * 0.015;
       const releaseScrollY = window.innerWidth * 0.01;
-      const statsSectionTop = statsSection.offsetTop;
 
       const heroTop = 0;
-      const autoScrollTargetY = Math.max(0, statsSectionTop - window.innerHeight * 0.04);
+      // 페이지 최대 스크롤 위치로 스냅 → 섹션 아래 여백 없이 딱 맞게 내려감
+      const autoScrollTargetY = document.documentElement.scrollHeight - window.innerHeight;
       const isScrollingDown = currentScrollY > previousScrollY;
       const isScrollingUp = currentScrollY < previousScrollY;
 
-      // 통계 섹션 근처(90% 이상)에 도달하면 도착 플래그 세팅
+      // 통계 섹션 근처(90% 이상)에 도달하면 도착 플래그 세팅 + 방향·타이머 즉시 해제
+      // → 타이머가 살아있으면 shouldAssistUp이 막히므로 도착 즉시 클리어
       if (currentScrollY >= autoScrollTargetY * 0.9 && autoScrollDirectionRef.current === 'down') {
         hasArrivedAtStatsRef.current = true;
+        autoScrollDirectionRef.current = null;
+        if (autoScrollTimerRef.current !== null) {
+          window.clearTimeout(autoScrollTimerRef.current);
+          autoScrollTimerRef.current = null;
+        }
       }
 
+      // 최상단 근처에 도달하면 방향·플래그·타이머 초기화
       if (currentScrollY <= releaseScrollY) {
         autoScrollDirectionRef.current = null;
         hasArrivedAtStatsRef.current = false;
+        if (autoScrollTimerRef.current !== null) {
+          window.clearTimeout(autoScrollTimerRef.current);
+          autoScrollTimerRef.current = null;
+        }
       }
 
+      // 어시스트 진행 중 역방향 스크롤 감지 → 어시스트 중단 (사용자 의도 우선)
+      if (autoScrollDirectionRef.current === 'down' && isScrollingUp) {
+        autoScrollDirectionRef.current = null;
+        if (autoScrollTimerRef.current !== null) {
+          window.clearTimeout(autoScrollTimerRef.current);
+          autoScrollTimerRef.current = null;
+        }
+        lastScrollYRef.current = currentScrollY;
+        return;
+      }
+      if (autoScrollDirectionRef.current === 'up' && isScrollingDown) {
+        autoScrollDirectionRef.current = null;
+        if (autoScrollTimerRef.current !== null) {
+          window.clearTimeout(autoScrollTimerRef.current);
+          autoScrollTimerRef.current = null;
+        }
+        lastScrollYRef.current = currentScrollY;
+        return;
+      }
+
+      // 어시스트 진행 중이지만 smooth scroll이 끊겼다면 재시도
+      if (autoScrollDirectionRef.current === 'down' && currentScrollY < autoScrollTargetY * 0.9) {
+        window.scrollTo({ top: autoScrollTargetY, behavior: 'smooth' });
+        lastScrollYRef.current = currentScrollY;
+        return;
+      }
+      if (autoScrollDirectionRef.current === 'up' && currentScrollY > releaseScrollY) {
+        window.scrollTo({ top: heroTop, behavior: 'smooth' });
+        lastScrollYRef.current = currentScrollY;
+        return;
+      }
+
+      // 어시스트 진행 중(direction !== null)에는 반대 방향 이벤트가 와도 발동하지 않도록
+      // direction === null 일 때만 새 어시스트 허용
       const shouldAssistDown =
         isScrollingDown &&
         currentScrollY >= triggerScrollY &&
         currentScrollY < autoScrollTargetY &&
-        autoScrollDirectionRef.current !== 'down';
+        autoScrollDirectionRef.current === null;
 
       // 위쪽 어시스트는 통계 섹션에 실제로 도달한 이후에만 허용
-      // → 아래 smooth scroll 도중 관성으로 잠깐 반전돼도 중단되지 않음
+      // → 쿨다운(900ms) + direction 잠금으로 이중 방어
+      // currentScrollY <= statsSectionTop 조건 제거:
+      // stats 섹션 하단에 있을 때 currentScrollY > statsSectionTop이어서 조건이 false됨
       const shouldAssistUp =
         isScrollingUp &&
         currentScrollY > triggerScrollY &&
-        currentScrollY <= statsSectionTop &&
-        autoScrollDirectionRef.current !== 'up' &&
-        hasArrivedAtStatsRef.current;
+        autoScrollDirectionRef.current === null &&
+        hasArrivedAtStatsRef.current &&
+        autoScrollTimerRef.current === null;
 
       if (!shouldAssistDown && !shouldAssistUp) {
         lastScrollYRef.current = currentScrollY;
@@ -573,7 +708,7 @@ export default function EarthHourPage() {
   }, [isEnded]);
 
   return (
-    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col">
+    <CityBackground fixedToViewport scrollable contentClassName="flex min-h-screen flex-col">
       <Header />
       <SideMenu />
 
@@ -610,6 +745,7 @@ export default function EarthHourPage() {
       ) : (
         <div style={styles.page}>
           <section style={styles.heroSection}>
+            <style>{SCROLL_HINT_CSS}</style>
             <div className="relative z-10 flex h-screen flex-col items-center justify-center text-center">
               <h1 style={styles.title}>지구를 위한 한 시간</h1>
 
@@ -627,6 +763,12 @@ export default function EarthHourPage() {
                 <TimeBox value={timeLeft.minutes} label="minutes" />
                 <TimeBox value={timeLeft.seconds} label="seconds" />
               </div>
+
+              {/* 스크롤 유도 텍스트 — 첫 섹션에만 표시 */}
+              <p style={styles.scrollHint}>아래로 스크롤해보세요</p>
+
+              {/* 선 화살표 — glow 애니메이션 */}
+              <ScrollArrow />
             </div>
           </section>
 

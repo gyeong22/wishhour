@@ -22,11 +22,16 @@ function makeCursor(fill: string, outline: string, fallback: string) {
 
 const NATIVE_CLICKABLE = new Set(['a', 'button', 'select', 'label', 'input[type=button]', 'input[type=submit]']);
 
-/** el 또는 조상 중에 클릭 핸들러가 있는지 확인 */
+/** el 또는 가까운 조상(최대 MAX_DEPTH 단계) 중에 클릭 핸들러가 있는지 확인
+ *  깊이 제한: backdrop 같은 먼 조상의 onClick은 무시 */
+const MAX_DEPTH = 5;
+
 function isClickable(el: Element | null): boolean {
-  while (el && el !== document.documentElement) {
+  for (let depth = 0; depth < MAX_DEPTH && el && el !== document.documentElement; depth++) {
     if (NATIVE_CLICKABLE.has(el.tagName.toLowerCase())) return true;
     if (el.getAttribute('role') === 'button') return true;
+    // data-no-cursor가 있는 요소에서 탐색 중단 (stopPropagation 전용 onClick 등 오탐 방지)
+    if (el.hasAttribute('data-no-cursor')) break;
     const propsKey = Object.keys(el).find(k => k.startsWith('__reactProps'));
     if (propsKey) {
       const props = (el as unknown as Record<string, Record<string, unknown>>)[propsKey];

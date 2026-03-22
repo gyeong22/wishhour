@@ -3,9 +3,11 @@ import apiClient from '../../lib/axios';
 export type CreateWishRequest = {
   content: string;
   nickname: string;
-  recipientTarget: string | null;
-  eventId: number | null;
-  categoryId: number | null;
+  recipientType?: string;
+  recipientTarget?: string | null;
+  shareToken?: string | null;
+  eventId?: number | null;
+  categoryId?: number | null;
 };
 
 export type CreateWishResponse = {
@@ -19,7 +21,7 @@ export type CreateWishResponse = {
 
 export async function createWish(body: CreateWishRequest): Promise<CreateWishResponse> {
   const idempotencyKey = crypto.randomUUID();
-  const { data } = await apiClient.post<CreateWishResponse>('/api/v1/wishes', body, {
+  const { data } = await apiClient.post<CreateWishResponse>('/api/v1/wishes/ingest', body, {
     headers: { 'Idempotency-Key': idempotencyKey },
   });
   return data;
