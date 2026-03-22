@@ -142,7 +142,7 @@ public class WishServiceImpl implements WishService {
 
             // 2. wishKeyword에 추가
             log.info("-------------------------키워드 저장: " + keyword);
-            WishKeywords wishKeyword = new WishKeywords(wishId, keywordId);
+            WishKeyword wishKeyword = new WishKeyword(wishId, keywordId);
             wishKeywordRepository.save(wishKeyword);
         }
 
@@ -218,7 +218,7 @@ public class WishServiceImpl implements WishService {
 
             // 2. wishKeyword에 추가
             log.info("-------------------------키워드 저장: " + keyword);
-            WishKeywords wishKeyword = new WishKeywords(wishId, keywordId);
+            WishKeyword wishKeyword = new WishKeyword(wishId, keywordId);
             wishKeywordRepository.save(wishKeyword);
         }
 
