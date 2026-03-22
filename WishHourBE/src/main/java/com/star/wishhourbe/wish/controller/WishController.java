@@ -3,6 +3,7 @@ package com.star.wishhourbe.wish.controller;
 import com.star.wishhourbe.common.response.ApiResponse;
 import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.global.auth.UserDetailsImpl;
+import com.star.wishhourbe.user.entity.Role;
 import com.star.wishhourbe.wish.dto.*;
 import com.star.wishhourbe.wish.service.WishService;
 import jakarta.validation.Valid;
@@ -60,7 +61,9 @@ public class WishController {
     @GetMapping("/{wishId}")
     public ResponseEntity<ApiResponse<?>> getWish(@PathVariable Long wishId, @AuthenticationPrincipal UserDetailsImpl userDetails) {
         log.info("소원 조회합니다. wishId={}", wishId);
-        WishDetailResponse wishDetail = wishService.getWish(wishId, userDetails.getUserId(), userDetails.getRole());
+        Long userId = (userDetails != null) ? userDetails.getUserId() : null;
+        Role role = (userDetails != null) ? userDetails.getRole() : null;
+        WishDetailResponse wishDetail = wishService.getWish(wishId, userId, role);
         log.info("wishId={}", wishDetail.getWishId());
         return ResponseEntity.ok(ApiResponse.success(wishDetail));
     }
