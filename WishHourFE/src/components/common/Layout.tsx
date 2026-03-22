@@ -11,6 +11,7 @@ export default function Layout() {
     pathname === '/signup' ||
     pathname === '/mypage' ||
     pathname === '/earthhour' ||
+    pathname === '/feedback' ||
     pathname === '/search' ||
     pathname.startsWith('/wish/');
 
