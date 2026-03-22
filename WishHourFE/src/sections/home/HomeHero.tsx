@@ -110,7 +110,7 @@ const BUILDING_CAP = { top: '-4%', left: '10%', width: '80%', height: '4%' };
 const BUILDING_RADIUS = '0.2vw';
 
 /** 빌딩 글로우 이펙트 크기 */
-const GLOW_SIZE = 'h-[90%] w-[55%]';
+const GLOW_SIZE = 'h-[83%] w-[143%] md:h-[96%] md:w-[106%] lg:h-[90%] lg:w-[55%]';
 
 // --- 창문 그리드 ---
 /** 창문 1칸 너비 */
@@ -166,7 +166,7 @@ const CAROUSEL_KOALA_SCALE = 2.3;
 /** 캐러셀 슬라이드 2 — 카운트다운 확대 배율 */
 const CAROUSEL_COUNTDOWN_SCALE = 1.6;
 /** 캐러셀 슬라이드 1 — 빌딩 크기 (반응형) */
-const CAROUSEL_BUILDING_SIZE = 'h-[80%] w-[80%] md:h-[75%] md:w-[48%]';
+const CAROUSEL_BUILDING_SIZE = 'h-[55%] w-[60%] md:h-[75%] md:w-[48%]';
 
 // ============================================
 // 타입
@@ -338,7 +338,10 @@ function WindowGrid({ windows, showWishForm }: { windows: WindowConfig[]; showWi
           <WindowBox {...(windowBoxProps ?? {})} />
 
           {bubble && (
-            <div className="absolute hidden lg:block" style={bubbleStyle}>
+            <div
+              className="absolute hidden md:block"
+              style={bubbleStyle}
+            >
               <SpeechBubble
                 text={bubble}
                 isVisible={(bubbleVisible ?? true) && !showWishForm}
@@ -537,7 +540,7 @@ export default function HomeHero() {
         {/* 원경 클릭 → 캐러셀 진입 (데스크톱 숨김) */}
         {!zoomed && (
           <div
-            className="absolute inset-0 z-[100] cursor-zoom-in lg:hidden"
+            className="absolute inset-0 z-[100] cursor-zoom-in md:hidden"
             onClick={handleSceneClick}
           />
         )}
@@ -585,7 +588,7 @@ export default function HomeHero() {
       {/* 모바일 캐러셀 (zoomed=true일 때만 표시) */}
       {zoomed && (
         <div
-          className="fixed z-[2] lg:hidden overflow-hidden"
+          className="fixed z-[2] md:hidden overflow-hidden"
           style={{
             top: 0,
             left: 0,

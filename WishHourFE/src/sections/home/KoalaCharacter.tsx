@@ -133,7 +133,7 @@ const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisib
         }}
       >
         {text && (
-          <div className="hidden lg:block" style={{
+          <div className="hidden md:block" style={{
             position: 'absolute',
             bottom: BUBBLE_BOTTOM,
             left: '50%',
