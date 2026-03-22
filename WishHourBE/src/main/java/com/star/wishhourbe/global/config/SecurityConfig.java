@@ -93,6 +93,7 @@ public class SecurityConfig {
                         // 국가 조회 API는 비인증 허용
                         .requestMatchers("/api/v1/country", "/api/v1/country/").permitAll()
                         .requestMatchers("/api/v1/country/country_id").permitAll()
+                        .requestMatchers("/api/v1/support/inquiries").permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/signup",
