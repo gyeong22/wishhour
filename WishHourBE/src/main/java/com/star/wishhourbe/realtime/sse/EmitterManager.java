@@ -21,6 +21,7 @@ public class EmitterManager {
         Map<String, SseEmitter> channelEmitters = emitters.get(channel);
 
         if(channelEmitters != null) {
+            System.out.println("=== SSE stream 삭제 ===");
             channelEmitters.remove(emitterId);
         }
     }

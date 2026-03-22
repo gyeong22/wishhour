@@ -26,10 +26,29 @@ public class Report extends BaseEntity {
     @Column(name = "reporter_user_id", nullable = false)
     private Long reporterUserId;
 
-    @Column(name = "reason", nullable = false)
-    private String reason;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "reason_type", nullable = false)
+    private ReportReasonType reasonType;
+
+    @Column(name = "detail_reason", length=200)
+    private String detailReason;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
+    @Column(name = "report_status", nullable = false)
     private ReportStatus status;
+
+    public static Report create(
+            Long wishId,
+            Long reporterUserId,
+            ReportReasonType reasonType,
+            String detailReason
+    ) {
+        Report report = new Report();
+        report.wishId = wishId;
+        report.reporterUserId = reporterUserId;
+        report.reasonType = reasonType;
+        report.detailReason = detailReason;
+        report.status = ReportStatus.PENDING;
+        return report;
+    }
 }

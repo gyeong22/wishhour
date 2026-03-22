@@ -102,12 +102,35 @@ export interface UpdateMyPasswordResponseData {
   updatedAt?: string | null;
 }
 
+export type ReportReasonType =
+  | 'SPAM'
+  | 'ADVERTISEMENT'
+  | 'POLITICAL'
+  | 'ILLEGAL_CONTENT'
+  | 'SEXUAL'
+  | 'ABUSE'
+  | 'FRAUD'
+  | 'OTHER';
+
+export interface ReportWishRequest {
+  reasonType: ReportReasonType;
+  detailReason?: string | null;
+}
+
+export interface ReportWishResponseData {
+  reportId?: number | null;
+  wishId?: number | null;
+  reportStatus?: string | null;
+  createdAt?: string | null;
+}
+
 export type SentWishListResponse = ApiResponse<CursorPageData<SentWishItem> | null>;
 export type InboxWishListResponse = ApiResponse<OffsetPageData<InboxWishItem> | null>;
 export type WishDetailResponse = ApiResponse<WishDetail | null>;
 export type MyProfileResponse = ApiResponse<MyProfile | null>;
 export type UpdateMyProfileResponse = ApiResponse<UpdateMyProfileResponseData | null>;
 export type UpdateMyPasswordResponse = ApiResponse<UpdateMyPasswordResponseData | null>;
+export type ReportWishResponse = ApiResponse<ReportWishResponseData | null>;
 
 export async function getSentWishesApi(params: SentWishParams = {}): Promise<SentWishListResponse> {
   const response = await apiClient.get('/api/v1/users/me/sentWishes', {
@@ -146,5 +169,13 @@ export async function updateMyPasswordApi(
   data: UpdateMyPasswordRequest
 ): Promise<UpdateMyPasswordResponse> {
   const response = await apiClient.patch('/api/v1/users/me/password', data);
+  return response.data;
+}
+
+export async function reportWishApi(
+  wishId: number,
+  data: ReportWishRequest
+): Promise<ReportWishResponse> {
+  const response = await apiClient.post(`/api/v1/wishes/${wishId}/reports`, data);
   return response.data;
 }

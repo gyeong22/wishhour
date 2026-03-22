@@ -86,6 +86,10 @@ public enum ErrorCode {
 
     // 신고
     REPORT_NOT_FOUND(HttpStatus.NOT_FOUND, "REPORT_NOT_FOUND", "신고id를 찾을 수 없습니다."),
+    CANNOT_REPORT_OWN_WISH(HttpStatus.BAD_REQUEST, "CANNOT_REPORT_OWN_WISH", "본인 소원은 신고할 수 없습니다."),
+    ALREADY_REPORTED(HttpStatus.CONFLICT, "ALREADY_REPORTED", "이미 신고한 소원입니다."),
+    WISH_NOT_REPORTABLE(HttpStatus.BAD_REQUEST, "WISH_NOT_REPORTABLE", "신고할 수 없는 소원입니다."),
+    DETAIL_REASON_REQUIRED(HttpStatus.BAD_REQUEST, "DETAIL_REASON_REQUIRED", "기타 신고 사유는 상세 내용을 입력해야 합니다."),
 
 
     EMAIL_VERIFICATION_CODE_INVALID(HttpStatus.BAD_REQUEST, "EMAIL_VERIFICATION_CODE_INVALID", "인증코드가 올바르지 않습니다."),
