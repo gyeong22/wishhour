@@ -1,11 +1,11 @@
 package com.star.wishhourbe.moderation.service;
 
 import com.star.wishhourbe.moderation.dto.ModerationBatchResponse;
-import com.star.wishhourbe.moderation.dto.ModerationResult;
+import com.star.wishhourbe.moderation.dto.ModerationResponse;
 
 import java.util.List;
 
 public interface ModerationService {
-    ModerationResult score(String text, Double threshold);
+    ModerationResponse score(String text, Double threshold);
     ModerationBatchResponse scoreBatch(List<String> texts, Double threshold);
 }

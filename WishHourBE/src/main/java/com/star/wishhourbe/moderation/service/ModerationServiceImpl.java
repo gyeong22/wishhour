@@ -4,7 +4,7 @@ import com.star.wishhourbe.moderation.client.ModerationClient;
 import com.star.wishhourbe.moderation.dto.ModerationBatchRequest;
 import com.star.wishhourbe.moderation.dto.ModerationBatchResponse;
 import com.star.wishhourbe.moderation.dto.ModerationRequest;
-import com.star.wishhourbe.moderation.dto.ModerationResult;
+import com.star.wishhourbe.moderation.dto.ModerationResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -17,8 +17,8 @@ public class ModerationServiceImpl implements ModerationService {
     private final ModerationClient moderationClient;
 
     @Override
-    public ModerationResult score(String text, Double threshold) {
-        ModerationResult response = moderationClient.score(new ModerationRequest(text, threshold));
+    public ModerationResponse score(String text, Double threshold) {
+        ModerationResponse response = moderationClient.score(new ModerationRequest(text, threshold));
         return Objects.requireNonNull(response, "Moderation score response is null");
     }
 

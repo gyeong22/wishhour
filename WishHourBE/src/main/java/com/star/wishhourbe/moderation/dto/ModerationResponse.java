@@ -1,6 +1,6 @@
 package com.star.wishhourbe.moderation.dto;
 
-public record ModerationResult(
+public record ModerationResponse(
         String text,
         Double score,
         Double threshold,
