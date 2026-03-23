@@ -311,13 +311,6 @@ export default function PasswordResetPage() {
           <div className="password-reset-button-group">
             <button
               type="button"
-              onClick={() => navigate('/login')}
-              className="password-reset-sub-button"
-            >
-              로그인
-            </button>
-            <button
-              type="button"
               onClick={handleResetPassword}
               className="password-reset-main-button"
               disabled={isResetButtonDisabled}
