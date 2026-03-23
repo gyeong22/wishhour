@@ -70,7 +70,7 @@
   width: 100%;
   min-height: 500px;
   border: 2px solid #4a435d;
-  border-radius: 0 8px 8px 8px;
+  border-radius: 8px;
   background: rgba(243, 242, 245, 0.96);
   box-shadow: 0 8px 18px rgba(34, 27, 54, 0.12);
   padding: 18px 24px 20px;
