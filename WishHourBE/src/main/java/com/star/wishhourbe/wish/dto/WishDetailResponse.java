@@ -17,9 +17,7 @@ import java.time.OffsetDateTime;
 public class WishDetailResponse {
     private Long wishId;
 
-    private Long writerId; // TODO writer로 바꾸기
-
-    private Long countryId; // TODO country entity 수정
+    private String country;
 
     private String nickname;
 
@@ -29,9 +27,9 @@ public class WishDetailResponse {
 
     private RecipientType recipientType;
 
-    private Long recipientUserId; // TODO recipientUser로 바꾸기
+    private String recipientUser;
 
-    private Long recipientTargetId; // TODO recipientTarget으로 바꾸기
+    private String recipientTarget;
 
     // private Keywords[] keywords;
 
