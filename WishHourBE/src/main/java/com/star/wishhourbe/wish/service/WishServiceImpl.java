@@ -10,6 +10,8 @@ import com.star.wishhourbe.country.repository.CountryRepository;
 import com.star.wishhourbe.country.service.CountryInfoService;
 import com.star.wishhourbe.keyword.dto.KeywordExtractionRequest;
 import com.star.wishhourbe.keyword.dto.KeywordExtractionResult;
+import com.star.wishhourbe.target.repository.TargetRepository;
+import com.star.wishhourbe.user.repository.UserRepository;
 import com.star.wishhourbe.wish.repository.WishKeywordRepository;
 import com.star.wishhourbe.keyword.service.KeywordExtractionService;
 import com.star.wishhourbe.keyword.service.KeywordService;
@@ -57,6 +59,7 @@ public class WishServiceImpl implements WishService {
     private final ShareLinkRepository shareLinkRepository;
     private final OutboxEventRepository outboxEventRepository;
     private final WishKeywordRepository wishKeywordRepository;
+    private final TargetRepository targetRepository;
 
     private final WishStatsProjectionService wishStatsProjectionService;
     private final ObjectMapper objectMapper;
@@ -71,7 +74,7 @@ public class WishServiceImpl implements WishService {
     private static final int WISH_CONTENT_MAX_LENGTH = 500;
     private static final Long DUMMY_COUNTRY_ID = 1L;
     private static final Long DUMMY_TARGET_ID = 1L;
-
+    private final UserRepository userRepository;
 
 
     @Override
@@ -344,7 +347,7 @@ public class WishServiceImpl implements WishService {
         }
 
         List<WishSummaryResponse> items = wishes.stream()
-                .map(WishSummaryResponse::from)
+                .map(this::from)
                 .toList();
 
         String nextCursor = null;
@@ -447,7 +450,7 @@ public class WishServiceImpl implements WishService {
         }
 
         List<WishSummaryResponse> items = wishes.stream()
-                .map(WishSummaryResponse::from)
+                .map(this::from)
                 .toList();
 
         String nextCursor = null;
@@ -506,7 +509,7 @@ public class WishServiceImpl implements WishService {
                 ? wishRepository.findInboxWishesWithKeyword(userId, request.getKeyword(), pageable)
                 : wishRepository.findInboxWishes(userId, pageable);
 
-        Page<WishSummaryResponse> dtoPage = wishPage.map(WishSummaryResponse::from);
+        Page<WishSummaryResponse> dtoPage = wishPage.map(this::from);
         return OffsetPageResponse.from(dtoPage);
     }
 
@@ -534,5 +537,28 @@ public class WishServiceImpl implements WishService {
 
     private Long parseCursorId(String cursor) {
         return Long.parseLong(cursor.substring(cursor.indexOf("_") + 1));
+    }
+
+    private WishSummaryResponse from(Wish wish) {
+        String country = "KR"; // TODO country로 바꾸기
+        Long recipientUserId = wish.getRecipientUserId();
+        Long recipientTargetId = wish.getRecipientTargetId();
+
+        String recipientUser =  recipientUserId == null ? null : userRepository.getUserById(recipientUserId).getNickname();
+        String recipientTarget = recipientTargetId == null ? null : targetRepository.getTargetById(recipientTargetId).getName();
+
+        return  WishSummaryResponse.builder()
+                .wishId(wish.getId())
+                .country(country)
+                .nickname(wish.getNickname())
+                .content(wish.getContent())
+                .recipientType(wish.getRecipientType())
+                .recipientUser(recipientUser)
+                .recipientTarget(recipientTarget)
+                .createdAt(wish.getCreatedAt())
+                .eventId(wish.getEventId())
+                .preview(WishSummaryResponse.buildPreview(wish))
+                .status(wish.getStatus())
+                .build();
     }
 }
