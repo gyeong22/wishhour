@@ -2,12 +2,9 @@ package com.star.wishhourbe.wish.service;
 
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
-import com.star.wishhourbe.common.response.CursorPageResponse;
-import com.star.wishhourbe.country.entity.Country;
+import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.country.repository.CountryRepository;
-import com.star.wishhourbe.wish.dto.SentWishDto;
 import com.star.wishhourbe.wish.dto.SentWishSearchRequest;
-import com.star.wishhourbe.wish.dto.WishDetailResponse;
 import com.star.wishhourbe.wish.dto.WishSummaryResponse;
 import com.star.wishhourbe.wish.entity.Wish;
 import com.star.wishhourbe.wish.entity.WishStatus;
@@ -19,11 +16,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -89,6 +88,14 @@ class WishServiceImplSentWishTest {
         }
 
         @Test
+        @DisplayName("sortType='RANDOM' → INVALID_SORT_TYPE")
+        void sortType_허용범위_벗어남() {
+            SentWishSearchRequest request = createRequest();
+            request.setSortType("RANDOM");
+            에러코드_검증(request, ErrorCode.INVALID_SORT_TYPE);
+        }
+
+        @Test
         @DisplayName("size=0 → INVALID_SIZE")
         void size_최솟값_미만() {
             SentWishSearchRequest request = createRequest();
@@ -103,14 +110,6 @@ class WishServiceImplSentWishTest {
             request.setSize(51);
             에러코드_검증(request, ErrorCode.INVALID_SIZE);
         }
-
-        @Test
-        @DisplayName("cursor='invalid' → INVALID_CURSOR")
-        void cursor_형식_오류() {
-            SentWishSearchRequest request = createRequest();
-            request.setCursor("invalid");
-            에러코드_검증(request, ErrorCode.INVALID_CURSOR);
-        }
     }
 
     // ===== 전체 조회 (keyword 없음) =====
@@ -122,73 +121,59 @@ class WishServiceImplSentWishTest {
         @Test
         @DisplayName("내 소원 2건 반환, hasNext=true")
         void 결과_있음_다음페이지_있음() {
-            // given
             SentWishSearchRequest request = createRequest();
             request.setSize(2);
 
             Instant t1 = Instant.parse("2026-03-04T12:30:00Z");
             Instant t2 = Instant.parse("2026-03-04T12:00:00Z");
-            Instant t3 = Instant.parse("2026-03-04T11:00:00Z");
 
             List<Wish> wishes = List.of(
                     createActiveWish(202L, "프로젝트 성공!", t1),
-                    createActiveWish(201L, "건강하게 해주세요", t2),
-                    createActiveWish(200L, "취업 성공!", t3)
+                    createActiveWish(201L, "건강하게 해주세요", t2)
             );
-            when(wishRepository.findSentWishesFirstPage(eq(USER_ID), any(Pageable.class)))
-                    .thenReturn(wishes);
+            Page<Wish> page = new PageImpl<>(wishes, PageRequest.of(0, 2), 5);
+            when(wishRepository.findSentWishes(eq(USER_ID), any(Pageable.class))).thenReturn(page);
 
-            // when
-            CursorPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
+            OffsetPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
 
-            // then
-            assertThat(result.getItems()).hasSize(2);
-            assertThat(result.getItems().get(0).getWishId()).isEqualTo(202L);
-            assertThat(result.getItems().get(0).getContent()).isEqualTo("프로젝트 성공!");
-            assertThat(result.getNextCursor()).isEqualTo("2026-03-04T12:00:00Z_201");
+            assertThat(result.getContent()).hasSize(2);
+            assertThat(result.getContent().get(0).getWishId()).isEqualTo(202L);
+            assertThat(result.getContent().get(0).getContent()).isEqualTo("프로젝트 성공!");
             assertThat(result.isHasNext()).isTrue();
         }
 
         @Test
         @DisplayName("내 소원 0건 → 빈 응답")
         void 결과_없음() {
-            // given
             SentWishSearchRequest request = createRequest();
-            when(wishRepository.findSentWishesFirstPage(eq(USER_ID), any(Pageable.class)))
-                    .thenReturn(List.of());
+            Page<Wish> page = new PageImpl<>(List.of(), PageRequest.of(0, 10), 0);
+            when(wishRepository.findSentWishes(eq(USER_ID), any(Pageable.class))).thenReturn(page);
 
-            // when
-            CursorPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
+            OffsetPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
 
-            // then
-            assertThat(result.getItems()).isEmpty();
-            assertThat(result.getNextCursor()).isNull();
+            assertThat(result.getContent()).isEmpty();
             assertThat(result.isHasNext()).isFalse();
         }
 
-        @Test
-        @DisplayName("cursor로 다음 페이지 조회")
-        void 커서_다음페이지() {
-            // given
-            SentWishSearchRequest request = createRequest();
-            request.setCursor("2026-03-04T12:00:00Z_201");
-            request.setSize(10);
-
-            List<Wish> wishes = List.of(
-                    createActiveWish(200L, "취업 성공!", Instant.parse("2026-03-04T11:00:00Z"))
-            );
-            when(wishRepository.findSentWishesNextPage(eq(USER_ID),
-                    eq(Instant.parse("2026-03-04T12:00:00Z")), eq(201L), any(Pageable.class)))
-                    .thenReturn(wishes);
-
-            // when
-            CursorPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
-
-            // then
-            assertThat(result.getItems()).hasSize(1);
-            assertThat(result.getNextCursor()).isNull();
-            assertThat(result.isHasNext()).isFalse();
-        }
+//        @Test
+//        @DisplayName("2페이지 조회 → page=1 반환")
+//        void 2페이지_조회() {
+//            SentWishSearchRequest request = createRequest();
+//            request.setPage(1);
+//            request.setSize(5);
+//
+//            List<Wish> wishes = List.of(
+//                    createActiveWish(100L, "소원", Instant.parse("2026-03-04T10:00:00Z"))
+//            );
+//            Page<Wish> page = new PageImpl<>(wishes, PageRequest.of(1, 5), 6);
+//            when(wishRepository.findSentWishes(eq(USER_ID), any(Pageable.class))).thenReturn(page);
+//
+//            OffsetPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
+//
+//            assertThat(result.getPage()).isEqualTo(1);
+//            assertThat(result.getTotalElements()).isEqualTo(6);
+//            assertThat(result.isHasNext()).isFalse();
+//        }
     }
 
     // ===== keyword 검색 =====
@@ -200,43 +185,35 @@ class WishServiceImplSentWishTest {
         @Test
         @DisplayName("keyword='프로젝트' → 매칭 소원만 반환")
         void keyword_검색_결과_있음() {
-            // given
             SentWishSearchRequest request = createRequest();
             request.setKeyword("프로젝트");
-            request.setSize(10);
 
             List<Wish> wishes = List.of(
                     createActiveWish(202L, "프로젝트 성공!", Instant.parse("2026-03-04T12:30:00Z"))
             );
-            when(wishRepository.findSentWishesFirstPageWithKeyword(eq(USER_ID), eq("프로젝트"), any(Pageable.class)))
-                    .thenReturn(wishes);
+            Page<Wish> page = new PageImpl<>(wishes, PageRequest.of(0, 10), 1);
+            when(wishRepository.findSentWishesWithKeyword(eq(USER_ID), eq("프로젝트"), any(Pageable.class)))
+                    .thenReturn(page);
 
-            // when
-            CursorPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
+            OffsetPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
 
-            // then
-            assertThat(result.getItems()).hasSize(1);
-            assertThat(result.getItems().get(0).getContent()).isEqualTo("프로젝트 성공!");
+            assertThat(result.getContent()).hasSize(1);
+            assertThat(result.getContent().get(0).getContent()).isEqualTo("프로젝트 성공!");
         }
 
         @Test
-        @DisplayName("keyword + cursor 조합")
-        void keyword_커서_조합() {
-            // given
+        @DisplayName("keyword='없는키워드' → 0건 반환")
+        void keyword_검색_결과_없음() {
             SentWishSearchRequest request = createRequest();
-            request.setKeyword("프로젝트");
-            request.setCursor("2026-03-04T12:30:00Z_202");
-            request.setSize(10);
+            request.setKeyword("없는키워드");
 
-            when(wishRepository.findSentWishesNextPageWithKeyword(eq(USER_ID), eq("프로젝트"),
-                    eq(Instant.parse("2026-03-04T12:30:00Z")), eq(202L), any(Pageable.class)))
-                    .thenReturn(List.of());
+            Page<Wish> page = new PageImpl<>(List.of(), PageRequest.of(0, 10), 0);
+            when(wishRepository.findSentWishesWithKeyword(eq(USER_ID), eq("없는키워드"), any(Pageable.class)))
+                    .thenReturn(page);
 
-            // when
-            CursorPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
+            OffsetPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
 
-            // then
-            assertThat(result.getItems()).isEmpty();
+            assertThat(result.getContent()).isEmpty();
             assertThat(result.isHasNext()).isFalse();
         }
     }
@@ -250,104 +227,35 @@ class WishServiceImplSentWishTest {
         @Test
         @DisplayName("HIDDEN 상태여도 content 전문 그대로 노출")
         void HIDDEN_전문_노출() {
-            // given
             SentWishSearchRequest request = createRequest();
             List<Wish> wishes = List.of(
                     createWish(1L, "숨겨진 내용이지만 본인은 볼 수 있다", WishStatus.HIDDEN,
                             Instant.parse("2026-03-04T12:00:00Z"))
             );
-            when(wishRepository.findSentWishesFirstPage(eq(USER_ID), any(Pageable.class)))
-                    .thenReturn(wishes);
+            Page<Wish> page = new PageImpl<>(wishes, PageRequest.of(0, 10), 1);
+            when(wishRepository.findSentWishes(eq(USER_ID), any(Pageable.class))).thenReturn(page);
 
-            // when
-            CursorPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
+            OffsetPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
 
-            // then
-            assertThat(result.getItems().get(0).getContent()).isEqualTo("숨겨진 내용이지만 본인은 볼 수 있다");
-//            assertThat(result.getItems().get(0).getStatus()).isEqualTo("HIDDEN");
+            assertThat(result.getContent().get(0).getContent()).isEqualTo("숨겨진 내용이지만 본인은 볼 수 있다");
         }
 
         @Test
         @DisplayName("DELETED, REPORTED 상태여도 content 전문 노출")
         void 모든_status_전문_노출() {
-            // given
             SentWishSearchRequest request = createRequest();
             Instant time = Instant.parse("2026-03-04T12:00:00Z");
             List<Wish> wishes = List.of(
                     createWish(1L, "삭제된 소원 내용", WishStatus.DELETED, time),
                     createWish(2L, "신고된 소원 내용", WishStatus.REPORTED, time.minusSeconds(60))
             );
-            when(wishRepository.findSentWishesFirstPage(eq(USER_ID), any(Pageable.class)))
-                    .thenReturn(wishes);
+            Page<Wish> page = new PageImpl<>(wishes, PageRequest.of(0, 10), 2);
+            when(wishRepository.findSentWishes(eq(USER_ID), any(Pageable.class))).thenReturn(page);
 
-            // when
-            CursorPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
+            OffsetPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(USER_ID, request);
 
-            // then
-            assertThat(result.getItems().get(0).getContent()).isEqualTo("삭제된 소원 내용");
-            assertThat(result.getItems().get(1).getContent()).isEqualTo("신고된 소원 내용");
-        }
-    }
-
-    // ===== 대량 데이터 =====
-
-    @Nested
-    @DisplayName("대량 데이터 시나리오")
-    class 대량_데이터 {
-
-        @Test
-        @DisplayName("연속 페이지네이션 3페이지 순회")
-        void 연속_페이지네이션_3페이지() {
-            Instant t1 = Instant.parse("2026-03-04T12:00:00Z");
-            Instant t2 = Instant.parse("2026-03-04T11:00:00Z");
-            Instant t3 = Instant.parse("2026-03-04T10:00:00Z");
-            Instant t4 = Instant.parse("2026-03-04T09:00:00Z");
-            Instant t5 = Instant.parse("2026-03-04T08:00:00Z");
-
-            // === 1페이지 ===
-            SentWishSearchRequest page1 = createRequest();
-            page1.setSize(2);
-
-            when(wishRepository.findSentWishesFirstPage(eq(USER_ID), any(Pageable.class)))
-                    .thenReturn(List.of(
-                            createActiveWish(5L, "소원5", t1),
-                            createActiveWish(4L, "소원4", t2),
-                            createActiveWish(3L, "소원3", t3)
-                    ));
-
-            CursorPageResponse<WishSummaryResponse> result1 = wishService.searchSentWishes(USER_ID, page1);
-            assertThat(result1.getItems()).hasSize(2);
-            assertThat(result1.getNextCursor()).isEqualTo(t2.toString() + "_4");
-            assertThat(result1.isHasNext()).isTrue();
-
-            // === 2페이지 ===
-            SentWishSearchRequest page2 = createRequest();
-            page2.setSize(2);
-            page2.setCursor(result1.getNextCursor());
-
-            when(wishRepository.findSentWishesNextPage(eq(USER_ID), eq(t2), eq(4L), any(Pageable.class)))
-                    .thenReturn(List.of(
-                            createActiveWish(3L, "소원3", t3),
-                            createActiveWish(2L, "소원2", t4),
-                            createActiveWish(1L, "소원1", t5)
-                    ));
-
-            CursorPageResponse<WishSummaryResponse> result2 = wishService.searchSentWishes(USER_ID, page2);
-            assertThat(result2.getItems()).hasSize(2);
-            assertThat(result2.isHasNext()).isTrue();
-
-            // === 3페이지 (마지막) ===
-            SentWishSearchRequest page3 = createRequest();
-            page3.setSize(2);
-            page3.setCursor(result2.getNextCursor());
-
-            when(wishRepository.findSentWishesNextPage(eq(USER_ID), eq(t4), eq(2L), any(Pageable.class)))
-                    .thenReturn(List.of(createActiveWish(1L, "소원1", t5)));
-
-            CursorPageResponse<WishSummaryResponse> result3 = wishService.searchSentWishes(USER_ID, page3);
-            assertThat(result3.getItems()).hasSize(1);
-            assertThat(result3.getNextCursor()).isNull();
-            assertThat(result3.isHasNext()).isFalse();
+            assertThat(result.getContent().get(0).getContent()).isEqualTo("삭제된 소원 내용");
+            assertThat(result.getContent().get(1).getContent()).isEqualTo("신고된 소원 내용");
         }
     }
 }

@@ -2,7 +2,7 @@ package com.star.wishhourbe.target.service;
 
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
-import com.star.wishhourbe.common.response.CursorPageResponse;
+import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.target.dto.TargetCreateRequest;
 import com.star.wishhourbe.target.dto.TargetDetailResponse;
 import com.star.wishhourbe.target.dto.TargetUpdateRequest;
@@ -16,6 +16,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -91,59 +94,54 @@ class TargetServiceImplCrudTest {
         }
 
         @Test
-        void get_by_name_returns_cursor_page() {
-            when(targetRepository.findByNameOrderByIdAsc(eq("pear"), any(Pageable.class)))
-                    .thenReturn(List.of(
-                            target(10L, "pear"),
-                            target(11L, "pear"),
-                            target(12L, "pear")
-                    ));
+        void get_by_name_returns_page() {
+            Page<Target> page = new PageImpl<>(
+                    List.of(target(10L, "pear"), target(11L, "pear")),
+                    PageRequest.of(0, 2),
+                    3
+            );
+            when(targetRepository.findAllByName(eq("pear"), any(Pageable.class))).thenReturn(page);
 
-            CursorPageResponse<TargetDetailResponse> result = targetService.getTargetByName("pear", null, 2);
+            OffsetPageResponse<TargetDetailResponse> result = targetService.getTargetByName("pear", 0, 2);
 
-            assertThat(result.getItems()).hasSize(2);
-            assertThat(result.getItems().get(0).getTargetId()).isEqualTo(10L);
-            assertThat(result.getItems().get(1).getTargetId()).isEqualTo(11L);
+            assertThat(result.getContent()).hasSize(2);
+            assertThat(result.getContent().get(0).getTargetId()).isEqualTo(10L);
+            assertThat(result.getContent().get(1).getTargetId()).isEqualTo(11L);
             assertThat(result.isHasNext()).isTrue();
-            assertThat(result.getNextCursor()).isEqualTo("11");
         }
 
         @Test
         void get_by_name_next_page() {
-            when(targetRepository.findByNameAndIdGreaterThanOrderByIdAsc(eq("pear"), eq(11L), any(Pageable.class)))
-                    .thenReturn(List.of(target(12L, "pear")));
+            Page<Target> page = new PageImpl<>(
+                    List.of(target(12L, "pear")),
+                    PageRequest.of(1, 2),
+                    3
+            );
+            when(targetRepository.findAllByName(eq("pear"), any(Pageable.class))).thenReturn(page);
 
-            CursorPageResponse<TargetDetailResponse> result = targetService.getTargetByName("pear", "11", 2);
+            OffsetPageResponse<TargetDetailResponse> result = targetService.getTargetByName("pear", 1, 2);
 
-            assertThat(result.getItems()).hasSize(1);
-            assertThat(result.getItems().get(0).getTargetId()).isEqualTo(12L);
+            assertThat(result.getContent()).hasSize(1);
+            assertThat(result.getContent().get(0).getTargetId()).isEqualTo(12L);
             assertThat(result.isHasNext()).isFalse();
-            assertThat(result.getNextCursor()).isNull();
         }
 
         @Test
         void get_by_name_empty_returns_empty_page() {
-            when(targetRepository.findByNameOrderByIdAsc(eq("unknown"), any(Pageable.class))).thenReturn(List.of());
+            Page<Target> page = new PageImpl<>(List.of(), PageRequest.of(0, 10), 0);
+            when(targetRepository.findAllByName(eq("unknown"), any(Pageable.class))).thenReturn(page);
 
-            CursorPageResponse<TargetDetailResponse> result = targetService.getTargetByName("unknown", null, 10);
+            OffsetPageResponse<TargetDetailResponse> result = targetService.getTargetByName("unknown", 0, 10);
 
-            assertThat(result.getItems()).isEmpty();
+            assertThat(result.getContent()).isEmpty();
             assertThat(result.isHasNext()).isFalse();
-            assertThat(result.getNextCursor()).isNull();
         }
 
         @Test
         void get_by_name_blank_throws_invalid_input() {
-            assertThatThrownBy(() -> targetService.getTargetByName(" ", null, 10))
+            assertThatThrownBy(() -> targetService.getTargetByName(" ", 0, 10))
                     .isInstanceOf(CustomException.class)
                     .satisfies(e -> assertThat(((CustomException) e).getErrorCode()).isEqualTo(ErrorCode.INVALID_INPUT));
-        }
-
-        @Test
-        void get_by_name_invalid_cursor() {
-            assertThatThrownBy(() -> targetService.getTargetByName("pear", "bad", 10))
-                    .isInstanceOf(CustomException.class)
-                    .satisfies(e -> assertThat(((CustomException) e).getErrorCode()).isEqualTo(ErrorCode.INVALID_CURSOR));
         }
     }
 
