@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import FormCard from '../components/ui/FormCard';
-import GoldButton from '../components/ui/GoldButton';
+import SubmitButton from '../components/ui/SubmitButton';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
 import { createWish } from '../features/wishes/api';
 
@@ -30,18 +30,12 @@ type WishPageProps = {
     eventId?: number | null;
 };
 
-type RecipientMode = 'direct' | 'id';
-
 type Step1Props = {
-    mode: RecipientMode;
     target: string;
-    targetId: string;
     category: CategoryCode | '';
-    onChangeMode: (v: RecipientMode) => void;
     onChangeTarget: (v: string) => void;
-    onChangeTargetId: (v: string) => void;
     onChangeCategory: (v: CategoryCode | '') => void;
-    errors: { target?: string; targetId?: string; category?: string };
+    errors: { target?: string; category?: string };
 };
 
 type Step2Props = {
@@ -57,7 +51,7 @@ type Step2Props = {
 // ============================================
 const CARD_WIDTH   = 'w-[83vw] md:w-[50vw] lg:w-[23vw]';
 const CARD_INNER   = 'flex flex-col items-center gap-[2.8vw] px-[8vw] py-[10vw] md:gap-[1.8vw] md:px-[5vw] md:py-[6.3vw] lg:gap-[0.7vw] lg:px-[2vw] lg:py-[2.5vw]';
-const CLOSE_X_SIZE = 'top-[12vw] right-[12vw] h-[12vw] w-[12vw] p-[3.2vw] md:top-[7.5vw] md:right-[7.5vw] md:h-[10vw] md:w-[10vw] md:p-[2vw] lg:top-[3vw] lg:right-[3vw] lg:h-[4vw] lg:w-[4vw] lg:p-[0.8vw]';
+const CLOSE_X_SIZE = 'top-[12vw] right-[12vw] h-[12vw] w-[12vw] p-[3.2vw] md:top-[7.5vw] md:right-[7.5vw] md:h-[8vw] md:w-[8vw] md:p-[2vw] lg:top-[3vw] lg:right-[3vw] lg:h-[4vw] lg:w-[4vw] lg:p-[0.8vw]';
 
 // ============================================
 // inline style 전용 상수 (Tailwind 표현 불가한 것만)
@@ -101,9 +95,6 @@ const SELECT =
     ' md:h-[7vw] md:px-[3.3vw]' +
     ' lg:h-[3vw]  lg:px-[1.3vw]';
 
-// 모드 라디오 버튼 — 노란색 원형
-const RADIO_DOT = 'h-[4vw] w-[4vw] rounded-full border-[0.5vw] border-[#efc598] md:h-[2.5vw] md:w-[2.5vw] md:border-[0.3vw] lg:h-[1vw] lg:w-[1vw] lg:border-[0.12vw]';
-const RADIO_LABEL = 'text-[3.2vw] font-bold text-[#2a2535] md:text-[2vw] lg:text-[0.8vw]';
 
 // ============================================
 // WishFooter — 에러 메시지 + 글자 수 카운터
@@ -155,42 +146,11 @@ function SelectWrapper({ children }: { children: React.ReactNode }) {
     );
 }
 
-// ============================================
-// SubmitButton — 제출 버튼 + 에러 토스트
-// ============================================
-function SubmitButton({
-    onClick,
-    disabled,
-    errorToast,
-    label = '위하여!',
-}: {
-    onClick: () => void;
-    disabled: boolean;
-    errorToast: string;
-    label?: string;
-}) {
-    return (
-        <div className="relative mt-[3.2vw] w-1/2 md:mt-[2vw] lg:mt-[0.8vw]">
-            {errorToast && (
-                <div className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-[1.2vw] bg-black/60 px-[5.2vw] py-[1.4vw] text-[3.6vw] text-[#f7a0a0] bottom-[calc(100%+2vw)] md:rounded-[0.75vw] md:px-[3.3vw] md:py-[0.9vw] md:text-[2.3vw] md:bottom-[calc(100%+1.2vw)] lg:rounded-[0.3vw] lg:px-[1.2vw] lg:py-[0.4vw] lg:text-[0.9vw] lg:bottom-[calc(100%+0.8vw)]">
-                    {errorToast}
-                </div>
-            )}
-            <GoldButton
-                onClick={onClick}
-                disabled={disabled}
-                className="h-[9.2vw] w-full rounded-[1.2vw] text-[4vw] md:h-[5.8vw] md:rounded-[0.75vw] md:text-[2.5vw] lg:h-[2.3vw] lg:rounded-[0.3vw] lg:text-[1vw]"
-            >
-                {disabled ? '전송 중...' : label}
-            </GoldButton>
-        </div>
-    );
-}
 
 // ============================================
 // Step 1: 소원 대상 + 카테고리
 // ============================================
-function WishStep1({ mode, target, targetId, category, onChangeMode, onChangeTarget, onChangeTargetId, onChangeCategory, errors }: Step1Props) {
+function WishStep1({ target, category, onChangeTarget, onChangeCategory, errors }: Step1Props) {
     return (
         <>
             <h2 className="pb-[1.3vw] text-center text-[6vw] font-bold leading-tight text-[#2a2535] md:pb-[0.8vw] md:text-[3.8vw] lg:pb-[0.5vw] lg:text-[1.5vw]">
@@ -206,71 +166,32 @@ function WishStep1({ mode, target, targetId, category, onChangeMode, onChangeTar
                 누군가, 혹은 무언가를 떠올려 줘...
             </p>
 
-            {/* 모드 토글 — 라디오 버튼 형태 */}
-            <div className="flex w-full gap-[5vw] md:gap-[3vw] lg:gap-[1.2vw]">
-                {(['direct', 'id'] as RecipientMode[]).map((m) => (
-                    <button
-                        key={m}
-                        type="button"
-                        onClick={() => onChangeMode(m)}
-                        className="flex cursor-pointer items-center gap-[2vw] border-none bg-transparent md:gap-[1.2vw] lg:gap-[0.5vw]"
-                    >
-                        <div
-                            className={RADIO_DOT}
-                            style={{ backgroundColor: mode === m ? '#efc598' : 'transparent' }}
-                        />
-                        <span className={RADIO_LABEL}>
-                            {m === 'direct' ? '직접 입력' : 'ID 입력'}
-                        </span>
-                    </button>
-                ))}
-            </div>
+            <input
+                type="text"
+                placeholder="누구를, 무엇을 위해...?"
+                value={target}
+                onChange={(e) => onChangeTarget(e.target.value)}
+                maxLength={8}
+                className={`${INPUT} wish-placeholder`}
+            />
 
-            {mode === 'direct' ? (
-                <>
-                    <input
-                        type="text"
-                        placeholder="누구를, 무엇을 위해...?"
-                        value={target}
-                        onChange={(e) => onChangeTarget(e.target.value)}
-                        maxLength={8}
-                        className={`${INPUT} wish-placeholder`}
-                    />
-
-                    <SelectWrapper>
-                        <select
-                            value={category}
-                            onChange={(e) => onChangeCategory(e.target.value as CategoryCode | '')}
-                            className={SELECT}
-                        >
-                            <option value="" disabled>카테고리</option>
-                            {CATEGORIES.map((c) => (
-                                <option key={c.code} value={c.code}>{c.label}</option>
-                            ))}
-                        </select>
-                    </SelectWrapper>
-                    <span
-                        className={`w-full -mt-[1vw] text-[3vw] leading-[1.2em] text-[#e05c5c] md:-mt-[0.6vw] md:text-[1.9vw] lg:-mt-[0.3vw] lg:text-[0.75vw] ${errors.target || errors.category ? 'visible' : 'invisible'}`}
-                    >
-                        {errors.target || errors.category || '\u00A0'}
-                    </span>
-                </>
-            ) : (
-                <>
-                    <input
-                        type="text"
-                        placeholder="누구를 위해...?"
-                        value={targetId}
-                        onChange={(e) => onChangeTargetId(e.target.value)}
-                        className={`${INPUT} wish-placeholder`}
-                    />
-                    <span
-                        className={`w-full -mt-[1vw] text-[3vw] leading-[1.2em] text-[#e05c5c] md:-mt-[0.6vw] md:text-[1.9vw] lg:-mt-[0.3vw] lg:text-[0.75vw] ${errors.targetId ? 'visible' : 'invisible'}`}
-                    >
-                        {errors.targetId || '\u00A0'}
-                    </span>
-                </>
-            )}
+            <SelectWrapper>
+                <select
+                    value={category}
+                    onChange={(e) => onChangeCategory(e.target.value as CategoryCode | '')}
+                    className={SELECT}
+                >
+                    <option value="" disabled>카테고리</option>
+                    {CATEGORIES.map((c) => (
+                        <option key={c.code} value={c.code}>{c.label}</option>
+                    ))}
+                </select>
+            </SelectWrapper>
+            <span
+                className={`w-full -mt-[1vw] text-[3vw] leading-[1.2em] text-[#e05c5c] md:-mt-[0.6vw] md:text-[1.9vw] lg:-mt-[0.3vw] lg:text-[0.75vw] ${errors.target || errors.category ? 'visible' : 'invisible'}`}
+            >
+                {errors.target || errors.category || '\u00A0'}
+            </span>
         </>
     );
 }
@@ -316,9 +237,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const [isCloseHovered, setIsCloseHovered] = useState(false);
     const [isCloseActive, setIsCloseActive] = useState(false);
 
-    const [recipientMode, setRecipientMode] = useState<RecipientMode>('direct');
     const [target, setTarget] = useState('');
-    const [targetId, setTargetId] = useState('');
     const [category, setCategory] = useState<CategoryCode | ''>('');
     const [nickname, setNickname] = useState('');
     const [wish, setWish] = useState('');
@@ -330,17 +249,11 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const [errorToast, setErrorToast] = useState('');
 
     const handleStep1Submit = () => {
-        if (recipientMode === 'direct') {
-            const errors: { target?: string; category?: string } = {};
-            if (target.trim() === '') errors.target = '한 글자 이상 입력해야 해';
-            if (target.length > 8) errors.target = '최대 8자까지 입력할 수 있어';
-            if (category === '') errors.category = '카테고리를 선택해줘';
-            if (Object.keys(errors).length > 0) { setStep1Errors(errors); return; }
-        } else {
-            const errors: { targetId?: string } = {};
-            if (targetId.trim() === '') errors.targetId = '공유 토큰을 입력해야 해';
-            if (Object.keys(errors).length > 0) { setStep1Errors(errors); return; }
-        }
+        const errors: { target?: string; category?: string } = {};
+        if (target.trim() === '') errors.target = '한 글자 이상 입력해야 해';
+        if (target.length > 8) errors.target = '최대 8자까지 입력할 수 있어';
+        if (category === '') errors.category = '카테고리를 선택해줘';
+        if (Object.keys(errors).length > 0) { setStep1Errors(errors); return; }
         setStep1Errors({});
         setStep(2);
     };
@@ -355,22 +268,14 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
         setStep2Errors({});
         setIsSubmitting(true);
         try {
-            const wishBody = recipientMode === 'direct'
-                ? {
-                    recipientType: 'TARGET' as const,
-                    content: wish.trim(),
-                    nickname: nickname.trim(),
-                    recipientTarget: target.trim(),
-                    eventId,
-                    categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
-                }
-                : {
-                    recipientType: 'USER' as const,
-                    content: wish.trim(),
-                    nickname: nickname.trim(),
-                    shareToken: targetId.trim(),
-                    eventId,
-                };
+            const wishBody = {
+                recipientType: 'TARGET' as const,
+                content: wish.trim(),
+                nickname: nickname.trim(),
+                recipientTarget: target.trim(),
+                eventId,
+                categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
+            };
             await createWish(wishBody);
             setIsSubmitted(true);
         } catch {
@@ -476,13 +381,9 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                         <div className={CARD_INNER}>
                             {step === 1 ? (
                                 <WishStep1
-                                    mode={recipientMode}
                                     target={target}
-                                    targetId={targetId}
                                     category={category}
-                                    onChangeMode={setRecipientMode}
                                     onChangeTarget={setTarget}
-                                    onChangeTargetId={setTargetId}
                                     onChangeCategory={setCategory}
                                     errors={step1Errors}
                                 />
