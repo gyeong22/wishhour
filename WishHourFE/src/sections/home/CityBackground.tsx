@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import type { CSSProperties } from 'react';
 import StarField from './StarField';
 
 // ============================================
@@ -432,39 +431,6 @@ const SCALE_CSS = `
   @media (min-width: 768px) { :root { --win-sz: ${SCALE.tablet.winSz}; --win-gap: ${SCALE.tablet.winGap}; } }
   @media (min-width: 1024px) { :root { --win-sz: ${SCALE.desktop.winSz}; --win-gap: ${SCALE.desktop.winGap}; } }
 `;
-
-// ============================================
-// 창문 그리드 → CSS background-image (SVG 패턴)
-// backgroundSize에 var(--win-sz)를 적용하여 반응형 스케일
-// ============================================
-const getWindowBgStyle = (windows: WindowsConfig): CSSProperties => {
-  const sizeF = parseFloat(windows.size);
-  const gapF  = parseFloat(windows.gap);
-  const cellH = sizeF * WINDOW_ASPECT_RATIO;
-  const tileW = sizeF + gapF;
-  const tileH = cellH + gapF;
-
-  const wPct = ((sizeF / tileW) * 100).toFixed(2);
-  const hPct = ((cellH / tileH) * 100).toFixed(2);
-
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
-    `<rect width="${wPct}" height="${hPct}" fill="${windows.color}"/></svg>`;
-
-  const totalW = windows.cols * sizeF + (windows.cols - 1) * gapF;
-
-  return {
-    position: 'absolute',
-    top:    windows.top,
-    left:   windows.left,
-    bottom: windows.top,
-    width:  `calc(${totalW}vw * var(--win-sz))`,
-    backgroundImage:    `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
-    backgroundSize:     `calc((${windows.size} + ${windows.gap} * var(--win-gap)) * var(--win-sz)) calc((${windows.size} * ${WINDOW_ASPECT_RATIO} + ${windows.gap} * var(--win-gap)) * var(--win-sz))`,
-    backgroundRepeat:   'repeat',
-    backgroundPosition: '0 0',
-  };
-};
 
 // ============================================
 // 컴포넌트
