@@ -30,4 +30,16 @@ public final class StatsRedisKeys {
     public static String countryKey(long countryId) {
         return "stats:country:" + countryId;
     }
+
+    public static String eventTotalKey(long eventId) {
+        return "stats:event:" + eventId + ":total";
+    }
+
+    public static String eventHourKey(long eventId, LocalDateTime t) {
+        return "stats:event:" + eventId + ":hour:" + t.format(HOUR_FMT);
+    }
+
+    public static String eventCountryKey(long eventId, long countryId) {
+        return "stats:event:" + eventId + ":country:" + countryId;
+    }
 }

@@ -1,7 +1,36 @@
 import apiClient from '../../lib/axios';
-import type { ApiListResponse, ApiTargetDetailResponse, CategoryCountView, CountryCountView, CountryMeta, EventMeta, StatsAxisCount, StatsHourlyPoint, StatsHourlyRequest, StatsTargetCount, TargetCountView, TargetMeta } from './types';
+import type {
+  ApiListResponse,
+  ApiStatsAxisCountResponse,
+  ApiStatsHourlyResponse,
+  ApiStatsOverviewResponse,
+  ApiStatsTargetCountResponse,
+  ApiStatsTimelineResponse,
+  ApiTargetDetailResponse,
+  CategoryCountView,
+  CountryCountView,
+  CountryMeta,
+  EventMeta,
+  StatsOverview,
+  StatsAxisCount,
+  StatsHourlyPoint,
+  StatsHourlyRequest,
+  StatsTimelinePoint,
+  StatsTargetCount,
+  TargetCountView,
+  TargetMeta,
+} from './types';
 import { getStaticCategoryName } from './categoryMeta';
 
+/**
+ * query string을 만드는 공통 유틸.
+ *
+ * stats API는 optional 파라미터가 많아서
+ * 각 요청마다 `undefined` 필드를 제거해 주는 작업이 반복된다.
+ * 이 함수를 통일해서 쓰면
+ * - recipientType이 없을 때 query에 안 붙고
+ * - hours, countryId, categoryId를 필요한 경우에만 붙일 수 있다.
+ */
 function toSearchParams(params: Record<string, string | number | undefined>) {
   const searchParams = new URLSearchParams();
 
@@ -14,54 +43,146 @@ function toSearchParams(params: Record<string, string | number | undefined>) {
   return searchParams.toString();
 }
 
+/**
+ * DB projection 기준 시간대별 추이 조회.
+ *
+ * 사용 예:
+ * - 전체 시간대별 추이
+ * - USER 대상 시간대별 추이
+ * - TARGET 대상 시간대별 추이
+ * - 특정 나라 / 특정 나라+카테고리 시간대별 추이
+ *
+ * 이 함수는 화면 렌더용 최소 데이터만 반환한다.
+ * 백엔드 `ApiResponse` 래퍼는 내부에서 벗겨서 `data` 배열만 넘긴다.
+ */
 export async function fetchStatsHourly(params: StatsHourlyRequest): Promise<StatsHourlyPoint[]> {
   const query = toSearchParams({
     eventId: params.eventId,
     hours: params.hours ?? 24,
     countryId: params.countryId,
     categoryId: params.categoryId,
+    recipientType: params.recipientType,
   });
-  const { data } = await apiClient.get<StatsHourlyPoint[]>(`/api/stats/projection/hourly?${query}`);
-  return data;
+  const response = await apiClient.get<ApiStatsHourlyResponse>(`/api/stats/projection/hourly?${query}`);
+  return response.data.data;
 }
 
-export async function fetchStatsCountryCounts(eventId: number): Promise<StatsAxisCount[]> {
-  const { data } = await apiClient.get<StatsAxisCount[]>(`/api/stats/projection/countries?eventId=${eventId}`);
-  return data;
+/**
+ * Redis overview read model 조회.
+ *
+ * 현재 홈 Countdown에서 "오늘까지 빈 소원 수"를 보여줄 때
+ * 가장 먼저 연결하기 좋은 API다.
+ */
+export async function fetchStatsOverview(eventId: number): Promise<StatsOverview> {
+  const response = await apiClient.get<ApiStatsOverviewResponse>(`/api/v1/stats/overview?eventId=${eventId}`);
+  return response.data.data;
 }
 
-export async function fetchStatsCategoryCounts(eventId: number, countryId: number): Promise<StatsAxisCount[]> {
-  const { data } = await apiClient.get<StatsAxisCount[]>(
-    `/api/stats/projection/categories?eventId=${eventId}&countryId=${countryId}`
+/**
+ * Redis timeline 조회.
+ *
+ * minute는 정리했고, 현재는 최근 hour 버킷 기반 타임라인만 사용한다.
+ * 실시간 보조 차트가 필요할 때 쓰고,
+ * 주간/정식 차트는 `fetchStatsHourly`를 우선 사용하는 쪽이 맞다.
+ */
+export async function fetchStatsTimeline(eventId: number, size = 24): Promise<StatsTimelinePoint[]> {
+  const response = await apiClient.get<ApiStatsTimelineResponse>(
+    `/api/v1/stats/timeline?eventId=${eventId}&size=${size}`
   );
-  return data;
+  return response.data.data.timeline;
 }
 
+/**
+ * 나라별 누적 집계 조회.
+ *
+ * 반환값은 `axisId`, `wishCount`만 있는 축 기반 응답이다.
+ * 실제 화면에서 나라 이름이 필요하면 `fetchCountryCountView`를 사용하면 된다.
+ */
+export async function fetchStatsCountryCounts(
+  eventId: number,
+  recipientType?: 'USER' | 'TARGET'
+): Promise<StatsAxisCount[]> {
+  const query = toSearchParams({ eventId, recipientType });
+  const response = await apiClient.get<ApiStatsAxisCountResponse>(`/api/stats/projection/countries?${query}`);
+  return response.data.data;
+}
+
+/**
+ * 특정 나라 기준 카테고리 분포 조회.
+ *
+ * 현재 의미 있는 카테고리 분포는 TARGET 소원 쪽이므로,
+ * 실제 화면에서는 `recipientType='TARGET'`과 함께 쓰는 경우가 많다.
+ */
+export async function fetchStatsCategoryCounts(
+  eventId: number,
+  countryId: number,
+  recipientType?: 'USER' | 'TARGET'
+): Promise<StatsAxisCount[]> {
+  const query = toSearchParams({ eventId, countryId, recipientType });
+  const response = await apiClient.get<ApiStatsAxisCountResponse>(
+    `/api/stats/projection/categories?${query}`
+  );
+  return response.data.data;
+}
+
+/**
+ * 예전 타겟 랭킹 API 호환용 함수.
+ *
+ * 현재 문서 기준 핵심 범위에서는 빠져 있지만,
+ * 기존 구현 흔적과 호환을 위해 FE helper는 일단 남겨둔다.
+ */
 export async function fetchStatsTargetCounts(eventId: number, size = 20): Promise<StatsTargetCount[]> {
-  const { data } = await apiClient.get<StatsTargetCount[]>(
+  const response = await apiClient.get<ApiStatsTargetCountResponse>(
     `/api/stats/projection/targets?eventId=${eventId}&size=${size}`
   );
-  return data;
+  return response.data.data;
 }
 
+/**
+ * 국가 메타 조회.
+ *
+ * 나라별 집계 API는 숫자 축(axisId)만 내려주므로,
+ * 실제 화면에서 국가명을 붙이려면 이 메타가 필요하다.
+ */
 export async function fetchCountryMeta(): Promise<CountryMeta[]> {
   const { data } = await apiClient.get<CountryMeta[]>('/api/v1/country/list');
   return data;
 }
 
+/**
+ * 이벤트 목록 조회.
+ *
+ * Countdown처럼 "현재 어떤 eventId를 기준으로 해야 할지"를
+ * 자동으로 판단해야 하는 컴포넌트에서 사용한다.
+ */
 export async function fetchEventMeta(): Promise<EventMeta[]> {
   const response = await apiClient.get<ApiListResponse<EventMeta>>('/api/v1/events');
   return response.data.data;
 }
 
+/**
+ * target 상세 메타 조회.
+ *
+ * target 랭킹 화면에서 targetId만으로는 사람이 읽기 어렵기 때문에,
+ * 이름을 붙일 때 사용한다.
+ */
 export async function fetchTargetMeta(targetId: number): Promise<TargetMeta> {
   const response = await apiClient.get<ApiTargetDetailResponse>(`/api/v1/wishes/targets/${targetId}`);
   return response.data.data;
 }
 
-export async function fetchCountryCountView(eventId: number): Promise<CountryCountView[]> {
+/**
+ * 나라별 집계 응답을 "바로 렌더 가능한 view model"로 바꾼다.
+ *
+ * API의 axisId를 그대로 화면에 노출하지 않고,
+ * country list 메타를 붙여 사람이 읽을 수 있는 이름으로 변환한다.
+ */
+export async function fetchCountryCountView(
+  eventId: number,
+  recipientType?: 'USER' | 'TARGET'
+): Promise<CountryCountView[]> {
   const [counts, countries] = await Promise.all([
-    fetchStatsCountryCounts(eventId),
+    fetchStatsCountryCounts(eventId, recipientType),
     fetchCountryMeta(),
   ]);
 
@@ -74,8 +195,18 @@ export async function fetchCountryCountView(eventId: number): Promise<CountryCou
   }));
 }
 
-export async function fetchCategoryCountView(eventId: number, countryId: number): Promise<CategoryCountView[]> {
-  const counts = await fetchStatsCategoryCounts(eventId, countryId);
+/**
+ * 카테고리 분포 응답을 화면용 view model로 변환한다.
+ *
+ * 현재 카테고리 이름은 정적 매핑을 쓰므로,
+ * axisId를 `categoryName`으로 바꿔서 바로 차트/리스트에 넣을 수 있다.
+ */
+export async function fetchCategoryCountView(
+  eventId: number,
+  countryId: number,
+  recipientType?: 'USER' | 'TARGET'
+): Promise<CategoryCountView[]> {
+  const counts = await fetchStatsCategoryCounts(eventId, countryId, recipientType);
 
   return counts.map((count) => ({
     categoryId: count.axisId,
@@ -84,6 +215,12 @@ export async function fetchCategoryCountView(eventId: number, countryId: number)
   }));
 }
 
+/**
+ * target 랭킹 응답을 화면용 view model로 변환한다.
+ *
+ * targetId만으로는 의미가 약해서 각 target 상세명을 병렬로 읽어와 붙인다.
+ * 현재 핵심 범위는 아니지만 나중에 타겟 집계가 다시 필요해질 수 있어 helper는 유지한다.
+ */
 export async function fetchTargetCountView(eventId: number, size = 20): Promise<TargetCountView[]> {
   const counts = await fetchStatsTargetCounts(eventId, size);
 

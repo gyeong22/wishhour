@@ -28,7 +28,7 @@ public class DevStatsController {
                 ? LocalDateTime.now()
                 : LocalDateTime.parse(req.getActivatedAt());
 
-        aggregationService.onWishActivated(req.getCountryId(), req.getKeywordIds(), at);
+        aggregationService.onWishActivated(req.getEventId(), req.getCountryId(), at);
         return ResponseEntity.ok().build();
     }
 }

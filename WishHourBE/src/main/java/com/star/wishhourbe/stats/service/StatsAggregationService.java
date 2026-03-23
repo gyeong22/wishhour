@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * Write-side aggregation service.
@@ -17,31 +16,23 @@ public class StatsAggregationService {
 
     private final StringRedisTemplate redis;
 
-    private final Duration minuteTtl = Duration.ofDays(3);
     private final Duration hourTtl = Duration.ofDays(14);
 
     public StatsAggregationService(StringRedisTemplate redis) {
         this.redis = redis;
     }
 
-    public void onWishActivated(long countryId, List<Long> keywordIds, LocalDateTime activatedAt) {
-        // 1) global total
+    public void onWishActivated(long eventId, long countryId, LocalDateTime activatedAt) {
+        // Legacy global counters are kept to avoid abrupt runtime drift while
+        // the stats APIs move to event-scoped keys.
         redis.opsForValue().increment(StatsRedisKeys.TOTAL);
-
-        // 2) time buckets
-        incrementWithTtlIfFirstCreate(StatsRedisKeys.minuteKey(activatedAt), minuteTtl);
         incrementWithTtlIfFirstCreate(StatsRedisKeys.hourKey(activatedAt), hourTtl);
-
-        // 3) country counter
         redis.opsForValue().increment(StatsRedisKeys.countryKey(countryId));
 
-        // 4) keyword ranking (ZSET)
-        if (keywordIds != null) {
-            for (Long kwId : keywordIds) {
-                if (kwId == null) continue;
-                redis.opsForZSet().incrementScore(StatsRedisKeys.KW_ZSET, String.valueOf(kwId), 1.0);
-            }
-        }
+        // Primary event-scoped counters used by the current stats design.
+        redis.opsForValue().increment(StatsRedisKeys.eventTotalKey(eventId));
+        incrementWithTtlIfFirstCreate(StatsRedisKeys.eventHourKey(eventId, activatedAt), hourTtl);
+        redis.opsForValue().increment(StatsRedisKeys.eventCountryKey(eventId, countryId));
     }
 
     private void incrementWithTtlIfFirstCreate(String key, Duration ttl) {

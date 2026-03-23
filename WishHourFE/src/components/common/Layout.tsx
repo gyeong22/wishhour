@@ -12,6 +12,7 @@ export default function Layout() {
     pathname === '/mypage' ||
     pathname === '/earthhour' ||
     pathname === '/search' ||
+    pathname.startsWith('/__preview/') ||
     pathname.startsWith('/wish/');
 
   if (isStandalonePage) {

@@ -21,6 +21,9 @@ public class WishStatsHourlyId implements Serializable {
     @Column(name = "event_id", nullable = false)
     private Long eventId;
 
+    @Column(name = "recipient_type", nullable = false, length = 20)
+    private String recipientType;
+
     @Column(name = "bucket_hour", nullable = false)
     private Instant bucketHour;
 

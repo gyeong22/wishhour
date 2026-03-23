@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import billboardRabbitImage from '../../assets/images/billboard_rabbit.svg';
+import { fetchEventMeta, fetchStatsOverview } from '../../features/stats/api';
+import type { EventMeta } from '../../features/stats/types';
 import SpeechBubble from './SpeechBubble';
 
 // ============================================
@@ -172,8 +174,44 @@ export function TimeBox({ value, label }: { value: number; label: string }) {
   );
 }
 
-/** 오늘까지 접수된 소원 총 개수 (추후 API 연동 예정) */
-const TOTAL_WISH_COUNT = 0;
+/** 오늘까지 접수된 소원 총 개수 기본값 */
+const DEFAULT_TOTAL_WISH_COUNT = 0;
+/** 숫자 애니메이션 지속 시간 */
+const WISH_COUNT_ANIMATION_MS = 900;
+/** Earth Hour 기본 이벤트 ID. 이벤트 메타가 비어 있어도 홈 숫자를 확인할 수 있게 둔다. */
+const DEFAULT_COUNTDOWN_EVENT_ID = 1;
+/** 홈 Countdown은 가벼운 보조 수치이므로 짧은 polling으로 total만 갱신한다. */
+const OVERVIEW_REFRESH_MS = 10000;
+
+/**
+ * Countdown이 어느 이벤트를 기준으로 총 소원 수를 읽어와야 하는지 정하는 함수.
+ *
+ * 우선순위:
+ * 1. active=true 인 이벤트
+ * 2. 아직 종료되지 않은 이벤트 중 가장 빨리 끝나는 이벤트
+ * 3. 그래도 없으면 목록의 첫 번째 이벤트
+ *
+ * 현재 홈 화면은 Earth Hour용 카운트다운을 보여주기 때문에,
+ * "지금 서비스에서 보여줘야 할 대표 이벤트"를 자동으로 고르는 쪽이
+ * 별도 하드코딩보다 유지보수에 유리하다.
+ */
+function resolveCountdownEventId(events: EventMeta[]): number | null {
+  if (events.length === 0) {
+    return DEFAULT_COUNTDOWN_EVENT_ID;
+  }
+
+  const activeEvent = events.find((event) => event.active);
+  if (activeEvent) {
+    return activeEvent.eventId;
+  }
+
+  const now = Date.now();
+  const upcomingEvent = [...events]
+    .filter((event) => new Date(event.endsAt).getTime() >= now)
+    .sort((a, b) => new Date(a.endsAt).getTime() - new Date(b.endsAt).getTime())[0];
+
+  return upcomingEvent?.eventId ?? events[0].eventId;
+}
 
 // ============================================
 // Countdown 메인 컴포넌트
@@ -185,10 +223,42 @@ const TOTAL_WISH_COUNT = 0;
  * - 1초마다 자동 갱신
  * - 모든 사이즈는 vw 단위로 화면 비율에 따라 반응형 조절
  */
-export default function Countdown() {
+type CountdownProps = {
+  /**
+   * 외부에서 총 소원 수를 이미 계산해둔 경우 직접 넘겨받는다.
+   * 이 값이 있으면 Countdown 내부에서 overview API를 다시 호출하지 않는다.
+   */
+  totalWishCount?: number;
+  /**
+   * 특정 이벤트를 강제로 기준 이벤트로 쓰고 싶을 때 사용하는 옵션이다.
+   * 값을 넘기지 않으면 Countdown이 이벤트 목록을 조회해서 active 이벤트를 고른다.
+   */
+  eventId?: number | null;
+};
+
+export default function Countdown({ totalWishCount, eventId = null }: CountdownProps) {
   const navigate = useNavigate();
   // 남은 시간 상태 관리
   const [timeLeft, setTimeLeft] = useState(getTimeLeft);
+  /**
+   * 말풍선에 보여줄 총 소원 수 상태.
+   *
+   * 기본값은 0이지만,
+   * - 외부 prop이 있으면 그 값을 그대로 쓰고
+   * - prop이 없으면 overview API를 읽어 실제 값을 채운다.
+   */
+  const [resolvedWishCount, setResolvedWishCount] = useState(totalWishCount ?? DEFAULT_TOTAL_WISH_COUNT);
+  /**
+   * 실제 말풍선에 렌더링되는 숫자 상태.
+   *
+   * resolvedWishCount가 실제 서버 기준 값이고,
+   * displayedWishCount는 사용자에게 부드럽게 보여주기 위한 애니메이션 값이다.
+   */
+  const [displayedWishCount, setDisplayedWishCount] = useState(totalWishCount ?? DEFAULT_TOTAL_WISH_COUNT);
+  /** 숫자가 갱신될 때 말풍선 텍스트에 짧게 강조 효과를 준다. */
+  const [isWishCountAnimating, setIsWishCountAnimating] = useState(false);
+  /** 이전에 렌더된 숫자를 기억해 count-up 시작값으로 사용한다. */
+  const previousWishCountRef = useRef(displayedWishCount);
 
   // 1초마다 남은 시간 갱신하는 타이머 설정
   useEffect(() => {
@@ -197,6 +267,92 @@ export default function Countdown() {
     }, 1000);
     return () => clearInterval(timer); // 컴포넌트 언마운트 시 타이머 정리
   }, []);
+
+  useEffect(() => {
+    // 부모가 숫자를 직접 넘겨준 경우에는 Countdown이 별도 API 호출을 하지 않는다.
+    if (totalWishCount !== undefined) {
+      setResolvedWishCount(totalWishCount);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadOverviewTotal() {
+      try {
+        // eventId가 명시되면 그 값을 우선 사용하고,
+        // 없으면 이벤트 목록에서 현재 대표 이벤트를 자동 선택한다.
+        let targetEventId = eventId;
+
+        if (targetEventId == null) {
+          const events = await fetchEventMeta();
+          targetEventId = resolveCountdownEventId(events);
+        }
+
+        targetEventId = targetEventId ?? DEFAULT_COUNTDOWN_EVENT_ID;
+
+        const overview = await fetchStatsOverview(targetEventId);
+
+        if (!cancelled) {
+          setResolvedWishCount(overview.total);
+        }
+      } catch {
+        // Countdown은 홈의 보조 UI라서, 통계 요청 실패가 전체 화면 오류로 번지지 않게 한다.
+        if (!cancelled) {
+          setResolvedWishCount(DEFAULT_TOTAL_WISH_COUNT);
+        }
+      }
+    }
+
+    void loadOverviewTotal();
+    const intervalId = window.setInterval(() => {
+      void loadOverviewTotal();
+    }, OVERVIEW_REFRESH_MS);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [eventId, totalWishCount]);
+
+  useEffect(() => {
+    // 서버에서 읽어온 최종 숫자가 바뀌면, 바로 점프하지 않고 짧게 count-up 애니메이션을 준다.
+    const startValue = previousWishCountRef.current;
+    const endValue = resolvedWishCount;
+
+    if (startValue === endValue) {
+      previousWishCountRef.current = endValue;
+      return;
+    }
+
+    let animationFrameId = 0;
+    const startedAt = performance.now();
+    setIsWishCountAnimating(true);
+
+    const animate = (now: number) => {
+      const elapsed = now - startedAt;
+      const progress = Math.min(elapsed / WISH_COUNT_ANIMATION_MS, 1);
+      const easedProgress = 1 - Math.pow(1 - progress, 3);
+      const nextValue = Math.round(startValue + (endValue - startValue) * easedProgress);
+
+      setDisplayedWishCount(nextValue);
+
+      if (progress < 1) {
+        animationFrameId = window.requestAnimationFrame(animate);
+        return;
+      }
+
+      setDisplayedWishCount(endValue);
+      previousWishCountRef.current = endValue;
+      setIsWishCountAnimating(false);
+    };
+
+    animationFrameId = window.requestAnimationFrame(animate);
+
+    return () => {
+      window.cancelAnimationFrame(animationFrameId);
+      setIsWishCountAnimating(false);
+    };
+  }, [resolvedWishCount]);
 
   return (
     <>
@@ -222,7 +378,19 @@ export default function Countdown() {
             <>
               오늘까지 빈 소원은
               <br />
-              <span style={{ fontWeight: 700, fontSize: '1.2vw' }}>{TOTAL_WISH_COUNT}</span> 개야 ...
+              <span
+                style={{
+                  fontWeight: 700,
+                  fontSize: '1.2vw',
+                  display: 'inline-block',
+                  transition: 'transform 180ms ease, color 180ms ease',
+                  transform: isWishCountAnimating ? 'scale(1.08)' : 'scale(1)',
+                  color: isWishCountAnimating ? '#7c3aed' : 'inherit',
+                }}
+              >
+                {displayedWishCount}
+              </span>{' '}
+              개야 ...
             </>
           }
         />

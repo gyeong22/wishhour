@@ -3,10 +3,10 @@ package com.star.wishhourbe.stats.service;
 import com.star.wishhourbe.stats.dto.StatsAxisCountResponse;
 import com.star.wishhourbe.stats.dto.StatsHourlyPointResponse;
 import com.star.wishhourbe.stats.dto.StatsTargetCountResponse;
-import com.star.wishhourbe.stats.entity.WishStatsHourly;
 import com.star.wishhourbe.stats.entity.WishTargetStats;
 import com.star.wishhourbe.stats.repository.WishStatsHourlyRepository;
 import com.star.wishhourbe.stats.repository.WishTargetStatsRepository;
+import com.star.wishhourbe.wish.entity.RecipientType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -27,9 +27,18 @@ public class StatsProjectionQueryService {
     private static final long ALL_CATEGORIES = 0L;
 
     private final WishStatsHourlyRepository wishStatsHourlyRepository;
+    // 2026-03-23 기준:
+    // 타겟 집계는 현재 축소 범위에서 제외됐다.
+    // 삭제 대신 보류 상태로 남겨 두고, 관련 조회 경로가 어디인지 추적 가능하게 유지한다.
     private final WishTargetStatsRepository wishTargetStatsRepository;
 
-    public List<StatsHourlyPointResponse> getHourlyTrend(Long eventId, Long countryId, Long categoryId, int hours) {
+    public List<StatsHourlyPointResponse> getHourlyTrend(
+            Long eventId,
+            RecipientType recipientType,
+            Long countryId,
+            Long categoryId,
+            int hours
+    ) {
         int normalizedHours = Math.max(1, Math.min(hours, 24 * 30));
         long normalizedCountryId = countryId == null ? ALL_COUNTRIES : countryId;
         long normalizedCategoryId = categoryId == null ? ALL_CATEGORIES : categoryId;
@@ -37,8 +46,9 @@ public class StatsProjectionQueryService {
         Instant to = Instant.now().truncatedTo(ChronoUnit.HOURS);
         Instant from = to.minus(normalizedHours - 1L, ChronoUnit.HOURS);
 
-        List<WishStatsHourly> rows = wishStatsHourlyRepository.findHourlyTrend(
+        List<StatsHourlyPointResponse> rows = wishStatsHourlyRepository.findHourlyTrend(
                 eventId,
+                recipientType == null ? null : recipientType.name(),
                 normalizedCountryId,
                 normalizedCategoryId,
                 from,
@@ -47,8 +57,8 @@ public class StatsProjectionQueryService {
 
         Map<Instant, Long> countByBucket = rows.stream()
                 .collect(Collectors.toMap(
-                        row -> row.getId().getBucketHour(),
-                        WishStatsHourly::getWishCount
+                        StatsHourlyPointResponse::getBucketHour,
+                        StatsHourlyPointResponse::getWishCount
                 ));
 
         List<StatsHourlyPointResponse> result = new ArrayList<>(normalizedHours);
@@ -59,15 +69,17 @@ public class StatsProjectionQueryService {
         return result;
     }
 
-    public List<StatsAxisCountResponse> getCountryCounts(Long eventId) {
-        return wishStatsHourlyRepository.findCountryCounts(eventId);
+    public List<StatsAxisCountResponse> getCountryCounts(Long eventId, RecipientType recipientType) {
+        return wishStatsHourlyRepository.findCountryCounts(eventId, recipientType == null ? null : recipientType.name());
     }
 
-    public List<StatsAxisCountResponse> getCategoryCounts(Long eventId, Long countryId) {
-        return wishStatsHourlyRepository.findCategoryCounts(eventId, countryId);
+    public List<StatsAxisCountResponse> getCategoryCounts(Long eventId, Long countryId, RecipientType recipientType) {
+        return wishStatsHourlyRepository.findCategoryCounts(eventId, countryId, recipientType == null ? null : recipientType.name());
     }
 
     public List<StatsTargetCountResponse> getTargetCounts(Long eventId, int size) {
+        // 2026-03-23 기준 보류 경로:
+        // targets API는 핵심 범위 밖이지만 기존 응답 호환과 구현 추적을 위해 남겨 둔다.
         int normalizedSize = Math.max(1, Math.min(size, 100));
         List<WishTargetStats> rows = wishTargetStatsRepository.findTopByEventId(eventId, PageRequest.of(0, normalizedSize));
         return rows.stream()
