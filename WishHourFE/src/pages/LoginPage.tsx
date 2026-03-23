@@ -18,6 +18,14 @@ const KAKAO_AUTH_URL =
   `&redirect_uri=${encodeURIComponent(kakaoRedirectUri)}` +
   '&response_type=code';
 
+const naverClientId = import.meta.env.VITE_NAVER_CLIENT_ID;
+const naverRedirectUri = import.meta.env.VITE_NAVER_REDIRECT_URI;
+const NAVER_AUTH_URL =
+  `https://nid.naver.com/oauth2.0/authorize?client_id=${encodeURIComponent(naverClientId)}` +
+  `&redirect_uri=${encodeURIComponent(naverRedirectUri)}` +
+  '&response_type=code';
+const createNaverState = () => crypto.randomUUID();
+
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -60,7 +68,7 @@ export default function LoginPage() {
       setMessage(result.message ?? '로그인에 실패했습니다.');
     } catch (error) {
       console.error('로그인 요청 실패:', error);
-      setMessage('로그인 중 오류가 발생했습니다.');
+      setMessage(error instanceof Error ? error.message : '로그인 요청 중 오류가 발생했습니다.');
     }
   };
 
@@ -178,6 +186,18 @@ export default function LoginPage() {
               type="button"
               aria-label="네이버 로그인"
               className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-[#25c322] text-[2.8vw] font-bold text-white md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
+              onClick={() => {
+                const state = createNaverState();
+                sessionStorage.setItem('naver_oauth_state', state);
+
+                const naverAuthUrl =
+                  `https://nid.naver.com/oauth2.0/authorize?client_id=${encodeURIComponent(naverClientId)}` +
+                  `&redirect_uri=${encodeURIComponent(naverRedirectUri)}` +
+                  '&response_type=code' +
+                  `&state=${encodeURIComponent(state)}`;
+
+                window.location.assign(naverAuthUrl);
+              }}
             >
               N
             </button>
