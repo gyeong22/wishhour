@@ -256,9 +256,9 @@ export default function SearchPage() {
     searchWishes({ keyword: query, cursor: currentCursor, size: 10 })
       .then((res) => {
         if (res.success) setSearchData(res.data);
-        else setSearchData({ wishes: [], nextCursor: null, hasNext: false });
+        else setSearchData({ items: [], nextCursor: null, hasNext: false });
       })
-      .catch(() => setSearchData({ wishes: [], nextCursor: null, hasNext: false }))
+      .catch(() => setSearchData({ items: [], nextCursor: null, hasNext: false }))
       .finally(() => setIsLoading(false));
   }, [query, currentCursor]);
 
@@ -323,7 +323,7 @@ export default function SearchPage() {
 
             {!isLoading && searchData !== null && (
               <>
-                {searchData.wishes.length === 0 ? (
+                {searchData.items.length === 0 ? (
                   <div className={CLS.emptyWrap}>
                     <p className={CLS.emptyText}>
                       "{query}"를 위해<br />첫 소원을 빌어봐...!
@@ -331,7 +331,7 @@ export default function SearchPage() {
                   </div>
                 ) : (
                   <div className={CLS.cardList}>
-                    {searchData.wishes.map((result) => (
+                    {searchData.items.map((result) => (
                       <WishResultCard key={result.wishId} result={result} />
                     ))}
                   </div>

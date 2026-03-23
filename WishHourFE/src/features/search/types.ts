@@ -8,7 +8,7 @@ export type WishSearchResult = {
 };
 
 export type SearchResponseData = {
-  wishes: WishSearchResult[];
+  items: WishSearchResult[];
   nextCursor: string | null;
   hasNext: boolean;
 };

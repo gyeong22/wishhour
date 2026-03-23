@@ -1,15 +1,71 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import apiClient from '../../lib/axios';
 
+// ============================================
+// 동작 상수
+// ============================================
 const REALTIME_STREAM_URL = '/api/v1/wishes/stream';
 const INITIAL_REALTIME_WISHES_SIZE = 3;
 const MAX_VISIBLE = 10;
 const MAX_PENDING_WISHES = 30;
 const DISPLAY_INTERVAL_MS = 1000;
+
+// ============================================
+// 마스크 그라디언트 — Tailwind 표현 불가, 인라인 유지
+// ============================================
 const MASK_FADE_TOP_END = '30%';
 const MASK_FADE_BOTTOM_START = '40%';
 const MASK_GRADIENT = `linear-gradient(to bottom, transparent 0%, black ${MASK_FADE_TOP_END}, black ${MASK_FADE_BOTTOM_START}, transparent 100%)`;
 
+// ============================================
+// ✏️ 레이아웃 크기 — 여기서 수정
+// 배율: 데스크톱 기준 / 태블릿 ×1.6 / 모바일 ×2.5
+// ============================================
+
+// 컨테이너 — 너비, 위치, 패딩, 라운딩
+const CONTAINER_CLS =
+  'fixed top-0 z-50 pointer-events-none overflow-hidden flex flex-col justify-end bg-white/10 ' +
+  'left-[3vw] w-[70vw] h-[80vh] rounded-[1.25vw] px-[6.25vw] py-[54.5vh] gap-[0.8vh] ' +
+  'md:left-[4.5vw] md:w-[35vw] md:rounded-[0.8vw] md:px-[4vw] ' +
+  'lg:left-[7vw] lg:w-[22vw] lg:rounded-[0.5vw] lg:px-[2.5vw]';
+
+// 소원 텍스트 — 폰트 크기
+// 목표 ~16px: 모바일(390px) → 4.1vw≈16px / 태블릿(768px) → 2.1vw≈16px / 데스크톱(1920px) → 1.0vw≈19px
+const WISH_TEXT_CLS =
+  'flex-shrink-0 pt-[1.3vh] leading-[1.2] text-white/85 ' +
+  'text-[4.1vw] md:text-[2.1vw] lg:text-[1.0vw]';
+
+// 빈 상태 텍스트 — 폰트 크기
+const EMPTY_CLS =
+  'leading-[1.5] text-white/65 ' +
+  'text-[4.1vw] md:text-[2.1vw] lg:text-[1.0vw]';
+
+// 닉네임 강조
+const NICKNAME_CLS = 'font-bold text-[#f7d9a7]';
+
+// ============================================
+// 동적 스타일 함수
+// ============================================
+
+// 소원 항목 구분선 — 첫 번째 항목은 선 없음
+const getWishItemBorderStyle = (isFirst: boolean): CSSProperties => ({
+  borderTop: isFirst ? 'none' : '0.05vw solid rgba(255, 255, 255, 0.2)',
+  marginTop: isFirst ? 0 : '0.5vh',
+});
+
+// ============================================
+// 슬라이드 인 애니메이션
+// ============================================
+const SLIDE_IN_CSS = `
+  @keyframes wishSlideIn {
+    from { opacity: 0; transform: translateY(1vh); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+`;
+
+// ============================================
+// 타입
+// ============================================
 type RealtimeWishListItem = {
   wishId: number;
   nickname: string | null;
@@ -38,60 +94,11 @@ type RealtimeWishListResponse = {
   data: RealtimeWishListItem[] | null;
 };
 
-const SLIDE_IN_CSS = `
-  @keyframes wishSlideIn {
-    from { opacity: 0; transform: translateY(1vh); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-`;
-
-const styles = {
-  container: {
-    position: 'fixed',
-    top: '0vh',
-    left: '7vw',
-    width: '22vw',
-    height: '80vh',
-    overflow: 'hidden',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'flex-end',
-    gap: '0.8vh',
-    zIndex: 50,
-    pointerEvents: 'none',
-    background: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: '0.5vw',
-    padding: '54.5vh 2.5vw',
-    maskImage: MASK_GRADIENT,
-    WebkitMaskImage: MASK_GRADIENT,
-  } satisfies CSSProperties,
-
-  wishItem: {
-    animation: 'wishSlideIn 0.4s ease-out',
-    color: 'rgba(255, 255, 255, 0.85)',
-    fontSize: '0.9vw',
-    lineHeight: 1.2,
-    flexShrink: 0,
-    paddingTop: '1.3vh',
-  } satisfies CSSProperties,
-
-  wishNickname: {
-    color: '#f7d9a7',
-    fontWeight: 700,
-  } satisfies CSSProperties,
-
-  empty: {
-    color: 'rgba(255, 255, 255, 0.65)',
-    fontSize: '0.9vw',
-    lineHeight: 1.5,
-  } satisfies CSSProperties,
-} as const;
-
+// ============================================
+// 유틸 함수
+// ============================================
 function isRealtimeWishPayload(value: unknown): value is RealtimeWishEventPayload {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
+  if (!value || typeof value !== 'object') return false;
   const payload = value as Record<string, unknown>;
   return (
     typeof payload.wishId === 'number' &&
@@ -124,10 +131,12 @@ function mergeVisibleWishes(prev: Wish[], incoming: Wish[]) {
   const deduped = next.filter(
     (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
   );
-
   return deduped.slice(-MAX_VISIBLE);
 }
 
+// ============================================
+// RealtimeWishes
+// ============================================
 export default function RealtimeWishes() {
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [, setPendingWishes] = useState<Wish[]>([]);
@@ -146,50 +155,37 @@ export default function RealtimeWishes() {
         });
 
         if (!isMounted || !response.data.success || !Array.isArray(response.data.data)) {
-          if (isMounted) {
-            setStatusMessage(response.data.message ?? '최신 소원 정보를 불러오지 못했습니다.');
-          }
+          if (isMounted) setStatusMessage(response.data.message ?? '최신 소원 정보를 불러오지 못했습니다.');
           return;
         }
 
         const initialWishes = response.data.data;
-
         setPendingWishes((prev) => {
           const dedupedQueue = [...prev, ...[...initialWishes].reverse().map(toWish)].filter(
             (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
           );
-
           return dedupedQueue.slice(-MAX_PENDING_WISHES);
         });
-        if (response.data.data.length === 0) {
-          setStatusMessage('아직 표시할 최신 소원이 없습니다.');
-        }
+
+        if (initialWishes.length === 0) setStatusMessage('아직 표시할 최신 소원이 없습니다.');
       } catch (error) {
         console.error('Failed to load initial realtime wishes.', error);
-        if (isMounted) {
-          setStatusMessage('최신 소원 조회에 실패했습니다.');
-        }
+        if (isMounted) setStatusMessage('최신 소원 조회에 실패했습니다.');
       }
     };
 
     const handleWishCreated = (event: Event) => {
       const messageEvent = event as MessageEvent<string>;
-
       try {
         const payload = JSON.parse(messageEvent.data) as unknown;
-
-        if (!isRealtimeWishPayload(payload)) {
-          return;
-        }
+        if (!isRealtimeWishPayload(payload)) return;
 
         const nextWish = toWishFromEvent(payload);
-
         setStatusMessage('실시간 소원이 도착하면 이 영역에 바로 표시됩니다.');
         setPendingWishes((prev) => {
           const dedupedQueue = [...prev, nextWish].filter(
             (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
           );
-
           return dedupedQueue.slice(-MAX_PENDING_WISHES);
         });
       } catch (error) {
@@ -210,43 +206,41 @@ export default function RealtimeWishes() {
   useEffect(() => {
     const intervalId = window.setInterval(() => {
       setPendingWishes((prev) => {
-        if (prev.length === 0) {
-          return prev;
-        }
-
+        if (prev.length === 0) return prev;
         const [nextWish, ...rest] = prev;
         setWishes((current) => mergeVisibleWishes(current, [nextWish]));
         return rest;
       });
     }, DISPLAY_INTERVAL_MS);
 
-    return () => {
-      window.clearInterval(intervalId);
-    };
+    return () => window.clearInterval(intervalId);
   }, []);
 
   return (
     <>
       <style>{SLIDE_IN_CSS}</style>
 
-      <div style={styles.container}>
+      <div
+        className={CONTAINER_CLS}
+        style={{ maskImage: MASK_GRADIENT, WebkitMaskImage: MASK_GRADIENT }}
+      >
         {wishes.length > 0 ? (
           wishes.map((wish, index) => (
             <div
               key={wish.id}
+              className={WISH_TEXT_CLS}
               style={{
-                ...styles.wishItem,
-                borderTop: index !== 0 ? '0.05vw solid rgba(255, 255, 255, 0.2)' : 'none',
-                marginTop: index !== 0 ? '0.5vh' : '0',
+                animation: 'wishSlideIn 0.4s ease-out',
+                ...getWishItemBorderStyle(index === 0),
               }}
             >
-              <span style={styles.wishNickname}>{wish.user}</span>
+              <span className={NICKNAME_CLS}>{wish.user}</span>
               {': '}
               {wish.text}
             </div>
           ))
         ) : (
-          <div style={styles.empty}>{statusMessage}</div>
+          <div className={EMPTY_CLS}>{statusMessage}</div>
         )}
       </div>
     </>

@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useState, type CSSProperties } from 'react';
 import SpeechBubble from '../../components/common/SpeechBubble';
 
 // ============================================
@@ -108,7 +108,7 @@ const Railing = memo(function Railing() {
 // KoalaBuilding — 코알라 건물 전체
 // 구조 (위 → 아래): 코알라+말풍선 / 난간 / 건물 벽체
 // ============================================
-const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisible }: { text?: string; onClick?: () => void; isBubbleVisible?: boolean }) {
+const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisible, showBubbleOnMobile = false, bubbleScale = 1 }: { text?: string; onClick?: () => void; isBubbleVisible?: boolean; showBubbleOnMobile?: boolean; bubbleScale?: number }) {
   return (
     <div style={{
       position: 'fixed',
@@ -128,17 +128,18 @@ const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisib
           width: ANIMAL_SLOT_WIDTH,
           display: 'flex',
           justifyContent: 'center',
-          zIndex: 4,
+          zIndex: 2,   // 난간(3)보다 낮아야 하반신이 난간 뒤로 가려짐
           cursor: onClick ? 'pointer' : 'default',
         }}
       >
         {text && (
-          <div className="hidden md:block" style={{
+          <div className={`${showBubbleOnMobile ? '' : 'hidden'} md:block`} style={{
             position: 'absolute',
             bottom: BUBBLE_BOTTOM,
             left: '50%',
-            transform: 'translateX(-50%)',
-          }}>
+            transform: `translateX(-50%) scale(${bubbleScale})`,
+            '--h': '1',
+          } as CSSProperties}>
             <SpeechBubble text={text} isVisible={isBubbleVisible} durationMs={300} />
           </div>
         )}

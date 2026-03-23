@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
@@ -73,9 +73,23 @@ function extractErrorMessage(error: unknown, fallbackMessage: string) {
   return fallbackMessage;
 }
 
+function downloadBlob(blob: Blob, fileName: string) {
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+
+  anchor.href = objectUrl;
+  anchor.download = fileName;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+
+  URL.revokeObjectURL(objectUrl);
+}
+
 export default function WishDetailPage() {
   const navigate = useNavigate();
   const { wishId } = useParams();
+  const sharePanelRef = useRef<HTMLDivElement | null>(null);
   const [activeTab] = useState<TabKey>(() => {
     const savedTab = window.sessionStorage.getItem(MYPAGE_TAB_STORAGE_KEY);
 
@@ -95,6 +109,8 @@ export default function WishDetailPage() {
   const [detailReason, setDetailReason] = useState('');
   const [reportMessage, setReportMessage] = useState('');
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
+  const [isShareCompleteOpen, setIsShareCompleteOpen] = useState(false);
 
   useEffect(() => {
     const numericWishId = Number(wishId);
@@ -227,6 +243,45 @@ export default function WishDetailPage() {
     }
   };
 
+  const handleShare = async () => {
+    if (!sharePanelRef.current || !wishDetail || isSharing) {
+      return;
+    }
+
+    setIsSharing(true);
+
+    try {
+      const { toBlob } = await import('html-to-image');
+
+      await document.fonts?.ready;
+
+      const pixelRatio =
+        typeof window === 'undefined' ? 2 : Math.max(2, window.devicePixelRatio || 1);
+
+      const blob = await toBlob(sharePanelRef.current, {
+        backgroundColor: 'rgba(243, 242, 245, 0.96)',
+        cacheBust: true,
+        pixelRatio,
+        filter: (node) =>
+          !(node instanceof HTMLElement && node.dataset.shareExclude === 'true'),
+      });
+
+      if (!blob) {
+        throw new Error('Failed to create wish image.');
+      }
+
+      const fileName = `wish-${wishId ?? 'detail'}.png`;
+      downloadBlob(blob, fileName);
+      setIsShareCompleteOpen(true);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return;
+      }
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
   return (
     <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-44">
       <Header />
@@ -257,8 +312,13 @@ export default function WishDetailPage() {
             ))}
           </div>
 
-          <div className="wish-detail-panel">
-            <button type="button" className="wish-detail-back" onClick={() => navigate(-1)}>
+          <div className="wish-detail-panel" ref={sharePanelRef}>
+            <button
+              type="button"
+              className="wish-detail-back"
+              onClick={() => navigate(-1)}
+              data-share-exclude="true"
+            >
               {'<-'} 뒤로가기
             </button>
             {isLoading ? (
@@ -275,8 +335,13 @@ export default function WishDetailPage() {
                   </p>
                 </div>
                 <p className="wish-detail-from">FROM. {wishDetail.nickname ?? '익명'}</p>
-                <div className="wish-detail-actions">
-                  <button type="button" className="wish-detail-action" disabled>
+                <div className="wish-detail-actions" data-share-exclude="true">
+                  <button
+                    type="button"
+                    className="wish-detail-action"
+                    onClick={handleShare}
+                    disabled={isSharing}
+                  >
                     공유하기
                   </button>
                   <button
@@ -382,6 +447,20 @@ export default function WishDetailPage() {
               type="button"
               className="wish-detail-modal-button"
               onClick={() => setIsReportCompleteOpen(false)}
+            >
+              확인
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {isShareCompleteOpen ? (
+        <div className="wish-detail-modal-overlay" role="presentation">
+          <div className="wish-detail-confirm-modal" role="dialog" aria-modal="true">
+            <p className="wish-detail-confirm-message">소원 이미지가 저장되었습니다.</p>
+            <button
+              type="button"
+              className="wish-detail-modal-button"
+              onClick={() => setIsShareCompleteOpen(false)}
             >
               확인
             </button>

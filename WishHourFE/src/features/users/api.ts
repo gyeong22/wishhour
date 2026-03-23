@@ -4,17 +4,21 @@ import type { ApiResponse } from '../auth/types';
 export interface SentWishItem {
   wishId: number;
   countryId: number | null;
-  recipientNickname?: string | null;
+  nickname?: string | null;
   content: string;
   status: string;
+  recipientType?: 'USER' | 'TARGET' | null;
+  recipientUserId?: number | null;
+  recipientTargetId?: number | null;
   createdAt: string;
 }
 
 export interface InboxWishItem {
   wishId: number;
   countryId: number | null;
-  senderNickname?: string | null;
+  nickname?: string | null;
   preview: string;
+  status?: string | null;
   createdAt: string;
 }
 
