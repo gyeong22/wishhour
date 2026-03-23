@@ -387,6 +387,7 @@ function WishButton({ onClick }: { onClick: () => void }) {
           background: WISH_BTN_BG,
           borderRadius: s(WISH_BTN_RADIUS),
           filter: btnState === 'hover' ? 'brightness(1.15)' : undefined,
+          pointerEvents: 'auto',
         }}
       >
         <div
@@ -542,6 +543,7 @@ export default function HomeHero() {
           <div
             className="absolute inset-0 z-[100] cursor-zoom-in md:hidden"
             onClick={handleSceneClick}
+            style={{ pointerEvents: 'auto' }}
           />
         )}
 
@@ -721,9 +723,9 @@ export default function HomeHero() {
         </div>
       )}
 
-      {/* 원경 코알라 — 씬 외부, 우하단 고정 */}
+      {/* 원경 코알라 — 씬 외부, 우하단 고정 (모바일에서는 버튼 비활성화) */}
       {!zoomed && (
-        <div style={{ transform: 'scale(var(--koala-s))', transformOrigin: 'bottom left', position: 'fixed', bottom: 0, left: 0 }}>
+        <div className="pointer-events-none md:pointer-events-auto" style={{ transform: 'scale(var(--koala-s))', transformOrigin: 'bottom left', position: 'fixed', bottom: 0, left: 0 }}>
           <KoalaBuilding
             text={koalaBubbleText}
             isBubbleVisible={koalaBubbleVisible && !showWishForm}
