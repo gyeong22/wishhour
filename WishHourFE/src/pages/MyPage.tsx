@@ -1,10 +1,9 @@
-﻿import axios from 'axios';
+import axios from 'axios';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
-import Input from '../components/ui/Input';
 import type { ApiResponse } from '../features/auth/types';
 import {
   getInboxWishesApi,
@@ -15,7 +14,171 @@ import {
   type InboxWishItem,
   type SentWishItem,
 } from '../features/users/api';
-import './MyPage.css';
+
+// ============================================
+// ✏️ 크기 조절 — 여기서 수정하세요
+// 비율 기준: 데스크톱(lg) → 태블릿(md ×1.7) → 모바일(×2.84)
+// ============================================
+
+/** 게시판 컨테이너 최대 너비 */
+const BOARD_MAX_W = 'w-full max-w-[89vw] md:max-w-[53vw] lg:max-w-[31.25vw]';
+
+/** 텍스트 — 기본 소형 (12px 기준) */
+const TEXT_XS = 'text-[2.66vw] md:text-[1.6vw] lg:text-[0.9vw]';
+/** 텍스트 — 소형 (15px 기준) */
+const TEXT_SM = 'text-[3.33vw] md:text-[2vw] lg:text-[1.17vw]';
+/** 텍스트 — 기본 (16px 기준) */
+const TEXT_BASE = 'text-[3.55vw] md:text-[2.13vw] lg:text-[1.25vw]';
+/** 텍스트 — 카운트다운 날짜 (36px 기준) */
+const TEXT_DATE = 'text-[7.95vw] md:text-[4.76vw] lg:text-[2.81vw]';
+/** 텍스트 — 카운트다운 타이틀 (32px 기준) */
+const TEXT_TITLE_CD = 'text-[7.1vw] md:text-[4.25vw] lg:text-[2.5vw]';
+/** 텍스트 — 카운트다운 숫자 (40px 기준) */
+const TEXT_COUNTDOWN = 'text-[8.875vw] md:text-[5.3vw] lg:text-[3.125vw]';
+
+/** 탭 버튼 — 공통 */
+const TAB_COMMON =
+  'border border-b-0 border-[#59506f] font-ui cursor-pointer transition-all ' +
+  'w-[24.4vw] rounded-t-[2.22vw] ' +
+  'md:w-[14.6vw] md:rounded-t-[1.3vw] ' +
+  'lg:w-[8.59vw] lg:rounded-t-[0.78vw]';
+/** 탭 버튼 — 비활성 (활성보다 짧아서 아래쪽이 맞춰짐 — 컨테이너 items-end) */
+const TAB_INACTIVE =
+  'bg-[rgba(125,116,141,0.82)] text-white ' +
+  'h-[7.1vw] md:h-[4.25vw] lg:h-[2.5vw]';
+/** 탭 버튼 — 활성 */
+const TAB_ACTIVE = 'bg-[#e4c28f] text-[#3e3959] h-[8.875vw] md:h-[5.31vw] lg:h-[3.125vw]';
+
+/** 패널 (탭 하단 메인 카드) */
+const PANEL =
+  'w-full flex flex-col justify-between ' +
+  'border-[0.5vw] border-[#4a435d] rounded-[2.22vw] ' +
+  'bg-[rgba(243,242,245,0.96)] shadow-[0_8px_18px_rgba(34,27,54,0.12)] ' +
+  'px-[5.33vw] pt-[3.97vw] pb-[4.44vw] ' +
+  'md:border-[0.3vw] md:rounded-[1.3vw] md:px-[3.19vw] md:pt-[2.38vw] md:pb-[2.65vw] ' +
+  'lg:border-[0.156vw] lg:rounded-[0.625vw] lg:px-[1.875vw] lg:pt-[1.4vw] lg:pb-[1.56vw]';
+
+/** 소원 목록 최소 높이 */
+const WISH_LIST = 'flex flex-col min-h-[65vw] md:min-h-[39vw] lg:min-h-[23vw]';
+
+/** 소원 편지 버튼 */
+const LETTER_BTN = 'w-full border-none bg-transparent p-0 text-left cursor-pointer';
+
+/** 소원 편지 본문 */
+const LETTER = 'border-b border-dashed border-[rgba(73,68,97,0.45)] py-[2.22vw] md:py-[1.3vw] lg:py-[0.78vw]';
+
+/** 소원 편지 헤더 (TO/FROM + 날짜) */
+const LETTER_HEADER = `flex items-center justify-between mb-[0.89vw] text-text-main md:mb-[0.53vw] lg:mb-[0.31vw] ${TEXT_XS}`;
+
+/** 소원 편지 메시지 */
+const LETTER_MSG = `m-0 text-text-main leading-[1.2] break-keep ${TEXT_XS}`;
+
+/** 목록 하단 (페이지네이션 영역) */
+const LIST_FOOTER = 'min-h-[8vw] pt-[1.77vw] md:min-h-[4.8vw] md:pt-[1.06vw] lg:min-h-[2.8vw] lg:pt-[0.47vw]';
+
+/** 페이지네이션 컨테이너 */
+const PAGINATION = `flex items-center justify-center gap-[1.33vw] pt-[3.55vw] text-text-main md:gap-[0.8vw] md:pt-[2.13vw] lg:gap-[0.47vw] lg:pt-[1.25vw] ${TEXT_XS}`;
+
+/** 페이지 그룹 (번호 + 구분자) */
+const PAGE_GROUP = 'inline-flex items-center gap-[1.33vw] md:gap-[0.8vw] lg:gap-[0.47vw]';
+
+/** 페이지 번호 버튼 */
+const PAGE_BTN = `border-none bg-transparent text-inherit font-ui cursor-pointer disabled:opacity-45 ${TEXT_XS}`;
+
+/** 현재 페이지 표시 배지 */
+const PAGE_CURRENT =
+  'inline-flex rounded-full bg-[#e4c28f] px-[0.44vw] ' +
+  'h-[3.55vw] min-w-[3.55vw] items-center justify-center ' +
+  'md:h-[2.13vw] md:min-w-[2.13vw] md:px-[0.26vw] ' +
+  'lg:h-[1.25vw] lg:min-w-[1.25vw] lg:px-[0.16vw]';
+
+/** 빈 목록 텍스트 */
+const TEXT_EMPTY = `m-auto text-center text-[#4a4666] ${TEXT_SM}`;
+
+/** 일반 피드백/오류 메시지 */
+const TEXT_FEEDBACK = `m-0 text-center text-[#4a4666] ${TEXT_SM}`;
+
+/** 카운트다운 패널 */
+const COUNTDOWN_PANEL =
+  'flex flex-col items-center justify-center text-center ' +
+  'gap-[2.22vw] min-h-[110vw] md:gap-[1.3vw] md:min-h-[65vw] lg:gap-[0.78vw] lg:min-h-[39vw]';
+
+/** 카운트다운 4열 그리드 */
+const COUNTDOWN_GRID =
+  'grid grid-cols-4 w-full max-w-[65.8vw] mt-[4.88vw] gap-[2.67vw] ' +
+  'md:max-w-[39.6vw] md:mt-[2.92vw] md:gap-[1.6vw] ' +
+  'lg:max-w-[23.1vw] lg:mt-[1.72vw] lg:gap-[0.94vw]';
+
+/** 카운트다운 숫자 박스 */
+const COUNTDOWN_BOX =
+  'flex items-center justify-center rounded-[2.22vw] bg-[rgba(255,255,255,0.92)] ' +
+  'min-w-[14.86vw] min-h-[21.3vw] px-[2.22vw] ' +
+  'md:min-w-[8.9vw] md:min-h-[12.75vw] md:px-[1.3vw] md:rounded-[1.3vw] ' +
+  'lg:min-w-[5.23vw] lg:min-h-[7.5vw] lg:px-[0.625vw] lg:rounded-[0.625vw]';
+
+/** 설정 — 섹션 제목 */
+const SECTION_TITLE = `m-0 font-semibold text-[#4a4666] mb-[4.44vw] md:mb-[2.65vw] lg:mb-[1.25vw] ${TEXT_BASE}`;
+
+/** 설정 — 프로필 행 (이메일/닉네임 표시) */
+const PROFILE_ROW =
+  'flex items-center w-full max-w-[64.7vw] mx-auto gap-[2.67vw] mb-[2.67vw] ' +
+  'md:max-w-[38.8vw] md:gap-[1.6vw] md:mb-[1.6vw] ' +
+  'lg:max-w-[22.8vw] lg:gap-[0.94vw] lg:mb-[0.94vw]';
+
+/** 설정 — 프로필 레이블 */
+const PROFILE_LABEL = `w-[24.9vw] text-[#4a4666] whitespace-nowrap md:w-[14.9vw] lg:w-[8.75vw] ${TEXT_XS}`;
+
+/** 설정 — 인라인 필드 컨테이너 (레이블 + 컨트롤) */
+const INLINE_FIELD =
+  'flex items-center w-full max-w-[64.7vw] mx-auto mb-[3.97vw] gap-[2.67vw] ' +
+  'md:max-w-[38.8vw] md:mb-[2.38vw] md:gap-[1.6vw] ' +
+  'lg:max-w-[22.8vw] lg:mb-[1.4vw] lg:gap-[0.94vw]';
+
+/** 설정 — 인라인 레이블 */
+const INLINE_LABEL = `w-[24.9vw] text-[#4a4666] whitespace-nowrap md:w-[14.9vw] lg:w-[8.75vw] ${TEXT_XS}`;
+
+/** 설정 — 인라인 컨트롤 (입력+버튼 래퍼) */
+const INLINE_CONTROL =
+  'relative flex-[0_0_37.3vw] max-w-[37.3vw] ' +
+  'md:flex-[0_0_22.3vw] md:max-w-[22.3vw] ' +
+  'lg:flex-[0_0_13.125vw] lg:max-w-[13.125vw]';
+
+/** 설정 — 인라인 인풋 (우측에 버튼 공간 확보) */
+const INLINE_INPUT =
+  'w-full border-white/80 bg-white/45 text-text-main font-ui outline-none focus:border-[#f0d09e] ' +
+  'h-[9.32vw] rounded-[2.22vw] border-[0.5vw] pl-[2.67vw] pr-[12.5vw] ' +
+  'md:h-[5.58vw] md:rounded-[1.3vw] md:border-[0.3vw] md:pl-[1.6vw] md:pr-[7.5vw] ' +
+  `lg:h-[3.28vw] lg:rounded-[0.625vw] lg:border-[0.156vw] lg:pl-[0.94vw] lg:pr-[4.4vw] ${TEXT_XS}`;
+
+/** 설정 — 인라인 인풋 (버튼 없음, 패딩 균등) */
+const INLINE_INPUT_ONLY =
+  'w-full border-white/80 bg-white/45 text-text-main font-ui outline-none focus:border-[#f0d09e] ' +
+  'h-[9.32vw] rounded-[2.22vw] border-[0.5vw] px-[2.67vw] ' +
+  'md:h-[5.58vw] md:rounded-[1.3vw] md:border-[0.3vw] md:px-[1.6vw] ' +
+  `lg:h-[3.28vw] lg:rounded-[0.625vw] lg:border-[0.156vw] lg:px-[0.94vw] ${TEXT_XS}`;
+
+/** 설정 — 인라인 버튼 (입력 내부 우측 고정) */
+const INLINE_BUTTON =
+  'absolute top-1/2 -translate-y-1/2 bg-[var(--color-accept-button)] text-white font-ui leading-none cursor-pointer disabled:opacity-70 ' +
+  'right-[1.6vw] h-[5.33vw] rounded-[1.7vw] px-[1.42vw] ' +
+  'md:right-[0.96vw] md:h-[3.19vw] md:rounded-[1vw] md:px-[0.85vw] ' +
+  `lg:right-[0.47vw] lg:h-[1.875vw] lg:rounded-[0.47vw] lg:px-[0.39vw] ${TEXT_XS}`;
+
+/** 설정 — 토글 버튼 (허용/거부) */
+const TOGGLE_BTN =
+  'border border-[#59506f] rounded-full text-text-main font-ui cursor-pointer disabled:opacity-[0.65] ' +
+  'min-w-[15.1vw] h-[6.65vw] ' +
+  'md:min-w-[9vw] md:h-[3.98vw] ' +
+  `lg:min-w-[5.3vw] lg:h-[2.34vw] ${TEXT_XS}`;
+
+/** 설정 — 비밀번호 일치 여부 피드백 */
+const INLINE_FEEDBACK =
+  'w-full max-w-[64.7vw] mx-auto text-right ' +
+  '-mt-[1.33vw] mb-[2.22vw] ' +
+  'md:max-w-[38.8vw] md:-mt-[0.8vw] md:mb-[1.3vw] ' +
+  `lg:max-w-[22.8vw] lg:-mt-[0.47vw] lg:mb-[0.78vw] ${TEXT_SM}`;
+
+// ============================================
 
 type TabKey = 'sent' | 'inbox' | 'settings';
 
@@ -568,34 +731,34 @@ export default function MyPage() {
     newPassword !== '' &&
     newPasswordConfirm !== '' &&
     newPassword !== newPasswordConfirm;
+
   return (
     <CityBackground
       fixedToViewport
-      contentClassName="flex min-h-screen flex-col pb-44"
+      contentClassName="flex min-h-screen flex-col pb-[12.22vw]"
     >
       <Header />
       <SideMenu />
-      <button
-        type="button"
-        aria-label="메뉴"
-        className="hidden"
-      >
-        <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
-        <span className="ml-[5px] block h-[4px] w-[27px] rounded-full bg-text-accent" />
-        <span className="block h-[4px] w-[27px] rounded-full bg-text-accent" />
-      </button>
 
-      <div className="mypage-layout relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-[calc(5vh+6vw)] sm:px-6">
+      {/* 메인 컨텐츠 영역 */}
+      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-[4.7vw] pt-[calc(5vh+17vw)] md:px-[2.8vw] md:pt-[calc(5vh+10vw)] lg:px-[1.67vw] lg:pt-[calc(5vh+6vw)]">
 
-        <section className="mypage-board" aria-label="마이페이지">
-          <div className="mypage-tabs" role="tablist" aria-label="마이페이지 탭">
+        {/* 게시판 섹션 */}
+        <div className={BOARD_MAX_W} aria-label="마이페이지">
+
+          {/* 탭 목록 */}
+          <div
+            className="flex items-end gap-[0.44vw] px-[1.1vw] md:gap-[0.26vw] md:px-[0.65vw] lg:gap-[0.156vw] lg:px-[0.39vw]"
+            role="tablist"
+            aria-label="마이페이지 탭"
+          >
             {tabs.map((tab) => (
               <button
                 key={tab.key}
                 type="button"
                 role="tab"
                 aria-selected={activeTab === tab.key}
-                className={`mypage-tab ${activeTab === tab.key ? 'is-active' : ''}`}
+                className={`${TAB_COMMON} ${TEXT_XS} ${activeTab === tab.key ? TAB_ACTIVE : TAB_INACTIVE}`}
                 onClick={() => setActiveTab(tab.key)}
               >
                 {tab.label}
@@ -603,29 +766,41 @@ export default function MyPage() {
             ))}
           </div>
 
-          <div className="mypage-panel">
+          {/* 패널 */}
+          <div className={PANEL}>
             {activeTab === 'settings' ? (
-              <div className="mypage-settings">
-                <div className="mypage-settings-section">
-                  <h2 className="mypage-section-title">내 정보</h2>
-                  <div className="mypage-profile-row">
-                    <span className="mypage-profile-label">이메일</span>
-                    <span className="mypage-profile-value">{email || '-'}</span>
+
+              /* 설정 탭 */
+              <div className="flex flex-col gap-[6.65vw] md:gap-[3.98vw] lg:gap-[1.875vw]">
+
+                {/* 내 정보 섹션 */}
+                <div className="border-b border-dashed border-[rgba(73,68,97,0.45)] pb-[5.55vw] md:pb-[3.33vw] lg:pb-[1.56vw]">
+                  <h2 className={SECTION_TITLE}>내 정보</h2>
+                  <div className={PROFILE_ROW}>
+                    <span className={PROFILE_LABEL}>이메일</span>
+                    <span className={`text-[#4a4666] break-all ${TEXT_SM}`}>{email || '-'}</span>
                   </div>
-                  <div className="mypage-profile-row">
-                    <span className="mypage-profile-label">닉네임</span>
-                    <span className="mypage-profile-value">{nickname || '-'}</span>
+                  <div className={PROFILE_ROW}>
+                    <span className={PROFILE_LABEL}>닉네임</span>
+                    <span className={`text-[#4a4666] break-all ${TEXT_SM}`}>{nickname || '-'}</span>
                   </div>
                 </div>
 
-                <div className="mypage-settings-section">
-                  <h2 className="mypage-section-title">내 정보 수정</h2>
-                  <div className="mypage-profile-row">
-                    <span className="mypage-profile-label">익명 수신 여부</span>
-                    <div className="mypage-toggle-group" role="group" aria-label="익명 수신 설정">
+                {/* 내 정보 수정 섹션 */}
+                <div>
+                  <h2 className={SECTION_TITLE}>내 정보 수정</h2>
+
+                  {/* 익명 수신 여부 토글 */}
+                  <div className={PROFILE_ROW}>
+                    <span className={PROFILE_LABEL}>익명 수신 여부</span>
+                    <div
+                      className="inline-flex gap-[2.22vw] md:gap-[1.3vw] lg:gap-[0.625vw]"
+                      role="group"
+                      aria-label="익명 수신 설정"
+                    >
                       <button
                         type="button"
-                        className={`mypage-toggle-button ${allowAnonymousWish === true ? 'is-active' : ''}`}
+                        className={`${TOGGLE_BTN} ${allowAnonymousWish === true ? 'bg-[#e4c28f]' : 'bg-white/75'}`}
                         onClick={() => handleAllowAnonymousWishChange(true)}
                         disabled={isUpdatingProfile}
                       >
@@ -633,7 +808,7 @@ export default function MyPage() {
                       </button>
                       <button
                         type="button"
-                        className={`mypage-toggle-button ${allowAnonymousWish === false ? 'is-active' : ''}`}
+                        className={`${TOGGLE_BTN} ${allowAnonymousWish === false ? 'bg-[#e4c28f]' : 'bg-white/75'}`}
                         onClick={() => handleAllowAnonymousWishChange(false)}
                         disabled={isUpdatingProfile}
                       >
@@ -641,163 +816,162 @@ export default function MyPage() {
                       </button>
                     </div>
                   </div>
-                  <div className="mypage-inline-field mypage-input-row">
-                    <label htmlFor="nickname" className="mypage-inline-label">
-                      수정할 닉네임
-                    </label>
-                    <div className="mypage-inline-control">
+
+                  {/* 닉네임 수정 */}
+                  <div className={INLINE_FIELD}>
+                    <label htmlFor="nickname" className={INLINE_LABEL}>수정할 닉네임</label>
+                    <div className={INLINE_CONTROL}>
                       <input
                         id="nickname"
                         type="text"
                         value={nicknameDraft}
                         onChange={(event) => setNicknameDraft(event.target.value)}
                         disabled={isUpdatingProfile}
-                        className="mypage-inline-input"
+                        className={INLINE_INPUT}
                       />
                       <button
                         type="button"
-                        className="mypage-inline-button"
-                        onClick={handleNicknameUpdate}
+                        className={INLINE_BUTTON}
+                        onClick={() => void handleNicknameUpdate()}
                         disabled={isUpdatingProfile}
                       >
                         {isUpdatingNickname ? '수정 중...' : '수정'}
                       </button>
                     </div>
                   </div>
-                  <Input
-                    id="current-password"
-                    label="현재 비밀번호"
-                    type="password"
-                    value={currentPassword}
-                    onChange={setCurrentPassword}
-                    disabled={isProfileLoading || isUpdatingPassword}
-                    className="mypage-input-row"
-                    labelClassName="w-28 whitespace-nowrap text-xs"
-                    inputClassName="w-[168px] flex-none"
-                  />
-                  <div className="mypage-inline-field mypage-input-row">
-                    <label htmlFor="new-password" className="mypage-inline-label">
-                      새로운 비밀번호
-                    </label>
-                    <div className="mypage-inline-control">
+
+                  {/* 현재 비밀번호 */}
+                  <div className={INLINE_FIELD}>
+                    <label htmlFor="current-password" className={INLINE_LABEL}>현재 비밀번호</label>
+                    <div className={INLINE_CONTROL}>
+                      <input
+                        id="current-password"
+                        type="password"
+                        value={currentPassword}
+                        onChange={(event) => setCurrentPassword(event.target.value)}
+                        disabled={isProfileLoading || isUpdatingPassword}
+                        className={INLINE_INPUT_ONLY}
+                      />
+                    </div>
+                  </div>
+
+                  {/* 새로운 비밀번호 */}
+                  <div className={INLINE_FIELD}>
+                    <label htmlFor="new-password" className={INLINE_LABEL}>새로운 비밀번호</label>
+                    <div className={INLINE_CONTROL}>
                       <input
                         id="new-password"
                         type="password"
                         value={newPassword}
                         onChange={(event) => setNewPassword(event.target.value)}
                         disabled={isProfileLoading || isUpdatingPassword}
-                        className="mypage-inline-input"
+                        className={INLINE_INPUT_ONLY}
                       />
                     </div>
                   </div>
-                  <div className="mypage-inline-field mypage-input-row">
-                    <label htmlFor="new-password-confirm" className="mypage-inline-label">
-                      비밀번호 확인
-                    </label>
-                    <div className="mypage-inline-control">
+
+                  {/* 비밀번호 확인 */}
+                  <div className={INLINE_FIELD}>
+                    <label htmlFor="new-password-confirm" className={INLINE_LABEL}>비밀번호 확인</label>
+                    <div className={INLINE_CONTROL}>
                       <input
                         id="new-password-confirm"
                         type="password"
                         value={newPasswordConfirm}
                         onChange={(event) => setNewPasswordConfirm(event.target.value)}
                         disabled={isProfileLoading || isUpdatingPassword}
-                        className="mypage-inline-input"
+                        className={INLINE_INPUT}
                       />
                       <button
                         type="button"
-                        className="mypage-inline-button"
-                        onClick={handlePasswordUpdate}
+                        className={INLINE_BUTTON}
+                        onClick={() => void handlePasswordUpdate()}
                         disabled={isProfileLoading || isUpdatingPassword}
                       >
                         {isUpdatingPassword ? '수정 중...' : '수정'}
                       </button>
                     </div>
                   </div>
+
+                  {/* 비밀번호 일치 여부 */}
                   {isPasswordMatched ? (
-                    <p className="mypage-inline-feedback success">비밀번호가 일치합니다.</p>
+                    <p className={`${INLINE_FEEDBACK} text-[#4b47ff]`}>비밀번호가 일치합니다.</p>
                   ) : isPasswordMismatched ? (
-                    <p className="mypage-inline-feedback error">비밀번호가 일치하지 않습니다.</p>
+                    <p className={`${INLINE_FEEDBACK} text-[#b14a2f]`}>비밀번호가 일치하지 않습니다.</p>
                   ) : null}
                 </div>
+
+                {/* 설정 피드백 */}
                 {settingsMessage ? (
-                  <p className="mypage-feedback">{settingsMessage}</p>
+                  <p className={TEXT_FEEDBACK}>{settingsMessage}</p>
                 ) : isProfileLoading ? (
-                  <p className="mypage-feedback">내 정보를 불러오는 중입니다.</p>
+                  <p className={TEXT_FEEDBACK}>내 정보를 불러오는 중입니다.</p>
                 ) : null}
               </div>
+
             ) : shouldShowInboxCountdown ? (
-              <div className="mypage-countdown-panel" aria-live="polite">
-                <p className="mypage-countdown-date">3월 28일</p>
-                <p className="mypage-countdown-title">오후 9시 반 공개</p>
-                <div className="mypage-countdown-grid">
-                  <div className="mypage-countdown-item">
-                    <div className="mypage-countdown-box">
-                      <span className="mypage-countdown-value">
-                        {padCountdownUnit(receivedRevealCountdown.days)}
-                      </span>
+
+              /* 카운트다운 패널 */
+              <div className={COUNTDOWN_PANEL} aria-live="polite">
+                <p className={`m-0 text-text-main ${TEXT_DATE}`}>3월 28일</p>
+                <p className={`m-0 text-text-main ${TEXT_TITLE_CD}`}>오후 9시 반 공개</p>
+                <div className={COUNTDOWN_GRID}>
+                  {(
+                    [
+                      { value: receivedRevealCountdown.days, label: 'day' },
+                      { value: receivedRevealCountdown.hours, label: 'hours' },
+                      { value: receivedRevealCountdown.minutes, label: 'minutes' },
+                      { value: receivedRevealCountdown.seconds, label: 'seconds' },
+                    ] as const
+                  ).map(({ value, label }) => (
+                    <div key={label} className="flex flex-col items-center gap-[2.22vw] md:gap-[1.3vw] lg:gap-[0.78vw]">
+                      <div className={COUNTDOWN_BOX}>
+                        <span className={`text-text-main leading-none ${TEXT_COUNTDOWN}`}>
+                          {padCountdownUnit(value)}
+                        </span>
+                      </div>
+                      <span className={`text-text-main opacity-80 leading-none ${TEXT_BASE}`}>{label}</span>
                     </div>
-                    <span className="mypage-countdown-label">day</span>
-                  </div>
-                  <div className="mypage-countdown-item">
-                    <div className="mypage-countdown-box">
-                      <span className="mypage-countdown-value">
-                        {padCountdownUnit(receivedRevealCountdown.hours)}
-                      </span>
-                    </div>
-                    <span className="mypage-countdown-label">hours</span>
-                  </div>
-                  <div className="mypage-countdown-item">
-                    <div className="mypage-countdown-box">
-                      <span className="mypage-countdown-value">
-                        {padCountdownUnit(receivedRevealCountdown.minutes)}
-                      </span>
-                    </div>
-                    <span className="mypage-countdown-label">minutes</span>
-                  </div>
-                  <div className="mypage-countdown-item">
-                    <div className="mypage-countdown-box">
-                      <span className="mypage-countdown-value">
-                        {padCountdownUnit(receivedRevealCountdown.seconds)}
-                      </span>
-                    </div>
-                    <span className="mypage-countdown-label">seconds</span>
-                  </div>
+                  ))}
                 </div>
               </div>
+
             ) : (
+
+              /* 소원 목록 + 페이지네이션 */
               <>
-                <div className="mypage-list">
+                <div className={WISH_LIST}>
                   {shouldShowListLoading ? (
-                    <p className="mypage-empty">소원 목록을 불러오는 중입니다.</p>
+                    <p className={TEXT_EMPTY}>소원 목록을 불러오는 중입니다.</p>
                   ) : wishesToShow.length > 0 ? (
-                    wishesToShow.map((wish) => (
+                    wishesToShow.map((wish, index) => (
                       <button
                         key={wish.id}
                         type="button"
-                        className="mypage-letter-button"
+                        className={LETTER_BTN}
                         onClick={() => navigate(`/wish/${wish.id}`)}
                       >
-                        <article className="mypage-letter">
-                          <header className="mypage-letter-header">
+                        <article className={`${LETTER}${index === wishesToShow.length - 1 ? ' border-b-0' : ''}`}>
+                          <header className={LETTER_HEADER}>
                             <span>{wish.targetLabel}</span>
                             <time>{wish.dateLabel}</time>
                           </header>
-                          <p className="mypage-letter-message">{wish.message || '소원 내용이 없습니다.'}</p>
-                          <span className="mypage-letter-divider" aria-hidden="true" />
+                          <p className={LETTER_MSG}>{wish.message || '소원 내용이 없습니다.'}</p>
                         </article>
                       </button>
                     ))
                   ) : (
-                    <p className="mypage-empty">{listMessage || '소원이 없습니다.'}</p>
+                    <p className={TEXT_EMPTY}>{listMessage || '소원이 없습니다.'}</p>
                   )}
                 </div>
 
-                <div className="mypage-list-footer">
+                {/* 목록 하단 — 페이지네이션 */}
+                <div className={LIST_FOOTER}>
                   {activeTab === 'sent' ? (
-                    <nav className="mypage-pagination" aria-label="보낸 소원 페이지네이션">
+                    <nav className={PAGINATION} aria-label="보낸 소원 페이지네이션">
                       <button
                         type="button"
-                        className="mypage-page-arrow"
+                        className={PAGE_BTN}
                         onClick={handleSentPrevPage}
                         disabled={sentPageIndex === 0}
                         aria-label="이전 페이지"
@@ -805,24 +979,22 @@ export default function MyPage() {
                         ◀
                       </button>
                       {sentPageLabels.map((label, index) => (
-                        <span key={`${label}-${index}`} className="mypage-page-group">
+                        <span key={`${label}-${index}`} className={PAGE_GROUP}>
                           <button
                             type="button"
-                            className={`mypage-page ${Number(label) === sentPageIndex + 1 ? 'is-current' : ''}`}
+                            className={`${PAGE_BTN} ${Number(label) === sentPageIndex + 1 ? PAGE_CURRENT : ''}`}
                             disabled
                           >
                             {label}
                           </button>
                           {index < sentPageLabels.length - 1 ? (
-                            <span className="mypage-page-separator" aria-hidden="true">
-                              |
-                            </span>
+                            <span className={TEXT_XS} aria-hidden="true">|</span>
                           ) : null}
                         </span>
                       ))}
                       <button
                         type="button"
-                        className="mypage-page-arrow"
+                        className={PAGE_BTN}
                         onClick={handleSentNextPage}
                         disabled={!sentHasNext}
                         aria-label="다음 페이지"
@@ -831,35 +1003,33 @@ export default function MyPage() {
                       </button>
                     </nav>
                   ) : (
-                    <nav className="mypage-pagination" aria-label="받은 소원 페이지네이션">
+                    <nav className={PAGINATION} aria-label="받은 소원 페이지네이션">
                       <button
                         type="button"
-                        className="mypage-page-arrow"
+                        className={PAGE_BTN}
                         onClick={() => setInboxPage((prev) => Math.max(prev - 1, 0))}
                         disabled={inboxPage === 0}
                         aria-label="이전 페이지"
                       >
                         ◀
                       </button>
-                      {visibleInboxPages.map((index, visibleIndex) => (
-                        <span key={index} className="mypage-page-group">
+                      {visibleInboxPages.map((pageIdx, visibleIndex) => (
+                        <span key={pageIdx} className={PAGE_GROUP}>
                           <button
                             type="button"
-                            className={`mypage-page ${inboxPage === index ? 'is-current' : ''}`}
-                            onClick={() => setInboxPage(index)}
+                            className={`${PAGE_BTN} ${inboxPage === pageIdx ? PAGE_CURRENT : ''}`}
+                            onClick={() => setInboxPage(pageIdx)}
                           >
-                            {index + 1}
+                            {pageIdx + 1}
                           </button>
                           {visibleIndex < visibleInboxPages.length - 1 ? (
-                            <span className="mypage-page-separator" aria-hidden="true">
-                              |
-                            </span>
+                            <span className={TEXT_XS} aria-hidden="true">|</span>
                           ) : null}
                         </span>
                       ))}
                       <button
                         type="button"
-                        className="mypage-page-arrow"
+                        className={PAGE_BTN}
                         onClick={() =>
                           setInboxPage((prev) => Math.min(prev + 1, Math.max(inboxTotalPages - 1, 0)))
                         }
@@ -872,13 +1042,13 @@ export default function MyPage() {
                   )}
 
                   {listMessage && wishesToShow.length > 0 ? (
-                    <p className="mypage-feedback">{listMessage}</p>
+                    <p className={TEXT_FEEDBACK}>{listMessage}</p>
                   ) : null}
                 </div>
               </>
             )}
           </div>
-        </section>
+        </div>
       </div>
     </CityBackground>
   );

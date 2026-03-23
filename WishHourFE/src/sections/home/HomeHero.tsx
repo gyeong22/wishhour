@@ -107,7 +107,7 @@ const SLIDE_TRANSITION = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
 /** 빌딩 크기 (원경/데스크톱 씬용, 반응형) */
 const BUILDING_SIZE = 'h-[70%] w-[60%] md:h-[75%] md:w-[48%] lg:h-[70%] lg:w-[25%]';
 /** 빌딩 상단 돌출 블록 위치·크기 비율 */
-const BUILDING_CAP = { top: '-4%', left: '10%', width: '80%', height: '4%' };
+const BUILDING_CAP = { top: '-4%', left: '10%', width: '80%', height: '5%' };
 /** 빌딩 모서리 둥글기 (s() 헬퍼로 반응형 계산) */
 const BUILDING_RADIUS = '0.2vw';
 
