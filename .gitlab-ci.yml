@@ -1,33 +1,11 @@
 stages:
   - build
   - deploy
-  - recovery
 
 variables:
   JAR_NAME: "WishHourBE-0.0.1-SNAPSHOT.jar"
   JAVA_HOME: "/usr/lib/jvm/java-17-openjdk-amd64"
 
-inspect_deploy_script:
-  stage: recovery
-  tags:
-    - spring-deploy
-  only:
-    - develop
-  script:
-    - echo "=== whoami ==="
-    - whoami
-    - id
-
-    - echo "=== deploy.sh permissions ==="
-    - ls -l /home/ubuntu/app/deploy.sh || true
-    - stat /home/ubuntu/app/deploy.sh || true
-
-    - echo "=== try read deploy.sh head ==="
-    - head -n 80 /home/ubuntu/app/deploy.sh || true
-
-    - echo "=== app dir permissions ==="
-    - ls -ld /home/ubuntu/app || true
-    - ls -l /home/ubuntu/app || true
 
 build_backend:
   stage: build
