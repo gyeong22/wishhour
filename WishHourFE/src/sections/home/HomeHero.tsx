@@ -12,6 +12,7 @@ import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble, { SPEECH_BUBBLE_DURATION_MS } from '../../components/common/SpeechBubble';
 import { useUIStore } from '../../stores/uiStore';
 import Countdown from '../../components/common/Countdown';
+import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../../components/common/ScrollArrow';
 
 // ============================================
 // 타이밍 상수
@@ -73,6 +74,7 @@ const HERO_SCALE_CSS = `
     0%, 100% { opacity: 1; }
     50% { opacity: 0.6; }
   }
+  ${SCROLL_ARROW_KEYFRAMES}
 `;
 
 /** calc(vw값 * --h) 헬퍼 */
@@ -665,8 +667,13 @@ export function HomeHero() {
             >
               {/* 왼쪽 클릭 영역 — 이전 슬라이드 */}
               <div
-                  className="absolute inset-y-0 left-0 z-[30] w-1/4 cursor-pointer transition-colors hover:bg-white/5"
-                  onClick={() => setCarouselIndex((prev) => (prev - 1 + 3) % 3)}
+                className="absolute inset-y-0 left-0 z-[30] w-1/4 cursor-pointer"
+                onClick={() => setCarouselIndex((prev) => (prev - 1 + 3) % 3)}
+              />
+              {/* 왼쪽 화살표 — 이동 가능 안내용 (장식) */}
+              <ScrollArrow
+                direction="left"
+                className="pointer-events-none absolute left-[4vw] top-1/2 -translate-y-1/2 z-[29] border-none bg-transparent p-[1vw]"
               />
 
               {/* 슬라이드 래퍼 */}
@@ -752,8 +759,13 @@ export function HomeHero() {
 
               {/* 오른쪽 클릭 영역 — 다음 슬라이드 */}
               <div
-                  className="absolute inset-y-0 right-0 z-[30] w-1/4 cursor-pointer transition-colors hover:bg-white/5"
-                  onClick={() => setCarouselIndex((prev) => (prev + 1) % 3)}
+                className="absolute inset-y-0 right-0 z-[30] w-1/4 cursor-pointer"
+                onClick={() => setCarouselIndex((prev) => (prev + 1) % 3)}
+              />
+              {/* 오른쪽 화살표 — 이동 가능 안내용 (장식) */}
+              <ScrollArrow
+                direction="right"
+                className="pointer-events-none absolute right-[4vw] top-1/2 -translate-y-1/2 z-[29] border-none bg-transparent p-[1vw]"
               />
 
               {/* Dots 인디케이터 */}
