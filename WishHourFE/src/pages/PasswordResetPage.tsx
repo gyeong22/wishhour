@@ -189,12 +189,14 @@ export default function PasswordResetPage() {
       </button>
 
       <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-4 pt-[calc(5vh+6vw)] sm:px-6">
-        <h1
+        <button
+          type="button"
           id="project-title"
-          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[6vw] font-[300] tracking-[0.2vw] text-text-white"
+          onClick={() => navigate('/')}
+          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 cursor-pointer border-none bg-transparent p-0 whitespace-nowrap text-center text-[12vw] font-[300] tracking-[0.2vw] text-text-white md:text-[8vw] lg:text-[6vw]"
         >
           WISH HOUR
-        </h1>
+        </button>
 
         <FormCard className="password-reset-card">
           <h2 className="password-reset-title">비밀번호 찾기</h2>

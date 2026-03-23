@@ -12,6 +12,7 @@ import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble, { SPEECH_BUBBLE_DURATION_MS } from '../../components/common/SpeechBubble';
 import { useUIStore } from '../../stores/uiStore';
 import Countdown from '../../components/common/Countdown';
+import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../../components/common/ScrollArrow';
 
 // ============================================
 // 타이밍 상수
@@ -73,6 +74,16 @@ const HERO_SCALE_CSS = `
     0%, 100% { opacity: 1; }
     50% { opacity: 0.6; }
   }
+  @keyframes windowFlicker {
+    0%   { opacity: 0; }
+    15%  { opacity: 0.5; }
+    25%  { opacity: 0; }
+    55%  { opacity: 0; }
+    65%  { opacity: 0.3; }
+    75%  { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  ${SCROLL_ARROW_KEYFRAMES}
 `;
 
 /** calc(vw값 * --h) 헬퍼 */
@@ -105,7 +116,7 @@ const SLIDE_TRANSITION = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
 /** 빌딩 크기 (원경/데스크톱 씬용, 반응형) */
 const BUILDING_SIZE = 'h-[70%] w-[60%] md:h-[75%] md:w-[48%] lg:h-[70%] lg:w-[25%]';
 /** 빌딩 상단 돌출 블록 위치·크기 비율 */
-const BUILDING_CAP = { top: '-4%', left: '10%', width: '80%', height: '4%' };
+const BUILDING_CAP = { top: '-4%', left: '10%', width: '80%', height: '5%' };
 /** 빌딩 모서리 둥글기 (s() 헬퍼로 반응형 계산) */
 const BUILDING_RADIUS = '0.2vw';
 
@@ -164,7 +175,7 @@ const WISH_BTN_FONT = '1.4vw';
 /** 캐러셀 슬라이드 0 — 코알라 확대 배율 */
 const CAROUSEL_KOALA_SCALE = 2.3;
 /** 캐러셀 슬라이드 2 — 카운트다운 확대 배율 */
-const CAROUSEL_COUNTDOWN_SCALE = 1.6;
+const CAROUSEL_COUNTDOWN_SCALE = 1.3;
 /** 캐러셀 슬라이드 1 — 빌딩 크기 (반응형) */
 const CAROUSEL_BUILDING_SIZE = 'h-[55%] w-[60%] md:h-[75%] md:w-[48%]';
 
@@ -191,6 +202,8 @@ type WindowBoxProps = {
   customBg?: string;
   customFrame?: string;
   customRail?: string;
+  /** hover 시 불이 꺼졌다 켜지는 애니메이션 */
+  flickerOnHover?: boolean;
 };
 
 type WindowConfig = {
@@ -237,6 +250,7 @@ const BOTTOM_WINDOWS: WindowConfig[] = [
       customBg: SPECIAL_WINDOW_BG,
       customFrame: C.specialFrame,
       customRail: C.specialFrame,
+      flickerOnHover: true,
     },
   },
   { id: 'bottom-tr' },
@@ -293,10 +307,27 @@ function PersonSilhouette() {
 // ============================================
 // WindowBox — 창문 1칸
 // ============================================
-function WindowBox({ isLit = false, customBg, customFrame, customRail }: WindowBoxProps) {
-  const glassColor = customBg ?? (isLit ? C.windowLitPanel : C.windowBox);
-  const railColor = customRail ?? (isLit ? C.windowLit : C.darkBg);
-  const frameColor = customFrame ?? (isLit ? C.windowLit : C.darkBg);
+function WindowBox({ isLit = false, customBg, customFrame, customRail, flickerOnHover = false }: WindowBoxProps) {
+  const [hovering, setHovering] = useState(false);
+  const [off, setOff] = useState(false);
+
+  // off 상태에서만 꺼진 색상 적용 (깜빡임 중에는 원래 색상 유지)
+  const glassColor = off ? C.windowBox : (customBg ?? (isLit ? C.windowLitPanel : C.windowBox));
+  const railColor = off ? C.darkBg : (customRail ?? (isLit ? C.windowLit : C.darkBg));
+  const frameColor = off ? C.darkBg : (customFrame ?? (isLit ? C.windowLit : C.darkBg));
+
+  // 모바일/태블릿: 탭 → 깜빡이며 꺼짐, 다시 탭 → 켜짐
+  const handleClick = () => {
+    if (!flickerOnHover) return;
+    if (off) {
+      // 꺼진 상태에서 탭 → 즉시 켜짐
+      setHovering(false);
+      setOff(false);
+    } else if (!hovering) {
+      // 켜진 상태에서 탭 → 깜빡이며 꺼짐
+      setHovering(true);
+    }
+  };
 
   return (
     <div
@@ -304,8 +335,12 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: WindowB
       style={{
         background: frameColor,
         paddingTop: s(BUILDING_RADIUS),
-        ...(isLit && { boxShadow: SHADOW_LIT }),
+        ...(isLit && !off && { boxShadow: SHADOW_LIT }),
+        ...(flickerOnHover && { pointerEvents: 'auto', cursor: 'pointer' }),
       }}
+      onMouseEnter={() => { if (flickerOnHover) setHovering(true); }}
+      onMouseLeave={() => { if (flickerOnHover) { setHovering(false); setOff(false); } }}
+      onClick={handleClick}
     >
       {/* 유리 패널 */}
       <div
@@ -327,6 +362,15 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail }: WindowB
         <RailPanel id="rail-left" railColor={railColor} />
         <RailPanel id="rail-right" railColor={railColor} />
       </div>
+
+      {/* 부드러운 깜빡임 오버레이 → 애니메이션 종료 후 실제 꺼진 색상으로 전환 */}
+      {flickerOnHover && hovering && !off && (
+        <div
+          className="pointer-events-none absolute inset-0 z-[3] [animation:windowFlicker_1.2s_ease-in-out_forwards]"
+          style={{ background: C.darkBg }}
+          onAnimationEnd={() => setOff(true)}
+        />
+      )}
     </div>
   );
 }
@@ -432,7 +476,7 @@ function WishButton({ onClick }: { onClick: () => void }) {
 export function HomeHero() {
   const [showWishes, setShowWishes] = useState(false);
   const [koalaBubbleVisible, setKoalaBubbleVisible] = useState(true);
-  const {isWishModalOpen, openWishModal} = useUIStore();
+  const {isWishModalOpen, openWishModal, setHomeZoomed} = useUIStore();
   const showWishForm = isWishModalOpen;
 
   /**
@@ -464,6 +508,12 @@ export function HomeHero() {
   useEffect(() => {
     setShowWishes(false);
   }, [carouselIndex, zoomed]);
+
+  // zoomed 상태를 store에 동기화 → 헤더 페이드아웃 제어
+  useEffect(() => {
+    setHomeZoomed(zoomed);
+    return () => setHomeZoomed(false);
+  }, [zoomed, setHomeZoomed]);
 
   const koalaBubbleText = showWishes
       ? '그만 볼래...?'
@@ -599,13 +649,14 @@ export function HomeHero() {
                   }}
               />
 
-              {/* 중앙 빌딩 */}
+              {/* 중앙 빌딩 — pointerEvents: auto로 창문 hover/클릭 활성화 */}
               <div
                   className={`fixed bottom-0 left-1/2 ${BUILDING_SIZE}`}
                   style={{
                     transform: 'translateX(-50%)',
                     background: BUILDING_BG,
                     borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
+                    pointerEvents: 'auto',
                   }}
               >
                 {/* 빌딩 상단 돌출 블록 */}
@@ -656,11 +707,17 @@ export function HomeHero() {
                 }}
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
+                onClick={() => setZoomed(false)}  // 하늘(빈 영역) 클릭 → 원경 복귀
             >
-              {/* 왼쪽 클릭 영역 — 이전 슬라이드 */}
+              {/* 왼쪽 클릭 영역 — 이전 슬라이드 (stopPropagation으로 zoom-out 차단) */}
               <div
-                  className="absolute inset-y-0 left-0 z-[30] w-1/4 cursor-pointer transition-colors hover:bg-white/5"
-                  onClick={() => setCarouselIndex((prev) => (prev - 1 + 3) % 3)}
+                className="absolute inset-y-0 left-0 z-[30] w-1/4 cursor-pointer"
+                onClick={(e) => { e.stopPropagation(); setCarouselIndex((prev) => (prev - 1 + 3) % 3); }}
+              />
+              {/* 왼쪽 화살표 — 이동 가능 안내용 (장식) */}
+              <ScrollArrow
+                direction="left"
+                className="pointer-events-none absolute left-[4vw] top-1/2 -translate-y-1/2 z-[29] border-none bg-transparent p-[1vw]"
               />
 
               {/* 슬라이드 래퍼 */}
@@ -673,7 +730,11 @@ export function HomeHero() {
               >
                 {/* 슬라이드 0: 코알라 */}
                 <div className="relative w-full h-full flex-shrink-0 flex items-end justify-start">
-                  <div style={{transform: `scale(${CAROUSEL_KOALA_SCALE})`, transformOrigin: 'bottom left'}}>
+                  {/* stopPropagation: 코알라 클릭이 캐러셀 컨테이너(zoom-out)로 버블링되지 않도록 */}
+                  <div
+                    style={{transform: `scale(${CAROUSEL_KOALA_SCALE})`, transformOrigin: 'bottom left'}}
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <KoalaBuilding
                         text={koalaBubbleText}
                         isBubbleVisible={koalaBubbleVisible && !showWishForm}
@@ -696,7 +757,7 @@ export function HomeHero() {
                       }}
                   />
 
-                  {/* 빌딩 */}
+                  {/* 빌딩 — stopPropagation: 빌딩 클릭이 zoom-out으로 버블링되지 않도록 */}
                   <div
                       className={`absolute bottom-0 left-1/2 ${CAROUSEL_BUILDING_SIZE}`}
                       style={{
@@ -704,6 +765,7 @@ export function HomeHero() {
                         background: BUILDING_BG,
                         borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
                       }}
+                      onClick={(e) => e.stopPropagation()}
                   >
                     <div
                         className="absolute"
@@ -738,20 +800,32 @@ export function HomeHero() {
 
                 {/* 슬라이드 2: 카운트다운 */}
                 <div className="relative w-full h-full flex-shrink-0 flex items-end justify-end">
-                  <div style={{transform: `scale(${CAROUSEL_COUNTDOWN_SCALE})`, transformOrigin: 'bottom right'}}>
+                  {/* stopPropagation: 카운트다운 클릭이 zoom-out으로 버블링되지 않도록 */}
+                  <div
+                    style={{transform: `scale(${CAROUSEL_COUNTDOWN_SCALE})`, transformOrigin: 'bottom right'}}
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <Countdown mobileCarousel/>
                   </div>
                 </div>
               </div>
 
-              {/* 오른쪽 클릭 영역 — 다음 슬라이드 */}
+              {/* 오른쪽 클릭 영역 — 다음 슬라이드 (stopPropagation으로 zoom-out 차단) */}
               <div
-                  className="absolute inset-y-0 right-0 z-[30] w-1/4 cursor-pointer transition-colors hover:bg-white/5"
-                  onClick={() => setCarouselIndex((prev) => (prev + 1) % 3)}
+                className="absolute inset-y-0 right-0 z-[30] w-1/4 cursor-pointer"
+                onClick={(e) => { e.stopPropagation(); setCarouselIndex((prev) => (prev + 1) % 3); }}
+              />
+              {/* 오른쪽 화살표 — 이동 가능 안내용 (장식) */}
+              <ScrollArrow
+                direction="right"
+                className="pointer-events-none absolute right-[4vw] top-1/2 -translate-y-1/2 z-[29] border-none bg-transparent p-[1vw]"
               />
 
-              {/* Dots 인디케이터 */}
-              <div className="absolute bottom-[10vh] left-1/2 z-[50] flex -translate-x-1/2 gap-2">
+              {/* Dots 인디케이터 — stopPropagation으로 zoom-out 차단 */}
+              <div
+                className="absolute bottom-[10vh] left-1/2 z-[50] flex -translate-x-1/2 gap-2"
+                onClick={(e) => e.stopPropagation()}
+              >
                 {[0, 1, 2].map((i) => (
                     <button
                         key={i}
@@ -764,36 +838,6 @@ export function HomeHero() {
                 ))}
               </div>
 
-              {/* 닫기 버튼 */}
-              <button
-                  type="button"
-                  onClick={() => setZoomed(false)}
-                  className="absolute right-4 top-4 z-[50] flex h-10 w-10 items-center justify-center bg-gray-800 text-white transition-colors hover:bg-gray-600 active:bg-gray-900"
-                  style={{
-                    border: '2px solid #fff',
-                    boxShadow: '2px 2px 0 rgba(0,0,0,0.5), inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.2)',
-                    imageRendering: 'pixelated',
-                  }}
-              >
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  {/* 픽셀 X 아이콘 */}
-                  <rect x="3" y="3" width="2" height="2" fill="currentColor"/>
-                  <rect x="5" y="5" width="2" height="2" fill="currentColor"/>
-                  <rect x="7" y="7" width="2" height="2" fill="currentColor"/>
-                  <rect x="9" y="9" width="2" height="2" fill="currentColor"/>
-                  <rect x="11" y="11" width="2" height="2" fill="currentColor"/>
-                  <rect x="13" y="13" width="2" height="2" fill="currentColor"/>
-                  <rect x="15" y="15" width="2" height="2" fill="currentColor"/>
-
-                  <rect x="15" y="3" width="2" height="2" fill="currentColor"/>
-                  <rect x="13" y="5" width="2" height="2" fill="currentColor"/>
-                  <rect x="11" y="7" width="2" height="2" fill="currentColor"/>
-                  <rect x="9" y="9" width="2" height="2" fill="currentColor"/>
-                  <rect x="7" y="11" width="2" height="2" fill="currentColor"/>
-                  <rect x="5" y="13" width="2" height="2" fill="currentColor"/>
-                  <rect x="3" y="15" width="2" height="2" fill="currentColor"/>
-                </svg>
-              </button>
             </div>
         )}
 

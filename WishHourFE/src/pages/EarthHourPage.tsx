@@ -12,6 +12,7 @@ import SideMenu from '../components/common/SideMenu';
 import { TimeBox, getTimeLeft } from '../components/common/Countdown';
 import DotWorldMap from '../components/common/DotWorldMap';
 import KoalaBuilding from '../sections/home/KoalaCharacter';
+import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/ScrollArrow';
 
 const TOTAL_WISH_COUNT = 9478578941730;
 
@@ -25,10 +26,7 @@ const SCROLL_HINT_CSS = `
     0%, 100% { opacity: 1; }
     50% { opacity: 0.15; }
   }
-  @keyframes scrollArrowGlow {
-    0%, 100% { opacity: 0.35; filter: drop-shadow(0 0 0px rgba(255,255,255,0)); }
-    50% { opacity: 1; filter: drop-shadow(0 0 6px rgba(255,255,255,0.75)); }
-  }
+  ${SCROLL_ARROW_KEYFRAMES}
 `;
 
 const STATS_TRANSITION =
@@ -172,45 +170,6 @@ function StatsPlaceholderSection({
 // ============================================
 // 스크롤 화살표
 // ============================================
-function ScrollArrow({ direction = 'down' }: { direction?: 'down' | 'up' }) {
-  const points = direction === 'up' ? '1,13 12,1 23,13' : '1,1 12,13 23,1';
-  const positionClass =
-    direction === 'up'
-      ? 'absolute top-[9vh] left-1/2 -translate-x-1/2'
-      : 'absolute bottom-[9vh] left-1/2 -translate-x-1/2';
-
-  const handleClick = () => {
-    if (direction === 'down') {
-      // 페이지 하단(통계 섹션)으로 이동
-      window.scrollTo({ top: document.documentElement.scrollHeight - window.innerHeight, behavior: 'smooth' });
-    } else {
-      // 페이지 상단(히어로 섹션)으로 이동
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={handleClick}
-      aria-label={direction === 'down' ? '아래로 스크롤' : '위로 스크롤'}
-      className={`${positionClass} z-[11] cursor-pointer border-none bg-transparent p-[1vw] md:p-[0.6vw] lg:p-[0.4vw]`}
-    >
-      <svg
-        className="w-[3vw] text-white/40 md:w-[2vw] lg:w-[1.4vw] [animation:scrollArrowGlow_1.8s_ease-in-out_infinite]"
-        viewBox="0 0 24 14"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <polyline points={points} />
-      </svg>
-    </button>
-  );
-}
 
 // ============================================
 // 개발용 토글 버튼

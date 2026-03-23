@@ -318,7 +318,7 @@ export default function SearchPage() {
         {query !== '' && (
           <div className={CLS.resultArea}>
             <p className={CLS.statusText}>
-              {isLoading ? '검색 중...' : `"${query}" 검색 결과`}
+              {isLoading ? '검색 중...' : `"${query}" 를 위해 빈 소원`}
             </p>
 
             {!isLoading && searchData !== null && (

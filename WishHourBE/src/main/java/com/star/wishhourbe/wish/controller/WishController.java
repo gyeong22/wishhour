@@ -1,7 +1,7 @@
 package com.star.wishhourbe.wish.controller;
 
 import com.star.wishhourbe.common.response.ApiResponse;
-import com.star.wishhourbe.common.response.CursorPageResponse;
+import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.global.auth.UserDetailsImpl;
 import com.star.wishhourbe.user.entity.Role;
 import com.star.wishhourbe.wish.dto.*;
@@ -25,10 +25,10 @@ public class WishController {
     private final WishService wishService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<CursorPageResponse<WishSummaryResponse>>> searchWishes(
+    public ResponseEntity<ApiResponse<OffsetPageResponse<WishSummaryResponse>>> searchWishes(
             @ModelAttribute WishSearchRequest request) {
 
-        CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
+        OffsetPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
         return ResponseEntity.ok(ApiResponse.success("소원 검색 성공", result));
     }
 

@@ -1,14 +1,13 @@
 package com.star.wishhourbe.target.repository;
 
 import com.star.wishhourbe.target.entity.Target;
-import jakarta.validation.constraints.Size;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -19,49 +18,14 @@ import java.util.Optional;
 @Repository
 public interface TargetRepository extends JpaRepository<Target, Long> {
 
-    List<Target> findByNameOrderByIdAsc(String name, Pageable pageable);
+    // ===== 이름으로 조회 (오프셋 기반) =====
 
-    List<Target> findByNameAndIdGreaterThanOrderByIdAsc(String name, Long cursorId, Pageable pageable);
+    Page<Target> findAllByName(String name, Pageable pageable);
 
-//    @Query("SELECT t.categoryCode FROM Target t WHERE t.id = :targetId")
-//    Optional<String> findCategoryCodeByTargetId(@Param("targetId") Long targetId);
+    // ===== 키워드 검색 (오프셋 기반) =====
 
-//    List<Target> findAllByCategoryCodeOrderByNameAscIdAsc(String categoryCode);
-
-    /**
-     * 커서 없이 첫 페이지 조회 (ASC)
-     */
-    @Query("SELECT t FROM Target t WHERE t.name LIKE CONCAT(:keyword, '%') ORDER BY t.name ASC, t.id ASC")
-    List<Target> searchFirstPageAsc(@Param("keyword") String keyword, Pageable pageable);
-
-    /**
-     * 커서 기반 다음 페이지 조회 (ASC)
-     * 타이브레이커: name이 같으면 id로 정렬
-     */
-    @Query("SELECT t FROM Target t WHERE t.name LIKE CONCAT(:keyword, '%') " +
-            "AND (t.name > :cursorName OR (t.name = :cursorName AND t.id > :cursorId)) " +
-            "ORDER BY t.name ASC, t.id ASC")
-    List<Target> searchNextPageAsc(@Param("keyword") String keyword,
-                                   @Param("cursorName") String cursorName,
-                                   @Param("cursorId") Long cursorId,
-                                   Pageable pageable);
-
-    /**
-     * 커서 없이 첫 페이지 조회 (DESC)
-     */
-    @Query("SELECT t FROM Target t WHERE t.name LIKE CONCAT(:keyword, '%') ORDER BY t.name DESC, t.id DESC")
-    List<Target> searchFirstPageDesc(@Param("keyword") String keyword, Pageable pageable);
-
-    /**
-     * 커서 기반 다음 페이지 조회 (DESC)
-     */
-    @Query("SELECT t FROM Target t WHERE t.name LIKE CONCAT(:keyword, '%') " +
-            "AND (t.name < :cursorName OR (t.name = :cursorName AND t.id < :cursorId)) " +
-            "ORDER BY t.name DESC, t.id DESC")
-    List<Target> searchNextPageDesc(@Param("keyword") String keyword,
-                                    @Param("cursorName") String cursorName,
-                                    @Param("cursorId") Long cursorId,
-                                    Pageable pageable);
+    @Query("SELECT t FROM Target t WHERE t.name LIKE CONCAT(:keyword, '%')")
+    Page<Target> search(@Param("keyword") String keyword, Pageable pageable);
 
     Optional<Target> findByName(String name);
 
