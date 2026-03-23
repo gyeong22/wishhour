@@ -41,7 +41,7 @@ export interface OffsetPageData<T> {
 }
 
 export interface SentWishParams {
-  cursor?: string;
+  page?: number;
   size?: number;
   sortField?: 'createdAt';
   keyword?: string;
@@ -130,7 +130,7 @@ export interface ReportWishResponseData {
   createdAt?: string | null;
 }
 
-export type SentWishListResponse = ApiResponse<CursorPageData<SentWishItem> | null>;
+export type SentWishListResponse = ApiResponse<OffsetPageData<SentWishItem> | null>;
 export type InboxWishListResponse = ApiResponse<OffsetPageData<InboxWishItem> | null>;
 export type WishDetailResponse = ApiResponse<WishDetail | null>;
 export type MyProfileResponse = ApiResponse<MyProfile | null>;

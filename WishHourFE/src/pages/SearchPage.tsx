@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
+import PaginationNav from '../components/common/PaginationNav';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import GoldButton from '../components/ui/GoldButton';
 import { searchWishes } from '../features/search/api';
-import type { SearchResponseData, WishSearchResult } from '../features/search/types';
+import type { SearchResponseData } from '../features/search/types';
 
 // ============================================
 // 날짜 포맷 유틸
@@ -24,16 +25,9 @@ function formatDate(isoString: string): string {
 // ✏️ 색상값 — 여기서 수정하세요
 // ============================================
 const C = {
-  gold:            '#ffffff',
-  goldIcon:        'rgba(255,213,145,0.5)',
-  goldPlaceholder: 'rgba(247,217,167,0.4)',
-  cardText:        '#2a2535',
-  cardBg:          'rgba(221,221,221,0.85)',
-  inputBg:         'rgba(255,255,255,0.1)',
-  inputBorder:     'rgba(255,255,255,0.25)',
-  btnBg:           '#2a2142',
-  btnBgHover:      '#3a2e5a',
-  btnText:         '#ffffff',
+  btnBg:      '#2a2142',
+  btnBgHover: '#3a2e5a',
+  btnText:    '#ffffff',
 } as const;
 
 // ============================================
@@ -60,12 +54,10 @@ const CLS = {
     'pt-[calc(5vh+20vw)] md:pt-[calc(5vh+12vw)] lg:pt-[calc(5vh+6vw)]',
   ].join(' '),
 
-  // 검색창 행
-  // - 너비(w): 모바일 85vw / 태블릿 60vw / 데스크톱 35vw
-  // - 간격(gap): 모바일 2vw / 태블릿 1.2vw / 데스크톱 0.7vw
+  // 검색창 행 — MyPage BOARD_MAX_W와 동일한 너비
   searchRow: [
     'mb-[3vw] flex gap-[2vw]',
-    'w-[85vw] md:w-[60vw] lg:w-[35vw]',
+    'w-full max-w-[89vw] md:max-w-[53vw] lg:max-w-[31.25vw]',
     'md:mb-[1.75vw] md:gap-[1.2vw]',
     'lg:mb-[1vw] lg:gap-[0.7vw]',
   ].join(' '),
@@ -110,9 +102,6 @@ const CLS = {
     'lg:h-[2.8vw] lg:w-[7vw] lg:rounded-[0.6vw] lg:text-[1vw]',
   ].join(' '),
 
-  // 검색 결과 영역 — 너비만 반응형
-  resultArea: 'w-[85vw] md:w-[60vw] lg:w-[35vw]',
-
   // 상태 텍스트 ("검색 중..." / "검색 결과")
   // - 색상: text-white/70
   statusText: [
@@ -122,108 +111,106 @@ const CLS = {
     'lg:mb-[0.7vw] lg:text-[0.85vw]',
   ].join(' '),
 
-  // 결과 없음 카드
-  // - 최소 높이(min-h): 모바일 55vw / 태블릿 32vw / 데스크톱 18vw
-  // - 모서리(rounded): 모바일 1.5vw / 태블릿 0.9vw / 데스크톱 0.5vw
-  // - 배경: --search-card-bg (index.css :root에서 수정)
-  emptyWrap: [
-    'flex items-center justify-center',
-    'bg-[var(--search-card-bg)]',
-    'min-h-[55vw] rounded-[1.5vw]',
-    'md:min-h-[32vw] md:rounded-[0.9vw]',
-    'lg:min-h-[18vw] lg:rounded-[0.5vw]',
-  ].join(' '),
-
-  // 결과 없음 텍스트
-  // - 색상: search-card-text (@theme)
-  emptyText: [
-    'text-center font-bold leading-relaxed',
-    'text-search-card-text',
-    'text-[3.5vw] md:text-[2vw] lg:text-[1.1vw]',
-  ].join(' '),
-
-  // 결과 카드 목록 — 간격(gap)만 반응형
-  cardList: 'flex flex-col gap-[2.5vw] md:gap-[1.5vw] lg:gap-[0.8vw]',
-
 } as const;
 
 // ============================================
-// 검색 결과 카드 클래스
+// ✏️ 텍스트 크기 토큰
+// 비율 기준: 데스크톱(lg) → 태블릿(md ×1.7) → 모바일(×2.84)
 // ============================================
-const CARD = {
 
-  // 카드 컨테이너
-  // - 모서리(rounded): 모바일 1.2vw / 태블릿 0.7vw / 데스크톱 0.4vw
-  // - 안쪽 여백(px,py): 모바일 3×2.5vw / 태블릿 2×1.5vw / 데스크톱 1.2×0.9vw
-  // - 배경: --search-card-bg (index.css :root에서 수정)
-  wrap: [
-    'bg-[var(--search-card-bg)]',
-    'rounded-[1.2vw] px-[3.0vw] py-[2.5vw]',
-    'md:rounded-[0.7vw] md:px-[2vw] md:py-[1.5vw]',
-    'lg:rounded-[0.4vw] lg:px-[1.2vw] lg:py-[0.9vw]',
-  ].join(' '),
-
-  // 날짜 — 색상: card-text/50 (반투명)
-  date: 'text-[2.4vw] text-search-card-text/50 md:text-[1.4vw] lg:text-[0.75vw]',
-
-  // 구분선 — 색상: card-text/15
-  divider: 'my-[1.5vw] border-t border-search-card-text/15 md:my-[0.9vw] lg:my-[0.5vw]',
-
-  // 소원 미리보기 — 색상: card-text/80
-  preview: 'text-[2.8vw] leading-relaxed text-search-card-text/80 md:text-[1.6vw] lg:text-[0.85vw]',
-
-} as const;
+/** 텍스트 — 기본 소형 (12px 기준) */
+const TEXT_XS = 'text-[3.08vw] md:text-[1.6vw] lg:text-[0.9vw]';
+/** 텍스트 — 소형 (15px 기준) */
+const TEXT_SM = 'text-[3.33vw] md:text-[2vw] lg:text-[1.17vw]';
 
 // ============================================
-// 페이지네이션 클래스
+// ✏️ 패널 + 편지 목록 + 페이지네이션 토큰
+// MyPage와 동일한 디자인
 // ============================================
-const PAGINATION = {
-  // 컨테이너 — 색상: text-white
-  wrap: [
-    'flex items-center justify-center text-text-white',
-    'mt-[3vw] gap-[4vw]',
-    'md:mt-[1.75vw] md:gap-[2.5vw]',
-    'lg:mt-[1vw] lg:gap-[1.5vw]',
-  ].join(' '),
 
-  // 이전/다음 버튼
-  btn: 'text-[3.5vw] disabled:opacity-30 md:text-[2vw] lg:text-[1vw]',
-} as const;
+/** 게시판 컨테이너 너비 — MyPage와 동일 */
+const BOARD_MAX_W = 'w-full max-w-[89vw] md:max-w-[53vw] lg:max-w-[31.25vw]';
+
+/** 패널 (결과 카드) */
+const PANEL =
+  'w-full flex flex-col justify-between overflow-hidden ' +
+  'border-[0.5vw] border-[#4a435d] rounded-[2.22vw] ' +
+  'bg-[rgba(243,242,245,0.96)] shadow-[0_8px_18px_rgba(34,27,54,0.12)] ' +
+  'px-[5.33vw] pt-[3.97vw] pb-[4.44vw] ' +
+  'md:border-[0.3vw] md:rounded-[1.3vw] md:px-[3.19vw] md:pt-[2.38vw] md:pb-[2.65vw] ' +
+  'lg:border-[0.156vw] lg:rounded-[0.625vw] lg:px-[1.875vw] lg:pt-[1.4vw] lg:pb-[1.56vw]';
+
+/** 소원 목록 — 고정 높이 + 내부 스크롤
+ *  모바일/태블릿은 세로 공간이 넉넉해서 vw 기준으로 더 늘림
+ *  데스크톱은 MyPage와 동일한 23vw 유지 */
+const WISH_LIST = 'flex flex-col min-h-[90vw] max-h-[90vw] overflow-y-auto md:min-h-[50vw] md:max-h-[50vw] lg:min-h-[28vw] lg:max-h-[28vw]';
+
+/** 소원 편지 버튼 */
+const LETTER_BTN = 'w-full border-none bg-transparent p-0 text-left cursor-pointer';
+
+/** 소원 편지 본문 */
+const LETTER = 'border-b border-dashed border-[rgba(73,68,97,0.45)] py-[2.22vw] md:py-[1.3vw] lg:py-[0.78vw]';
+
+/** 소원 편지 헤더 (FROM + 날짜) */
+const LETTER_HEADER = `flex items-center justify-between mb-[0.89vw] text-text-main md:mb-[0.53vw] lg:mb-[0.31vw] ${TEXT_XS}`;
+
+/** 소원 편지 메시지 */
+const LETTER_MSG = `m-0 text-text-main leading-[1.2] break-keep ${TEXT_XS}`;
+
+/** 목록 하단 (페이지네이션 영역) */
+const LIST_FOOTER = 'min-h-[8vw] pt-[1.77vw] md:min-h-[4.8vw] md:pt-[1.06vw] lg:min-h-[2.8vw] lg:pt-[0.47vw]';
+
+
+/** 빈 목록 텍스트 */
+const TEXT_EMPTY = `m-auto text-center text-[#4a4666] ${TEXT_SM}`;
 
 // ============================================
-// 검색 결과 카드
+// 페이지네이션 헬퍼
 // ============================================
-type WishResultCardProps = { result: WishSearchResult };
-
-function WishResultCard({ result }: WishResultCardProps) {
-  return (
-    <div className={CARD.wrap}>
-      <div className="flex items-baseline justify-end">
-        <span className={CARD.date}>{formatDate(result.createdAt)}</span>
-      </div>
-      <div className={CARD.divider} />
-      <p className={CARD.preview}>{result.preview}</p>
-    </div>
-  );
+function getVisiblePages(currentPage: number, totalPages: number) {
+  if (totalPages <= 0) return [];
+  if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i);
+  const start = Math.min(Math.max(currentPage - 2, 0), totalPages - 5);
+  return Array.from({ length: 5 }, (_, i) => start + i);
 }
 
-// ============================================
-// 커서 기반 페이지네이션
-// ============================================
-type CursorPaginationProps = {
-  hasPrev: boolean;
-  hasNext: boolean;
-  onPrev: () => void;
-  onNext: () => void;
-};
 
-function CursorPagination({ hasPrev, hasNext, onPrev, onNext }: CursorPaginationProps) {
-  return (
-    <div className={PAGINATION.wrap}>
-      <button onClick={onPrev} disabled={!hasPrev} className={PAGINATION.btn} aria-label="이전 페이지">◀</button>
-      <button onClick={onNext} disabled={!hasNext} className={PAGINATION.btn} aria-label="다음 페이지">▶</button>
-    </div>
-  );
+// ============================================
+// ⚠️ 더미 데이터 — DB 연결 후 삭제
+// ============================================
+const USE_MOCK = true; // TODO: DB 연결 후 false로 변경
+
+const MOCK_ALL_ITEMS = [
+  { wishId: 101, nickname: '별빛소원', preview: '시험 잘 보게 해주세요! 이번 학기는 꼭 장학금 받고 싶어요.', createdAt: '2026-03-20T14:30:00' },
+  { wishId: 102, nickname: '하늘여행', preview: '우리 가족 모두 건강하게 해주세요.', createdAt: '2026-03-19T09:15:00' },
+  { wishId: 103, nickname: '달빛구름', preview: '올해 안에 취업할 수 있게 도와주세요!', createdAt: '2026-03-18T22:45:00' },
+  { wishId: 104, nickname: '초록바람', preview: '세계 여행을 떠날 수 있는 기회가 생겼으면 좋겠어요.', createdAt: '2026-03-17T11:00:00' },
+  { wishId: 105, nickname: '꿈꾸는곰', preview: '오래된 친구와 다시 연락이 닿았으면 좋겠습니다.', createdAt: '2026-03-16T16:20:00' },
+  { wishId: 106, nickname: '새벽이슬', preview: '맛있는 거 많이 먹고 살 안 찌게 해주세요 ㅎㅎ', createdAt: '2026-03-15T08:30:00' },
+  { wishId: 107, nickname: '은하수길', preview: '반려동물이 아프지 않고 오래오래 함께할 수 있길 바랍니다.', createdAt: '2026-03-14T19:50:00' },
+  { wishId: 108, nickname: '햇살가득', preview: '프로젝트 무사히 마무리할 수 있게 해주세요!', createdAt: '2026-03-13T13:10:00' },
+  { wishId: 109, nickname: '봄비향기', preview: '좋은 사람 만나게 해주세요~', createdAt: '2026-03-12T21:00:00' },
+  { wishId: 110, nickname: '무지개꿈', preview: '올해는 꼭 운전면허 따고 싶어요.', createdAt: '2026-03-11T10:40:00' },
+  { wishId: 111, nickname: '소원나무', preview: '다음 달 면접 꼭 붙게 해주세요!', createdAt: '2026-03-10T15:25:00' },
+  { wishId: 112, nickname: '파란하늘', preview: '매일 아침 기분 좋게 일어날 수 있으면 좋겠어요.', createdAt: '2026-03-09T07:00:00' },
+  { wishId: 113, nickname: '구름위의', preview: '부모님이 항상 건강하셨으면 좋겠습니다.', createdAt: '2026-03-08T18:30:00' },
+  { wishId: 114, nickname: '코드마법사', preview: '코딩 실력이 쑥쑥 늘었으면!', createdAt: '2026-03-07T12:15:00' },
+  { wishId: 115, nickname: '반짝별님', preview: '이번 주말에 날씨가 좋았으면 좋겠어요.', createdAt: '2026-03-06T09:45:00' },
+  { wishId: 116, nickname: '은빛달님', preview: '새로운 취미를 찾고 싶어요.', createdAt: '2026-03-05T20:10:00' },
+  { wishId: 117, nickname: '노을빛', preview: '영어 회화를 유창하게 할 수 있게 해주세요.', createdAt: '2026-03-04T11:30:00' },
+  { wishId: 118, nickname: '꽃잎비', preview: '올해는 저축 목표를 꼭 달성하고 싶습니다.', createdAt: '2026-03-03T14:00:00' },
+  { wishId: 119, nickname: '티켓마스터', preview: '좋아하는 가수 콘서트 티켓팅 성공하게 해주세요!', createdAt: '2026-03-02T17:20:00' },
+  { wishId: 120, nickname: '감사한마음', preview: '내 소원을 들어줘서 고마워요 :)', createdAt: '2026-03-01T23:59:00' },
+  { wishId: 121, nickname: '벚꽃러버', preview: '봄이 빨리 왔으면 좋겠어요. 벚꽃 보고 싶다!', createdAt: '2026-02-28T10:00:00' },
+  { wishId: 122, nickname: '힐링요정', preview: '스트레스 없는 하루를 보내고 싶어요.', createdAt: '2026-02-27T16:45:00' },
+  { wishId: 123, nickname: '맛집헌터', preview: '맛집 탐방 많이 다닐 수 있는 한 해가 되길!', createdAt: '2026-02-26T12:30:00' },
+];
+
+function getMockPage(pageNum: number, size: number): SearchResponseData {
+  const start = pageNum * size;
+  const content = MOCK_ALL_ITEMS.slice(start, start + size);
+  const totalPages = Math.ceil(MOCK_ALL_ITEMS.length / size);
+  return { content, page: pageNum, size, totalElements: MOCK_ALL_ITEMS.length, totalPages, hasNext: pageNum < totalPages - 1 };
 }
 
 // ============================================
@@ -249,13 +236,20 @@ export default function SearchPage() {
 
   useEffect(() => {
     if (query === '') { setSearchData(null); return; }
+
+    // ⚠️ 더미 모드 — DB 연결 후 삭제
+    if (USE_MOCK) {
+      setSearchData(getMockPage(page, 10));
+      return;
+    }
+
     setIsLoading(true);
     searchWishes({ keyword: query, page, size: 10, searchField: 'content', sortField: 'createdAt', sortType: 'DESC' })
       .then((res) => {
         if (res.success) setSearchData(res.data);
-        else setSearchData({ items: [], page: 0, size: 10, totalElements: 0, totalPages: 0, isLast: true });
+        else setSearchData({ content: [], page: 0, size: 10, totalElements: 0, totalPages: 0, hasNext: false });
       })
-      .catch(() => setSearchData({ items: [], page: 0, size: 10, totalElements: 0, totalPages: 0, isLast: true }))
+      .catch(() => setSearchData({ content: [], page: 0, size: 10, totalElements: 0, totalPages: 0, hasNext: false }))
       .finally(() => setIsLoading(false));
   }, [query, page]);
 
@@ -269,20 +263,16 @@ export default function SearchPage() {
     if (e.key === 'Enter') handleSearch();
   };
 
-  const handleNext = () => {
-    if (!searchData || searchData.isLast) return;
-    setPage((prev) => prev + 1);
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handlePrev = () => {
-    if (page === 0) return;
-    setPage((prev) => prev - 1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const visiblePages = getVisiblePages(page, searchData?.totalPages ?? 0);
+  const totalElements = searchData?.totalElements ?? 0;
 
   return (
-    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col">
+    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-[12.22vw]">
       <Header />
       <SideMenu />
 
@@ -308,37 +298,47 @@ export default function SearchPage() {
 
         {/* 검색 결과 */}
         {query !== '' && (
-          <div className={CLS.resultArea}>
+          <div className={BOARD_MAX_W}>
             <p className={CLS.statusText}>
-              {isLoading ? '검색 중...' : `"${query}" 를 위해 빈 소원`}
+              {isLoading ? '검색 중...' : `"${query}"를 위해 빈 소원 ${totalElements}개`}
             </p>
 
-            {!isLoading && searchData !== null && (
-              <>
-                {searchData.items.length === 0 ? (
-                  <div className={CLS.emptyWrap}>
-                    <p className={CLS.emptyText}>
-                      "{query}"를 위해<br />첫 소원을 빌어봐...!
-                    </p>
-                  </div>
+            {/* 패널 — MyPage처럼 항상 표시, 내부 상태만 변경 */}
+            <div className={PANEL}>
+              <div className={WISH_LIST}>
+                {isLoading ? (
+                  <p className={TEXT_EMPTY}>검색 중입니다.</p>
+                ) : !searchData || searchData.content.length === 0 ? (
+                  <p className={TEXT_EMPTY}>
+                    "{query}"를 위해{'\n'}첫 소원을 빌어봐...!
+                  </p>
                 ) : (
-                  <div className={CLS.cardList}>
-                    {searchData.items.map((result) => (
-                      <WishResultCard key={result.wishId} result={result} />
-                    ))}
-                  </div>
+                  searchData.content.map((result, index) => (
+                    <article
+                      key={result.wishId}
+                      className={`${LETTER}${index === searchData.content.length - 1 ? ' border-b-0' : ''}`}
+                    >
+                      <header className={LETTER_HEADER}>
+                        <span>FROM. {result.nickname || '-'}</span>
+                        <time>{formatDate(result.createdAt)}</time>
+                      </header>
+                      <p className={LETTER_MSG}>{result.preview || '소원 내용이 없습니다.'}</p>
+                    </article>
+                  ))
                 )}
+              </div>
 
-                {(page > 0 || !searchData.isLast) && (
-                  <CursorPagination
-                    hasPrev={page > 0}
-                    hasNext={!searchData.isLast}
-                    onPrev={handlePrev}
-                    onNext={handleNext}
-                  />
-                )}
-              </>
-            )}
+              {/* 페이지네이션 */}
+              <div className={LIST_FOOTER}>
+                <PaginationNav
+                  page={page}
+                  totalPages={searchData?.totalPages ?? 0}
+                  visiblePages={visiblePages}
+                  onPageChange={handlePageChange}
+                  ariaLabel="검색 결과 페이지네이션"
+                />
+              </div>
+            </div>
           </div>
         )}
       </div>
