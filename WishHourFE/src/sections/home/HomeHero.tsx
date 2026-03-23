@@ -432,7 +432,7 @@ function WishButton({ onClick }: { onClick: () => void }) {
 export function HomeHero() {
   const [showWishes, setShowWishes] = useState(false);
   const [koalaBubbleVisible, setKoalaBubbleVisible] = useState(true);
-  const {isWishModalOpen, openWishModal} = useUIStore();
+  const {isWishModalOpen, openWishModal, setHomeZoomed} = useUIStore();
   const showWishForm = isWishModalOpen;
 
   /**
@@ -464,6 +464,12 @@ export function HomeHero() {
   useEffect(() => {
     setShowWishes(false);
   }, [carouselIndex, zoomed]);
+
+  // zoomed 상태를 store에 동기화 → 헤더 페이드아웃 제어
+  useEffect(() => {
+    setHomeZoomed(zoomed);
+    return () => setHomeZoomed(false);
+  }, [zoomed, setHomeZoomed]);
 
   const koalaBubbleText = showWishes
       ? '그만 볼래...?'
