@@ -8,6 +8,8 @@ import GoldButton from '../components/ui/GoldButton';
 import Input from '../components/ui/Input';
 import { loginApi } from '../features/auth/api';
 import { storeAccessToken } from '../lib/axios';
+import axios from 'axios';
+import type { ApiResponse } from '../features/auth/types';
 
 const SAVED_EMAIL_KEY = 'savedLoginEmail';
 
@@ -63,10 +65,16 @@ export default function LoginPage() {
 
       setMessage(result.message ?? '로그인에 실패했습니다.');
     } catch (error) {
-      console.error('로그인 요청 실패:', error);
-      setMessage(error instanceof Error ? error.message : '로그인 요청 중 오류가 발생했습니다.');
+    console.error('로그인 요청 실패:', error);
+
+    if (axios.isAxiosError<ApiResponse<null>>(error)) {
+      const serverMessage = error.response?.data?.message;
+      setMessage(serverMessage ?? '로그인에 실패했습니다.');
+      return;
     }
-  };
+
+    setMessage('로그인 중 오류가 발생했습니다.');
+  }};
 
   return (
     <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-[12.22vw]">
