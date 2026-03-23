@@ -26,8 +26,7 @@ const KOALA_BUBBLE_DURATION_MS = 300;
 /** 코알라 말풍선 — 퇴장 후 텍스트 교체까지 기다리는 시간 (ms) */
 const KOALA_BUBBLE_TOGGLE_DELAY_MS = KOALA_BUBBLE_DURATION_MS + 50;
 
-/** 소원 빌기 버튼에 연결할 이벤트 ID */
-const WISH_EVENT_ID = 1;
+/** 소원 빌기 버튼에 연결할 이벤트 ID — lib/event.ts 참조 */
 
 /** top-tr 창문의 순환 주기 (ms) */
 const TOP_BL_BUBBLE_INTERVAL_MS = 5000;
@@ -680,7 +679,7 @@ export function HomeHero() {
                   />
 
                   {/* 소원빌기 버튼 */}
-                  <WishButton onClick={() => openWishModal(WISH_EVENT_ID)} />
+                  <WishButton onClick={() => openWishModal()} />
 
                   {/* 하단 창문 그리드 */}
                   <WindowGrid
@@ -785,7 +784,7 @@ export function HomeHero() {
                       />
 
                       {/* 소원빌기 버튼 */}
-                      <WishButton onClick={() => openWishModal(WISH_EVENT_ID)} />
+                      <WishButton onClick={() => openWishModal()} />
 
                       {/* 하단 창문 — 모바일 확대 시 말풍선 크기 */}
                       <WindowGrid

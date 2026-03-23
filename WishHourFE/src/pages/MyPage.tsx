@@ -6,6 +6,7 @@ import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import type { ApiResponse } from '../features/auth/types';
 import {
+  createShareLinkApi,
   getInboxWishesApi,
   getMyProfileApi,
   getSentWishesApi,
@@ -14,6 +15,8 @@ import {
   type InboxWishItem,
   type SentWishItem,
 } from '../features/users/api';
+import { CURRENT_EVENT_ID } from '../lib/event';
+import './WishDetailPage.css';
 
 // ============================================
 // ✏️ 크기 조절 — 여기서 수정하세요
@@ -315,6 +318,7 @@ function padCountdownUnit(value: number) {
 
 export default function MyPage() {
   const navigate = useNavigate();
+  const wishEventId = CURRENT_EVENT_ID;
   const [activeTab, setActiveTab] = useState<TabKey>(() => {
     const savedTab = window.sessionStorage.getItem(MYPAGE_TAB_STORAGE_KEY);
 
@@ -335,6 +339,9 @@ export default function MyPage() {
   const [newPasswordConfirm, setNewPasswordConfirm] = useState('');
   const [listMessage, setListMessage] = useState('');
   const [settingsMessage, setSettingsMessage] = useState('');
+  const [isCreatingLink, setIsCreatingLink] = useState(false);
+  const [shareLinkMessage, setShareLinkMessage] = useState('');
+  const [isShareLinkModalOpen, setIsShareLinkModalOpen] = useState(false);
   const [isListLoading, setIsListLoading] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [isUpdatingProfileRequest, setIsUpdatingProfileRequest] = useState(false);
@@ -554,7 +561,6 @@ export default function MyPage() {
         const nextNickname = typeof profile.nickname === 'string' ? profile.nickname : '';
         const nextAllowAnonymousWish =
           typeof profile.allowAnonymousWish === 'boolean' ? profile.allowAnonymousWish : null;
-
         setEmail(nextEmail);
         setNickname(nextNickname);
         setNicknameDraft(nextNickname);
@@ -692,6 +698,35 @@ export default function MyPage() {
       setSettingsMessage(extractErrorMessage(error, '비밀번호를 수정하지 못했습니다.'));
     } finally {
       setIsUpdatingPassword(false);
+    }
+  };
+
+  const handleCreateWishLink = async () => {
+    if (!wishEventId) {
+      setShareLinkMessage('이벤트 정보를 불러올 수 없습니다.');
+      setIsShareLinkModalOpen(true);
+      return;
+    }
+
+    setIsCreatingLink(true);
+
+    try {
+      const result = await createShareLinkApi(wishEventId);
+
+      if (!result.success || !result.data?.shareLink) {
+        setShareLinkMessage(result.message ?? '링크 생성에 실패했습니다.');
+        setIsShareLinkModalOpen(true);
+        return;
+      }
+
+      await navigator.clipboard.writeText(result.data.shareLink);
+      setShareLinkMessage('소원 받기 링크가 클립보드에 복사되었습니다.');
+      setIsShareLinkModalOpen(true);
+    } catch (error) {
+      setShareLinkMessage(extractErrorMessage(error, '링크 생성에 실패했습니다.'));
+      setIsShareLinkModalOpen(true);
+    } finally {
+      setIsCreatingLink(false);
     }
   };
 
@@ -1045,8 +1080,47 @@ export default function MyPage() {
               </>
             )}
           </div>
+
+          {/* 소원 받기 링크 생성 버튼 — 패널 하단 */}
+          {activeTab !== 'settings' && (
+            <button
+              type="button"
+              onClick={() => void handleCreateWishLink()}
+              disabled={isCreatingLink || !wishEventId}
+              className={[
+                'flex items-center justify-center gap-[1.5vw] md:gap-[0.9vw] lg:gap-[0.5vw]',
+                'mx-auto bg-[#e4c28f] text-white font-ui font-semibold',
+                '[text-shadow:_-1px_-1px_0_#3e3959,_1px_-1px_0_#3e3959,_-1px_1px_0_#3e3959,_1px_1px_0_#3e3959]',
+                'border-[0.5vw] border-white md:border-[0.3vw] lg:border-[0.156vw] cursor-pointer disabled:opacity-70 transition-opacity',
+                'mt-[4.44vw] w-full rounded-[2.22vw] py-[3vw]',
+                'md:mt-[2.65vw] md:rounded-[1.3vw] md:py-[1.8vw]',
+                'lg:mt-[1.56vw] lg:rounded-[0.625vw] lg:py-[1vw]',
+                TEXT_SM,
+              ].join(' ')}
+            >
+              <span className="[text-shadow:none] [-webkit-text-stroke:1px_white] drop-shadow-[0_0_2px_white]">⭐</span>
+              {isCreatingLink ? '링크 생성 중...' : '소원 받기 링크 생성'}
+              <span className="[text-shadow:none] [-webkit-text-stroke:1px_white] drop-shadow-[0_0_2px_white]">⭐</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {/* 소원 받기 링크 결과 모달 */}
+      {isShareLinkModalOpen ? (
+        <div className="wish-detail-modal-overlay" role="presentation">
+          <div className="wish-detail-confirm-modal" role="dialog" aria-modal="true">
+            <p className="wish-detail-confirm-message">{shareLinkMessage}</p>
+            <button
+              type="button"
+              className="wish-detail-modal-button"
+              onClick={() => setIsShareLinkModalOpen(false)}
+            >
+              확인
+            </button>
+          </div>
+        </div>
+      ) : null}
     </CityBackground>
   );
 }

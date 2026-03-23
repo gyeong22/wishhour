@@ -237,30 +237,27 @@ export default function SearchPage() {
   const [inputValue, setInputValue] = useState(query);
   const [searchData, setSearchData] = useState<SearchResponseData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  const [cursorStack, setCursorStack] = useState<Array<string | undefined>>([]);
-  const [currentCursor, setCurrentCursor] = useState<string | undefined>(undefined);
+  const [page, setPage] = useState(0);
 
   const prevQueryRef = useRef(query);
   useEffect(() => {
     if (prevQueryRef.current !== query) {
       prevQueryRef.current = query;
-      setCursorStack([]);
-      setCurrentCursor(undefined);
+      setPage(0);
     }
   }, [query]);
 
   useEffect(() => {
     if (query === '') { setSearchData(null); return; }
     setIsLoading(true);
-    searchWishes({ keyword: query, cursor: currentCursor, size: 10 })
+    searchWishes({ keyword: query, page, size: 10, searchField: 'content', sortField: 'createdAt', sortType: 'DESC' })
       .then((res) => {
         if (res.success) setSearchData(res.data);
-        else setSearchData({ items: [], nextCursor: null, hasNext: false });
+        else setSearchData({ items: [], page: 0, size: 10, totalElements: 0, totalPages: 0, isLast: true });
       })
-      .catch(() => setSearchData({ items: [], nextCursor: null, hasNext: false }))
+      .catch(() => setSearchData({ items: [], page: 0, size: 10, totalElements: 0, totalPages: 0, isLast: true }))
       .finally(() => setIsLoading(false));
-  }, [query, currentCursor]);
+  }, [query, page]);
 
   const handleSearch = useCallback(() => {
     const trimmed = inputValue.trim();
@@ -273,19 +270,14 @@ export default function SearchPage() {
   };
 
   const handleNext = () => {
-    if (!searchData?.nextCursor) return;
-    setCursorStack((prev) => [...prev, currentCursor]);
-    setCurrentCursor(searchData.nextCursor);
+    if (!searchData || searchData.isLast) return;
+    setPage((prev) => prev + 1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handlePrev = () => {
-    setCursorStack((prev) => {
-      const newStack = [...prev];
-      const prevCursor = newStack.pop();
-      setCurrentCursor(prevCursor);
-      return newStack;
-    });
+    if (page === 0) return;
+    setPage((prev) => prev - 1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -337,10 +329,10 @@ export default function SearchPage() {
                   </div>
                 )}
 
-                {(cursorStack.length > 0 || searchData.hasNext) && (
+                {(page > 0 || !searchData.isLast) && (
                   <CursorPagination
-                    hasPrev={cursorStack.length > 0}
-                    hasNext={searchData.hasNext}
+                    hasPrev={page > 0}
+                    hasNext={!searchData.isLast}
                     onPrev={handlePrev}
                     onNext={handleNext}
                   />
