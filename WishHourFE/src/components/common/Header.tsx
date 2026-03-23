@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useUIStore } from '../../stores/uiStore';
 
 type HeaderProps = {
@@ -11,6 +12,7 @@ const Header = memo(function Header({
   titleOpacity = 1,
 }: HeaderProps) {
   const toggleMenu = useUIStore((state) => state.toggleMenu);
+  const navigate = useNavigate();
 
   return (
     <header className="relative z-[60] flex items-center justify-between p-[4.5vw] md:p-[2.6vw] lg:p-[1.5vw]">
@@ -30,9 +32,11 @@ const Header = memo(function Header({
       </button>
 
       {/* 프로젝트 제목 */}
-      <div
+      <button
+        type="button"
         id="project-title"
-        className="fixed top-[2.5vh] left-1/2 -translate-x-1/2 text-[8vw] tracking-[0.2vw] font-[300] md:text-[5.5vw] lg:text-[6vw]"
+        onClick={() => navigate('/')}
+        className="fixed top-[2.5vh] left-1/2 -translate-x-1/2 z-[45] cursor-pointer border-none bg-transparent p-0 whitespace-nowrap text-[12vw] tracking-[0.2vw] font-[300] md:text-[8vw] lg:text-[6vw]"
         style={{
           color: 'inherit',
           opacity: titleOpacity,
@@ -41,7 +45,7 @@ const Header = memo(function Header({
         }}
       >
         WISH HOUR
-      </div>
+      </button>
     </header>
   );
 });

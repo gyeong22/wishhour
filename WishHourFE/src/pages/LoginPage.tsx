@@ -78,12 +78,14 @@ export default function LoginPage() {
       {/* 메인 컨텐츠 영역                              */}
       {/* ============================================ */}
       <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-[4.7vw] pt-[calc(5vh+17vw)] md:px-[2.8vw] md:pt-[calc(5vh+10vw)] lg:px-[1.67vw] lg:pt-[calc(5vh+6vw)]">
-        <h1
+        <button
+          type="button"
           id="project-title"
-          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 whitespace-nowrap text-center text-[12vw] font-light tracking-[0.2vw] text-text-white md:text-[8vw] lg:text-[6vw]"
+          onClick={() => navigate('/')}
+          className="fixed left-1/2 top-[2.5vh] z-20 -translate-x-1/2 cursor-pointer border-none bg-transparent p-0 whitespace-nowrap text-center text-[12vw] font-light tracking-[0.2vw] text-text-white md:text-[8vw] lg:text-[6vw]"
         >
           WISH HOUR
-        </h1>
+        </button>
 
         {/* ============================================ */}
         {/* 로그인 카드                                   */}
