@@ -19,22 +19,22 @@ public class UserWishController {
     private final WishService wishService;
 
     @GetMapping("/sentWishes")
-    public ResponseEntity<ApiResponse<CursorPageResponse<SentWishDto>>> searchSentWishes(
+    public ResponseEntity<ApiResponse<CursorPageResponse<WishSummaryResponse>>> searchSentWishes(
             @AuthenticationPrincipal UserDetailsImpl userDetails,
             @ModelAttribute SentWishSearchRequest request) {
 
         Long userId = userDetails.getUserId();
-        CursorPageResponse<SentWishDto> result = wishService.searchSentWishes(userId, request);
+        CursorPageResponse<WishSummaryResponse> result = wishService.searchSentWishes(userId, request);
         return ResponseEntity.ok(ApiResponse.success("내가 보낸 소원 조회 성공", result));
     }
 
     @GetMapping("/inbox")
-    public ResponseEntity<ApiResponse<OffsetPageResponse<InboxWishDto>>> searchInboxWishes(
+    public ResponseEntity<ApiResponse<OffsetPageResponse<WishSummaryResponse>>> searchInboxWishes(
             @AuthenticationPrincipal UserDetailsImpl userDetails,
             @ModelAttribute InboxWishSearchRequest request) {
 
         Long userId = userDetails.getUserId();
-        OffsetPageResponse<InboxWishDto> result = wishService.searchInboxWishes(userId, request);
+        OffsetPageResponse<WishSummaryResponse> result = wishService.searchInboxWishes(userId, request);
         return ResponseEntity.ok(ApiResponse.success("받은 소원 조회 성공", result));
     }
 }

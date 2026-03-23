@@ -1,10 +1,6 @@
 package com.star.wishhourbe.moderation.client;
 
-import com.star.wishhourbe.moderation.dto.ModerationBatchRequest;
-import com.star.wishhourbe.moderation.dto.ModerationBatchResponse;
-import com.star.wishhourbe.moderation.dto.ModerationRequest;
-import com.star.wishhourbe.moderation.dto.ModerationResult;
-import com.star.wishhourbe.moderation.dto.ModerationResultItem;
+import com.star.wishhourbe.moderation.dto.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,19 +39,19 @@ class ModerationClientTest {
     @Test
     void score_single_success() {
         ModerationRequest request = new ModerationRequest("욕설 검사", 0.5);
-        ModerationResult expected = new ModerationResult("욕설 검사", 0.7123, 0.5, true);
+        ModerationResponse expected = new ModerationResponse("욕설 검사", 0.7123, 0.5, true);
         when(restTemplate.postForEntity(
                 eq("http://localhost:5000/moderate/predict"),
                 org.mockito.ArgumentMatchers.any(HttpEntity.class),
-                eq(ModerationResult.class)
+                eq(ModerationResponse.class)
         )).thenReturn(new org.springframework.http.ResponseEntity<>(expected, org.springframework.http.HttpStatus.OK));
 
-        ModerationResult result = moderationClient.score(request);
+        ModerationResponse result = moderationClient.score(request);
 
         assertThat(result).isEqualTo(expected);
 
         ArgumentCaptor<HttpEntity<ModerationRequest>> captor = ArgumentCaptor.forClass(HttpEntity.class);
-        verify(restTemplate).postForEntity(eq("http://localhost:5000/moderate/predict"), captor.capture(), eq(ModerationResult.class));
+        verify(restTemplate).postForEntity(eq("http://localhost:5000/moderate/predict"), captor.capture(), eq(ModerationResponse.class));
         assertThat(captor.getValue().getBody()).isEqualTo(request);
     }
 

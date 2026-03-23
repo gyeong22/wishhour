@@ -32,7 +32,7 @@ const Header = memo(function Header({
       {/* 프로젝트 제목 */}
       <div
         id="project-title"
-        className="fixed top-[2.5vh] left-1/2 -translate-x-1/2 text-[6vw] tracking-[0.2vw] font-[300]"
+        className="fixed top-[2.5vh] left-1/2 -translate-x-1/2 text-[8vw] tracking-[0.2vw] font-[300] md:text-[5.5vw] lg:text-[6vw]"
         style={{
           color: 'inherit',
           opacity: titleOpacity,

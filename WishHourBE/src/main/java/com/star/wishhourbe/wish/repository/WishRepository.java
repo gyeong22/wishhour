@@ -24,11 +24,13 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
     // ===== 첫 페이지 (cursor 없음) =====
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
+            "AND w.status = 'ACTIVE' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
             "ORDER BY w.createdAt DESC, w.id DESC")
     List<Wish> searchFirstPageDesc(@Param("keyword") String keyword, Pageable pageable);
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
+            "AND w.status = 'ACTIVE' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
             "ORDER BY w.createdAt ASC, w.id ASC")
     List<Wish> searchFirstPageAsc(@Param("keyword") String keyword, Pageable pageable);
@@ -36,6 +38,7 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
     // ===== 다음 페이지 (cursor 있음) =====
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
+            "AND w.status = 'ACTIVE' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
             "AND (w.createdAt < :cursorCreatedAt OR (w.createdAt = :cursorCreatedAt AND w.id < :cursorId)) " +
             "ORDER BY w.createdAt DESC, w.id DESC")
@@ -45,6 +48,7 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
                                   Pageable pageable);
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
+            "AND w.status = 'ACTIVE' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
             "AND (w.createdAt > :cursorCreatedAt OR (w.createdAt = :cursorCreatedAt AND w.id > :cursorId)) " +
             "ORDER BY w.createdAt ASC, w.id ASC")
@@ -56,6 +60,7 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
     // ===== countryId 필터 포함 - 첫 페이지 =====
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
+            "AND w.status = 'ACTIVE' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
             "AND w.countryId = :countryId " +
             "ORDER BY w.createdAt DESC, w.id DESC")
@@ -64,6 +69,7 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
                                               Pageable pageable);
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
+            "AND w.status = 'ACTIVE' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
             "AND w.countryId = :countryId " +
             "ORDER BY w.createdAt ASC, w.id ASC")
@@ -74,6 +80,7 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
     // ===== countryId 필터 포함 - 다음 페이지 =====
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
+            "AND w.status = 'ACTIVE' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
             "AND w.countryId = :countryId " +
             "AND (w.createdAt < :cursorCreatedAt OR (w.createdAt = :cursorCreatedAt AND w.id < :cursorId)) " +
@@ -85,6 +92,7 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
                                              Pageable pageable);
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
+            "AND w.status = 'ACTIVE' " +
             "AND w.content LIKE CONCAT('%', :keyword, '%') " +
             "AND w.countryId = :countryId " +
             "AND (w.createdAt > :cursorCreatedAt OR (w.createdAt = :cursorCreatedAt AND w.id > :cursorId)) " +

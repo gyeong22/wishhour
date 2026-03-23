@@ -3,7 +3,7 @@ package com.star.wishhourbe.moderation.service;
 import com.star.wishhourbe.moderation.client.ModerationClient;
 import com.star.wishhourbe.moderation.dto.ModerationBatchResponse;
 import com.star.wishhourbe.moderation.dto.ModerationRequest;
-import com.star.wishhourbe.moderation.dto.ModerationResult;
+import com.star.wishhourbe.moderation.dto.ModerationResponse;
 import com.star.wishhourbe.moderation.dto.ModerationResultItem;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,10 +31,10 @@ class ModerationServiceImplTest {
 
     @Test
     void score_single_success() {
-        ModerationResult expected = new ModerationResult("욕설 테스트", 0.9123, 0.5, true);
+        ModerationResponse expected = new ModerationResponse("욕설 테스트", 0.9123, 0.5, true);
         when(moderationClient.score(eq(new ModerationRequest("욕설 테스트", 0.5)))).thenReturn(expected);
 
-        ModerationResult result = moderationService.score("욕설 테스트", 0.5);
+        ModerationResponse result = moderationService.score("욕설 테스트", 0.5, 1L);
 
         assertThat(result).isEqualTo(expected);
         verify(moderationClient).score(eq(new ModerationRequest("욕설 테스트", 0.5)));
@@ -53,7 +53,7 @@ class ModerationServiceImplTest {
                 List.of("첫 문장", "둘째 문장"), 0.5
         )))).thenReturn(expected);
 
-        ModerationBatchResponse result = moderationService.scoreBatch(List.of("첫 문장", "둘째 문장"), 0.5);
+        ModerationBatchResponse result = moderationService.scoreBatch(List.of("첫 문장", "둘째 문장"), 0.5, List.of(1L, 2L));
 
         assertThat(result).isEqualTo(expected);
         verify(moderationClient).scoreBatch(eq(new com.star.wishhourbe.moderation.dto.ModerationBatchRequest(

@@ -7,6 +7,7 @@ import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.country.repository.CountryRepository;
 import com.star.wishhourbe.wish.dto.WishDto;
 import com.star.wishhourbe.wish.dto.WishSearchRequest;
+import com.star.wishhourbe.wish.dto.WishSummaryResponse;
 import com.star.wishhourbe.wish.entity.Wish;
 import com.star.wishhourbe.wish.entity.WishStatus;
 import com.star.wishhourbe.wish.repository.WishRepository;
@@ -182,7 +183,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems()).hasSize(2);
@@ -201,7 +202,7 @@ class WishServiceImplTest {
                     .thenReturn(List.of());
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems()).isEmpty();
@@ -231,7 +232,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems()).hasSize(1);
@@ -257,7 +258,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems()).hasSize(2);
@@ -282,7 +283,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems()).hasSize(2);
@@ -309,7 +310,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems()).hasSize(1);
@@ -335,7 +336,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems().get(0).getPreview()).isEqualTo("취업 성공!");
@@ -353,7 +354,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             String preview = result.getItems().get(0).getPreview();
@@ -372,7 +373,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems().get(0).getPreview()).isEqualTo("숨겨진 소원입니다.");
@@ -389,7 +390,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems().get(0).getPreview()).isEqualTo("삭제된 소원입니다.");
@@ -406,7 +407,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems().get(0).getPreview()).isEqualTo("신고된 소원입니다.");
@@ -436,7 +437,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems()).hasSize(1);
@@ -462,7 +463,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems()).hasSize(1);
@@ -494,7 +495,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems()).hasSize(4);
@@ -527,7 +528,7 @@ class WishServiceImplTest {
                     .thenReturn(wishes);
 
             // when
-            CursorPageResponse<WishDto> result = wishService.searchWishes(request);
+            CursorPageResponse<WishSummaryResponse> result = wishService.searchWishes(request);
 
             // then
             assertThat(result.getItems()).hasSize(50);
@@ -555,7 +556,7 @@ class WishServiceImplTest {
                             createActiveWish(3L, "소원3", t3)
                     ));
 
-            CursorPageResponse<WishDto> result1 = wishService.searchWishes(page1);
+            CursorPageResponse<WishSummaryResponse> result1 = wishService.searchWishes(page1);
             assertThat(result1.getItems()).hasSize(2);
             assertThat(result1.getNextCursor()).isEqualTo(t2.toString() + "_4");
             assertThat(result1.isHasNext()).isTrue();
@@ -572,7 +573,7 @@ class WishServiceImplTest {
                             createActiveWish(1L, "소원1", t5)
                     ));
 
-            CursorPageResponse<WishDto> result2 = wishService.searchWishes(page2);
+            CursorPageResponse<WishSummaryResponse> result2 = wishService.searchWishes(page2);
             assertThat(result2.getItems()).hasSize(2);
             assertThat(result2.getNextCursor()).isEqualTo(t4.toString() + "_2");
             assertThat(result2.isHasNext()).isTrue();
@@ -587,7 +588,7 @@ class WishServiceImplTest {
                             createActiveWish(1L, "소원1", t5)
                     ));
 
-            CursorPageResponse<WishDto> result3 = wishService.searchWishes(page3);
+            CursorPageResponse<WishSummaryResponse> result3 = wishService.searchWishes(page3);
             assertThat(result3.getItems()).hasSize(1);
             assertThat(result3.getNextCursor()).isNull();
             assertThat(result3.isHasNext()).isFalse();

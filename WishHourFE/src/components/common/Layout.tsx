@@ -2,6 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
 import SideMenu from './SideMenu';
 import CityBackground from '../../sections/home/CityBackground';
+import WishFloatingButton from './WishFloatingButton';
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -12,11 +13,18 @@ export default function Layout() {
     pathname === '/signup' ||
     pathname === '/mypage' ||
     pathname === '/earthhour' ||
+    pathname === '/feedback' ||
     pathname === '/search' ||
     pathname.startsWith('/wish/');
 
   if (isStandalonePage) {
-    return <Outlet />;
+    return (
+      <>
+        <Outlet />
+        {/* 홈 외 모든 페이지에 표시되는 소원빌기 플로팅 버튼 */}
+        <WishFloatingButton />
+      </>
+    );
   }
 
   return (
@@ -44,6 +52,7 @@ export default function Layout() {
       >
         <Outlet />
       </main>
+
     </div>
   );
 }

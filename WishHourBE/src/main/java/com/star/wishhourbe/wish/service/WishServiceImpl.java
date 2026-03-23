@@ -7,13 +7,21 @@ import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.country.repository.CountryRepository;
+import com.star.wishhourbe.country.service.CountryInfoService;
+import com.star.wishhourbe.keyword.dto.KeywordExtractionRequest;
+import com.star.wishhourbe.keyword.dto.KeywordExtractionResult;
+import com.star.wishhourbe.wish.repository.WishKeywordRepository;
+import com.star.wishhourbe.keyword.service.KeywordExtractionService;
+import com.star.wishhourbe.keyword.service.KeywordService;
+import com.star.wishhourbe.moderation.dto.ModerationResponse;
+import com.star.wishhourbe.moderation.service.ModerationService;
 import com.star.wishhourbe.outbox.dto.WishCreatedEvent;
 import com.star.wishhourbe.outbox.entity.OutboxEvent;
 import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
 import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
 import com.star.wishhourbe.sharelink.entity.ShareLink;
 import com.star.wishhourbe.sharelink.repository.ShareLinkRepository;
-import com.star.wishhourbe.target.repository.TargetRepository;
+import com.star.wishhourbe.stats.service.WishStatsProjectionService;
 import com.star.wishhourbe.target.service.TargetService;
 import com.star.wishhourbe.user.entity.Role;
 import com.star.wishhourbe.wish.dto.*;
@@ -43,13 +51,22 @@ public class WishServiceImpl implements WishService {
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("createdAt");
     private static final Set<String> ALLOWED_SORT_TYPES = Set.of("ASC", "DESC");
 
-    private final TargetService targetService;
+    // repository
     private final WishRepository wishRepository;
     private final CountryRepository countryRepository;
-    private final TargetRepository targetRepository;
     private final ShareLinkRepository shareLinkRepository;
     private final OutboxEventRepository outboxEventRepository;
+    private final WishKeywordRepository wishKeywordRepository;
+
+    private final WishStatsProjectionService wishStatsProjectionService;
     private final ObjectMapper objectMapper;
+
+    // service
+    private final KeywordExtractionService keywordExtractionService;
+    private final ModerationService moderationService;
+    private final CountryInfoService countryInfoService;
+    private final KeywordService keywordService;
+    private final TargetService targetService;
 
     private static final int WISH_CONTENT_MAX_LENGTH = 500;
     private static final Long DUMMY_COUNTRY_ID = 1L;
@@ -62,34 +79,19 @@ public class WishServiceImpl implements WishService {
     public Long createWish(WishCreateRequest request, Long writerUserId) {
         // TODO 소원 기본 validate
         // 1. validate(빈 소원, length, 누구에게 보내는지)
-            // req에서 확인하는 것: 길이, null. recipientType 존재 여부
-            // TYPE: target: 존재하는지(있으면 ID get), 없으면 target insert 후 id
-            // TYPE: category 존재하는지, ID get해서 insert(없으면 예외)
-            // 국가: 요청 헤더에서 국가 코드 읽어서 해당 코드로 country 조회
-        // TODO 소원 내용 validate
-            // 1. 욕설 포함 여부
-            // 모델 검증 결과 테이블에 저장
-            // 점수 임계치 이상인 경우 바로 hidden
+        if(request == null) throw new CustomException(ErrorCode.INVALID_INPUT);
+        // req에서 확인하는 것: 길이, null. recipientType 존재 여부
 
-            // 2. 개인정보 포함 여부
-            // TYPE: target: 계좌번호, 전화번호
-//        validateCreateRequest(request);
-
-        // TODO target deleted 확인
-        // TODO 중복 확인(레디스에 넣고 일정 초 이후에 같은 내용 등록 가능)
-
-        // TODO 소원 내용에서 키워드 추출 후 저장
-            // 1. O: Get해서 소원 별 키워드 테이블에 추가
-            // 2. X
-                // 1) 소원 키워드 임베딩 생성
-                // 2) 소워 키워드 카테고리에 추가(클러스터링)
-                // 3) 해당 id 소원 별 키워드 테이블에 추가
+        // TYPE: target: 존재하는지(있으면 ID get), 없으면 target insert 후 id
         String name = request.getRecipientTarget();
         Long categoryId = request.getCategoryId();
-
         Long targetId = targetService.getOrCreateTargetId(name, categoryId);
+        // TYPE: category 존재하는지, ID get해서 insert(없으면 예외)
+
+        // TODO 국가: 요청 헤더에서 국가 코드 읽어서 해당 코드로 country 조회
         Long countryId = 410L;
 
+        // TODO 욕설 검증 분리하기
         Wish wish = Wish.builder()
                 .writerUserId(writerUserId) // UserPrincipal에서 꺼내서 넣기
                 .countryId(countryId) // TODO 엔티티 nullable 없애기
@@ -101,45 +103,65 @@ public class WishServiceImpl implements WishService {
                 .eventId(request.getEventId())
                 .build();
 
-
-
         Wish savedWish = wishRepository.save(wish);
+        wishRepository.flush();
+
+        log.info("-------------------------저장 완료");
+        // 소원 내용 validate
+            // 1. 욕설 포함 여부
+            // 모델 검증 결과 테이블에 저장
+            // 점수 임계치 이상인 경우 바로 hidden
+        String content = request.getContent();
+        Long wishId = savedWish.getId();
+
+
+        // 임계치 이상이면 숨기기
+        boolean isValid = validateWishContent(content, wishId);
+        log.info("-------------------------욕설 검사 결과: " + isValid);
+        if(!isValid) {
+            patchModerationResult(savedWish, WishStatus.HIDDEN);
+        }
+
+
+
+        // TODO 2. 개인정보 포함 여부
+        // TYPE: target: 계좌번호, 전화번호
+
+        // TODO 중복 확인(레디스에 넣고 일정 초 이후에 같은 내용 등록 가능)
+
+        // 소원 내용에서 키워드 추출 후 저장
+        // invalid하면처리할 필요 없음.
+        if(!isValid) return savedWish.getId();
+
+
+        KeywordExtractionResult keywordResult = keywordExtractionService.extract(new KeywordExtractionRequest(content));
+        for(String keyword : keywordResult.keywords()) {
+            log.info("-------------------------처리하는 키워드: " + keyword);
+            // 1. 소원 키워드 있는지 확인하고 get -> 없으면 임베딩까지 생성
+            Long keywordId = keywordService.getOrCreateKeywordId(keyword);
+
+            // 2. wishKeyword에 추가
+            log.info("-------------------------키워드 저장: " + keyword);
+            WishKeyword wishKeyword = new WishKeyword(wishId, keywordId);
+            wishKeywordRepository.save(wishKeyword);
+        }
+
+        // kjs: createWish 성공 직후 stats projection/after-commit 집계를 연결한다.
+        wishStatsProjectionService.recordWishActivated(savedWish, categoryId);
         enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
+    }
+
+    private boolean validateWishContent(String content, Long wishId) {
+        ModerationResponse res = moderationService.score(content, 0.9, wishId);
+
+        return !res.is_abusive();
     }
 
 
     @Override
     @Transactional
     public Long createWishByLink(String token, WishCreateByLinkRequest request, Long userId) {
-        // TODO recipientUserId로 User 조회
-        // TODO 소원 기본 validate
-        // 1. validate(빈 소원, length, 누구에게 보내는지)
-        // req에서 확인하는 것: 길이, null. recipientType 존재 여부
-        // TYPE: target: 존재하는지(있으면 ID get), 없으면 target insert 후 id
-        // TYPE: category 존재하는지, ID get해서 insert(없으면 예외)
-        // 국가: 요청 헤더에서 국가 코드 읽어서 해당 코드로 country 조회
-        // TODO 소원 내용 validate
-        // 1. 욕설 포함 여부
-        // 모델 검증 결과 테이블에 저장
-        // 점수 임계치 이상인 경우 바로 hidden
-
-        // 2. 개인정보 포함 여부
-        // TYPE: target: 계좌번호, 전화번호
-//        validateCreateRequest(request);
-
-        // TODO target deleted 확인
-
-        // TODO 중복 확인(레디스에 넣고 일정 초 이후에 같은 내용 등록 가능)
-
-        // TODO 소원 내용에서 키워드 추출 후 저장
-        // 1. O: Get해서 소원 별 키워드 테이블에 추가
-        // 2. X
-        // 1) 소원 키워드 임베딩 생성
-        // 2) 소워 키워드 카테고리에 추가(클러스터링)
-        // 3) 해당 id 소원 별 키워드 테이블에 추가
-
-
         // 1. 토큰으로 링크 조회
         ShareLink shareLink = shareLinkRepository.findByToken(token)
                 .orElseThrow(() -> new CustomException(ErrorCode.SHARE_LINK_NOT_FOUND));
@@ -152,7 +174,7 @@ public class WishServiceImpl implements WishService {
         if (shareLink.isExpired()) {
             throw new CustomException(ErrorCode.SHARE_LINK_EXPIRED);
         }
-
+        // TODO 욕설 검증 분리하기
         // 3. Wish 생성
         Wish wish = Wish.builder()
                 .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
@@ -168,6 +190,42 @@ public class WishServiceImpl implements WishService {
 
         // 4. 저장
         Wish savedWish = wishRepository.save(wish);
+        wishRepository.flush();
+
+        log.info("-------------------------저장 완료");
+        // 소원 내용 validate
+        // 1. 욕설 포함 여부
+        // 모델 검증 결과 테이블에 저장
+        // 점수 임계치 이상인 경우 바로 hidden
+        String content = request.getContent();
+        Long wishId = savedWish.getId();
+
+        // 임계치 이상이면 숨기기
+        boolean isValid = validateWishContent(content, wishId);
+        log.info("-------------------------욕설 검사 결과: " + isValid);
+        if(!isValid) {
+            patchModerationResult(savedWish, WishStatus.HIDDEN);
+        }
+
+        if(!isValid) return savedWish.getId();
+
+
+        KeywordExtractionResult keywordResult = keywordExtractionService.extract(new KeywordExtractionRequest(content));
+        for(String keyword : keywordResult.keywords()) {
+            log.info("-------------------------처리하는 키워드: " + keyword);
+            // 1. 소원 키워드 있는지 확인하고 get -> 없으면 임베딩까지 생성
+            Long keywordId = keywordService.getOrCreateKeywordId(keyword);
+
+            // 2. wishKeyword에 추가
+            log.info("-------------------------키워드 저장: " + keyword);
+            WishKeyword wishKeyword = new WishKeyword(wishId, keywordId);
+            wishKeywordRepository.save(wishKeyword);
+        }
+
+
+
+        // kjs: 링크 생성 소원도 동일하게 stats projection/after-commit 집계 대상으로 반영한다.
+        wishStatsProjectionService.recordWishActivated(savedWish, null);
 //        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }
@@ -204,6 +262,7 @@ public class WishServiceImpl implements WishService {
 //            throw new CustomException(ErrorCode.FORBIDDEN);
 //        }
         if(wish.getRecipientType()==RecipientType.USER) {
+            if(role == null) throw new CustomException(ErrorCode.FORBIDDEN);
             if(role == Role.USER) {
                 if(!userId.equals(wish.getWriterUserId()) && !userId.equals(wish.getRecipientUserId())) throw new CustomException(ErrorCode.FORBIDDEN);
             }
@@ -225,7 +284,7 @@ public class WishServiceImpl implements WishService {
                 .recipientTargetId(wish.getRecipientTargetId()) // Target으로
                 .createdAt(wish.getCreatedAt())
                 .updatedAt(wish.getUpdatedAt())
-                .eventId(wish.getEvent_id())
+                .eventId(wish.getEventId())
                 .build();
 
         return wishDetail;
@@ -249,7 +308,14 @@ public class WishServiceImpl implements WishService {
                 .build();
     }
 
+    @Transactional
+    public boolean patchModerationResult(Wish wish, WishStatus status) {
+        wish.updateStatus(status);
 
+        wishRepository.flush();
+
+        return true;
+    }
 
     // 실시간 소원 목록
     @Override
@@ -264,7 +330,7 @@ public class WishServiceImpl implements WishService {
     }
 
     @Override
-    public CursorPageResponse<WishDto> searchWishes(WishSearchRequest request) {
+    public CursorPageResponse<WishSummaryResponse> searchWishes(WishSearchRequest request) {
         validate(request);
 
         int fetchSize = request.getSize() + 1;
@@ -277,13 +343,13 @@ public class WishServiceImpl implements WishService {
             wishes = wishes.subList(0, request.getSize());
         }
 
-        List<WishDto> items = wishes.stream()
-                .map(WishDto::from)
+        List<WishSummaryResponse> items = wishes.stream()
+                .map(WishSummaryResponse::from)
                 .toList();
 
         String nextCursor = null;
         if (hasNext && !items.isEmpty()) {
-            WishDto last = items.get(items.size() - 1);
+            WishSummaryResponse last = items.get(items.size() - 1);
             nextCursor = last.getCreatedAt().toString() + "_" + last.getWishId();
         }
 
@@ -367,7 +433,7 @@ public class WishServiceImpl implements WishService {
     }
 
     @Override
-    public CursorPageResponse<SentWishDto> searchSentWishes(Long userId, SentWishSearchRequest request) {
+    public CursorPageResponse<WishSummaryResponse> searchSentWishes(Long userId, SentWishSearchRequest request) {
         validateSentWishRequest(request);
 
         int fetchSize = request.getSize() + 1;
@@ -380,13 +446,13 @@ public class WishServiceImpl implements WishService {
             wishes = wishes.subList(0, request.getSize());
         }
 
-        List<SentWishDto> items = wishes.stream()
-                .map(SentWishDto::from)
+        List<WishSummaryResponse> items = wishes.stream()
+                .map(WishSummaryResponse::from)
                 .toList();
 
         String nextCursor = null;
         if (hasNext && !items.isEmpty()) {
-            SentWishDto last = items.get(items.size() - 1);
+            WishSummaryResponse last = items.get(items.size() - 1);
             nextCursor = last.getCreatedAt().toString() + "_" + last.getWishId();
         }
 
@@ -425,7 +491,7 @@ public class WishServiceImpl implements WishService {
     }
 
     @Override
-    public OffsetPageResponse<InboxWishDto> searchInboxWishes(Long userId, InboxWishSearchRequest request) {
+    public OffsetPageResponse<WishSummaryResponse> searchInboxWishes(Long userId, InboxWishSearchRequest request) {
         validateInboxRequest(request);
 
         Sort sort = "ASC".equalsIgnoreCase(request.getSortType())
@@ -440,7 +506,7 @@ public class WishServiceImpl implements WishService {
                 ? wishRepository.findInboxWishesWithKeyword(userId, request.getKeyword(), pageable)
                 : wishRepository.findInboxWishes(userId, pageable);
 
-        Page<InboxWishDto> dtoPage = wishPage.map(InboxWishDto::from);
+        Page<WishSummaryResponse> dtoPage = wishPage.map(WishSummaryResponse::from);
         return OffsetPageResponse.from(dtoPage);
     }
 

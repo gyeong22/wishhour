@@ -161,6 +161,166 @@ FormCard는 `FormCard.module.css`에 기본 패딩이 있다. Tailwind 클래스
 
 ---
 
+## HomeHero 패턴 — 씬 스케일 기반 반응형
+
+> 모범 답안: `src/sections/home/HomeHero.tsx`
+
+LoginPage 패턴(Tailwind 클래스 직접 환산)과 달리, HomeHero는 **CSS 변수 + transform scale** 로 반응형을 구현한다.
+애니메이션이 포함된 복잡한 씬, 혹은 전체 씬을 한꺼번에 축소해야 하는 경우에 적합하다.
+
+---
+
+### 1. CSS 변수로 브레이크포인트별 배율 주입
+
+컴포넌트 내부에 `<style>` 태그를 삽입해 `:root`에 CSS 변수를 정의한다.
+브라우저가 global하게 적용하므로 하위 요소 어디서나 참조 가능하다.
+
+```tsx
+const HERO_SCALE_CSS = `
+  :root { --h: 2.55; --scene-s: 0.5; --scene-ty: 15vh; }
+  @media (min-width: 768px)  { :root { --h: 1.9;  --scene-s: 0.55; --scene-ty: 0vh; } }
+  @media (min-width: 1024px) { :root { --h: 1;    --scene-s: 1;    --scene-ty: 0vh; } }
+`;
+
+// JSX 안에서
+<style>{HERO_SCALE_CSS}</style>
+```
+
+| 변수 | 역할 |
+|------|------|
+| `--h` | 내부 요소 vw 배율 (데스크톱=1, 모바일=2.55) |
+| `--scene-s` | 씬 전체 transform scale |
+| `--scene-ty` | 씬 세로 오프셋 (translateY) |
+
+---
+
+### 2. s() 헬퍼 — vw × CSS 변수로 자동 배율
+
+```tsx
+const s = (v: string) => `calc(${v} * var(--h))`;
+```
+
+데스크톱 기준 vw 값을 한 번만 쓰면, `--h` 변수가 브레이크포인트별로 자동 스케일링한다.
+Tailwind 클래스를 3번 쓰는 대신 inline style 1개로 반응형을 구현한다.
+
+```tsx
+// ✅ 데스크톱 vw 값만 쓰면 모바일·태블릿 자동 환산
+style={{ width: s('8vw'), height: s('5.9vw') }}
+
+// 결과 (모바일): calc(8vw * 2.55) = 약 20.4vw
+// 결과 (데스크톱): calc(8vw * 1) = 8vw
+```
+
+---
+
+### 3. 씬 컨테이너 — transform으로 전체 씬 축소
+
+```tsx
+<div
+  style={{
+    position: 'fixed',
+    top: 0, left: 0,
+    width: '100vw', height: '100vh',
+    transform: 'scale(var(--scene-s)) translateY(var(--scene-ty))',
+    transformOrigin: '50% 100%',  // 하단 중앙 기준으로 축소
+  }}
+>
+  {/* 씬 내부 요소들 */}
+</div>
+```
+
+- `transformOrigin: '50% 100%'` → 화면 하단 중앙을 기준으로 축소되어 빌딩이 제자리에 유지됨
+- 씬 전체가 한 번에 스케일되므로, 내부 요소들은 데스크톱 크기 그대로 작성해도 됨
+
+---
+
+### 4. fixed + transform = containing block 변경
+
+씬 컨테이너에 `transform`이 있으면, 내부의 `position: fixed` 자식은 **viewport 대신 씬 컨테이너 기준**으로 위치한다.
+
+```tsx
+// 씬 컨테이너: transform 있음 → 자식 fixed의 containing block
+<div style={{ position: 'fixed', transform: 'scale(...)' }}>
+  {/* 이 안의 fixed 요소는 씬 컨테이너(= 전체 화면) 기준으로 배치됨 */}
+  <div style={{ position: 'fixed', bottom: 0, left: '50%' }}>
+    {/* 화면 하단 중앙에 고정 */}
+  </div>
+</div>
+```
+
+> ⚠️ 씬 컨테이너 밖에 fixed 요소를 배치할 때는 transform이 없는 별도 wrapper를 사용해야 한다.
+
+---
+
+### 5. Portal — Layout overflow:hidden 우회
+
+부모 Layout에 `overflow: hidden`이 있으면, 이론상 `position: fixed`는 영향받지 않아야 하지만
+실제 브라우저에서 씬 컨테이너가 clip되는 경우가 있다.
+이때 `createPortal`로 body 직접 하위에 렌더링하면 해결된다.
+
+```tsx
+import { createPortal } from 'react-dom';
+
+// ❌ Layout overflow:hidden에 clip될 수 있음
+<div style={{ position: 'fixed', ... }}>...</div>
+
+// ✅ body 바로 아래 렌더링 — overflow 영향 없음
+{createPortal(
+  <div style={{ position: 'fixed', ... }}>...</div>,
+  document.body
+)}
+```
+
+---
+
+### 6. 모바일 캐러셀 전환 패턴
+
+모바일에서는 원경(축소된 전체 씬)을 클릭하면 fullscreen 캐러셀로 전환된다.
+
+```tsx
+const [zoomed, setZoomed] = useState(false);
+
+// 원경 씬 (항상 렌더링, 모바일에서 display:none으로 숨김)
+<div style={{ display: zoomed ? 'none' : 'block', ... }}>
+  {/* 클릭 오버레이 — 데스크톱에서 숨김 */}
+  {!zoomed && (
+    <div className="absolute inset-0 lg:hidden" onClick={handleSceneClick} />
+  )}
+</div>
+
+// 캐러셀 (zoomed=true + 모바일만)
+{zoomed && (
+  <div className="fixed inset-0 lg:hidden">
+    {/* 슬라이드 3개 */}
+  </div>
+)}
+```
+
+- `lg:hidden` — 데스크톱에서 클릭 오버레이·캐러셀 모두 숨김
+- 데스크톱에서는 항상 원경(scale 1) 표시, 캐러셀 없음
+
+---
+
+### 7. inline style + Tailwind 혼합 (이 패턴에서의 예외)
+
+s() 헬퍼로 계산이 필요한 값은 inline style, 나머지는 Tailwind 클래스를 사용한다.
+
+```tsx
+// 빌딩 외형 크기 — 씬 스케일과 별개로 브레이크포인트별 직접 지정
+const BUILDING_SIZE = 'h-[65%] w-[65%] md:h-[75%] md:w-[48%] lg:h-[70%] lg:w-[25%]';
+
+<div
+  className={`fixed bottom-0 left-1/2 ${BUILDING_SIZE}`}
+  style={{
+    transform: 'translateX(-50%)',
+    background: BUILDING_BG,       // 그라디언트 등 동적 값
+    borderRadius: s(BUILDING_RADIUS),  // s() 헬퍼 필요한 값
+  }}
+/>
+```
+
+---
+
 ## 참고: LoginPage 배율 환산표
 
 아래는 LoginPage에서 사용한 실제 환산 값이다. 다른 페이지 전환 시 참고용.
