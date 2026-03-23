@@ -90,7 +90,7 @@ public class WishController {
 
     @GetMapping("/realtime")
     public ResponseEntity<ApiResponse<List<RealtimeWishDto>>> getRealtimeWishes(
-            @RequestParam(defaultValue="5") int size
+            @RequestParam(defaultValue="9") int size
     ) {
         List<RealtimeWishDto> result = wishService.getRealtimeWishes(size);
         return ResponseEntity.ok(ApiResponse.success("실시간 소원 목록 조회 성공", result));

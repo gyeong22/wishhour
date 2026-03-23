@@ -5,7 +5,7 @@ import apiClient from '../../lib/axios';
 // 동작 상수
 // ============================================
 const REALTIME_STREAM_URL = '/api/v1/wishes/stream';
-const INITIAL_REALTIME_WISHES_SIZE = 3;
+const INITIAL_REALTIME_WISHES_SIZE = 9;
 const MAX_VISIBLE = 10;
 const MAX_PENDING_WISHES = 30;
 const DISPLAY_INTERVAL_MS = 1000;
