@@ -89,6 +89,7 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/wishes/*").authenticated()
                         .requestMatchers("/api/v1/wishes/**").permitAll()
                         .requestMatchers("/api/stats/**").permitAll()
+                        .requestMatchers("/api/v1/stats/**").permitAll()
 
                         .requestMatchers("/api/v1/events/**", "/api/v1/share-links/**").permitAll()
                         .requestMatchers("/api/v1/support/inquiries").permitAll()
