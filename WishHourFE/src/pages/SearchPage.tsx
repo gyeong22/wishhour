@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
+import PaginationNav from '../components/common/PaginationNav';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import GoldButton from '../components/ui/GoldButton';
@@ -159,21 +160,6 @@ const LETTER_MSG = `m-0 text-text-main leading-[1.2] break-keep ${TEXT_XS}`;
 /** 목록 하단 (페이지네이션 영역) */
 const LIST_FOOTER = 'min-h-[8vw] pt-[1.77vw] md:min-h-[4.8vw] md:pt-[1.06vw] lg:min-h-[2.8vw] lg:pt-[0.47vw]';
 
-/** 페이지네이션 컨테이너 */
-const PAGINATION_CLS = `flex items-center justify-center gap-[1.33vw] pt-[3.55vw] text-text-main md:gap-[0.8vw] md:pt-[2.13vw] lg:gap-[0.47vw] lg:pt-[1.25vw] ${TEXT_XS}`;
-
-/** 페이지 그룹 (번호 + 구분자) */
-const PAGE_GROUP = 'inline-flex items-center gap-[1.33vw] md:gap-[0.8vw] lg:gap-[0.47vw]';
-
-/** 페이지 번호 버튼 */
-const PAGE_BTN = `border-none bg-transparent text-inherit font-ui cursor-pointer disabled:opacity-45 ${TEXT_XS}`;
-
-/** 현재 페이지 표시 배지 */
-const PAGE_CURRENT =
-  'inline-flex rounded-full bg-[#e4c28f] px-[0.44vw] ' +
-  'h-[3.55vw] min-w-[3.55vw] items-center justify-center ' +
-  'md:h-[2.13vw] md:min-w-[2.13vw] md:px-[0.26vw] ' +
-  'lg:h-[1.25vw] lg:min-w-[1.25vw] lg:px-[0.16vw]';
 
 /** 빈 목록 텍스트 */
 const TEXT_EMPTY = `m-auto text-center text-[#4a4666] ${TEXT_SM}`;
@@ -188,55 +174,6 @@ function getVisiblePages(currentPage: number, totalPages: number) {
   return Array.from({ length: 5 }, (_, i) => start + i);
 }
 
-// ============================================
-// ⚠️ 더미 데이터 — DB 연결 후 삭제
-// ============================================
-const USE_MOCK = true; // TODO: DB 연결 후 false로 변경하거나 삭제
-
-const MOCK_ITEMS = [
-  { wishId: 101, nickname: '별빛소원', preview: '시험 잘 보게 해주세요! 이번 학기는 꼭 장학금 받고 싶어요.', createdAt: '2026-03-20T14:30:00' },
-  { wishId: 102, nickname: '하늘여행', preview: '우리 가족 모두 건강하게 해주세요.', createdAt: '2026-03-19T09:15:00' },
-  { wishId: 103, nickname: '달빛구름', preview: '올해 안에 취업할 수 있게 도와주세요!', createdAt: '2026-03-18T22:45:00' },
-  { wishId: 104, nickname: '초록바람', preview: '세계 여행을 떠날 수 있는 기회가 생겼으면 좋겠어요.', createdAt: '2026-03-17T11:00:00' },
-  { wishId: 105, nickname: '꿈꾸는곰', preview: '오래된 친구와 다시 연락이 닿았으면 좋겠습니다.', createdAt: '2026-03-16T16:20:00' },
-  { wishId: 106, nickname: '새벽이슬', preview: '맛있는 거 많이 먹고 살 안 찌게 해주세요 ㅎㅎ', createdAt: '2026-03-15T08:30:00' },
-  { wishId: 107, nickname: '은하수길', preview: '반려동물이 아프지 않고 오래오래 함께할 수 있길 바랍니다.', createdAt: '2026-03-14T19:50:00' },
-  { wishId: 108, nickname: '햇살가득', preview: '프로젝트 무사히 마무리할 수 있게 해주세요!', createdAt: '2026-03-13T13:10:00' },
-  { wishId: 109, nickname: '봄비향기', preview: '좋은 사람 만나게 해주세요~', createdAt: '2026-03-12T21:00:00' },
-  { wishId: 110, nickname: '무지개꿈', preview: '올해는 꼭 운전면허 따고 싶어요.', createdAt: '2026-03-11T10:40:00' },
-];
-
-// 총 23개 항목, 3페이지 분량 (size=10)
-const MOCK_ALL_ITEMS = [
-  ...MOCK_ITEMS,
-  { wishId: 111, nickname: '소원나무', preview: '다음 달 면접 꼭 붙게 해주세요!', createdAt: '2026-03-10T15:25:00' },
-  { wishId: 112, nickname: '파란하늘', preview: '매일 아침 기분 좋게 일어날 수 있으면 좋겠어요.', createdAt: '2026-03-09T07:00:00' },
-  { wishId: 113, nickname: '구름위의', preview: '부모님이 항상 건강하셨으면 좋겠습니다.', createdAt: '2026-03-08T18:30:00' },
-  { wishId: 114, nickname: '코드마법사', preview: '코딩 실력이 쑥쑥 늘었으면!', createdAt: '2026-03-07T12:15:00' },
-  { wishId: 115, nickname: '반짝별님', preview: '이번 주말에 날씨가 좋았으면 좋겠어요.', createdAt: '2026-03-06T09:45:00' },
-  { wishId: 116, nickname: '은빛달님', preview: '새로운 취미를 찾고 싶어요.', createdAt: '2026-03-05T20:10:00' },
-  { wishId: 117, nickname: '노을빛', preview: '영어 회화를 유창하게 할 수 있게 해주세요.', createdAt: '2026-03-04T11:30:00' },
-  { wishId: 118, nickname: '꽃잎비', preview: '올해는 저축 목표를 꼭 달성하고 싶습니다.', createdAt: '2026-03-03T14:00:00' },
-  { wishId: 119, nickname: '티켓마스터', preview: '좋아하는 가수 콘서트 티켓팅 성공하게 해주세요!', createdAt: '2026-03-02T17:20:00' },
-  { wishId: 120, nickname: '감사한마음', preview: '내 소원을 들어줘서 고마워요 :)', createdAt: '2026-03-01T23:59:00' },
-  { wishId: 121, nickname: '벚꽃러버', preview: '봄이 빨리 왔으면 좋겠어요. 벚꽃 보고 싶다!', createdAt: '2026-02-28T10:00:00' },
-  { wishId: 122, nickname: '힐링요정', preview: '스트레스 없는 하루를 보내고 싶어요.', createdAt: '2026-02-27T16:45:00' },
-  { wishId: 123, nickname: '맛집헌터', preview: '맛집 탐방 많이 다닐 수 있는 한 해가 되길!', createdAt: '2026-02-26T12:30:00' },
-];
-
-function getMockPage(pageNum: number, size: number): SearchResponseData {
-  const start = pageNum * size;
-  const content = MOCK_ALL_ITEMS.slice(start, start + size);
-  const totalPages = Math.ceil(MOCK_ALL_ITEMS.length / size);
-  return {
-    content,
-    page: pageNum,
-    size,
-    totalElements: MOCK_ALL_ITEMS.length,
-    totalPages,
-    hasNext: pageNum < totalPages - 1,
-  };
-}
 
 // ============================================
 // SearchPage
@@ -261,12 +198,6 @@ export default function SearchPage() {
 
   useEffect(() => {
     if (query === '') { setSearchData(null); return; }
-
-    // ⚠️ 더미 모드 — DB 연결 후 삭제
-    if (USE_MOCK) {
-      setSearchData(getMockPage(page, 10));
-      return;
-    }
 
     setIsLoading(true);
     searchWishes({ keyword: query, page, size: 10, searchField: 'content', sortField: 'createdAt', sortType: 'DESC' })
@@ -355,42 +286,13 @@ export default function SearchPage() {
 
               {/* 페이지네이션 */}
               <div className={LIST_FOOTER}>
-                {searchData && searchData.totalPages >= 1 && (
-                  <nav className={PAGINATION_CLS} aria-label="검색 결과 페이지네이션">
-                    <button
-                      type="button"
-                      className={PAGE_BTN}
-                      onClick={() => handlePageChange(Math.max(page - 1, 0))}
-                      disabled={page === 0}
-                      aria-label="이전 페이지"
-                    >
-                      ◀
-                    </button>
-                    {visiblePages.map((pageIdx, visibleIndex) => (
-                      <span key={pageIdx} className={PAGE_GROUP}>
-                        <button
-                          type="button"
-                          className={`${PAGE_BTN} ${page === pageIdx ? PAGE_CURRENT : ''}`}
-                          onClick={() => handlePageChange(pageIdx)}
-                        >
-                          {pageIdx + 1}
-                        </button>
-                        {visibleIndex < visiblePages.length - 1 ? (
-                          <span className={TEXT_XS} aria-hidden="true">|</span>
-                        ) : null}
-                      </span>
-                    ))}
-                    <button
-                      type="button"
-                      className={PAGE_BTN}
-                      onClick={() => handlePageChange(Math.min(page + 1, searchData.totalPages - 1))}
-                      disabled={!searchData.hasNext}
-                      aria-label="다음 페이지"
-                    >
-                      ▶
-                    </button>
-                  </nav>
-                )}
+                <PaginationNav
+                  page={page}
+                  totalPages={searchData?.totalPages ?? 0}
+                  visiblePages={visiblePages}
+                  onPageChange={handlePageChange}
+                  ariaLabel="검색 결과 페이지네이션"
+                />
               </div>
             </div>
           </div>
