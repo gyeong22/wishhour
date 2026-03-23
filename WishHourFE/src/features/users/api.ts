@@ -185,3 +185,14 @@ export async function reportWishApi(
   const response = await apiClient.post(`/api/v1/wishes/${wishId}/reports`, data);
   return response.data;
 }
+
+export interface ShareLinkCreateResponseData {
+  shareLink?: string | null;
+}
+
+export type ShareLinkCreateResponse = ApiResponse<ShareLinkCreateResponseData | null>;
+
+export async function createShareLinkApi(eventId: number): Promise<ShareLinkCreateResponse> {
+  const response = await apiClient.post(`/api/v1/events/${eventId}/share-links`);
+  return response.data;
+}

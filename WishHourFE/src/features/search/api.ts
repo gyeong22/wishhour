@@ -3,12 +3,12 @@ import type { SearchResponse } from './types';
 
 export type SearchWishesParams = {
   keyword: string;
-  cursor?: string;
+  page?: number;
   size?: number;
   sortField?: 'createdAt';
   sortType?: 'DESC' | 'ASC';
   searchField?: 'content';
-  countryId?: string;
+  countryId?: number;
 };
 
 export async function searchWishes(params: SearchWishesParams): Promise<SearchResponse> {
