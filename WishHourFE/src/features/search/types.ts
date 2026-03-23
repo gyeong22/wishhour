@@ -1,19 +1,31 @@
 // ============================================
 // 검색 결과 타입
 // ============================================
+
+export type RecipientType = 'USER' | 'TARGET';
+export type WishStatus = 'ACTIVE' | 'HIDDEN' | 'DELETED' | 'REPORTED';
+
 export type WishSearchResult = {
   wishId: number;
-  preview: string;
+  country: string;
+  nickname: string;
+  content: string;
+  recipientType: RecipientType;
+  recipientUser: string | null;
+  recipientTarget: string | null;
   createdAt: string; // ISO 8601 형식
+  eventId: number;
+  preview: string;
+  status: WishStatus;
 };
 
 export type SearchResponseData = {
-  items: WishSearchResult[];
+  content: WishSearchResult[];
   page: number;
   size: number;
   totalElements: number;
   totalPages: number;
-  isLast: boolean;
+  hasNext: boolean;
 };
 
 export type SearchResponse = {

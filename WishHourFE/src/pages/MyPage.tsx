@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
@@ -204,7 +204,6 @@ type CountdownState = {
 
 const MYPAGE_TAB_STORAGE_KEY = 'myPageActiveTab';
 const MYPAGE_SENT_PAGE_STORAGE_KEY = 'myPageSentPage';
-const MYPAGE_SENT_CURSOR_STORAGE_KEY = 'myPageSentCursorMap';
 const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
 const MAX_NICKNAME_LENGTH = 10;
@@ -261,20 +260,6 @@ function normalizeInboxWish(item: InboxWishItem): NormalizedWish {
     dateLabel: formatDate(item.createdAt),
     message: item.preview,
   };
-}
-
-function buildSentPageLabels(pageIndex: number, hasNext: boolean) {
-  const labels: string[] = [];
-  const lastKnownPageIndex = pageIndex + (hasNext ? 1 : 0);
-  const startPageIndex = Math.max(0, lastKnownPageIndex - 4);
-
-  for (let index = startPageIndex; index <= lastKnownPageIndex; index += 1) {
-    if (index === 0 || index < pageIndex || index === pageIndex || (index === pageIndex + 1 && hasNext)) {
-      labels.push(String(index + 1));
-    }
-  }
-
-  return labels.slice(-5);
 }
 
 function getVisibleInboxPages(currentPage: number, totalPages: number) {
@@ -356,45 +341,13 @@ export default function MyPage() {
     const savedPage = Number(window.sessionStorage.getItem(MYPAGE_SENT_PAGE_STORAGE_KEY));
     return Number.isInteger(savedPage) && savedPage >= 0 ? savedPage : 0;
   });
-  const [sentCursorByPage, setSentCursorByPage] = useState<Record<number, string | null>>(() => {
-    const savedCursorMap = window.sessionStorage.getItem(MYPAGE_SENT_CURSOR_STORAGE_KEY);
-
-    if (!savedCursorMap) {
-      return { 0: null };
-    }
-
-    try {
-      const parsed = JSON.parse(savedCursorMap) as Record<string, string | null>;
-      const normalized: Record<number, string | null> = { 0: null };
-
-      for (const [key, value] of Object.entries(parsed)) {
-        const numericKey = Number(key);
-
-        if (!Number.isInteger(numericKey) || numericKey < 0) {
-          continue;
-        }
-
-        if (typeof value === 'string' || value === null) {
-          normalized[numericKey] = value;
-        }
-      }
-
-      return 0 in normalized ? normalized : { 0: null };
-    } catch {
-      return { 0: null };
-    }
-  });
-  const [sentHasNext, setSentHasNext] = useState(false);
+  const [sentTotalPages, setSentTotalPages] = useState(0);
 
   const [inboxPage, setInboxPage] = useState(() => {
     const savedPage = Number(window.sessionStorage.getItem(MYPAGE_INBOX_PAGE_STORAGE_KEY));
     return Number.isInteger(savedPage) && savedPage >= 0 ? savedPage : 0;
   });
   const [inboxTotalPages, setInboxTotalPages] = useState(0);
-  const currentSentCursor = useMemo(
-    () => sentCursorByPage[sentPageIndex] ?? null,
-    [sentCursorByPage, sentPageIndex]
-  );
 
   useEffect(() => {
     window.sessionStorage.setItem(MYPAGE_TAB_STORAGE_KEY, activeTab);
@@ -405,21 +358,8 @@ export default function MyPage() {
   }, [sentPageIndex]);
 
   useEffect(() => {
-    window.sessionStorage.setItem(
-      MYPAGE_SENT_CURSOR_STORAGE_KEY,
-      JSON.stringify(sentCursorByPage)
-    );
-  }, [sentCursorByPage]);
-
-  useEffect(() => {
     window.sessionStorage.setItem(MYPAGE_INBOX_PAGE_STORAGE_KEY, String(inboxPage));
   }, [inboxPage]);
-
-  useEffect(() => {
-    if (sentPageIndex > 0 && !(sentPageIndex in sentCursorByPage)) {
-      setSentPageIndex(0);
-    }
-  }, [sentCursorByPage, sentPageIndex]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -454,7 +394,7 @@ export default function MyPage() {
       try {
         if (activeTab === 'sent') {
           const result = await getSentWishesApi({
-            cursor: currentSentCursor ?? undefined,
+            page: sentPageIndex,
             size: PAGE_SIZE,
             sortField: 'createdAt',
           });
@@ -464,25 +404,11 @@ export default function MyPage() {
             return;
           }
 
-          const wishes = (result.data?.items ?? [])
-            .filter((item) => item.status !== 'REPORTED')
+          const wishes = (result.data?.content ?? [])
+            .filter((item: SentWishItem) => item.status !== 'REPORTED')
             .map(normalizeSentWish);
-          const nextCursor = result.data?.nextCursor ?? null;
           setSentWishes(wishes);
-          setSentHasNext(Boolean(result.data?.hasNext));
-
-          if (nextCursor) {
-            setSentCursorByPage((prev) => {
-              if (prev[sentPageIndex + 1] === nextCursor) {
-                return prev;
-              }
-
-              return {
-                ...prev,
-                [sentPageIndex + 1]: nextCursor,
-              };
-            });
-          }
+          setSentTotalPages(result.data?.totalPages ?? 0);
 
           if (wishes.length === 0) {
             setListMessage('보낸 소원이 없습니다.');
@@ -528,7 +454,6 @@ export default function MyPage() {
     void loadWishes();
   }, [
     activeTab,
-    currentSentCursor,
     inboxPage,
     receivedRevealCountdown.totalMs,
     sentPageIndex,
@@ -730,24 +655,8 @@ export default function MyPage() {
     }
   };
 
-  const handleSentPrevPage = () => {
-    if (sentPageIndex === 0) {
-      return;
-    }
-
-    setSentPageIndex((prev) => prev - 1);
-  };
-
-  const handleSentNextPage = () => {
-    if (!sentHasNext) {
-      return;
-    }
-
-    setSentPageIndex((prev) => prev + 1);
-  };
-
   const wishesToShow = activeTab === 'sent' ? sentWishes : receivedWishes;
-  const sentPageLabels = buildSentPageLabels(sentPageIndex, sentHasNext);
+  const visibleSentPages = getVisibleInboxPages(sentPageIndex, sentTotalPages);
   const visibleInboxPages = getVisibleInboxPages(inboxPage, inboxTotalPages);
   const isUpdatingNickname = isUpdatingProfileRequest;
   const isUpdatingProfile = isProfileLoading || isUpdatingProfileRequest;
@@ -1004,22 +913,22 @@ export default function MyPage() {
                       <button
                         type="button"
                         className={PAGE_BTN}
-                        onClick={handleSentPrevPage}
+                        onClick={() => setSentPageIndex((prev) => Math.max(prev - 1, 0))}
                         disabled={sentPageIndex === 0}
                         aria-label="이전 페이지"
                       >
                         ◀
                       </button>
-                      {sentPageLabels.map((label, index) => (
-                        <span key={`${label}-${index}`} className={PAGE_GROUP}>
+                      {visibleSentPages.map((pageIdx, visibleIndex) => (
+                        <span key={pageIdx} className={PAGE_GROUP}>
                           <button
                             type="button"
-                            className={`${PAGE_BTN} ${Number(label) === sentPageIndex + 1 ? PAGE_CURRENT : ''}`}
-                            disabled
+                            className={`${PAGE_BTN} ${sentPageIndex === pageIdx ? PAGE_CURRENT : ''}`}
+                            onClick={() => setSentPageIndex(pageIdx)}
                           >
-                            {label}
+                            {pageIdx + 1}
                           </button>
-                          {index < sentPageLabels.length - 1 ? (
+                          {visibleIndex < visibleSentPages.length - 1 ? (
                             <span className={TEXT_XS} aria-hidden="true">|</span>
                           ) : null}
                         </span>
@@ -1027,8 +936,8 @@ export default function MyPage() {
                       <button
                         type="button"
                         className={PAGE_BTN}
-                        onClick={handleSentNextPage}
-                        disabled={!sentHasNext}
+                        onClick={() => setSentPageIndex((prev) => Math.min(prev + 1, sentTotalPages - 1))}
+                        disabled={sentTotalPages === 0 || sentPageIndex >= sentTotalPages - 1}
                         aria-label="다음 페이지"
                       >
                         ▶
