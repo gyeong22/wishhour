@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import billboardRabbitImage from '../../assets/images/billboard_rabbit.svg';
+import earthVectorImage from '../../assets/images/EarthVector.svg';
+import sandglassVectorImage from '../../assets/images/SandglassVector.svg';
 import SpeechBubble from './SpeechBubble';
 
 // ============================================
@@ -31,9 +31,10 @@ export function pad(n: number) {
 // ============================================
 // 색상 — 네온 keyframe에서 참조
 // ============================================
-const COLOR_BADGE_BORDER = '#7139ff';
+const COLOR_BADGE_BORDER = '#5B23FF';
 const COLOR_BADGE_TITLE = '#1dffed';
-const COLOR_SEARCH_BORDER = '#d36fd3';
+const COLOR_DATE  = '#FF22FB';
+const COLOR_TIME  = '#008BFF';
 
 // ============================================
 // ✏️ 크기 조절 — 여기서 수정하세요
@@ -54,26 +55,19 @@ const BADGE_OUTER = 'rounded-l-[0.6vw] py-[1.2vw] pl-[1.1vw] md:rounded-l-[0.48v
 /** 배지 내부 최소 너비 — 전광판 가로 크기 */
 const BADGE_MIN_WIDTH = 'min-w-[21vw] md:min-w-[16.8vw] lg:min-w-[14vw]';
 /** 배지 내부 패딩 */
-const BADGE_PADDING = 'px-[2.1vw] py-[2.6vw] md:px-[1.7vw] md:py-[2vw] lg:px-[1.4vw] lg:py-[1.7vw]';
+const BADGE_PADDING = 'px-[7vw] py-[1.2vw] md:px-[7vw] md:py-[1.2vw] lg:px-[7vw] lg:py-[1.2vw]';
 /** 배지 내부 테두리 두께 (네온 보더) */
 const BADGE_BORDER = 'border-[0.45vw] md:border-[0.36vw] lg:border-[0.3vw]';
 /** 배지 내부 아이템 간격 */
 const BADGE_INNER_GAP = 'gap-[0.45vw] md:gap-[0.36vw] lg:gap-[0.3vw]';
 
-/** 토끼 이미지 너비 */
-const RABBIT_WIDTH = 'w-[5.6vw] md:w-[4.4vw] lg:w-[3.7vw]';
-/** 토끼 ↔ 텍스트 사이 간격 */
-const RABBIT_TEXT_GAP = 'gap-[1.8vw] md:gap-[1.4vw] lg:gap-[1.2vw]';
-
-/** 배지 문구 텍스트 크기 ("더 많은 소원을 원해?") */
+/** 배지 문구 텍스트 크기 (EARTH HOUR / 날짜 / 시간) */
 const BADGE_TEXT = 'text-[3.5vw] tracking-[0.15vw] md:text-[1.8vw] md:tracking-[0.12vw] lg:text-[1.4vw] lg:tracking-[0.1vw]';
-/** SEARCH 버튼 크기/패딩/라운드 */
-const SEARCH_BTN = 'mt-[0.45vw] rounded-[0.6vw] border-[0.26vw] px-[2.3vw] text-[3.2vw] tracking-[0.15vw] md:mt-[0.36vw] md:rounded-[0.48vw] md:border-[0.2vw] md:px-[1.8vw] md:text-[1.6vw] md:tracking-[0.12vw] lg:mt-[0.3vw] lg:rounded-[0.4vw] lg:border-[0.17vw] lg:px-[1.5vw] lg:text-[1vw] lg:tracking-[0.1vw]';
 
 /** 기둥 높이 — 배지와 카운트다운 박스를 잇는 기둥 */
 const PILLAR_HEIGHT = 'h-[2vw] md:h-[1.6vw] lg:h-[1.3vw]';
 /** 기둥 너비 */
-const PILLAR_WIDTH = 'w-[2.3vw] md:w-[1.8vw] lg:w-[1.5vw]';
+const PILLAR_WIDTH = 'w-[2.3vw] md:w-[2.3vw] lg:w-[2.3vw]';
 
 /** 카운트다운 박스 높이 */
 const BOX_HEIGHT = 'h-[25.5vw] md:h-[20.4vw] lg:h-[17vw]';
@@ -94,10 +88,10 @@ const TIMEBOX_LABEL = 'text-[3.2vw] tracking-[0.11vw] md:text-[1.6vw] md:trackin
 // ============================================
 // 네온 펄스 애니메이션 — keyframe에서 색상값 참조 필요
 // ============================================
-const neonBright = (color: string) => `0 0 0.8vw ${color}, 0 0 1vw ${color}, 0 0 0.1vw ${color}`;
-const neonDim = (color: string) => `0 0 0.3vw ${color}, 0 0 0.5vw ${color}`;
-const neonDropBright = (color: string) => `drop-shadow(0 0 0.2vw ${color}) drop-shadow(0 0 0.4vw ${color})`;
-const neonDropDim = (color: string) => `drop-shadow(0 0 0.3vw ${color})`;
+const neonBright     = (c: string) => `0 0 0.8vw ${c}, 0 0 1vw ${c}, 0 0 0.1vw ${c}`;
+const neonDim        = (c: string) => `0 0 0.3vw ${c}, 0 0 0.5vw ${c}`;
+const neonDropBright = (c: string) => `drop-shadow(0 0 0.2vw ${c}) drop-shadow(0 0 0.4vw ${c})`;
+const neonDropDim    = (c: string) => `drop-shadow(0 0 0.3vw ${c})`;
 
 const NEON_PULSE_CSS = `
   @keyframes neonPulse {
@@ -108,20 +102,17 @@ const NEON_PULSE_CSS = `
     0%, 100% { text-shadow: ${neonBright(COLOR_BADGE_TITLE)}; }
     50%       { text-shadow: ${neonDim(COLOR_BADGE_TITLE)}; }
   }
+  @keyframes neonTextPulsePink {
+    0%, 100% { text-shadow: ${neonBright(COLOR_DATE)}; }
+    50%       { text-shadow: ${neonDim(COLOR_DATE)}; }
+  }
+  @keyframes neonTextPulseBlue {
+    0%, 100% { text-shadow: ${neonBright(COLOR_TIME)}; }
+    50%       { text-shadow: ${neonDim(COLOR_TIME)}; }
+  }
   @keyframes neonImagePulse {
-    0%, 100% { filter: ${neonDropBright(COLOR_SEARCH_BORDER)}; }
-    50%       { filter: ${neonDropDim(COLOR_SEARCH_BORDER)}; }
-  }
-  .countdown-search-btn {
-    transition: background 0.2s ease, border-color 0.2s ease;
-  }
-  .countdown-search-btn:hover {
-    background: ${COLOR_SEARCH_BORDER} !important;
-    border-color: #e080e0 !important;
-  }
-  .countdown-search-btn:active {
-    background: #5a1a5a !important;
-    border-color: ${COLOR_SEARCH_BORDER} !important;
+    0%, 100% { filter: ${neonDropBright(COLOR_DATE)}; }
+    50%       { filter: ${neonDropDim(COLOR_DATE)}; }
   }
 `;
 
@@ -161,7 +152,6 @@ type CountdownProps = {
 };
 
 export default function Countdown({ mobileCarousel = false }: CountdownProps) {
-  const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState(getTimeLeft);
 
   useEffect(() => {
@@ -201,30 +191,21 @@ export default function Countdown({ mobileCarousel = false }: CountdownProps) {
       <div className={`flex flex-col items-center bg-[#33303c] pr-0 ${BADGE_OUTER}`}>
 
         {/* EARTH HOUR 배지 (네온 테두리) */}
-        <div className={`flex flex-col items-center border-r-0 border-solid border-[#7139ff] bg-[rgba(49,35,90,0.88)] [animation:neonPulse_2s_ease-in-out_infinite] ${BADGE_MIN_WIDTH} ${BADGE_PADDING} ${BADGE_BORDER} ${BADGE_INNER_GAP}`}>
+        <div className={`flex flex-col items-center border-r-0 border-solid border-[#5B23FF] bg-[#320531] [animation:neonPulse_2s_ease-in-out_infinite] ${BADGE_MIN_WIDTH} ${BADGE_PADDING} ${BADGE_BORDER} ${BADGE_INNER_GAP}`}>
 
-          {/* 가로 배치: 토끼 아이콘 + 텍스트·버튼 */}
-          <div className={`flex items-center ${RABBIT_TEXT_GAP}`}>
-            <img
-              src={billboardRabbitImage}
-              className={`h-auto [animation:neonImagePulse_2s_ease-in-out_infinite] ${RABBIT_WIDTH}`}
-              alt="rabbit"
-            />
+          {/* EARTH HOUR 타이틀 */}
+          <span className={`font-bold text-white [animation:neonTextPulse_2s_ease-in-out_infinite] ${BADGE_TEXT}`}>
+            EARTH  HOUR
+          </span>
 
-            {/* 텍스트 + SEARCH 버튼 세로 배치 */}
+          {/* 아이콘(좌우) + 날짜·시간(가운데) */}
+          <div className="flex w-full items-center justify-between">
+            <img src={earthVectorImage} className="h-[2em] w-[2em] [animation:neonImagePulse_2s_ease-in-out_infinite]" alt="earth" />
             <div className={`flex flex-col items-center ${BADGE_INNER_GAP}`}>
-              <span className={`font-bold text-[#1dffed] [animation:neonTextPulse_2s_ease-in-out_infinite] ${BADGE_TEXT}`}>
-                더 많은 소원을 원해?
-              </span>
-
-              <button
-                type="button"
-                className={`countdown-search-btn cursor-pointer border-solid border-[#d36fd3] bg-[#782478] py-0 font-bold text-white ${SEARCH_BTN}`}
-                onClick={() => navigate('/search')}
-              >
-                SEARCH
-              </button>
+              <span className={`text-[#FF22FB] [animation:neonTextPulsePink_2s_ease-in-out_infinite] ${BADGE_TEXT}`}>26.03.28</span>
+              <span className={`font-bold text-[#008BFF] [animation:neonTextPulseBlue_2s_ease-in-out_infinite] ${BADGE_TEXT}`}>8:30pm</span>
             </div>
+            <img src={sandglassVectorImage} className="h-[2em] w-[2em] [animation:neonImagePulse_2s_ease-in-out_infinite]" alt="sandglass" />
           </div>
         </div>
       </div>
