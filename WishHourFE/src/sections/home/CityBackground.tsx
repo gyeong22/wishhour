@@ -1,4 +1,5 @@
-import { memo } from 'react';import StarField from './StarField';
+import { memo } from 'react';
+import StarField from './StarField';
 
 // ============================================
 // 타입 정의
