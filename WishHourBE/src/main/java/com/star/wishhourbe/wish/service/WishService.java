@@ -1,6 +1,5 @@
 package com.star.wishhourbe.wish.service;
 
-import com.star.wishhourbe.common.response.CursorPageResponse;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.user.entity.Role;
 import com.star.wishhourbe.wish.dto.*;
@@ -12,9 +11,9 @@ public interface WishService {
 
     Long createWish(WishCreateRequest request, Long userId);
 
-    CursorPageResponse<WishSummaryResponse> searchWishes(WishSearchRequest request);
+    OffsetPageResponse<WishSummaryResponse> searchWishes(WishSearchRequest request);
 
-    CursorPageResponse<WishSummaryResponse> searchSentWishes(Long userId, SentWishSearchRequest request);
+    OffsetPageResponse<WishSummaryResponse> searchSentWishes(Long userId, SentWishSearchRequest request);
 
     OffsetPageResponse<WishSummaryResponse> searchInboxWishes(Long userId, InboxWishSearchRequest request);
 

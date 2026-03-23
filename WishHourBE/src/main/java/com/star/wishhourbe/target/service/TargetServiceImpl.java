@@ -2,7 +2,8 @@ package com.star.wishhourbe.target.service;
 
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
-import com.star.wishhourbe.common.response.CursorPageResponse;
+import com.star.wishhourbe.common.response.OffsetPageResponse;
+import org.springframework.data.domain.Page;
 import com.star.wishhourbe.target.dto.TargetCreateRequest;
 import com.star.wishhourbe.target.dto.TargetDetailResponse;
 import com.star.wishhourbe.target.dto.TargetDto;
@@ -14,11 +15,10 @@ import com.star.wishhourbe.wish.repository.WishRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -49,7 +49,7 @@ public class TargetServiceImpl implements TargetService {
     }
 
     @Override
-    public CursorPageResponse<TargetDetailResponse> getTargetByName(String name, String cursor, int size) {
+    public OffsetPageResponse<TargetDetailResponse> getTargetByName(String name, int page, int size) {
         if (name == null || name.isBlank()) {
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
@@ -58,36 +58,10 @@ public class TargetServiceImpl implements TargetService {
         }
 
         String normalizedName = normalizeName(name);
-        Pageable pageable = PageRequest.of(0, size + 1);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Order.asc("id")));
 
-        List<Target> targets;
-        if (cursor == null || cursor.isBlank()) {
-            targets = targetRepository.findByNameOrderByIdAsc(normalizedName, pageable);
-        } else {
-            Long cursorId;
-            try {
-                cursorId = Long.parseLong(cursor);
-            } catch (NumberFormatException e) {
-                throw new CustomException(ErrorCode.INVALID_CURSOR);
-            }
-            targets = targetRepository.findByNameAndIdGreaterThanOrderByIdAsc(normalizedName, cursorId, pageable);
-        }
-
-        boolean hasNext = targets.size() > size;
-        if (hasNext) {
-            targets = targets.subList(0, size);
-        }
-
-        List<TargetDetailResponse> items = targets.stream()
-                .map(TargetDetailResponse::from)
-                .toList();
-
-        String nextCursor = null;
-        if (hasNext && !items.isEmpty()) {
-            nextCursor = String.valueOf(items.get(items.size() - 1).getTargetId());
-        }
-
-        return CursorPageResponse.of(items, nextCursor, hasNext);
+        Page<Target> targetPage = targetRepository.findAllByName(normalizedName, pageable);
+        return OffsetPageResponse.from(targetPage.map(TargetDetailResponse::from));
     }
 
     @Override
@@ -116,31 +90,17 @@ public class TargetServiceImpl implements TargetService {
     }
 
     @Override
-    public CursorPageResponse<TargetDto> searchTargets(TargetSearchRequest request) {
+    public OffsetPageResponse<TargetDto> searchTargets(TargetSearchRequest request) {
         validate(request);
 
-        // size + 1로 조회하여 hasNext 판별
-        int fetchSize = request.getSize() + 1;
-        Pageable pageable = PageRequest.of(0, fetchSize);
+        Sort sort = "ASC".equalsIgnoreCase(request.getSortType())
+                ? Sort.by(Sort.Order.asc(request.getSortField()), Sort.Order.asc("id"))
+                : Sort.by(Sort.Order.desc(request.getSortField()), Sort.Order.desc("id"));
 
-        List<Target> targets = fetchTargets(request, pageable);
+        Pageable pageable = PageRequest.of(request.getPage(), request.getSize(), sort);
 
-        boolean hasNext = targets.size() > request.getSize();
-        if (hasNext) {
-            targets = targets.subList(0, request.getSize());
-        }
-
-        List<TargetDto> items = targets.stream()
-                .map(TargetDto::from)
-                .toList();
-
-        String nextCursor = null;
-        if (hasNext && !items.isEmpty()) {
-            TargetDto last = items.get(items.size() - 1);
-            nextCursor = last.getName() + "_" + last.getTargetId();
-        }
-
-        return CursorPageResponse.of(items, nextCursor, hasNext);
+        Page<Target> targetPage = targetRepository.search(request.getKeyword(), pageable);
+        return OffsetPageResponse.from(targetPage.map(TargetDto::from));
     }
 
     @Transactional
@@ -159,24 +119,6 @@ public class TargetServiceImpl implements TargetService {
                 });
     }
 
-    private List<Target> fetchTargets(TargetSearchRequest request, Pageable pageable) {
-        String keyword = request.getKeyword();
-        boolean isAsc = "ASC".equalsIgnoreCase(request.getSortType());
-
-        if (request.getCursor() == null) {
-            return isAsc
-                    ? targetRepository.searchFirstPageAsc(keyword, pageable)
-                    : targetRepository.searchFirstPageDesc(keyword, pageable);
-        }
-
-        String cursorName = parseCursorName(request.getCursor());
-        Long cursorId = parseCursorId(request.getCursor());
-
-        return isAsc
-                ? targetRepository.searchNextPageAsc(keyword, cursorName, cursorId, pageable)
-                : targetRepository.searchNextPageDesc(keyword, cursorName, cursorId, pageable);
-    }
-
     private void validate(TargetSearchRequest request) {
         if (request.getKeyword() == null || request.getKeyword().isBlank()) {
             throw new CustomException(ErrorCode.INVALID_KEYWORD);
@@ -190,32 +132,12 @@ public class TargetServiceImpl implements TargetService {
         if (!ALLOWED_SORT_TYPES.contains(request.getSortType().toUpperCase())) {
             throw new CustomException(ErrorCode.INVALID_SORT_TYPE);
         }
+        if (request.getPage() < 0) {
+            throw new CustomException(ErrorCode.INVALID_PAGE);
+        }
         if (request.getSize() < 1 || request.getSize() > 50) {
             throw new CustomException(ErrorCode.INVALID_SIZE);
         }
-        if (request.getCursor() != null) {
-            validateCursor(request.getCursor());
-        }
-    }
-
-    private void validateCursor(String cursor) {
-        int lastUnderscore = cursor.lastIndexOf("_");
-        if (lastUnderscore <= 0 || lastUnderscore == cursor.length() - 1) {
-            throw new CustomException(ErrorCode.INVALID_CURSOR);
-        }
-        try {
-            Long.parseLong(cursor.substring(lastUnderscore + 1));
-        } catch (NumberFormatException e) {
-            throw new CustomException(ErrorCode.INVALID_CURSOR);
-        }
-    }
-
-    private String parseCursorName(String cursor) {
-        return cursor.substring(0, cursor.lastIndexOf("_"));
-    }
-
-    private Long parseCursorId(String cursor) {
-        return Long.parseLong(cursor.substring(cursor.lastIndexOf("_") + 1));
     }
 
     private Target findTargetOrThrow(Long targetId) {
