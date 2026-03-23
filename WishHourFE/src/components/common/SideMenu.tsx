@@ -16,6 +16,7 @@ type LinkMenuItem = {
 const COMMON_MENU_ITEMS: LinkMenuItem[] = [
   { label: '메인', to: '/' },
   { label: '어스아워', to: '/earthhour' },
+  { label: '문의하기', to: '/feedback' },
 ];
 
 const GUEST_MENU_ITEMS: LinkMenuItem[] = [
