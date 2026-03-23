@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.exception.GlobalExceptionHandler;
-import com.star.wishhourbe.common.response.CursorPageResponse;
+import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.target.dto.TargetCreateRequest;
 import com.star.wishhourbe.target.dto.TargetDetailResponse;
 import com.star.wishhourbe.target.dto.TargetDto;
@@ -17,6 +17,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -86,24 +88,22 @@ class TargetControllerTest {
 
     @Test
     void get_by_name_success() throws Exception {
-        CursorPageResponse<TargetDetailResponse> response = CursorPageResponse.of(
-                List.of(
-                        new TargetDetailResponse(10L, "pear"),
-                        new TargetDetailResponse(11L, "pear")
-                ),
-                "11",
-                true
+        OffsetPageResponse<TargetDetailResponse> response = OffsetPageResponse.from(
+                new PageImpl<>(
+                        List.of(new TargetDetailResponse(10L, "pear"), new TargetDetailResponse(11L, "pear")),
+                        PageRequest.of(0, 10),
+                        2
+                )
         );
-        when(targetService.getTargetByName("pear", null, 10)).thenReturn(response);
+        when(targetService.getTargetByName(eq("pear"), eq(0), eq(10))).thenReturn(response);
 
         mockMvc.perform(get(URL).param("name", "pear"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.items.length()").value(2))
-                .andExpect(jsonPath("$.data.items[0].targetId").value(10))
-                .andExpect(jsonPath("$.data.items[1].targetId").value(11))
-                .andExpect(jsonPath("$.data.nextCursor").value("11"))
-                .andExpect(jsonPath("$.data.hasNext").value(true))
+                .andExpect(jsonPath("$.data.content.length()").value(2))
+                .andExpect(jsonPath("$.data.content[0].targetId").value(10))
+                .andExpect(jsonPath("$.data.content[1].targetId").value(11))
+                .andExpect(jsonPath("$.data.hasNext").value(false))
                 .andDo(print());
     }
 
@@ -134,17 +134,19 @@ class TargetControllerTest {
 
     @Test
     void search_success() throws Exception {
-        CursorPageResponse<TargetDto> response = CursorPageResponse.of(
-                List.of(new TargetDto(12L, "pear")),
-                null,
-                false
+        OffsetPageResponse<TargetDto> response = OffsetPageResponse.from(
+                new PageImpl<>(
+                        List.of(new TargetDto(12L, "pear")),
+                        PageRequest.of(0, 10),
+                        1
+                )
         );
         when(targetService.searchTargets(any())).thenReturn(response);
 
         mockMvc.perform(get(URL).param("keyword", "pe"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.items.length()").value(1))
+                .andExpect(jsonPath("$.data.content.length()").value(1))
                 .andDo(print());
     }
 

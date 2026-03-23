@@ -2,9 +2,8 @@ package com.star.wishhourbe.wish.dto;
 
 import lombok.Getter;
 import lombok.Setter;
-
-@Getter
 @Setter
+@Getter
 public class WishSearchRequest {
 
     private int page = 0;
