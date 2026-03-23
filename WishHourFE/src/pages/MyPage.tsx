@@ -76,9 +76,16 @@ function formatDate(value?: string | null) {
 }
 
 function normalizeSentWish(item: SentWishItem): NormalizedWish {
+  const targetValue =
+    item.recipientType === 'TARGET'
+      ? item.recipientTargetId
+      : item.recipientType === 'USER'
+        ? item.recipientUserId
+        : null;
+
   return {
     id: item.wishId,
-    targetLabel: `TO. ${item.recipientNickname?.trim() || '-'}`,
+    targetLabel: `TO. ${targetValue ?? '-'}`,
     dateLabel: formatDate(item.createdAt),
     message: item.content,
   };
@@ -87,7 +94,7 @@ function normalizeSentWish(item: SentWishItem): NormalizedWish {
 function normalizeInboxWish(item: InboxWishItem): NormalizedWish {
   return {
     id: item.wishId,
-    targetLabel: `FROM. ${item.senderNickname?.trim() || '-'}`,
+    targetLabel: `FROM. ${item.nickname?.trim() || '-'}`,
     dateLabel: formatDate(item.createdAt),
     message: item.preview,
   };
@@ -290,7 +297,9 @@ export default function MyPage() {
             return;
           }
 
-          const wishes = (result.data?.items ?? []).map(normalizeSentWish);
+          const wishes = (result.data?.items ?? [])
+            .filter((item) => item.status !== 'REPORTED')
+            .map(normalizeSentWish);
           const nextCursor = result.data?.nextCursor ?? null;
           setSentWishes(wishes);
           setSentHasNext(Boolean(result.data?.hasNext));
@@ -328,7 +337,9 @@ export default function MyPage() {
           return;
         }
 
-        const wishes = (result.data?.content ?? []).map(normalizeInboxWish);
+        const wishes = (result.data?.content ?? [])
+          .filter((item) => item.status !== 'REPORTED')
+          .map(normalizeInboxWish);
         setReceivedWishes(wishes);
         setInboxTotalPages(result.data?.totalPages ?? 0);
 
