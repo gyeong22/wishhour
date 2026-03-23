@@ -1,7 +1,7 @@
 package com.star.wishhourbe.target.controller;
 
 import com.star.wishhourbe.common.response.ApiResponse;
-import com.star.wishhourbe.common.response.CursorPageResponse;
+import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.target.dto.TargetCreateRequest;
 import com.star.wishhourbe.target.dto.TargetCreateResponse;
 import com.star.wishhourbe.target.dto.TargetDetailResponse;
@@ -44,11 +44,11 @@ public class TargetController {
     }
 
     @GetMapping(params = "name")
-    public ResponseEntity<ApiResponse<CursorPageResponse<TargetDetailResponse>>> getTargetByName(
+    public ResponseEntity<ApiResponse<OffsetPageResponse<TargetDetailResponse>>> getTargetByName(
             @RequestParam String name,
-            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        CursorPageResponse<TargetDetailResponse> result = targetService.getTargetByName(name, cursor, size);
+        OffsetPageResponse<TargetDetailResponse> result = targetService.getTargetByName(name, page, size);
         return ResponseEntity.ok(ApiResponse.success("target name lookup success", result));
     }
 
@@ -67,9 +67,9 @@ public class TargetController {
     }
 
     @GetMapping(params = "!name")
-    public ResponseEntity<ApiResponse<CursorPageResponse<TargetDto>>> searchTargets(
+    public ResponseEntity<ApiResponse<OffsetPageResponse<TargetDto>>> searchTargets(
             @ModelAttribute TargetSearchRequest request) {
-        CursorPageResponse<TargetDto> result = targetService.searchTargets(request);
+        OffsetPageResponse<TargetDto> result = targetService.searchTargets(request);
         return ResponseEntity.ok(ApiResponse.success("target search success", result));
     }
 }

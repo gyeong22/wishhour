@@ -24,7 +24,9 @@ import {
 const BOARD_MAX_W = 'w-full max-w-[89vw] md:max-w-[53vw] lg:max-w-[31.25vw]';
 
 /** 텍스트 — 기본 소형 (12px 기준) */
-const TEXT_XS = 'text-[2.66vw] md:text-[1.6vw] lg:text-[0.9vw]';
+const TEXT_XS = 'text-[3.08vw] md:text-[1.6vw] lg:text-[0.9vw]';
+/** 텍스트 — input 전용 (모바일 16px, iOS 자동 줌 방지) */
+const TEXT_INPUT = 'text-[4.1vw] md:text-[1.6vw] lg:text-[0.9vw]';
 /** 텍스트 — 소형 (15px 기준) */
 const TEXT_SM = 'text-[3.33vw] md:text-[2vw] lg:text-[1.17vw]';
 /** 텍스트 — 기본 (16px 기준) */
@@ -148,14 +150,14 @@ const INLINE_INPUT =
   'w-full border-white/80 bg-white/45 text-text-main font-ui outline-none focus:border-[#f0d09e] ' +
   'h-[9.32vw] rounded-[2.22vw] border-[0.5vw] pl-[2.67vw] pr-[12.5vw] ' +
   'md:h-[5.58vw] md:rounded-[1.3vw] md:border-[0.3vw] md:pl-[1.6vw] md:pr-[7.5vw] ' +
-  `lg:h-[3.28vw] lg:rounded-[0.625vw] lg:border-[0.156vw] lg:pl-[0.94vw] lg:pr-[4.4vw] ${TEXT_XS}`;
+  `lg:h-[3.28vw] lg:rounded-[0.625vw] lg:border-[0.156vw] lg:pl-[0.94vw] lg:pr-[4.4vw] ${TEXT_INPUT}`;
 
 /** 설정 — 인라인 인풋 (버튼 없음, 패딩 균등) */
 const INLINE_INPUT_ONLY =
   'w-full border-white/80 bg-white/45 text-text-main font-ui outline-none focus:border-[#f0d09e] ' +
   'h-[9.32vw] rounded-[2.22vw] border-[0.5vw] px-[2.67vw] ' +
   'md:h-[5.58vw] md:rounded-[1.3vw] md:border-[0.3vw] md:px-[1.6vw] ' +
-  `lg:h-[3.28vw] lg:rounded-[0.625vw] lg:border-[0.156vw] lg:px-[0.94vw] ${TEXT_XS}`;
+  `lg:h-[3.28vw] lg:rounded-[0.625vw] lg:border-[0.156vw] lg:px-[0.94vw] ${TEXT_INPUT}`;
 
 /** 설정 — 인라인 버튼 (입력 내부 우측 고정) */
 const INLINE_BUTTON =
