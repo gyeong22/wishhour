@@ -9,6 +9,7 @@ export default function Layout() {
   const isStandalonePage =
     pathname === '/login' ||
     pathname === '/auth/kakao/callback' ||
+    pathname === '/auth/naver/callback' ||
     pathname === '/password-reset' ||
     pathname === '/signup' ||
     pathname === '/mypage' ||
