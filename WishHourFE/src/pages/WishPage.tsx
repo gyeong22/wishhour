@@ -457,9 +457,13 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                         <div className="flex flex-col items-center gap-[2.8vw] px-[8vw] py-[10vw] md:gap-[1.8vw] md:px-[5vw] md:py-[6.3vw] lg:gap-[0.7vw] lg:px-[2vw] lg:py-[2.5vw]">
                             {step === 1 ? (
                                 <WishStep1
+                                    mode={recipientMode}
                                     target={target}
+                                    targetId={targetId}
                                     category={category}
+                                    onChangeMode={setRecipientMode}
                                     onChangeTarget={setTarget}
+                                    onChangeTargetId={setTargetId}
                                     onChangeCategory={setCategory}
                                     errors={step1Errors}
                                 />
