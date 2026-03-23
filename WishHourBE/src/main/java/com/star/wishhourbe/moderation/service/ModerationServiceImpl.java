@@ -17,6 +17,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class ModerationServiceImpl implements ModerationService {
     private final ModerationClient moderationClient;
+    private final ModerationRepository moderationRepository;
 
     @Override
     public ModerationResponse score(String text, Double threshold, Long wishId) {
@@ -26,6 +27,8 @@ public class ModerationServiceImpl implements ModerationService {
                 .wishId(wishId)
                 .score(response.score())
                 .build();
+
+        moderationRepository.save(res);
 
         return Objects.requireNonNull(response, "Moderation score response is null");
     }
