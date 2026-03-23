@@ -64,4 +64,6 @@ public interface TargetRepository extends JpaRepository<Target, Long> {
                                     Pageable pageable);
 
     Optional<Target> findByName(String name);
+
+    Target getTargetById(Long recipientTargetId);
 }

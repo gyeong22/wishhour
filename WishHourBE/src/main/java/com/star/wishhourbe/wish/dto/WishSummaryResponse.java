@@ -15,7 +15,7 @@ import java.time.Instant;
 public class WishSummaryResponse {
     private Long wishId;
 
-    private Long countryId;
+    private String country;
 
     private String nickname;
 
@@ -23,9 +23,9 @@ public class WishSummaryResponse {
 
     private RecipientType recipientType;
 
-    private Long recipientUserId;
+    private String recipientUser;
 
-    private Long recipientTargetId;
+    private String recipientTarget;
 
     private Instant createdAt;
 
@@ -35,7 +35,7 @@ public class WishSummaryResponse {
 
     private WishStatus status;
 
-    private static String buildPreview(Wish wish) {
+    public static String buildPreview(Wish wish) {
         if (wish.getStatus() != WishStatus.ACTIVE) {
             return wish.getStatus().getMessage();
         }
@@ -47,19 +47,19 @@ public class WishSummaryResponse {
         return content.substring(0, 50) + "...";
     }
 
-    public static WishSummaryResponse from(Wish wish) {
-        return WishSummaryResponse.builder()
-                .wishId(wish.getId())
-                .countryId(wish.getCountryId())
-                .nickname(wish.getNickname())
-                .content(wish.getContent())
-                .recipientType(wish.getRecipientType())
-                .recipientUserId(wish.getRecipientUserId())
-                .recipientTargetId(wish.getRecipientTargetId())
-                .createdAt(wish.getCreatedAt())
-                .eventId(wish.getEventId())
-                .preview(buildPreview(wish))
-                .status(wish.getStatus())
-                .build();
-    }
+//    public static WishSummaryResponse from(Wish wish) {
+//        return WishSummaryResponse.builder()
+//                .wishId(wish.getId())
+//                .countryId(wish.getCountryId())
+//                .nickname(wish.getNickname())
+//                .content(wish.getContent())
+//                .recipientType(wish.getRecipientType())
+//                .recipientUserId(wish.getRecipientUserId())
+//                .recipientTargetId(wish.getRecipientTargetId())
+//                .createdAt(wish.getCreatedAt())
+//                .eventId(wish.getEventId())
+//                .preview(buildPreview(wish))
+//                .status(wish.getStatus())
+//                .build();
+//    }
 }
