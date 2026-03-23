@@ -9,8 +9,11 @@ export type WishSearchResult = {
 
 export type SearchResponseData = {
   items: WishSearchResult[];
-  nextCursor: string | null;
-  hasNext: boolean;
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  isLast: boolean;
 };
 
 export type SearchResponse = {

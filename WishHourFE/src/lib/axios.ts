@@ -22,6 +22,8 @@ type RefreshResponse = {
   } | null;
 };
 
+export let cachedCountryId: number | null = null;
+
 const apiClient = axios.create({
   //baseURL: 'http://localhost:8080',
   baseURL:'',
@@ -105,11 +107,21 @@ apiClient.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
+  if (cachedCountryId) {
+    config.headers['X-Country-Id'] = cachedCountryId;
+  }
+
   return config;
 });
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const countryId = response.headers['x-country-id'];
+    if (countryId) {
+      cachedCountryId = parseInt(countryId, 10);
+    }
+    return response;
+  },
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryableRequestConfig | undefined;
     const requestUrl = originalRequest?.url ?? '';
