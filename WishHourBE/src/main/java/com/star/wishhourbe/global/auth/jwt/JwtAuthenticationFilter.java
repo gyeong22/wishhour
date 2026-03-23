@@ -45,7 +45,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 "/api/v1/auth/signup".equals(requestURI) ||
                 "/api/v1/auth/token/refresh".equals(requestURI) ||
                 // 신고API는 스킵X
-                (requestURI.startsWith("/api/v1/wishes") && !isWishReportRequest) ||
                 requestURI.startsWith("/api/v1/events") ||
                 requestURI.startsWith("/api/v1/share-links") ||
                 "/api/v1/wishes/ingest".equals(requestURI) ||
