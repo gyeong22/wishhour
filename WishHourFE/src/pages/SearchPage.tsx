@@ -145,9 +145,6 @@ const PANEL =
  *  데스크톱은 MyPage와 동일한 23vw 유지 */
 const WISH_LIST = 'flex flex-col min-h-[90vw] max-h-[90vw] overflow-y-auto md:min-h-[50vw] md:max-h-[50vw] lg:min-h-[28vw] lg:max-h-[28vw]';
 
-/** 소원 편지 버튼 */
-const LETTER_BTN = 'w-full border-none bg-transparent p-0 text-left cursor-pointer';
-
 /** 소원 편지 본문 */
 const LETTER = 'border-b border-dashed border-[rgba(73,68,97,0.45)] py-[2.22vw] md:py-[1.3vw] lg:py-[0.78vw]';
 
@@ -180,30 +177,32 @@ function getVisiblePages(currentPage: number, totalPages: number) {
 // ============================================
 const USE_MOCK = true; // TODO: DB 연결 후 false로 변경
 
+// WishSearchResult 필수 필드를 모두 채운 더미 데이터
+const BASE = { country: 'KR', content: '', recipientType: 'TARGET' as const, recipientUser: null, recipientTarget: '세상', eventId: 1, status: 'ACTIVE' as const };
 const MOCK_ALL_ITEMS = [
-  { wishId: 101, nickname: '별빛소원', preview: '시험 잘 보게 해주세요! 이번 학기는 꼭 장학금 받고 싶어요.', createdAt: '2026-03-20T14:30:00' },
-  { wishId: 102, nickname: '하늘여행', preview: '우리 가족 모두 건강하게 해주세요.', createdAt: '2026-03-19T09:15:00' },
-  { wishId: 103, nickname: '달빛구름', preview: '올해 안에 취업할 수 있게 도와주세요!', createdAt: '2026-03-18T22:45:00' },
-  { wishId: 104, nickname: '초록바람', preview: '세계 여행을 떠날 수 있는 기회가 생겼으면 좋겠어요.', createdAt: '2026-03-17T11:00:00' },
-  { wishId: 105, nickname: '꿈꾸는곰', preview: '오래된 친구와 다시 연락이 닿았으면 좋겠습니다.', createdAt: '2026-03-16T16:20:00' },
-  { wishId: 106, nickname: '새벽이슬', preview: '맛있는 거 많이 먹고 살 안 찌게 해주세요 ㅎㅎ', createdAt: '2026-03-15T08:30:00' },
-  { wishId: 107, nickname: '은하수길', preview: '반려동물이 아프지 않고 오래오래 함께할 수 있길 바랍니다.', createdAt: '2026-03-14T19:50:00' },
-  { wishId: 108, nickname: '햇살가득', preview: '프로젝트 무사히 마무리할 수 있게 해주세요!', createdAt: '2026-03-13T13:10:00' },
-  { wishId: 109, nickname: '봄비향기', preview: '좋은 사람 만나게 해주세요~', createdAt: '2026-03-12T21:00:00' },
-  { wishId: 110, nickname: '무지개꿈', preview: '올해는 꼭 운전면허 따고 싶어요.', createdAt: '2026-03-11T10:40:00' },
-  { wishId: 111, nickname: '소원나무', preview: '다음 달 면접 꼭 붙게 해주세요!', createdAt: '2026-03-10T15:25:00' },
-  { wishId: 112, nickname: '파란하늘', preview: '매일 아침 기분 좋게 일어날 수 있으면 좋겠어요.', createdAt: '2026-03-09T07:00:00' },
-  { wishId: 113, nickname: '구름위의', preview: '부모님이 항상 건강하셨으면 좋겠습니다.', createdAt: '2026-03-08T18:30:00' },
-  { wishId: 114, nickname: '코드마법사', preview: '코딩 실력이 쑥쑥 늘었으면!', createdAt: '2026-03-07T12:15:00' },
-  { wishId: 115, nickname: '반짝별님', preview: '이번 주말에 날씨가 좋았으면 좋겠어요.', createdAt: '2026-03-06T09:45:00' },
-  { wishId: 116, nickname: '은빛달님', preview: '새로운 취미를 찾고 싶어요.', createdAt: '2026-03-05T20:10:00' },
-  { wishId: 117, nickname: '노을빛', preview: '영어 회화를 유창하게 할 수 있게 해주세요.', createdAt: '2026-03-04T11:30:00' },
-  { wishId: 118, nickname: '꽃잎비', preview: '올해는 저축 목표를 꼭 달성하고 싶습니다.', createdAt: '2026-03-03T14:00:00' },
-  { wishId: 119, nickname: '티켓마스터', preview: '좋아하는 가수 콘서트 티켓팅 성공하게 해주세요!', createdAt: '2026-03-02T17:20:00' },
-  { wishId: 120, nickname: '감사한마음', preview: '내 소원을 들어줘서 고마워요 :)', createdAt: '2026-03-01T23:59:00' },
-  { wishId: 121, nickname: '벚꽃러버', preview: '봄이 빨리 왔으면 좋겠어요. 벚꽃 보고 싶다!', createdAt: '2026-02-28T10:00:00' },
-  { wishId: 122, nickname: '힐링요정', preview: '스트레스 없는 하루를 보내고 싶어요.', createdAt: '2026-02-27T16:45:00' },
-  { wishId: 123, nickname: '맛집헌터', preview: '맛집 탐방 많이 다닐 수 있는 한 해가 되길!', createdAt: '2026-02-26T12:30:00' },
+  { ...BASE, wishId: 101, nickname: '별빛소원', preview: '시험 잘 보게 해주세요! 이번 학기는 꼭 장학금 받고 싶어요.', createdAt: '2026-03-20T14:30:00' },
+  { ...BASE, wishId: 102, nickname: '하늘여행', preview: '우리 가족 모두 건강하게 해주세요.', createdAt: '2026-03-19T09:15:00' },
+  { ...BASE, wishId: 103, nickname: '달빛구름', preview: '올해 안에 취업할 수 있게 도와주세요!', createdAt: '2026-03-18T22:45:00' },
+  { ...BASE, wishId: 104, nickname: '초록바람', preview: '세계 여행을 떠날 수 있는 기회가 생겼으면 좋겠어요.', createdAt: '2026-03-17T11:00:00' },
+  { ...BASE, wishId: 105, nickname: '꿈꾸는곰', preview: '오래된 친구와 다시 연락이 닿았으면 좋겠습니다.', createdAt: '2026-03-16T16:20:00' },
+  { ...BASE, wishId: 106, nickname: '새벽이슬', preview: '맛있는 거 많이 먹고 살 안 찌게 해주세요 ㅎㅎ', createdAt: '2026-03-15T08:30:00' },
+  { ...BASE, wishId: 107, nickname: '은하수길', preview: '반려동물이 아프지 않고 오래오래 함께할 수 있길 바랍니다.', createdAt: '2026-03-14T19:50:00' },
+  { ...BASE, wishId: 108, nickname: '햇살가득', preview: '프로젝트 무사히 마무리할 수 있게 해주세요!', createdAt: '2026-03-13T13:10:00' },
+  { ...BASE, wishId: 109, nickname: '봄비향기', preview: '좋은 사람 만나게 해주세요~', createdAt: '2026-03-12T21:00:00' },
+  { ...BASE, wishId: 110, nickname: '무지개꿈', preview: '올해는 꼭 운전면허 따고 싶어요.', createdAt: '2026-03-11T10:40:00' },
+  { ...BASE, wishId: 111, nickname: '소원나무', preview: '다음 달 면접 꼭 붙게 해주세요!', createdAt: '2026-03-10T15:25:00' },
+  { ...BASE, wishId: 112, nickname: '파란하늘', preview: '매일 아침 기분 좋게 일어날 수 있으면 좋겠어요.', createdAt: '2026-03-09T07:00:00' },
+  { ...BASE, wishId: 113, nickname: '구름위의', preview: '부모님이 항상 건강하셨으면 좋겠습니다.', createdAt: '2026-03-08T18:30:00' },
+  { ...BASE, wishId: 114, nickname: '코드마법사', preview: '코딩 실력이 쑥쑥 늘었으면!', createdAt: '2026-03-07T12:15:00' },
+  { ...BASE, wishId: 115, nickname: '반짝별님', preview: '이번 주말에 날씨가 좋았으면 좋겠어요.', createdAt: '2026-03-06T09:45:00' },
+  { ...BASE, wishId: 116, nickname: '은빛달님', preview: '새로운 취미를 찾고 싶어요.', createdAt: '2026-03-05T20:10:00' },
+  { ...BASE, wishId: 117, nickname: '노을빛', preview: '영어 회화를 유창하게 할 수 있게 해주세요.', createdAt: '2026-03-04T11:30:00' },
+  { ...BASE, wishId: 118, nickname: '꽃잎비', preview: '올해는 저축 목표를 꼭 달성하고 싶습니다.', createdAt: '2026-03-03T14:00:00' },
+  { ...BASE, wishId: 119, nickname: '티켓마스터', preview: '좋아하는 가수 콘서트 티켓팅 성공하게 해주세요!', createdAt: '2026-03-02T17:20:00' },
+  { ...BASE, wishId: 120, nickname: '감사한마음', preview: '내 소원을 들어줘서 고마워요 :)', createdAt: '2026-03-01T23:59:00' },
+  { ...BASE, wishId: 121, nickname: '벚꽃러버', preview: '봄이 빨리 왔으면 좋겠어요. 벚꽃 보고 싶다!', createdAt: '2026-02-28T10:00:00' },
+  { ...BASE, wishId: 122, nickname: '힐링요정', preview: '스트레스 없는 하루를 보내고 싶어요.', createdAt: '2026-02-27T16:45:00' },
+  { ...BASE, wishId: 123, nickname: '맛집헌터', preview: '맛집 탐방 많이 다닐 수 있는 한 해가 되길!', createdAt: '2026-02-26T12:30:00' },
 ];
 
 function getMockPage(pageNum: number, size: number): SearchResponseData {
