@@ -114,7 +114,7 @@ const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisib
       position: 'fixed',
       bottom: 0,
       left: '0%',
-      zIndex: 2,
+      zIndex: 10,
       width: BUILDING_WIDTH,
     }}>
 
@@ -128,7 +128,7 @@ const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisib
           width: ANIMAL_SLOT_WIDTH,
           display: 'flex',
           justifyContent: 'center',
-          zIndex: 0,
+          zIndex: 4,
           cursor: onClick ? 'pointer' : 'default',
         }}
       >

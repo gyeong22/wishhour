@@ -534,7 +534,7 @@ export default function HomeHero() {
             transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s)) translateY(var(--scene-ty))',
             transformOrigin: '50% 100%',
             transition: zoomed ? SLIDE_TRANSITION : 'none',
-            pointerEvents: zoomed ? 'none' : 'auto',
+            pointerEvents: 'none',
           }}
         >
         {/* 원경 클릭 → 캐러셀 진입 (데스크톱 숨김) */}

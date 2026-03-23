@@ -53,6 +53,13 @@ type Step2Props = {
 };
 
 // ============================================
+// 레이아웃 크기 — 여기서 한 번에 조정
+// ============================================
+const CARD_WIDTH   = 'w-[83vw] md:w-[50vw] lg:w-[23vw]';
+const CARD_INNER   = 'flex flex-col items-center gap-[2.8vw] px-[8vw] py-[10vw] md:gap-[1.8vw] md:px-[5vw] md:py-[6.3vw] lg:gap-[0.7vw] lg:px-[2vw] lg:py-[2.5vw]';
+const CLOSE_X_SIZE = 'top-[12vw] right-[12vw] h-[12vw] w-[12vw] p-[3.2vw] md:top-[7.5vw] md:right-[7.5vw] md:h-[10vw] md:w-[10vw] md:p-[2vw] lg:top-[3vw] lg:right-[3vw] lg:h-[4vw] lg:w-[4vw] lg:p-[0.8vw]';
+
+// ============================================
 // inline style 전용 상수 (Tailwind 표현 불가한 것만)
 // ============================================
 const CLOSE_BTN = {
@@ -76,31 +83,27 @@ const FIELD =
 
 const INPUT =
     FIELD +
-    ' h-[9.2vw] px-[5.2vw]' +
-    ' md:h-[5.8vw] md:px-[3.3vw]' +
-    ' lg:h-[2.3vw]  lg:px-[1.3vw]';
+    ' h-[11vw] px-[5.2vw]' +
+    ' md:h-[7vw] md:px-[3.3vw]' +
+    ' lg:h-[3vw]  lg:px-[1.3vw]';
 
 const TEXTAREA =
     FIELD +
     ' resize-none leading-relaxed' +
     ' h-[36vw]  px-[5.2vw] py-[2.8vw]' +
-    ' md:h-[22.5vw] md:px-[3.3vw] md:py-[1.8vw]' +
+    ' md:h-[15vw] md:px-[3.3vw] md:py-[1.8vw]' +
     ' lg:h-[9vw]  lg:px-[1.3vw] lg:py-[0.7vw]';
 
 const SELECT =
     FIELD +
     ' appearance-none cursor-pointer' +
-    ' h-[9.2vw] px-[5.2vw]' +
-    ' md:h-[5.8vw] md:px-[3.3vw]' +
-    ' lg:h-[2.3vw]  lg:px-[1.3vw]';
+    ' h-[11vw] px-[5.2vw]' +
+    ' md:h-[7vw] md:px-[3.3vw]' +
+    ' lg:h-[3vw]  lg:px-[1.3vw]';
 
-const MODE_TAB_BASE =
-    'flex-1 cursor-pointer rounded-[1.2vw] py-[2vw] text-center text-[3.2vw] font-bold transition-colors ' +
-    'md:rounded-[0.75vw] md:py-[1.2vw] md:text-[2vw] ' +
-    'lg:rounded-[0.3vw] lg:py-[0.5vw] lg:text-[0.8vw]';
-
-const MODE_TAB_ACTIVE = MODE_TAB_BASE + ' bg-[#5a437c] text-white';
-const MODE_TAB_INACTIVE = MODE_TAB_BASE + ' bg-[rgba(255,255,255,0.4)] text-[rgba(42,37,53,0.6)]';
+// 모드 라디오 버튼 — 노란색 원형
+const RADIO_DOT = 'h-[4vw] w-[4vw] rounded-full border-[0.5vw] border-[#efc598] md:h-[2.5vw] md:w-[2.5vw] md:border-[0.3vw] lg:h-[1vw] lg:w-[1vw] lg:border-[0.12vw]';
+const RADIO_LABEL = 'text-[3.2vw] font-bold text-[#2a2535] md:text-[2vw] lg:text-[0.8vw]';
 
 // ============================================
 // WishFooter — 에러 메시지 + 글자 수 카운터
@@ -203,22 +206,24 @@ function WishStep1({ mode, target, targetId, category, onChangeMode, onChangeTar
                 누군가, 혹은 무언가를 떠올려 줘...
             </p>
 
-            {/* 모드 토글 탭 */}
-            <div className="flex w-full gap-[2vw] md:gap-[1.2vw] lg:gap-[0.5vw]">
-                <button
-                    type="button"
-                    onClick={() => onChangeMode('direct')}
-                    className={mode === 'direct' ? MODE_TAB_ACTIVE : MODE_TAB_INACTIVE}
-                >
-                    직접 입력
-                </button>
-                <button
-                    type="button"
-                    onClick={() => onChangeMode('id')}
-                    className={mode === 'id' ? MODE_TAB_ACTIVE : MODE_TAB_INACTIVE}
-                >
-                    ID 입력
-                </button>
+            {/* 모드 토글 — 라디오 버튼 형태 */}
+            <div className="flex w-full gap-[5vw] md:gap-[3vw] lg:gap-[1.2vw]">
+                {(['direct', 'id'] as RecipientMode[]).map((m) => (
+                    <button
+                        key={m}
+                        type="button"
+                        onClick={() => onChangeMode(m)}
+                        className="flex cursor-pointer items-center gap-[2vw] border-none bg-transparent md:gap-[1.2vw] lg:gap-[0.5vw]"
+                    >
+                        <div
+                            className={RADIO_DOT}
+                            style={{ backgroundColor: mode === m ? '#efc598' : 'transparent' }}
+                        />
+                        <span className={RADIO_LABEL}>
+                            {m === 'direct' ? '직접 입력' : 'ID 입력'}
+                        </span>
+                    </button>
+                ))}
             </div>
 
             {mode === 'direct' ? (
@@ -231,7 +236,6 @@ function WishStep1({ mode, target, targetId, category, onChangeMode, onChangeTar
                         maxLength={8}
                         className={`${INPUT} wish-placeholder`}
                     />
-                    <WishFooter error={errors.target} count={target.length} max={8} maxError="최대 8자까지 입력할 수 있어" />
 
                     <SelectWrapper>
                         <select
@@ -246,16 +250,16 @@ function WishStep1({ mode, target, targetId, category, onChangeMode, onChangeTar
                         </select>
                     </SelectWrapper>
                     <span
-                        className={`w-full -mt-[1vw] text-[3vw] leading-[1.2em] text-[#e05c5c] md:-mt-[0.6vw] md:text-[1.9vw] lg:-mt-[0.3vw] lg:text-[0.75vw] ${errors.category ? 'visible' : 'invisible'}`}
+                        className={`w-full -mt-[1vw] text-[3vw] leading-[1.2em] text-[#e05c5c] md:-mt-[0.6vw] md:text-[1.9vw] lg:-mt-[0.3vw] lg:text-[0.75vw] ${errors.target || errors.category ? 'visible' : 'invisible'}`}
                     >
-                        {errors.category || '\u00A0'}
+                        {errors.target || errors.category || '\u00A0'}
                     </span>
                 </>
             ) : (
                 <>
                     <input
                         type="text"
-                        placeholder="소원 대상의 ID를 입력해줘"
+                        placeholder="누구를 위해...?"
                         value={targetId}
                         onChange={(e) => onChangeTargetId(e.target.value)}
                         className={`${INPUT} wish-placeholder`}
@@ -379,7 +383,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="닫기"
-                className="fixed z-[101] flex cursor-pointer items-center justify-center text-white transition-colors top-[12vw] right-[12vw] h-[12vw] w-[12vw] p-[3.2vw] md:top-[7.5vw] md:right-[7.5vw] md:h-[10vw] md:w-[10vw] md:p-[2vw] lg:top-[3vw] lg:right-[3vw] lg:h-[4vw] lg:w-[4vw] lg:p-[0.8vw]"
+                className={`fixed z-[101] flex cursor-pointer items-center justify-center text-white transition-colors ${CLOSE_X_SIZE}`}
                 style={{
                     background: isCloseActive ? CLOSE_BTN.bgActive : isCloseHovered ? CLOSE_BTN.bgHover : CLOSE_BTN.bgDefault,
                     border: '2px solid #ffffff',
@@ -410,7 +414,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
             {/* 폼 카드 */}
             <div onClick={(e) => e.stopPropagation()} data-no-cursor className="relative">
                 <FormCard
-                    className="w-[80vw] md:w-[50vw] lg:w-[20vw]"
+                    className={CARD_WIDTH}
                     style={{ padding: 0 }}
                 >
                     <style>{`.wish-placeholder::placeholder { color: rgba(61,57,74,0.5); }`}</style>
@@ -454,12 +458,16 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                         </div>
                     ) : (
                         /* ── 입력 폼 ── */
-                        <div className="flex flex-col items-center gap-[2.8vw] px-[8vw] py-[10vw] md:gap-[1.8vw] md:px-[5vw] md:py-[6.3vw] lg:gap-[0.7vw] lg:px-[2vw] lg:py-[2.5vw]">
+                        <div className={CARD_INNER}>
                             {step === 1 ? (
                                 <WishStep1
+                                    mode={recipientMode}
                                     target={target}
+                                    targetId={targetId}
                                     category={category}
+                                    onChangeMode={setRecipientMode}
                                     onChangeTarget={setTarget}
+                                    onChangeTargetId={setTargetId}
                                     onChangeCategory={setCategory}
                                     errors={step1Errors}
                                 />
