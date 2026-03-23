@@ -665,6 +665,12 @@ export function HomeHero() {
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
             >
+              {/* 하늘 클릭 → 원경 복귀 (z-[1]: 좌우 네비·슬라이드 콘텐츠 뒤에 깔림) */}
+              <div
+                className="absolute inset-0 z-[1] cursor-zoom-out"
+                onClick={() => setZoomed(false)}
+              />
+
               {/* 왼쪽 클릭 영역 — 이전 슬라이드 */}
               <div
                 className="absolute inset-y-0 left-0 z-[30] w-1/4 cursor-pointer"
@@ -782,36 +788,6 @@ export function HomeHero() {
                 ))}
               </div>
 
-              {/* 닫기 버튼 */}
-              <button
-                  type="button"
-                  onClick={() => setZoomed(false)}
-                  className="absolute right-4 top-4 z-[50] flex h-10 w-10 items-center justify-center bg-gray-800 text-white transition-colors hover:bg-gray-600 active:bg-gray-900"
-                  style={{
-                    border: '2px solid #fff',
-                    boxShadow: '2px 2px 0 rgba(0,0,0,0.5), inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.2)',
-                    imageRendering: 'pixelated',
-                  }}
-              >
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  {/* 픽셀 X 아이콘 */}
-                  <rect x="3" y="3" width="2" height="2" fill="currentColor"/>
-                  <rect x="5" y="5" width="2" height="2" fill="currentColor"/>
-                  <rect x="7" y="7" width="2" height="2" fill="currentColor"/>
-                  <rect x="9" y="9" width="2" height="2" fill="currentColor"/>
-                  <rect x="11" y="11" width="2" height="2" fill="currentColor"/>
-                  <rect x="13" y="13" width="2" height="2" fill="currentColor"/>
-                  <rect x="15" y="15" width="2" height="2" fill="currentColor"/>
-
-                  <rect x="15" y="3" width="2" height="2" fill="currentColor"/>
-                  <rect x="13" y="5" width="2" height="2" fill="currentColor"/>
-                  <rect x="11" y="7" width="2" height="2" fill="currentColor"/>
-                  <rect x="9" y="9" width="2" height="2" fill="currentColor"/>
-                  <rect x="7" y="11" width="2" height="2" fill="currentColor"/>
-                  <rect x="5" y="13" width="2" height="2" fill="currentColor"/>
-                  <rect x="3" y="15" width="2" height="2" fill="currentColor"/>
-                </svg>
-              </button>
             </div>
         )}
 

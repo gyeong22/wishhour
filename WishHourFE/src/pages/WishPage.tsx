@@ -51,7 +51,7 @@ type Step2Props = {
 // ============================================
 const CARD_WIDTH   = 'w-[83vw] md:w-[50vw] lg:w-[23vw]';
 const CARD_INNER   = 'flex flex-col items-center gap-[2.8vw] px-[8vw] py-[10vw] md:gap-[1.8vw] md:px-[5vw] md:py-[6.3vw] lg:gap-[0.7vw] lg:px-[2vw] lg:py-[2.5vw]';
-const CLOSE_X_SIZE = 'top-[12vw] right-[12vw] h-[12vw] w-[12vw] p-[3.2vw] md:top-[7.5vw] md:right-[7.5vw] md:h-[8vw] md:w-[8vw] md:p-[2vw] lg:top-[3vw] lg:right-[3vw] lg:h-[4vw] lg:w-[4vw] lg:p-[0.8vw]';
+const CLOSE_X_SIZE = 'top-[12vw] right-[6vw] h-[11vw] w-[11vw] p-[3.2vw] md:top-[7.5vw] md:right-[7.5vw] md:h-[8vw] md:w-[8vw] md:p-[2vw] lg:top-[3vw] lg:right-[3vw] lg:h-[4vw] lg:w-[4vw] lg:p-[0.8vw]';
 
 // ============================================
 // inline style 전용 상수 (Tailwind 표현 불가한 것만)
