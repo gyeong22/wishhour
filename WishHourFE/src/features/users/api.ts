@@ -3,22 +3,25 @@ import type { ApiResponse } from '../auth/types';
 
 export interface SentWishItem {
   wishId: number;
-  countryId: number | null;
+  country?: string | null;
   nickname?: string | null;
   content: string;
   status: string;
   recipientType?: 'USER' | 'TARGET' | null;
-  recipientUserId?: number | null;
-  recipientTargetId?: number | null;
+  recipientUser?: string | null;
+  recipientTarget?: string | null;
   createdAt: string;
 }
 
 export interface InboxWishItem {
   wishId: number;
-  countryId: number | null;
+  country?: string | null;
   nickname?: string | null;
   preview: string;
   status?: string | null;
+  recipientUser?: string | null;
+  recipientTarget?: string | null;
+  recipientType?: 'USER' | 'TARGET' | null;
   createdAt: string;
 }
 
@@ -72,14 +75,13 @@ export interface WishCountry {
 
 export interface WishDetail {
   wishId: number;
-  writerId?: number | null;
-  country?: WishCountry | null;
+  country?: string | null;
   nickname?: string | null;
   content: string;
   status: 'ACTIVE' | 'HIDDEN' | 'DELETED' | 'REPORTED';
   recipientType: 'USER' | 'TARGET';
-  recipientUserId?: number | null;
-  recipientTargetId?: number | null;
+  recipientUser?: string | null;
+  recipientTarget?: string | null;
   createdAt: string;
   updatedAt?: string | null;
   eventId?: number | null;

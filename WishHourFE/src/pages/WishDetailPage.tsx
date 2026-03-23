@@ -101,6 +101,7 @@ export default function WishDetailPage() {
   });
   const [wishDetail, setWishDetail] = useState<WishDetail | null>(null);
   const [myNickname, setMyNickname] = useState('');
+  const [viewerNickname, setViewerNickname] = useState('');
   const [message, setMessage] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
@@ -111,6 +112,9 @@ export default function WishDetailPage() {
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [isShareCompleteOpen, setIsShareCompleteOpen] = useState(false);
+  const detailRecipientLabel =
+    wishDetail?.recipientTarget?.trim() || wishDetail?.recipientUser?.trim() || '-';
+  const detailToLabel = activeTab === 'sent' ? detailRecipientLabel : viewerNickname;
 
   useEffect(() => {
     const numericWishId = Number(wishId);
@@ -162,7 +166,7 @@ export default function WishDetailPage() {
         const result = await getMyProfileApi();
 
         if (result.success && result.data?.nickname) {
-          setMyNickname(result.data.nickname);
+          setViewerNickname(result.data.nickname);
         }
       } catch {
         // Ignore profile lookup failures in detail view.
@@ -171,6 +175,10 @@ export default function WishDetailPage() {
 
     void loadMyProfile();
   }, []);
+
+  useEffect(() => {
+    setMyNickname(detailToLabel);
+  }, [detailToLabel]);
 
   const handleOpenReportModal = () => {
     setReportMessage('');

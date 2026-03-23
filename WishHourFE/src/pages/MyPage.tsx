@@ -41,7 +41,7 @@ const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
 const MAX_NICKNAME_LENGTH = 10;
 const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
-const FORCE_OPEN_INBOX = false; // 받은 소원 목록 카운트다운 온오프 false: 카운트다운
+const FORCE_OPEN_INBOX = true; // 받은 소원 목록 카운트다운 온오프 false: 카운트다운
 
 const tabs: Array<{ key: TabKey; label: string }> = [
   { key: 'sent', label: '보낸 소원' },
@@ -76,12 +76,7 @@ function formatDate(value?: string | null) {
 }
 
 function normalizeSentWish(item: SentWishItem): NormalizedWish {
-  const targetValue =
-    item.recipientType === 'TARGET'
-      ? item.recipientTargetId
-      : item.recipientType === 'USER'
-        ? item.recipientUserId
-        : null;
+  const targetValue = item.recipientTarget?.trim() || item.recipientUser?.trim() || '-';
 
   return {
     id: item.wishId,
