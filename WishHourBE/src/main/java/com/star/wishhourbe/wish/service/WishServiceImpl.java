@@ -370,6 +370,12 @@ public class WishServiceImpl implements WishService {
             countryRepository.findById(request.getCountryId())
                     .orElseThrow(() -> new CustomException(ErrorCode.COUNTRY_NOT_FOUND));
         }
+        if (!ALLOWED_SORT_FIELDS.contains(request.getSortField())) {
+            throw new CustomException(ErrorCode.INVALID_SORT_FIELD);
+        }
+        if (!ALLOWED_SORT_TYPES.contains(request.getSortType().toUpperCase())) {
+            throw new CustomException(ErrorCode.INVALID_SORT_TYPE);
+        }
         if (request.getPage() < 0) {
             throw new CustomException(ErrorCode.INVALID_PAGE);
         }
@@ -399,6 +405,9 @@ public class WishServiceImpl implements WishService {
     private void validateSentWishRequest(SentWishSearchRequest request) {
         if (!ALLOWED_SORT_FIELDS.contains(request.getSortField())) {
             throw new CustomException(ErrorCode.INVALID_SORT_FIELD);
+        }
+        if (!ALLOWED_SORT_TYPES.contains(request.getSortType().toUpperCase())) {
+            throw new CustomException(ErrorCode.INVALID_SORT_TYPE);
         }
         if (request.getPage() < 0) {
             throw new CustomException(ErrorCode.INVALID_PAGE);
