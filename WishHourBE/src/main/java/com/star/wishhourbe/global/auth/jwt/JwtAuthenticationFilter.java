@@ -48,6 +48,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 (requestURI.startsWith("/api/v1/wishes") && !isWishReportRequest) ||
                 requestURI.startsWith("/api/v1/events") ||
                 requestURI.startsWith("/api/v1/share-links") ||
+                "/api/v1/wishes/ingest".equals(requestURI) ||
                 // 국가 조회 API는 JWT 없이 호출
                 "/api/v1/country".equals(requestURI) ||
                 "/api/v1/country/".equals(requestURI) ||
