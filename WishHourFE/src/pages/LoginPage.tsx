@@ -233,6 +233,15 @@ export default function LoginPage() {
           <p className={`mt-[3.9vw] text-center font-ui text-[2.8vw] text-text-main md:mt-[2.4vw] md:text-[1.7vw] lg:mt-[1.39vw] lg:text-[0.97vw] ${message ? 'visible' : 'invisible'}`}>
             {message || '\u00A0'}
           </p>
+
+          {/* TODO: 임시 — 마이페이지 바로가기 */}
+          <button
+            type="button"
+            onClick={() => navigate('/mypage')}
+            className="mt-[2vw] w-full rounded bg-purple-300/70 py-[1.5vw] font-ui text-[2.4vw] text-purple-900 transition hover:bg-purple-400/70 md:py-[0.9vw] md:text-[1.4vw] lg:py-[0.5vw] lg:text-[0.83vw]"
+          >
+            [임시] 마이페이지 보기
+          </button>
           </div>
         </FormCard>
       </div>
