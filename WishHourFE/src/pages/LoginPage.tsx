@@ -20,10 +20,6 @@ const KAKAO_AUTH_URL =
 
 const naverClientId = import.meta.env.VITE_NAVER_CLIENT_ID;
 const naverRedirectUri = import.meta.env.VITE_NAVER_REDIRECT_URI;
-const NAVER_AUTH_URL =
-  `https://nid.naver.com/oauth2.0/authorize?client_id=${encodeURIComponent(naverClientId)}` +
-  `&redirect_uri=${encodeURIComponent(naverRedirectUri)}` +
-  '&response_type=code';
 const createNaverState = () => crypto.randomUUID();
 
 
