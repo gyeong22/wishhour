@@ -1,10 +1,36 @@
 stages:
   - build
   - deploy
+  - recovery
 
 variables:
   JAR_NAME: "WishHourBE-0.0.1-SNAPSHOT.jar"
   JAVA_HOME: "/usr/lib/jvm/java-17-openjdk-amd64"
+
+ssh_recovery_job:
+  stage: recovery
+  tags:
+    - spring-deploy
+  script:
+    - echo "=== Spring EC2 authorized_keys 현재 상태 ==="
+    - cat /home/ubuntu/.ssh/authorized_keys
+
+    - echo "=== localhost SSH 연결 테스트 ==="
+    - ssh -o StrictHostKeyChecking=no
+        -o ConnectTimeout=5
+        -i /home/gitlab-runner/.ssh/frontend_deploy_key
+        ubuntu@localhost "echo 'connection ok'"
+
+    - echo "=== 원본 키 복구 ==="
+    - ssh -o StrictHostKeyChecking=no
+        -i /home/gitlab-runner/.ssh/frontend_deploy_key
+        ubuntu@localhost
+        "echo '${SSH_PUBLIC_KEY}' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+
+    - echo "=== 복구 후 확인 ==="
+    - cat /home/ubuntu/.ssh/authorized_keys
+  only:
+    - develop
 
 build_backend:
   stage: build
