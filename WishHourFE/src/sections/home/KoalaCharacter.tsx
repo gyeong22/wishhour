@@ -128,7 +128,7 @@ const KoalaBuilding = memo(function KoalaBuilding({ text, onClick, isBubbleVisib
           width: ANIMAL_SLOT_WIDTH,
           display: 'flex',
           justifyContent: 'center',
-          zIndex: 4,
+          zIndex: 2,   // 난간(3)보다 낮아야 하반신이 난간 뒤로 가려짐
           cursor: onClick ? 'pointer' : 'default',
         }}
       >

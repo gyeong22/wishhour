@@ -330,11 +330,17 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const [errorToast, setErrorToast] = useState('');
 
     const handleStep1Submit = () => {
-        const errors: { target?: string; category?: string } = {};
-        if (target.trim() === '') errors.target = '한 글자 이상 입력해야 해';
-        if (target.length > 8) errors.target = '최대 8자까지 입력할 수 있어';
-        if (category === '') errors.category = '카테고리를 선택해줘';
-        if (Object.keys(errors).length > 0) { setStep1Errors(errors); return; }
+        if (recipientMode === 'direct') {
+            const errors: { target?: string; category?: string } = {};
+            if (target.trim() === '') errors.target = '한 글자 이상 입력해야 해';
+            if (target.length > 8) errors.target = '최대 8자까지 입력할 수 있어';
+            if (category === '') errors.category = '카테고리를 선택해줘';
+            if (Object.keys(errors).length > 0) { setStep1Errors(errors); return; }
+        } else {
+            const errors: { targetId?: string } = {};
+            if (targetId.trim() === '') errors.targetId = '공유 토큰을 입력해야 해';
+            if (Object.keys(errors).length > 0) { setStep1Errors(errors); return; }
+        }
         setStep1Errors({});
         setStep(2);
     };
@@ -349,14 +355,23 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
         setStep2Errors({});
         setIsSubmitting(true);
         try {
-            await createWish({
-                recipientType: 'TARGET',
-                content: wish.trim(),
-                nickname: nickname.trim(),
-                recipientTarget: target.trim(),
-                eventId,
-                categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
-            });
+            const wishBody = recipientMode === 'direct'
+                ? {
+                    recipientType: 'TARGET' as const,
+                    content: wish.trim(),
+                    nickname: nickname.trim(),
+                    recipientTarget: target.trim(),
+                    eventId,
+                    categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
+                }
+                : {
+                    recipientType: 'USER' as const,
+                    content: wish.trim(),
+                    nickname: nickname.trim(),
+                    shareToken: targetId.trim(),
+                    eventId,
+                };
+            await createWish(wishBody);
             setIsSubmitted(true);
         } catch {
             setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
