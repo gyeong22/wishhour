@@ -165,7 +165,19 @@ function getBubbleRootStyle(phase: BubblePhase, durationMs: number): CSSProperti
  * 2. isVisible이 false가 되어도 퇴장 애니메이션이 끝날 때까지 DOM에 유지된다.
  * 3. 실제 위치 배치는 부모 컴포넌트가 담당한다.
  */
+/** 뷰포트 너비에 비례한 displacement scale 계산 — 데스크톱 기준값 6 유지, 소형 화면에서 자동 감소 */
+function getFilterScale(): number {
+  return Math.max(1, (window.innerWidth / 100) * 0.47);
+}
+
 export default function SpeechBubble({ text, isVisible = true, durationMs = TOKENS.animation.durationMs }: SpeechBubbleProps) {
+  const [filterScale, setFilterScale] = useState(getFilterScale);
+
+  useEffect(() => {
+    const update = () => setFilterScale(getFilterScale());
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
   /**
    * 렌더링 유지 여부
    * 퇴장 애니메이션 중에는 isVisible이 false여도 DOM을 유지하기 위해 사용한다.
@@ -222,7 +234,7 @@ export default function SpeechBubble({ text, isVisible = true, durationMs = TOKE
               <feDisplacementMap
                   in="SourceGraphic"
                   in2="noise"
-                  scale={TOKENS.filter.scale}
+                  scale={filterScale}
                   xChannelSelector="R"
                   yChannelSelector="G"
               />
