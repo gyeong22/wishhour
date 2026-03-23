@@ -9,7 +9,8 @@ import {
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
-import { TimeBox, getTimeLeft } from '../components/common/Countdown';
+import TimeBox from '../components/common/TimeBox';
+import { getTimeLeft } from '../utils/countdownUtils';
 import DotWorldMap from '../components/common/DotWorldMap';
 import KoalaBuilding from '../sections/home/KoalaCharacter';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/ScrollArrow';
