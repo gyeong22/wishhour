@@ -75,14 +75,13 @@ export interface WishCountry {
 
 export interface WishDetail {
   wishId: number;
-  writerId?: number | null;
-  country?: WishCountry | null;
+  country?: string | null;
   nickname?: string | null;
   content: string;
   status: 'ACTIVE' | 'HIDDEN' | 'DELETED' | 'REPORTED';
   recipientType: 'USER' | 'TARGET';
-  recipientUserId?: number | null;
-  recipientTargetId?: number | null;
+  recipientUser?: string | null;
+  recipientTarget?: string | null;
   createdAt: string;
   updatedAt?: string | null;
   eventId?: number | null;
