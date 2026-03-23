@@ -6,6 +6,7 @@ variables:
   JAR_NAME: "WishHourBE-0.0.1-SNAPSHOT.jar"
   JAVA_HOME: "/usr/lib/jvm/java-17-openjdk-amd64"
 
+
 build_backend:
   stage: build
   tags:
@@ -76,7 +77,7 @@ deploy_frontend:
 
     - echo "=== Deploy ==="
 
-    # 8. 배포 스크립트 실행
+    # 8. 배포 스크립트 실행 
     - ssh -i /home/gitlab-runner/.ssh/frontend_deploy_key ubuntu@3.39.206.42 "sudo /home/ubuntu/deploy/deploy_frontend.sh ${RELEASE_DIR}"
 
     - echo "=== Frontend Deploy Done ==="

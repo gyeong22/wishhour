@@ -449,7 +449,7 @@ export default function SignupPage() {
           {/* ============================================ */}
           {/* 로그인 / 회원가입 버튼 */}
           {/* ============================================ */}
-          <div className="mt-[3.2vw] flex justify-center gap-[2.4vw] md:mt-[1.9vw] md:gap-[1.4vw] lg:mt-[1.11vw] lg:gap-[0.83vw]">
+          <div className="mt-[3.2vw] mb-[3.2vw] flex justify-center gap-[2.4vw] md:mt-[1.9vw] md:mb-[1.9vw] md:gap-[1.4vw] lg:mt-[1.11vw] lg:mb-[1.11vw] lg:gap-[0.83vw]">
             <button
               type="button"
               onClick={() => navigate('/login')}
