@@ -1,11 +1,7 @@
 package com.star.wishhourbe.stats.service;
 
 import com.star.wishhourbe.stats.event.WishActivatedRedisStatsEvent;
-import com.star.wishhourbe.stats.entity.WishStatsHourly;
-import com.star.wishhourbe.stats.entity.WishStatsHourlyId;
 import com.star.wishhourbe.stats.entity.WishStatsSource;
-import com.star.wishhourbe.stats.entity.WishTargetStats;
-import com.star.wishhourbe.stats.entity.WishTargetStatsId;
 import com.star.wishhourbe.stats.repository.WishStatsHourlyRepository;
 import com.star.wishhourbe.stats.repository.WishStatsSourceRepository;
 import com.star.wishhourbe.stats.repository.WishTargetStatsRepository;
@@ -83,25 +79,18 @@ public class WishStatsProjectionService {
             Long countryId,
             Long categoryId
     ) {
-        WishStatsHourlyId id = new WishStatsHourlyId(eventId, recipientType, bucketHour, countryId, categoryId);
-        WishStatsHourly hourly = wishStatsHourlyRepository.findById(id)
-                .orElseGet(() -> WishStatsHourly.builder()
-                        .id(id)
-                        .wishCount(0L)
-                        .build());
-        hourly.increment(1L);
-        wishStatsHourlyRepository.save(hourly);
+        wishStatsHourlyRepository.upsertIncrement(
+                eventId,
+                recipientType,
+                bucketHour,
+                countryId,
+                categoryId,
+                1L
+        );
     }
 
     private void incrementTargetStats(Long eventId, Long targetId) {
-        WishTargetStatsId id = new WishTargetStatsId(eventId, targetId);
-        WishTargetStats targetStats = wishTargetStatsRepository.findById(id)
-                .orElseGet(() -> WishTargetStats.builder()
-                        .id(id)
-                        .wishCount(0L)
-                        .build());
-        targetStats.increment(1L);
-        wishTargetStatsRepository.save(targetStats);
+        wishTargetStatsRepository.upsertIncrement(eventId, targetId, 1L);
     }
 
     private Long requireCountryId(Wish wish) {
