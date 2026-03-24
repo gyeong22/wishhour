@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import shareLinkStarImage from '../../kaya/찌글별.svg';
 import CityBackground from '../components/common/CityBackground';
 import InboxCountdown from '../components/common/InboxCountdown';
 import PaginationNav from '../components/common/PaginationNav';
@@ -34,6 +35,8 @@ const TEXT_XS = 'text-[3.08vw] md:text-[1.6vw] lg:text-[0.9vw]';
 const TEXT_INPUT = 'text-[4.1vw] md:text-[1.6vw] lg:text-[0.9vw]';
 /** 텍스트 — 소형 (15px 기준) */
 const TEXT_SM = 'text-[3.33vw] md:text-[2vw] lg:text-[1.17vw]';
+/** 텍스트 — 버튼 (15px 기준) */
+const TEXT_SHARE_BUTTON = 'text-[5vw] md:text-[3vw] lg:text-[1.5vw]';
 /** 텍스트 — 중형 (16px 기준) */
 const TEXT_BASE = 'text-[2.84vw] md:text-[1.7vw] lg:text-[1vw]';
 
@@ -157,22 +160,18 @@ const SHARE_LINK_TOAST =
   'lg:bottom-[calc(100%+0.8vw)] lg:rounded-[0.3vw] lg:px-[1.2vw] lg:py-[0.4vw] lg:text-[0.9vw]';
 
 /** 소원 받기 링크 생성 버튼 */
-const SHARE_LINK_BUTTON = [
-  'flex items-center justify-center gap-[1.5vw] md:gap-[0.9vw] lg:gap-[0.5vw]',
-  'mx-auto bg-[#e4c28f] text-white font-ui font-semibold',
-  '[text-shadow:_-1px_-1px_0_#3e3959,_1px_-1px_0_#3e3959,_-1px_1px_0_#3e3959,_1px_1px_0_#3e3959]',
-  'border-[0.5vw] border-white md:border-[0.3vw] lg:border-[0.156vw] cursor-pointer disabled:opacity-70 transition-opacity',
-  'mt-[4.44vw] w-full rounded-[2.22vw] py-[3vw]',
-  'md:mt-[2.65vw] md:rounded-[1.3vw] md:py-[1.8vw]',
-  'lg:mt-[1.56vw] lg:rounded-[0.625vw] lg:py-[1vw]',
-  TEXT_SM,
-].join(' ');
+const SHARE_LINK_BUTTON =
+  'flex items-center justify-center gap-[1.5vw] md:gap-[0.9vw] lg:gap-[0.5vw] ' +
+  'mx-auto bg-[#e4c28f] text-white font-ui font-semibold ' +
+  '[text-shadow:_-2px_-2px_0_#3e2f5a,_2px_-2px_0_#3e2f5a,_-2px_2px_0_#3e2f5a,_2px_2px_0_#3e2f5a] ' +
+  'border-[0.7vw] border-white md:border-[0.4vw] lg:border-[0.2vw] cursor-pointer disabled:opacity-70 transition-opacity ' +
+  'mt-[4.44vw] w-full rounded-[2.22vw] py-[3vw] ' +
+  'md:mt-[2.65vw] md:rounded-[1.3vw] md:py-[1.5vw] ' +
+  `lg:mt-[2vw] lg:rounded-[0.625vw] lg:py-[0.8vw] ${TEXT_SHARE_BUTTON}`;
 
-/** 소원 받기 링크 생성 버튼 양쪽 별 */
-const SHARE_LINK_STAR =
-  '[text-shadow:none] [-webkit-text-stroke:1px_white] drop-shadow-[0_0_2px_white]';
-
-// ============================================
+/** 소원 받기 링크 생성 버튼 양쪽 별 이미지 */
+const SHARE_LINK_STAR_IMAGE =
+  'h-[5vw] w-[5vw] shrink-0 md:h-[3vw] md:w-[3vw] lg:h-[1.3vw] lg:w-[1.3vw]';
 
 type TabKey = 'sent' | 'inbox' | 'settings';
 
@@ -867,15 +866,15 @@ export default function MyPage() {
                 </div>
               ) : null}
               <button
-              type="button"
-              onClick={() => void handleCreateWishLink()}
-              disabled={isCreatingLink || !wishEventId}
-              className={SHARE_LINK_BUTTON}
-            >
-              <span className="[text-shadow:none] [-webkit-text-stroke:1px_white] drop-shadow-[0_0_2px_white]">⭐</span>
-              {isCreatingLink ? '링크 생성 중...' : '소원 받기 링크 생성'}
-              <span className="[text-shadow:none] [-webkit-text-stroke:1px_white] drop-shadow-[0_0_2px_white]">⭐</span>
-            </button>
+                type="button"
+                onClick={() => void handleCreateWishLink()}
+                disabled={isCreatingLink || !wishEventId}
+                className={SHARE_LINK_BUTTON}
+              >
+                <img src={shareLinkStarImage} alt="" aria-hidden="true" className={SHARE_LINK_STAR_IMAGE} />
+                {isCreatingLink ? '링크 생성 중...' : '소원 받기 링크 생성'}
+                <img src={shareLinkStarImage} alt="" aria-hidden="true" className={SHARE_LINK_STAR_IMAGE} />
+              </button>
             </div>
           )}
         </div>
