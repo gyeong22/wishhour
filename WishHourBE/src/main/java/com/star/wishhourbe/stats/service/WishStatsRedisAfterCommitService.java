@@ -22,6 +22,6 @@ public class WishStatsRedisAfterCommitService {
     public void onWishActivated(WishActivatedRedisStatsEvent event) {
         // kjs: 트랜잭션 commit 이후에만 Redis 실시간 집계를 반영한다.
         LocalDateTime activatedAt = LocalDateTime.ofInstant(event.activatedAt(), STATS_ZONE);
-        statsAggregationService.onWishActivated(event.countryId(), List.of(), activatedAt);
+        statsAggregationService.onWishActivated(event.eventId(), event.countryId(), activatedAt);
     }
 }

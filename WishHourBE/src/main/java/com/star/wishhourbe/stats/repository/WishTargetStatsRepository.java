@@ -11,6 +11,9 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
+// 2026-03-23 기준:
+// target 통계는 현재 문서 범위에서 제외됐다.
+// repository는 보류 상태의 구현 경로를 식별하기 위해 유지한다.
 public interface WishTargetStatsRepository extends JpaRepository<WishTargetStats, WishTargetStatsId> {
 
     @Query("""

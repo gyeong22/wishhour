@@ -227,7 +227,7 @@ public class WishServiceImpl implements WishService {
 
 
         // kjs: 링크 생성 소원도 동일하게 stats projection/after-commit 집계 대상으로 반영한다.
-        wishStatsProjectionService.recordWishActivated(savedWish, null);
+        wishStatsProjectionService.recordWishActivated(savedWish, request.getCategoryId());
 //        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }

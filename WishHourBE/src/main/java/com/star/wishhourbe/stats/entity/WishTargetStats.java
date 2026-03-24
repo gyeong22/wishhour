@@ -19,6 +19,9 @@ import java.time.Instant;
 @Getter
 @NoArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
+// 2026-03-23 기준:
+// 이 엔티티는 현재 핵심 집계 범위(source/hourly) 밖이다.
+// 다만 기존 구현과 DB 흔적을 구분하기 위해 삭제하지 않고 남겨 둔다.
 public class WishTargetStats {
 
     @EmbeddedId

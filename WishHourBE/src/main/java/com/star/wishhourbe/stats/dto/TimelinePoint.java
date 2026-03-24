@@ -2,17 +2,17 @@ package com.star.wishhourbe.stats.dto;
 
 /**
  * One point in timeline chart.
- * bucket: yyyyMMddHHmm or yyyyMMddHH
+ * time: ISO-8601 hour bucket string
  */
 public class TimelinePoint {
-    private String bucket;
-    private long count;
+    private final String time;
+    private final long count;
 
-    public TimelinePoint(String bucket, long count) {
-        this.bucket = bucket;
+    public TimelinePoint(String time, long count) {
+        this.time = time;
         this.count = count;
     }
 
-    public String getBucket() { return bucket; }
+    public String getTime() { return time; }
     public long getCount() { return count; }
 }
