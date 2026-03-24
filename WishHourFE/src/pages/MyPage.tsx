@@ -60,6 +60,7 @@ const PANEL =
 
 /** 소원 목록 최소 높이 */
 const WISH_LIST = 'flex flex-col min-h-[65vw] md:min-h-[39vw] lg:min-h-[23vw]';
+const INBOX_COUNTDOWN_PANEL = 'min-h-[73vw] md:min-h-[43.8vw] lg:min-h-[25.8vw]';
 
 /** 소원 편지 버튼 */
 const LETTER_BTN = 'w-full border-none bg-transparent p-0 text-left cursor-pointer';
@@ -774,7 +775,9 @@ export default function MyPage() {
             ) : shouldShowInboxCountdown ? (
 
               /* 카운트다운 패널 */
-              <InboxCountdown onOpen={handleInboxOpen} />
+              <div className={INBOX_COUNTDOWN_PANEL}>
+                <InboxCountdown onOpen={handleInboxOpen} />
+              </div>
 
             ) : (
 
