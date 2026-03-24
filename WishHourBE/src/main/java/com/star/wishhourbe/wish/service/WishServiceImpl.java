@@ -7,13 +7,8 @@ import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.country.repository.CountryRepository;
 import com.star.wishhourbe.country.service.CountryInfoService;
-import com.star.wishhourbe.keyword.dto.KeywordExtractionRequest;
-import com.star.wishhourbe.keyword.dto.KeywordExtractionResult;
 import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.user.repository.UserRepository;
-import com.star.wishhourbe.wish.repository.WishKeywordRepository;
-import com.star.wishhourbe.keyword.service.KeywordExtractionService;
-import com.star.wishhourbe.keyword.service.KeywordService;
 import com.star.wishhourbe.moderation.dto.ModerationResponse;
 import com.star.wishhourbe.moderation.service.ModerationService;
 import com.star.wishhourbe.outbox.dto.WishCreatedEvent;
@@ -57,22 +52,16 @@ public class WishServiceImpl implements WishService {
     private final CountryRepository countryRepository;
     private final ShareLinkRepository shareLinkRepository;
     private final OutboxEventRepository outboxEventRepository;
-    private final WishKeywordRepository wishKeywordRepository;
     private final TargetRepository targetRepository;
 
     private final WishStatsProjectionService wishStatsProjectionService;
     private final ObjectMapper objectMapper;
 
     // service
-    private final KeywordExtractionService keywordExtractionService;
     private final ModerationService moderationService;
     private final CountryInfoService countryInfoService;
-    private final KeywordService keywordService;
     private final TargetService targetService;
 
-    private static final int WISH_CONTENT_MAX_LENGTH = 500;
-    private static final Long DUMMY_COUNTRY_ID = 1L;
-    private static final Long DUMMY_TARGET_ID = 1L;
     private final UserRepository userRepository;
 
 
@@ -119,7 +108,7 @@ public class WishServiceImpl implements WishService {
 
         // 임계치 이상이면 숨기기
         boolean isValid = validateWishContent(content, wishId);
-        log.info("-------------------------욕설 검사 결과: " + isValid);
+        log.info("-------------------------욕설 탐지 여부: " + isValid);
         if(!isValid) {
             patchModerationResult(savedWish, WishStatus.HIDDEN);
         }
@@ -134,19 +123,6 @@ public class WishServiceImpl implements WishService {
         // 소원 내용에서 키워드 추출 후 저장
         // invalid하면처리할 필요 없음.
         if(!isValid) return savedWish.getId();
-
-
-        KeywordExtractionResult keywordResult = keywordExtractionService.extract(new KeywordExtractionRequest(content));
-        for(String keyword : keywordResult.keywords()) {
-            log.info("-------------------------처리하는 키워드: " + keyword);
-            // 1. 소원 키워드 있는지 확인하고 get -> 없으면 임베딩까지 생성
-            Long keywordId = keywordService.getOrCreateKeywordId(keyword);
-
-            // 2. wishKeyword에 추가
-            log.info("-------------------------키워드 저장: " + keyword);
-            WishKeyword wishKeyword = new WishKeyword(wishId, keywordId);
-            wishKeywordRepository.save(wishKeyword);
-        }
 
         // kjs: createWish 성공 직후 stats projection/after-commit 집계를 연결한다.
         wishStatsProjectionService.recordWishActivated(savedWish, categoryId);
@@ -185,8 +161,8 @@ public class WishServiceImpl implements WishService {
         // TODO 욕설 검증 분리하기
         // 3. Wish 생성
         Wish wish = Wish.builder()
-                .writerUserId(userId) // UserPrincipal에서 꺼내서 넣기
-                .countryId(410L) // TODO 엔티티 nullable 없애기
+                .writerUserId(userId) // UserPrincipal?먯꽌 爰쇰궡???ｊ린
+                .countryId(410L) // TODO ?뷀떚??nullable ?놁븷湲?
                 .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
@@ -216,19 +192,6 @@ public class WishServiceImpl implements WishService {
         }
 
         if(!isValid) return savedWish.getId();
-
-
-        KeywordExtractionResult keywordResult = keywordExtractionService.extract(new KeywordExtractionRequest(content));
-        for(String keyword : keywordResult.keywords()) {
-            log.info("-------------------------처리하는 키워드: " + keyword);
-            // 1. 소원 키워드 있는지 확인하고 get -> 없으면 임베딩까지 생성
-            Long keywordId = keywordService.getOrCreateKeywordId(keyword);
-
-            // 2. wishKeyword에 추가
-            log.info("-------------------------키워드 저장: " + keyword);
-            WishKeyword wishKeyword = new WishKeyword(wishId, keywordId);
-            wishKeywordRepository.save(wishKeyword);
-        }
 
 
 
@@ -281,7 +244,7 @@ public class WishServiceImpl implements WishService {
             }
         }
 
-        String country = "KR"; // TODO country로 바꾸기
+        String country = "KR"; // TODO country濡?諛붽씀湲?
         Long recipientUserId = wish.getRecipientUserId();
         Long recipientTargetId = wish.getRecipientTargetId();
 
@@ -484,3 +447,5 @@ public class WishServiceImpl implements WishService {
                 .build();
     }
 }
+
+
