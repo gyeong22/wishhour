@@ -133,6 +133,7 @@ function SimpleTable({
  * - 사용자에게 공개할 UX를 다듬는 목적이 아니라,
  *   개발 중 응답 숫자와 집계 방향이 맞는지 확인하는 목적이다.
  * - 필요하면 팀원에게 URL을 직접 전달해서 "같이 숫자만 확인"하는 용도로 사용한다.
+ * - 운영/스테이징에서는 `VITE_ENABLE_STATS_PREVIEW=true`일 때만 route가 열린다.
  */
 export default function StatsPreviewPage() {
   const [eventId, setEventId] = useState<number>(1);
@@ -243,6 +244,9 @@ export default function StatsPreviewPage() {
               </div>
               <div style={{ marginTop: '10px', color: '#64748b', fontSize: '13px' }}>
                 접속 주소: <code>http://localhost:5173/__preview/stats</code>
+              </div>
+              <div style={{ marginTop: '6px', color: '#64748b', fontSize: '13px' }}>
+                배포 환경에서는 <code>VITE_ENABLE_STATS_PREVIEW=true</code> 일 때만 이 주소가 열린다.
               </div>
               <div style={{ marginTop: '6px', color: '#64748b', fontSize: '13px' }}>
                 필터 변경 시 즉시 재조회되고, 열린 동안 10초마다 자동 새로고침됩니다.

@@ -11,6 +11,9 @@ import WishDetailPage from '../../pages/WishDetailPage';
 import EarthHourPage from '../../pages/EarthHourPage';
 import StatsPreviewPage from '../../pages/StatsPreviewPage';
 
+const isStatsPreviewEnabled =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_STATS_PREVIEW === 'true';
+
 /**
  * 현재 stats FE helper는 준비되어 있지만,
  * 통계 화면을 어느 페이지에 노출할지는 아직 확정되지 않았다.
@@ -28,10 +31,15 @@ import StatsPreviewPage from '../../pages/StatsPreviewPage';
  *
  * 따라서
  * - 메뉴에는 노출하지 않고
- * - production build에서는 route를 등록하지 않으며
+ * - production에서는 env flag를 켠 경우에만 route를 등록하며
  * - 디자인/정책이 확정된 정식 stats page와는 분리해서 취급한다.
+ *
+ * 운영/스테이징에서 잠깐 열고 싶다면:
+ * - `VITE_ENABLE_STATS_PREVIEW=true`
+ *
+ * 기본값은 비활성화다.
  */
-const devOnlyRoutes = import.meta.env.DEV
+const previewRoutes = isStatsPreviewEnabled
   ? [
       {
         path: '__preview/stats',
@@ -78,7 +86,7 @@ export const router = createBrowserRouter([
         path: 'earthhour',
         element: <EarthHourPage />,
       },
-      ...devOnlyRoutes,
+      ...previewRoutes,
     ],
   },
 ]);
