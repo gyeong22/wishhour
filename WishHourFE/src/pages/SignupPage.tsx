@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
+import CustomInput from '../components/ui/CustomInput';
+import CustomInputWithAction from '../components/ui/CustomInputWithAction';
 import FormCard from '../components/ui/FormCard';
 import {
   checkEmailApi,
@@ -311,16 +313,15 @@ export default function SignupPage() {
             <label htmlFor="email" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               이메일
             </label>
-            <input
+            <CustomInput
               id="email"
               type="email"
               value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
+              onChange={(value) => {
+                setEmail(value);
                 resetEmailVerificationState();
               }}
               disabled={isEmailVerified}
-              className="h-[7.9vw] w-[47.3vw] rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 px-[2.4vw] font-ui text-[3.2vw] text-text-main outline-none placeholder:text-text-main/45 focus:border-text-accent md:h-[4.7vw] md:w-[28.3vw] md:rounded-[0.48vw] md:border-[0.24vw] md:px-[1.4vw] md:text-[1.9vw] lg:h-[2.78vw] lg:w-[16.67vw] lg:rounded-[0.28vw] lg:border-[0.14vw] lg:px-[0.83vw] lg:text-[1.11vw]"
             />
           </div>
 
@@ -351,24 +352,17 @@ export default function SignupPage() {
             <label htmlFor="emailCode" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               인증코드
             </label>
-            <div className="flex h-[7.9vw] w-[47.3vw] items-center rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 md:h-[4.7vw] md:w-[28.3vw] md:rounded-[0.48vw] md:border-[0.24vw] lg:h-[2.78vw] lg:w-[16.67vw] lg:rounded-[0.28vw] lg:border-[0.14vw]">
-              <input
-                id="emailCode"
-                type="text"
-                value={emailCode}
-                onChange={(event) => setEmailCode(event.target.value)}
-                disabled={!isCodeSent || isEmailVerified}
-                className="min-w-0 flex-1 border-none bg-transparent px-[2.4vw] font-ui text-[3.2vw] text-text-main outline-none placeholder:text-text-main/45 md:px-[1.4vw] md:text-[1.9vw] lg:px-[0.83vw] lg:text-[1.11vw]"
-              />
-              <button
-                type="button"
-                onClick={handleVerifyEmailCode}
-                disabled={!isCodeSent || isEmailVerified}
-                className={`mx-[0.8vw] h-[5.7vw] w-[8.5vw] shrink-0 cursor-pointer rounded-[0.57vw] border-none font-ui text-[2.4vw] leading-none disabled:cursor-default disabled:opacity-60 md:mx-[0.48vw] md:h-[3.4vw] md:w-[5.1vw] md:rounded-[0.34vw] md:text-[1.4vw] lg:mx-[0.28vw] lg:h-[2vw] lg:w-[3vw] lg:rounded-[0.2vw] lg:text-[0.83vw] ${isEmailVerified ? 'bg-text-accent text-text-main' : 'bg-[#5b4f83] text-white'}`}
-              >
-                {isEmailVerified ? '완료' : '확인'}
-              </button>
-            </div>
+            <CustomInputWithAction
+              id="emailCode"
+              type="text"
+              value={emailCode}
+              onChange={setEmailCode}
+              disabled={!isCodeSent || isEmailVerified}
+              actionLabel={isEmailVerified ? '완료' : '확인'}
+              onActionClick={handleVerifyEmailCode}
+              actionDisabled={!isCodeSent || isEmailVerified}
+              actionClassName={isEmailVerified ? 'bg-text-accent text-text-main' : ''}
+            />
           </div>
 
           {/* 인증 상태 (타이머 / 재전송 / 완료) */}
@@ -402,12 +396,11 @@ export default function SignupPage() {
             <label htmlFor="nickname" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               닉네임
             </label>
-            <input
+            <CustomInput
               id="nickname"
               type="text"
               value={nickname}
-              onChange={(event) => setNickname(event.target.value)}
-              className="h-[7.9vw] w-[47.3vw] rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 px-[2.4vw] font-ui text-[3.2vw] text-text-main outline-none placeholder:text-text-main/45 focus:border-text-accent md:h-[4.7vw] md:w-[28.3vw] md:rounded-[0.48vw] md:border-[0.24vw] md:px-[1.4vw] md:text-[1.9vw] lg:h-[2.78vw] lg:w-[16.67vw] lg:rounded-[0.28vw] lg:border-[0.14vw] lg:px-[0.83vw] lg:text-[1.11vw]"
+              onChange={setNickname}
             />
           </div>
 
@@ -418,12 +411,11 @@ export default function SignupPage() {
             <label htmlFor="password" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               비밀번호
             </label>
-            <input
+            <CustomInput
               id="password"
               type="password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className="h-[7.9vw] w-[47.3vw] rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 px-[2.4vw] font-ui text-[3.2vw] text-text-main outline-none placeholder:text-text-main/45 focus:border-text-accent md:h-[4.7vw] md:w-[28.3vw] md:rounded-[0.48vw] md:border-[0.24vw] md:px-[1.4vw] md:text-[1.9vw] lg:h-[2.78vw] lg:w-[16.67vw] lg:rounded-[0.28vw] lg:border-[0.14vw] lg:px-[0.83vw] lg:text-[1.11vw]"
+              onChange={setPassword}
             />
           </div>
 
@@ -434,12 +426,11 @@ export default function SignupPage() {
             <label htmlFor="passwordConfirm" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               비밀번호 확인
             </label>
-            <input
+            <CustomInput
               id="passwordConfirm"
               type="password"
               value={passwordConfirm}
-              onChange={(event) => setPasswordConfirm(event.target.value)}
-              className="h-[7.9vw] w-[47.3vw] rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 px-[2.4vw] font-ui text-[3.2vw] text-text-main outline-none placeholder:text-text-main/45 focus:border-text-accent md:h-[4.7vw] md:w-[28.3vw] md:rounded-[0.48vw] md:border-[0.24vw] md:px-[1.4vw] md:text-[1.9vw] lg:h-[2.78vw] lg:w-[16.67vw] lg:rounded-[0.28vw] lg:border-[0.14vw] lg:px-[0.83vw] lg:text-[1.11vw]"
+              onChange={setPasswordConfirm}
             />
           </div>
 
