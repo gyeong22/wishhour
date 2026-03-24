@@ -24,12 +24,22 @@ public interface WishRepository extends JpaRepository<Wish, Long> {
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
             "AND w.status = 'ACTIVE' " +
-            "AND w.content LIKE CONCAT('%', :keyword, '%')")
+            "AND (" +
+            "   :keyword = '' OR w.recipientTargetId IN (" +
+            "       SELECT t.id FROM Target t " +
+            "       WHERE LOWER(t.name) = LOWER(:keyword)" +
+            "   )" +
+            ")")
     Page<Wish> search(@Param("keyword") String keyword, Pageable pageable);
 
     @Query("SELECT w FROM Wish w WHERE w.recipientType = 'TARGET' " +
             "AND w.status = 'ACTIVE' " +
-            "AND w.content LIKE CONCAT('%', :keyword, '%') " +
+            "AND (" +
+            "   :keyword = '' OR w.recipientTargetId IN (" +
+            "       SELECT t.id FROM Target t " +
+            "       WHERE LOWER(t.name) = LOWER(:keyword)" +
+            "   )" +
+            ") " +
             "AND w.countryId = :countryId")
     Page<Wish> searchWithCountry(@Param("keyword") String keyword,
                                  @Param("countryId") Long countryId,
