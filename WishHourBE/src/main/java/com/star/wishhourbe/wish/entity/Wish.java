@@ -26,7 +26,7 @@ public class Wish extends BaseEntity {
     @Column(name = "nickname")
     private String nickname;
 
-    @Column(name = "content", nullable = false)
+    @Column(name = "content", nullable = false, columnDefinition = "TEXT")
     private String content;
 
     @Enumerated(EnumType.STRING)

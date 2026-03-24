@@ -221,10 +221,10 @@ function WishStep2({ nickname, wish, onChangeNickname, onChangeWish, errors }: S
                 placeholder="소원을 입력해줘"
                 value={wish}
                 onChange={(e) => onChangeWish(e.target.value)}
-                maxLength={1000}
+                maxLength={300}
                 className={`${TEXTAREA} wish-placeholder`}
             />
-            <WishFooter error={errors.wish} count={wish.length} max={1000} maxError="최대 1,000자까지 입력할 수 있어" />
+            <WishFooter error={errors.wish} count={wish.length} max={300} maxError="최대 300자까지 입력할 수 있어" />
         </>
     );
 }
@@ -264,7 +264,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
         if (nickname.trim() === '') errors.nickname = '한 글자 이상 입력해야 해';
         if (nickname.length > 8) errors.nickname = '최대 8자까지 입력할 수 있어';
         if (wish.trim() === '') errors.wish = '소원을 입력해줘';
-        if (wish.length > 1000) errors.wish = '최대 1,000자까지 입력할 수 있어';
+        if (wish.length > 300) errors.wish = '최대 300자까지 입력할 수 있어';
         if (Object.keys(errors).length > 0) { setStep2Errors(errors); return; }
         setStep2Errors({});
         setIsSubmitting(true);
