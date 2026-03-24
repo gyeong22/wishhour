@@ -4,6 +4,7 @@ import com.star.wishhourbe.global.auth.UserDetailsImpl;
 import com.star.wishhourbe.global.auth.jwt.JwtUtil;
 import com.star.wishhourbe.global.auth.service.RefreshTokenService;
 import com.star.wishhourbe.social.entity.Provider;
+import com.star.wishhourbe.social.naver.dto.NaverProfile;
 import com.star.wishhourbe.social.naver.service.NaverLoginService;
 import com.star.wishhourbe.social.service.SocialLoginService;
 import com.star.wishhourbe.user.entity.User;
@@ -45,9 +46,9 @@ public class NaverLoginController {
 
         // TODO: state 검증 로직(서버에 저장한 state와 비교)
         String naverAccessToken = naverLoginService.getAccessToken(code, state);
-        String providerUserId = naverLoginService.getNaverUserId(naverAccessToken);
+        NaverProfile naverProfile = naverLoginService.getNaverProfile(naverAccessToken);
 
-        User user = socialLoginService.loginOrSignup(providerUserId, Provider.NAVER, null);
+        User user = socialLoginService.loginOrSignup(naverProfile.id(), Provider.NAVER, null, naverProfile.nickname());
 
         UserDetailsImpl userDetails = new UserDetailsImpl(user);
         String refreshToken = jwtUtil.generateRefreshToken(userDetails);
