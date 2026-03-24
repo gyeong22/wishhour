@@ -28,6 +28,8 @@ const INPUT =
     ' md:h-[7vw] md:px-[3.3vw]' +
     ' lg:h-[3vw] lg:px-[1.3vw]';
 
+const RECIPIENT_COLOR = '#efc598';
+
 const TEXTAREA =
     FIELD +
     ' resize-none leading-relaxed' +
@@ -74,6 +76,7 @@ export default function ShareWishPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [isInvalid, setIsInvalid] = useState(false);
     const [eventId, setEventId] = useState<number | null>(null);
+    const [recipientNickname, setRecipientNickname] = useState<string | null>(null);
 
     const [nickname, setNickname] = useState('');
     const [wish, setWish] = useState('');
@@ -96,6 +99,7 @@ export default function ShareWishPage() {
                     return;
                 }
                 setEventId(res.data.eventId);
+                setRecipientNickname(res.data.nickname);
             })
             .catch(() => setIsInvalid(true))
             .finally(() => setIsLoading(false));
@@ -203,7 +207,10 @@ export default function ShareWishPage() {
                         <style>{`.share-placeholder::placeholder { color: rgba(61,57,74,0.5); }`}</style>
                         <div className={CARD_INNER}>
                             <h2 className="pb-[1.3vw] text-center text-[6vw] font-bold leading-tight text-[#2a2535] md:pb-[0.8vw] md:text-[3.8vw] lg:pb-[0.5vw] lg:text-[1.5vw]">
-                                소원을 빌어봐...
+                                {recipientNickname
+                                    ? <><span style={{ color: RECIPIENT_COLOR }}>{recipientNickname}</span>를 위한 소원을 빌어봐...</>
+                                    : '소원을 빌어봐...'
+                                }
                             </h2>
 
                             <input
@@ -239,7 +246,7 @@ export default function ShareWishPage() {
                                 onClick={handleSubmit}
                                 disabled={isSubmitting}
                                 errorToast={errorToast}
-                                label="위하여!"
+                                label="작성했어!"
                             />
                         </div>
                     </FormCard>
