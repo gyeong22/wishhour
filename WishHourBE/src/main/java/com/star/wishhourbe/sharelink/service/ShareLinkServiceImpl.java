@@ -33,15 +33,23 @@ public class ShareLinkServiceImpl implements ShareLinkService {
     @Override
     @Transactional
     public ShareLinkCreateResponse createShareLink(Long eventId, Long userId) {
-        // TODO event 조회
+        if(userId == null) throw new CustomException(ErrorCode.UNAUTHORIZED);
+
+        log.info("-----------------service shareLink userId: {}", userId);
+        log.info("-----------------service shareLink eventId: {}", eventId);
+
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new CustomException(ErrorCode.EVENT_NOT_FOUND));
+
+        log.info("-----------------service shareLink eventName: {}", event.getName());
 
         // 이미 있는지 확인, 있으면 그거 보내주기
         ShareLink existingShareLink = shareLinkRepository.findByUserIdAndEventId(userId, eventId)
                 .orElse(null);
 
+
         if(existingShareLink != null) {
+            log.info("-----------------service shareLink Name: {}", existingShareLink.getToken());
             return createResponse(existingShareLink);
         }
 
@@ -55,6 +63,7 @@ public class ShareLinkServiceImpl implements ShareLinkService {
                 .build();
 
         ShareLink savedShareLink = shareLinkRepository.save(shareLink);
+        log.info("-----------------service made shareLink Name: {}", savedShareLink.getToken());
 
         return createResponse(savedShareLink);
 

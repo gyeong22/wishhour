@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -91,7 +92,6 @@ public class SecurityConfig {
                         .requestMatchers("/api/stats/**").permitAll()
                         .requestMatchers("/api/v1/stats/**").permitAll()
 
-                        .requestMatchers("/api/v1/events/**", "/api/v1/share-links/**").permitAll()
                         .requestMatchers("/api/v1/support/inquiries").permitAll()
 
                         // kjs: stats FE에서 category/country 메타 API를 바로 호출할 수 있도록 공개한다.
@@ -114,6 +114,10 @@ public class SecurityConfig {
                                 "/api/v1/wishes/ingest"
                         ).permitAll()
 
+                        .requestMatchers(HttpMethod.GET, "/api/v1/events/share-links/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/events/*/share-links").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/events").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/events/*").permitAll()
 
                         // 나머지는 인증 필요
                         .anyRequest().authenticated()
