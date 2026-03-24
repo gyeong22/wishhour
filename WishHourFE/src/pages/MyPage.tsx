@@ -557,13 +557,13 @@ export default function MyPage() {
     try {
       const result = await createShareLinkApi(wishEventId);
 
-      if (!result.success || !result.data?.shareLink) {
+      if (!result.success || !result.data?.shareUrl) {
         setShareLinkMessage(result.message ?? '링크 생성에 실패했습니다.');
         setIsShareLinkModalOpen(true);
         return;
       }
 
-      await navigator.clipboard.writeText(result.data.shareLink);
+      await navigator.clipboard.writeText(result.data.shareUrl);
       setShareLinkMessage('소원 받기 링크가 클립보드에 복사되었습니다.');
       setIsShareLinkModalOpen(true);
     } catch (error) {
