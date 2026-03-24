@@ -22,6 +22,7 @@ public class OutboxPublisher {
 
     private static final String WISH_RAW_CREATED = "WISH_RAW_CREATED";
     private static final String WISH_CREATED = "WISH_CREATED";
+    private static final String WISH_KEYWORDS_EXTRACTED = "WISH_KEYWORDS_EXTRACTED";
 
     private final OutboxEventRepository outboxEventRepository;
     private final KafkaTemplate<String, String> kafkaTemplate;
@@ -62,6 +63,9 @@ public class OutboxPublisher {
         }
         if (WISH_RAW_CREATED.equals(event.getEventType())) {
             return outboxProperties.getTopic();
+        }
+        if (WISH_KEYWORDS_EXTRACTED.equals(event.getEventType())) {
+            return outboxProperties.getWishKeywordsExtractedTopic();
         }
         return outboxProperties.getTopic();
     }
