@@ -44,8 +44,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if ("/api/v1/auth/login".equals(requestURI) ||
                 "/api/v1/auth/signup".equals(requestURI) ||
                 "/api/v1/auth/token/refresh".equals(requestURI) ||
-                // 신고API는 스킵X
-                "/api/v1/wishes/ingest".equals(requestURI) ||
                 // 국가 조회 API는 JWT 없이 호출
                 "/api/v1/country".equals(requestURI) ||
                 "/api/v1/country/".equals(requestURI) ||
