@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface WishStatsSourceRepository extends JpaRepository<WishStatsSource, Long> {
+
+    long countByEventIdAndCountedTrue(Long eventId);
 }
