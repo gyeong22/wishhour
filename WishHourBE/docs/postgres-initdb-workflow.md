@@ -24,6 +24,7 @@ docker/postgres/
     02_country_seed.sql
   manual/
     country_seed.sql
+    wish_stats_source_backfill.sql
   migration/
     README.md
   start-postgres-with-repeatable-seed.sh
@@ -31,6 +32,7 @@ docker/postgres/
 scripts/
   apply-country-audit-migration.ps1
   apply-stats-recipient-hourly-migration.ps1
+  apply-wish-stats-source-backfill.ps1
   generate_country_init_sql.ps1
   apply-country-seed.ps1
 ```
@@ -182,7 +184,36 @@ docker logs star-postgres-dev --tail 200
 docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
 ```
 
-## 가이드 7. CSV 기준 SQL을 다시 생성할 때
+## 가이드 7. 기존 DB에 wish -> wish_stats_source backfill 을 즉시 반영할 때
+
+### 언제 쓰나
+- 과거 ACTIVE 소원이 `wish_stats_source`에 누락되어 있을 때
+- 홈 total이나 projection 기준 원본을 기존 `wish` 기준으로 맞춰야 할 때
+- 컨테이너 재기동 없이 지금 바로 backfill 하고 싶을 때
+
+### 실행 명령
+```powershell
+cd "C:\Users\SSAFY\Desktop\2학기 2PJT\S14P21C107\WishHourBE"
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-wish-stats-source-backfill.ps1
+```
+
+### 특정 DB에 적용하고 싶을 때
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-wish-stats-source-backfill.ps1 -ContainerName star-postgres-dev -DbUser app -DbName app
+```
+
+### 기대 결과
+- 기존 ACTIVE 소원이 `wish_stats_source`에 중복 없이 backfill 된다
+- `wish_stats_source` 기준 count 를 홈 total 기준 원본으로 쓸 수 있다
+- 이후 필요하면 `wish_stats_hourly` 재구성 SQL을 다시 적용하면 된다
+
+### 확인 명령
+```powershell
+docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS active_wish_count FROM wish WHERE status = 'ACTIVE';"
+docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS counted_source_count FROM wish_stats_source WHERE counted = TRUE;"
+```
+
+## 가이드 8. CSV 기준 SQL을 다시 생성할 때
 
 ### 언제 쓰나
 - country seed CSV가 바뀌었을 때
@@ -200,7 +231,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\generate_country_init_sql.ps1
 - `docker/postgres/manual/country_seed.sql`
 - `docker/postgres/init.sql`
 
-## 가이드 8. schema 변경이 필요할 때
+## 가이드 9. schema 변경이 필요할 때
 
 ### 규칙
 - `initdb/`에 넣지 않는다
