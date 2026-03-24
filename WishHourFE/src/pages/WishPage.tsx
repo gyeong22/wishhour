@@ -3,6 +3,7 @@ import FormCard from '../components/ui/FormCard';
 import SubmitButton from '../components/ui/SubmitButton';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
 import { createWish } from '../features/wishes/api';
+import { useErrorToast } from '../hooks/useErrorToast';
 
 // ============================================
 // 카테고리 목록
@@ -246,7 +247,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const [step2Errors, setStep2Errors] = useState<{ nickname?: string; wish?: string }>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isCloseButtonHovered, setIsCloseButtonHovered] = useState(false);
-    const [errorToast, setErrorToast] = useState('');
+    const { errorToast, showErrorToast: setErrorToast } = useErrorToast();
 
     const handleStep1Submit = () => {
         const errors: { target?: string; category?: string } = {};
@@ -280,7 +281,6 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
             setIsSubmitted(true);
         } catch {
             setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
-            setTimeout(() => setErrorToast(''), 3000);
         } finally {
             setIsSubmitting(false);
         }
@@ -337,7 +337,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                     className={CARD_WIDTH}
                     style={{
                         padding: 0,
-                        background: 'rgba(255, 255, 255, 0.52)',
+                        background: 'rgba(255,255,255,0.72)',
                         backdropFilter: 'blur(1vw)',
                         WebkitBackdropFilter: 'blur(1vw)',
                     }}
