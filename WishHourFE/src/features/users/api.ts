@@ -188,6 +188,7 @@ export async function reportWishApi(
 
 export interface ShareLinkCreateResponseData {
   shareUrl?: string | null;
+  token?: string | null;
 }
 
 export type ShareLinkCreateResponse = ApiResponse<ShareLinkCreateResponseData | null>;
