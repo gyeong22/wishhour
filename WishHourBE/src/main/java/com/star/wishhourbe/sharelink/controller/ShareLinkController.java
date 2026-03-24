@@ -1,5 +1,7 @@
 package com.star.wishhourbe.sharelink.controller;
 
+import com.star.wishhourbe.common.exception.CustomException;
+import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.ApiResponse;
 import com.star.wishhourbe.global.auth.UserDetailsImpl;
 import com.star.wishhourbe.sharelink.dto.ShareLinkCreateResponse;
@@ -21,11 +23,21 @@ public class ShareLinkController {
 
     @PostMapping("/{eventId}/share-links")
     public ResponseEntity<ApiResponse<ShareLinkCreateResponse>> createShareLink(
-            @PathVariable Long eventId
-//            @AuthenticationPrincipal UserDetailsImpl userPrincipal TODO userID로 연결
+            @PathVariable Long eventId,
+            @AuthenticationPrincipal UserDetailsImpl userDetails
             ) {
-//        Long userId = userPrincipal.getUserId();
-        ShareLinkCreateResponse res = shareLinkService.createShareLink(eventId, 1L);
+
+        Long userId = (userDetails != null) ? userDetails.getUserId() : null;
+        log.info("-----------------shareLink userId: {}", userId);
+        log.info("-----------------shareLink eventId: {}", eventId);
+
+        if(userId == null) {
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+
+        ShareLinkCreateResponse res = shareLinkService.createShareLink(eventId, userId);
+
+        log.info("-----------------------shareLink result: {}", res.getShareUrl());
 
         return ResponseEntity.ok(ApiResponse.success(res));
     }
@@ -38,4 +50,4 @@ public class ShareLinkController {
 
         return ResponseEntity.ok(ApiResponse.success(res));
     }
-    }
+}
