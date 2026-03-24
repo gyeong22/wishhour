@@ -187,12 +187,31 @@ export async function reportWishApi(
 }
 
 export interface ShareLinkCreateResponseData {
-  shareLink?: string | null;
+  shareUrl?: string | null;
+  token?: string | null;
 }
 
 export type ShareLinkCreateResponse = ApiResponse<ShareLinkCreateResponseData | null>;
 
 export async function createShareLinkApi(eventId: number): Promise<ShareLinkCreateResponse> {
   const response = await apiClient.post(`/api/v1/events/${eventId}/share-links`);
+  return response.data;
+}
+
+export interface ShareLinkDetailResponseData {
+  shareLinkId: number;
+  eventId: number;
+  userId: number;
+  token: string;
+  shareUrl: string;
+  expireAt: string | null;
+  isActive: boolean;
+  expired: boolean;
+}
+
+export type ShareLinkDetailResponse = ApiResponse<ShareLinkDetailResponseData | null>;
+
+export async function getShareLinkApi(token: string): Promise<ShareLinkDetailResponse> {
+  const response = await apiClient.get(`/api/v1/events/share-links/${token}`);
   return response.data;
 }

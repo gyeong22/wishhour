@@ -13,6 +13,7 @@ import FeedbackPage from '../../pages/FeedbackPage';
 import KakaoLoginCallbackPage from '../../pages/KakaoLoginCallbackPage';
 import NaverLoginCallbackPage from '../../pages/NaverLoginCallbackPage';
 import StatsPreviewPage from '../../pages/StatsPreviewPage';
+import ShareWishPage from '../../pages/ShareWishPage';
 
 const isStatsPreviewEnabled =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_STATS_PREVIEW === 'true';
@@ -94,6 +95,11 @@ export const router = createBrowserRouter([
       {
         path: 'auth/naver/callback',
         element: <NaverLoginCallbackPage />,
+      },
+      ...previewRoutes,
+      {
+        path: 'w/:token',
+        element: <ShareWishPage />,
       },
       ...previewRoutes,
     ],

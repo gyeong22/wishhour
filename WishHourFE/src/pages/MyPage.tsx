@@ -1,7 +1,8 @@
 import axios from 'axios';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
+import InboxCountdown from '../components/common/InboxCountdown';
 import PaginationNav from '../components/common/PaginationNav';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
@@ -17,7 +18,6 @@ import {
   type SentWishItem,
 } from '../features/users/api';
 import { CURRENT_EVENT_ID } from '../lib/event';
-import './WishDetailPage.css';
 
 // ============================================
 // ✏️ 크기 조절 — 여기서 수정하세요
@@ -33,14 +33,8 @@ const TEXT_XS = 'text-[3.08vw] md:text-[1.6vw] lg:text-[0.9vw]';
 const TEXT_INPUT = 'text-[4.1vw] md:text-[1.6vw] lg:text-[0.9vw]';
 /** 텍스트 — 소형 (15px 기준) */
 const TEXT_SM = 'text-[3.33vw] md:text-[2vw] lg:text-[1.17vw]';
-/** 텍스트 — 기본 (16px 기준) */
-const TEXT_BASE = 'text-[3.55vw] md:text-[2.13vw] lg:text-[1.25vw]';
-/** 텍스트 — 카운트다운 날짜 (36px 기준) */
-const TEXT_DATE = 'text-[7.95vw] md:text-[4.76vw] lg:text-[2.81vw]';
-/** 텍스트 — 카운트다운 타이틀 (32px 기준) */
-const TEXT_TITLE_CD = 'text-[7.1vw] md:text-[4.25vw] lg:text-[2.5vw]';
-/** 텍스트 — 카운트다운 숫자 (40px 기준) */
-const TEXT_COUNTDOWN = 'text-[8.875vw] md:text-[5.3vw] lg:text-[3.125vw]';
+/** 텍스트 — 중형 (16px 기준) */
+const TEXT_BASE = 'text-[2.84vw] md:text-[1.7vw] lg:text-[1vw]';
 
 /** 탭 버튼 — 공통 */
 const TAB_COMMON =
@@ -82,31 +76,11 @@ const LETTER_MSG = `m-0 text-text-main leading-[1.2] break-keep ${TEXT_XS}`;
 /** 목록 하단 (페이지네이션 영역) */
 const LIST_FOOTER = 'min-h-[8vw] pt-[1.77vw] md:min-h-[4.8vw] md:pt-[1.06vw] lg:min-h-[2.8vw] lg:pt-[0.47vw]';
 
-/** 페이지네이션 컨테이너 */
-
 /** 빈 목록 텍스트 */
 const TEXT_EMPTY = `m-auto text-center text-[#4a4666] ${TEXT_SM}`;
 
 /** 일반 피드백/오류 메시지 */
 const TEXT_FEEDBACK = `m-0 text-center text-[#4a4666] ${TEXT_SM}`;
-
-/** 카운트다운 패널 */
-const COUNTDOWN_PANEL =
-  'flex flex-col items-center justify-center text-center ' +
-  'gap-[2.22vw] min-h-[110vw] md:gap-[1.3vw] md:min-h-[65vw] lg:gap-[0.78vw] lg:min-h-[39vw]';
-
-/** 카운트다운 4열 그리드 */
-const COUNTDOWN_GRID =
-  'grid grid-cols-4 w-full max-w-[65.8vw] mt-[4.88vw] gap-[2.67vw] ' +
-  'md:max-w-[39.6vw] md:mt-[2.92vw] md:gap-[1.6vw] ' +
-  'lg:max-w-[23.1vw] lg:mt-[1.72vw] lg:gap-[0.94vw]';
-
-/** 카운트다운 숫자 박스 */
-const COUNTDOWN_BOX =
-  'flex items-center justify-center rounded-[2.22vw] bg-[rgba(255,255,255,0.92)] ' +
-  'min-w-[14.86vw] min-h-[21.3vw] px-[2.22vw] ' +
-  'md:min-w-[8.9vw] md:min-h-[12.75vw] md:px-[1.3vw] md:rounded-[1.3vw] ' +
-  'lg:min-w-[5.23vw] lg:min-h-[7.5vw] lg:px-[0.625vw] lg:rounded-[0.625vw]';
 
 /** 설정 — 섹션 제목 */
 const SECTION_TITLE = `m-0 font-semibold text-[#4a4666] mb-[4.44vw] md:mb-[2.65vw] lg:mb-[1.25vw] ${TEXT_BASE}`;
@@ -181,21 +155,13 @@ type NormalizedWish = {
   message: string;
 };
 
-type CountdownState = {
-  totalMs: number;
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-};
-
 const MYPAGE_TAB_STORAGE_KEY = 'myPageActiveTab';
 const MYPAGE_SENT_PAGE_STORAGE_KEY = 'myPageSentPage';
 const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
 const MAX_NICKNAME_LENGTH = 10;
 const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
-const FORCE_OPEN_INBOX = false; // 받은 소원 목록 카운트다운 온오프 false: 카운트다운
+const FORCE_OPEN_INBOX = false; // 받은 소원 목록 공개 강제 온오프 (false: 카운트다운 사용)
 
 const tabs: Array<{ key: TabKey; label: string }> = [
   { key: 'sent', label: '보낸 소원' },
@@ -262,32 +228,6 @@ function getVisibleInboxPages(currentPage: number, totalPages: number) {
   return Array.from({ length: 5 }, (_, index) => startPage + index);
 }
 
-function getReceivedRevealCountdown(): CountdownState {
-  const diff = RECEIVED_WISHES_OPEN_DATE.getTime() - Date.now();
-
-  if (diff <= 0) {
-    return {
-      totalMs: 0,
-      days: 0,
-      hours: 0,
-      minutes: 0,
-      seconds: 0,
-    };
-  }
-
-  return {
-    totalMs: diff,
-    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-    minutes: Math.floor((diff / (1000 * 60)) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-  };
-}
-
-function padCountdownUnit(value: number) {
-  return String(value).padStart(2, '0');
-}
-
 export default function MyPage() {
   const navigate = useNavigate();
   const wishEventId = CURRENT_EVENT_ID;
@@ -320,8 +260,8 @@ export default function MyPage() {
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [hasLoadedSentOnce, setHasLoadedSentOnce] = useState(false);
   const [hasLoadedInboxOnce, setHasLoadedInboxOnce] = useState(false);
-  const [receivedRevealCountdown, setReceivedRevealCountdown] = useState<CountdownState>(
-    getReceivedRevealCountdown
+  const [isInboxOpen, setIsInboxOpen] = useState(
+    () => FORCE_OPEN_INBOX || Date.now() >= RECEIVED_WISHES_OPEN_DATE.getTime()
   );
 
   const [sentPageIndex, setSentPageIndex] = useState(() => {
@@ -349,19 +289,11 @@ export default function MyPage() {
   }, [inboxPage]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setReceivedRevealCountdown(getReceivedRevealCountdown());
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
     if (activeTab === 'settings') {
       return;
     }
 
-    if (activeTab === 'inbox' && !FORCE_OPEN_INBOX && receivedRevealCountdown.totalMs > 0) {
+    if (activeTab === 'inbox' && !isInboxOpen) {
       setReceivedWishes([]);
       setListMessage('');
       setIsListLoading(false);
@@ -442,7 +374,7 @@ export default function MyPage() {
   }, [
     activeTab,
     inboxPage,
-    receivedRevealCountdown.totalMs,
+    isInboxOpen,
     sentPageIndex,
   ]);
 
@@ -625,13 +557,14 @@ export default function MyPage() {
     try {
       const result = await createShareLinkApi(wishEventId);
 
-      if (!result.success || !result.data?.shareLink) {
+      if (!result.success || !result.data?.token) {
         setShareLinkMessage(result.message ?? '링크 생성에 실패했습니다.');
         setIsShareLinkModalOpen(true);
         return;
       }
 
-      await navigator.clipboard.writeText(result.data.shareLink);
+      const shareUrl = `${window.location.origin}/w/${result.data.token}`;
+      await navigator.clipboard.writeText(shareUrl);
       setShareLinkMessage('소원 받기 링크가 클립보드에 복사되었습니다.');
       setIsShareLinkModalOpen(true);
     } catch (error) {
@@ -642,12 +575,13 @@ export default function MyPage() {
     }
   };
 
+  const handleInboxOpen = useCallback(() => setIsInboxOpen(true), []);
+
   const wishesToShow = activeTab === 'sent' ? sentWishes : receivedWishes;
   const visibleSentPages = getVisibleInboxPages(sentPageIndex, sentTotalPages);
   const visibleInboxPages = getVisibleInboxPages(inboxPage, inboxTotalPages);
   const isUpdatingNickname = isUpdatingProfileRequest;
   const isUpdatingProfile = isProfileLoading || isUpdatingProfileRequest;
-  const isInboxOpen = FORCE_OPEN_INBOX || receivedRevealCountdown.totalMs <= 0;
   const shouldShowInboxCountdown = activeTab === 'inbox' && !isInboxOpen;
   const shouldShowListLoading =
     isListLoading && ((activeTab === 'sent' && !hasLoadedSentOnce) || (activeTab === 'inbox' && !hasLoadedInboxOnce));
@@ -840,29 +774,7 @@ export default function MyPage() {
             ) : shouldShowInboxCountdown ? (
 
               /* 카운트다운 패널 */
-              <div className={COUNTDOWN_PANEL} aria-live="polite">
-                <p className={`m-0 text-text-main ${TEXT_DATE}`}>3월 28일</p>
-                <p className={`m-0 text-text-main ${TEXT_TITLE_CD}`}>오후 9시 반 공개</p>
-                <div className={COUNTDOWN_GRID}>
-                  {(
-                    [
-                      { value: receivedRevealCountdown.days, label: 'day' },
-                      { value: receivedRevealCountdown.hours, label: 'hours' },
-                      { value: receivedRevealCountdown.minutes, label: 'minutes' },
-                      { value: receivedRevealCountdown.seconds, label: 'seconds' },
-                    ] as const
-                  ).map(({ value, label }) => (
-                    <div key={label} className="flex flex-col items-center gap-[2.22vw] md:gap-[1.3vw] lg:gap-[0.78vw]">
-                      <div className={COUNTDOWN_BOX}>
-                        <span className={`text-text-main leading-none ${TEXT_COUNTDOWN}`}>
-                          {padCountdownUnit(value)}
-                        </span>
-                      </div>
-                      <span className={`text-text-main opacity-80 leading-none ${TEXT_BASE}`}>{label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <InboxCountdown onOpen={handleInboxOpen} />
 
             ) : (
 

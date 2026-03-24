@@ -4,31 +4,8 @@ import sandglassVectorImage from '../../assets/images/SandglassVector.svg';
 import { fetchEventMeta, fetchStatsOverview } from '../../features/stats/api';
 import type { EventMeta } from '../../features/stats/types';
 import SpeechBubble from './SpeechBubble';
-
-// ============================================
-// Earth Hour 목표 시간 설정
-// ============================================
-const TARGET_DATE = new Date('2026-03-28T20:30:00');
-
-export function getTimeLeft() {
-  const now = new Date();
-  const diff = TARGET_DATE.getTime() - now.getTime();
-
-  if (diff <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0 };
-  }
-
-  return {
-    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-    minutes: Math.floor((diff / (1000 * 60)) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-  };
-}
-
-export function pad(n: number) {
-  return String(n).padStart(2, '0');
-}
+import TimeBox from './TimeBox';
+import { getTimeLeft } from '../../utils/countdownUtils';
 
 // ============================================
 // 색상 — 네온 keyframe에서 참조
@@ -37,6 +14,20 @@ const COLOR_BADGE_BORDER = '#5B23FF';
 const COLOR_BADGE_TITLE = '#1dffed';
 const COLOR_DATE  = '#FF22FB';
 const COLOR_TIME  = '#008BFF';
+
+// ============================================
+// ✏️ 폰트 사이즈 — 여기서 수정하세요
+// ============================================
+/** 말풍선 안 소원 개수 텍스트 */
+const BUBBLE_COUNT_TEXT  = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
+/** 배지 타이틀 텍스트 (EARTH HOUR) */
+const BADGE_TITLE_TEXT   = 'text-[5vw] tracking-[0.15vw] md:text-[3.5vw] md:tracking-[0.12vw] lg:text-[2.5vw] lg:tracking-[0.1vw]';
+/** 배지 날짜 텍스트 (26.03.28) */
+const BADGE_DATE_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[2vw] md:tracking-[0.12vw] lg:text-[1.5vw] lg:tracking-[0.1vw]';
+/** 배지 시간 텍스트 (8:30pm) */
+const BADGE_TIME_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[2vw] md:tracking-[0.12vw] lg:text-[1.5vw] lg:tracking-[0.1vw]';
+/** 카운트다운 날짜 ("3월 28일...") */
+const DATE_TEXT          = 'text-[3.2vw] md:text-[2.1vw] lg:text-[1.6vw]';
 
 // ============================================
 // ✏️ 크기 조절 — 여기서 수정하세요
@@ -49,51 +40,37 @@ const SCALE_DESKTOP = 'lg:scale-100';
 
 /** 말풍선 wrapper 패딩 (우하단 여백) */
 const BUBBLE_WRAPPER = 'hidden pb-[3vw] pr-[7.5vw] md:pb-[2.4vw] md:pr-[6vw] lg:block lg:pb-[2vw] lg:pr-[5vw]';
-/** 말풍선 안 소원 개수 텍스트 크기 */
-const BUBBLE_COUNT_TEXT = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
 
 /** 배지 외부 래퍼 — 배지 전체를 감싸는 어두운 박스의 패딩/라운드 */
 const BADGE_OUTER = 'rounded-l-[0.6vw] py-[1.2vw] pl-[1.1vw] md:rounded-l-[0.48vw] md:py-[1vw] md:pl-[0.84vw] lg:rounded-l-[0.4vw] lg:py-[0.8vw] lg:pl-[0.7vw]';
 /** 배지 내부 최소 너비 — 전광판 가로 크기 */
 const BADGE_MIN_WIDTH = 'min-w-[21vw] md:min-w-[16.8vw] lg:min-w-[14vw]';
 /** 배지 내부 패딩 */
-const BADGE_PADDING = 'px-[7vw] py-[1.2vw] md:px-[7vw] md:py-[1.2vw] lg:px-[7vw] lg:py-[1.2vw]';
+const BADGE_PADDING = 'px-[7vw] py-[1.2vw] md:px-[7vw] md:py-[1.2vw] lg:px-[5vw] lg:py-[1vw]';
 /** 배지 내부 테두리 두께 (네온 보더) */
-const BADGE_BORDER = 'border-[0.45vw] md:border-[0.36vw] lg:border-[0.3vw]';
+const BADGE_BORDER = 'border-[0.3vw] md:border-[0.36vw] lg:border-[0.3vw]';
 /** 배지 내부 아이템 간격 */
-const BADGE_INNER_GAP = 'gap-[0.45vw] md:gap-[0.36vw] lg:gap-[0.3vw]';
-
-/** 배지 문구 텍스트 크기 (EARTH HOUR / 날짜 / 시간) */
-const BADGE_TEXT = 'text-[3.5vw] tracking-[0.15vw] md:text-[1.8vw] md:tracking-[0.12vw] lg:text-[1.4vw] lg:tracking-[0.1vw]';
+const BADGE_INNER_GAP = 'gap-[0vw] md:gap-[0vw] lg:gap-[0vw]';
 
 /** 기둥 높이 — 배지와 카운트다운 박스를 잇는 기둥 */
 const PILLAR_HEIGHT = 'h-[2vw] md:h-[1.6vw] lg:h-[1.3vw]';
 /** 기둥 너비 */
-const PILLAR_WIDTH = 'w-[2.3vw] md:w-[2.3vw] lg:w-[2.3vw]';
+const PILLAR_WIDTH = 'w-[2.6vw] md:w-[2.3vw] lg:w-[2.3vw]';
 
 /** 카운트다운 박스 높이 */
 const BOX_HEIGHT = 'h-[25.5vw] md:h-[20.4vw] lg:h-[17vw]';
 /** 카운트다운 박스 내부 패딩/간격/라운드 */
 const BOX_INNER = 'gap-[1.2vw] rounded-t-[0.6vw] px-[4.5vw] md:gap-[1vw] md:rounded-t-[0.48vw] md:px-[3.6vw] lg:gap-[0.8vw] lg:rounded-t-[0.4vw] lg:px-[3vw]';
-/** 날짜 텍스트 크기 ("3월 28일 ...") */
-const DATE_TEXT = 'text-[3.2vw] md:text-[2.1vw] lg:text-[1.6vw]';
 /** TimeBox 4개 사이 간격 */
 const TIMEBOX_GAP = 'gap-[1vw] md:gap-[0.8vw] lg:gap-[0.67vw]';
-
-/** TimeBox — 숫자 박스 크기/텍스트/패딩 */
-const TIMEBOX_BOX = 'h-[8.3vw] min-w-[6.5vw] rounded-[0.6vw] border-[0.11vw] p-[0.6vw] text-[4.5vw] md:h-[6.6vw] md:min-w-[5.2vw] md:rounded-[0.48vw] md:border-[0.08vw] md:p-[0.48vw] md:text-[3.6vw] lg:h-[5.5vw] lg:min-w-[4.3vw] lg:rounded-[0.4vw] lg:border-[0.07vw] lg:p-[0.4vw] lg:text-[3vw]';
-/** TimeBox — 숫자·라벨 사이 간격 */
-const TIMEBOX_INNER_GAP = 'gap-[0.45vw] md:gap-[0.36vw] lg:gap-[0.3vw]';
-/** TimeBox — 라벨 텍스트 크기 (hrs/min/sec) */
-const TIMEBOX_LABEL = 'text-[3.2vw] tracking-[0.11vw] md:text-[1.6vw] md:tracking-[0.08vw] lg:text-[1vw] lg:tracking-[0.07vw]';
 
 // ============================================
 // 네온 펄스 애니메이션 — keyframe에서 색상값 참조 필요
 // ============================================
-const neonBright     = (c: string) => `0 0 0.8vw ${c}, 0 0 1vw ${c}, 0 0 0.1vw ${c}`;
-const neonDim        = (c: string) => `0 0 0.3vw ${c}, 0 0 0.5vw ${c}`;
-const neonDropBright = (c: string) => `drop-shadow(0 0 0.2vw ${c}) drop-shadow(0 0 0.4vw ${c})`;
-const neonDropDim    = (c: string) => `drop-shadow(0 0 0.3vw ${c})`;
+const neonBright     = (c: string) => `0 0 0.8vw ${c}, 0 0 0.8vw ${c}, 0 0 0.08vw ${c}`;
+const neonDim        = (c: string) => `0 0 0.3vw ${c}, 0 0 0.3vw ${c}`;
+const neonDropBright = (c: string) => `drop-shadow(0 0 0.2vw ${c}) drop-shadow(0 0 0.3vw ${c})`;
+const neonDropDim    = (c: string) => `drop-shadow(0 0 0.2vw ${c})`;
 
 const NEON_PULSE_CSS = `
   @keyframes neonPulse {
@@ -118,30 +95,6 @@ const NEON_PULSE_CSS = `
   }
 `;
 
-// ============================================
-// TimeBox — 반응형 카운트다운 숫자 박스
-// ============================================
-const SHORT_LABELS: Record<string, string> = {
-  hours: 'hrs',
-  minutes: 'min',
-  seconds: 'sec',
-};
-
-export function TimeBox({ value, label }: { value: number; label: string }) {
-  const shortLabel = SHORT_LABELS[label] ?? label;
-
-  return (
-    <div className={`flex flex-col items-center ${TIMEBOX_INNER_GAP}`}>
-      <div className={`flex items-center justify-center border-solid border-white/15 bg-white/90 font-bold text-[#3a334c] ${TIMEBOX_BOX}`}>
-        {pad(value)}
-      </div>
-      <span className={`text-white/80 ${TIMEBOX_LABEL}`}>
-        <span className="lg:hidden">{shortLabel}</span>
-        <span className="hidden lg:inline">{label}</span>
-      </span>
-    </div>
-  );
-}
 
 /** 오늘까지 접수된 소원 총 개수 (추후 API 연동 예정) */
 const DEFAULT_TOTAL_WISH_COUNT = 0;
@@ -342,16 +295,16 @@ export default function Countdown({
         <div className={`flex flex-col items-center border-r-0 border-solid border-[#5B23FF] bg-[#320531] [animation:neonPulse_2s_ease-in-out_infinite] ${BADGE_MIN_WIDTH} ${BADGE_PADDING} ${BADGE_BORDER} ${BADGE_INNER_GAP}`}>
 
           {/* EARTH HOUR 타이틀 */}
-          <span className={`font-bold text-white [animation:neonTextPulse_2s_ease-in-out_infinite] ${BADGE_TEXT}`}>
+          <span className={`font-bold text-white [animation:neonTextPulse_2s_ease-in-out_infinite] ${BADGE_TITLE_TEXT}`}>
             EARTH  HOUR
           </span>
 
           {/* 아이콘(좌우) + 날짜·시간(가운데) */}
-          <div className="flex w-full items-center justify-between">
+          <div className="flex w-full items-center justify-between gap-[3vw] md:gap-[1.2vw] lg:gap-[1vw]">
             <img src={earthVectorImage} className="h-[2em] w-[2em] [animation:neonImagePulse_2s_ease-in-out_infinite]" alt="earth" />
             <div className={`flex flex-col items-center ${BADGE_INNER_GAP}`}>
-              <span className={`text-[#FF22FB] [animation:neonTextPulsePink_2s_ease-in-out_infinite] ${BADGE_TEXT}`}>26.03.28</span>
-              <span className={`font-bold text-[#008BFF] [animation:neonTextPulseBlue_2s_ease-in-out_infinite] ${BADGE_TEXT}`}>8:30pm</span>
+              <span className={`text-[#FF22FB] [animation:neonTextPulsePink_2s_ease-in-out_infinite] ${BADGE_DATE_TEXT}`}>26.03.28</span>
+              <span className={`font-bold text-[#008BFF] [animation:neonTextPulseBlue_2s_ease-in-out_infinite] ${BADGE_TIME_TEXT}`}>8:30pm</span>
             </div>
             <img src={sandglassVectorImage} className="h-[2em] w-[2em] [animation:neonImagePulse_2s_ease-in-out_infinite]" alt="sandglass" />
           </div>
