@@ -1,12 +1,14 @@
 import axios from 'axios';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import shareLinkStarImage from '../../kaya/찌글별.svg';
 import CityBackground from '../components/common/CityBackground';
 import InboxCountdown from '../components/common/InboxCountdown';
 import PaginationNav from '../components/common/PaginationNav';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import type { ApiResponse } from '../features/auth/types';
+import { useErrorToast } from '../hooks/useErrorToast';
 import {
   createShareLinkApi,
   getInboxWishesApi,
@@ -33,6 +35,8 @@ const TEXT_XS = 'text-[3.08vw] md:text-[1.6vw] lg:text-[0.9vw]';
 const TEXT_INPUT = 'text-[4.1vw] md:text-[1.6vw] lg:text-[0.9vw]';
 /** 텍스트 — 소형 (15px 기준) */
 const TEXT_SM = 'text-[3.33vw] md:text-[2vw] lg:text-[1.17vw]';
+/** 텍스트 — 버튼 (15px 기준) */
+const TEXT_SHARE_BUTTON = 'text-[5vw] md:text-[3vw] lg:text-[1.5vw]';
 /** 텍스트 — 중형 (16px 기준) */
 const TEXT_BASE = 'text-[2.84vw] md:text-[1.7vw] lg:text-[1vw]';
 
@@ -72,7 +76,7 @@ const LETTER = 'border-b border-dashed border-[rgba(73,68,97,0.45)] py-[2.22vw] 
 const LETTER_HEADER = `flex items-center justify-between mb-[0.89vw] text-text-main md:mb-[0.53vw] lg:mb-[0.31vw] ${TEXT_XS}`;
 
 /** 소원 편지 메시지 */
-const LETTER_MSG = `m-0 text-text-main leading-[1.2] break-keep ${TEXT_XS}`;
+const LETTER_MSG = `m-0 whitespace-pre-wrap break-all text-text-main leading-[1.2] ${TEXT_XS}`;
 
 /** 목록 하단 (페이지네이션 영역) */
 const LIST_FOOTER = 'min-h-[8vw] pt-[1.77vw] md:min-h-[4.8vw] md:pt-[1.06vw] lg:min-h-[2.8vw] lg:pt-[0.47vw]';
@@ -145,7 +149,29 @@ const INLINE_FEEDBACK =
   'md:max-w-[38.8vw] md:-mt-[0.8vw] md:mb-[1.3vw] ' +
   `lg:max-w-[22.8vw] lg:-mt-[0.47vw] lg:mb-[0.78vw] ${TEXT_SM}`;
 
-// ============================================
+/** 소원 받기 링크 생성 버튼 래퍼 */
+const SHARE_LINK_ACTION_WRAP = 'relative';
+
+/** 소원 받기 링크 생성 결과 토스트 */
+const SHARE_LINK_TOAST =
+  'pointer-events-none absolute bottom-[calc(100%+2vw)] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap ' +
+  'rounded-[1.2vw] bg-black/60 px-[5.2vw] py-[1.4vw] text-[3.6vw] text-[#f7a0a0] ' +
+  'md:bottom-[calc(100%+1.2vw)] md:rounded-[0.75vw] md:px-[3.3vw] md:py-[0.9vw] md:text-[2.3vw] ' +
+  'lg:bottom-[calc(100%+0.8vw)] lg:rounded-[0.3vw] lg:px-[1.2vw] lg:py-[0.4vw] lg:text-[0.9vw]';
+
+/** 소원 받기 링크 생성 버튼 */
+const SHARE_LINK_BUTTON =
+  'flex items-center justify-center gap-[1.5vw] md:gap-[0.9vw] lg:gap-[0.5vw] ' +
+  'mx-auto bg-[#e4c28f] text-white font-ui font-semibold ' +
+  '[text-shadow:_-2px_-2px_0_#3e2f5a,_2px_-2px_0_#3e2f5a,_-2px_2px_0_#3e2f5a,_2px_2px_0_#3e2f5a] ' +
+  'border-[0.7vw] border-white md:border-[0.4vw] lg:border-[0.2vw] cursor-pointer disabled:opacity-70 transition-opacity ' +
+  'mt-[4.44vw] w-full rounded-[2.22vw] py-[3vw] ' +
+  'md:mt-[2.65vw] md:rounded-[1.3vw] md:py-[1.5vw] ' +
+  `lg:mt-[2vw] lg:rounded-[0.625vw] lg:py-[0.8vw] ${TEXT_SHARE_BUTTON}`;
+
+/** 소원 받기 링크 생성 버튼 양쪽 별 이미지 */
+const SHARE_LINK_STAR_IMAGE =
+  'h-[5vw] w-[5vw] shrink-0 md:h-[3vw] md:w-[3vw] lg:h-[1.3vw] lg:w-[1.3vw]';
 
 type TabKey = 'sent' | 'inbox' | 'settings';
 
@@ -253,8 +279,7 @@ export default function MyPage() {
   const [listMessage, setListMessage] = useState('');
   const [settingsMessage, setSettingsMessage] = useState('');
   const [isCreatingLink, setIsCreatingLink] = useState(false);
-  const [shareLinkMessage, setShareLinkMessage] = useState('');
-  const [isShareLinkModalOpen, setIsShareLinkModalOpen] = useState(false);
+  const { errorToast: shareLinkMessage, showErrorToast: setShareLinkMessage } = useErrorToast();
   const [isListLoading, setIsListLoading] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [isUpdatingProfileRequest, setIsUpdatingProfileRequest] = useState(false);
@@ -549,7 +574,6 @@ export default function MyPage() {
   const handleCreateWishLink = async () => {
     if (!wishEventId) {
       setShareLinkMessage('이벤트 정보를 불러올 수 없습니다.');
-      setIsShareLinkModalOpen(true);
       return;
     }
 
@@ -560,17 +584,14 @@ export default function MyPage() {
 
       if (!result.success || !result.data?.token) {
         setShareLinkMessage(result.message ?? '링크 생성에 실패했습니다.');
-        setIsShareLinkModalOpen(true);
         return;
       }
 
       const shareUrl = `${window.location.origin}/w/${result.data.token}`;
       await navigator.clipboard.writeText(shareUrl);
       setShareLinkMessage('소원 받기 링크가 클립보드에 복사되었습니다.');
-      setIsShareLinkModalOpen(true);
     } catch (error) {
       setShareLinkMessage(extractErrorMessage(error, '링크 생성에 실패했습니다.'));
-      setIsShareLinkModalOpen(true);
     } finally {
       setIsCreatingLink(false);
     }
@@ -838,44 +859,28 @@ export default function MyPage() {
 
           {/* 소원 받기 링크 생성 버튼 — 패널 하단 */}
           {activeTab !== 'settings' && (
-            <button
-              type="button"
-              onClick={() => void handleCreateWishLink()}
-              disabled={isCreatingLink || !wishEventId}
-              className={[
-                'flex items-center justify-center gap-[1.5vw] md:gap-[0.9vw] lg:gap-[0.5vw]',
-                'mx-auto bg-[#e4c28f] text-white font-ui font-semibold',
-                '[text-shadow:_-1px_-1px_0_#3e3959,_1px_-1px_0_#3e3959,_-1px_1px_0_#3e3959,_1px_1px_0_#3e3959]',
-                'border-[0.5vw] border-white md:border-[0.3vw] lg:border-[0.156vw] cursor-pointer disabled:opacity-70 transition-opacity',
-                'mt-[4.44vw] w-full rounded-[2.22vw] py-[3vw]',
-                'md:mt-[2.65vw] md:rounded-[1.3vw] md:py-[1.8vw]',
-                'lg:mt-[1.56vw] lg:rounded-[0.625vw] lg:py-[1vw]',
-                TEXT_SM,
-              ].join(' ')}
-            >
-              <span className="[text-shadow:none] [-webkit-text-stroke:1px_white] drop-shadow-[0_0_2px_white]">⭐</span>
-              {isCreatingLink ? '링크 생성 중...' : '소원 받기 링크 생성'}
-              <span className="[text-shadow:none] [-webkit-text-stroke:1px_white] drop-shadow-[0_0_2px_white]">⭐</span>
-            </button>
+            <div className={SHARE_LINK_ACTION_WRAP}>
+              {shareLinkMessage ? (
+                <div className={SHARE_LINK_TOAST}>
+                  {shareLinkMessage}
+                </div>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => void handleCreateWishLink()}
+                disabled={isCreatingLink || !wishEventId}
+                className={SHARE_LINK_BUTTON}
+              >
+                <img src={shareLinkStarImage} alt="" aria-hidden="true" className={SHARE_LINK_STAR_IMAGE} />
+                {isCreatingLink ? '링크 생성 중...' : '소원 받기 링크 생성'}
+                <img src={shareLinkStarImage} alt="" aria-hidden="true" className={SHARE_LINK_STAR_IMAGE} />
+              </button>
+            </div>
           )}
         </div>
       </div>
 
       {/* 소원 받기 링크 결과 모달 */}
-      {isShareLinkModalOpen ? (
-        <div className="wish-detail-modal-overlay" role="presentation">
-          <div className="wish-detail-confirm-modal" role="dialog" aria-modal="true">
-            <p className="wish-detail-confirm-message">{shareLinkMessage}</p>
-            <button
-              type="button"
-              className="wish-detail-modal-button"
-              onClick={() => setIsShareLinkModalOpen(false)}
-            >
-              확인
-            </button>
-          </div>
-        </div>
-      ) : null}
     </CityBackground>
   );
 }
