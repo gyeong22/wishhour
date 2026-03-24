@@ -76,7 +76,7 @@ const LETTER = 'border-b border-dashed border-[rgba(73,68,97,0.45)] py-[2.22vw] 
 const LETTER_HEADER = `flex items-center justify-between mb-[0.89vw] text-text-main md:mb-[0.53vw] lg:mb-[0.31vw] ${TEXT_XS}`;
 
 /** 소원 편지 메시지 */
-const LETTER_MSG = `m-0 text-text-main leading-[1.2] break-keep ${TEXT_XS}`;
+const LETTER_MSG = `m-0 whitespace-pre-wrap break-all text-text-main leading-[1.2] ${TEXT_XS}`;
 
 /** 목록 하단 (페이지네이션 영역) */
 const LIST_FOOTER = 'min-h-[8vw] pt-[1.77vw] md:min-h-[4.8vw] md:pt-[1.06vw] lg:min-h-[2.8vw] lg:pt-[0.47vw]';
