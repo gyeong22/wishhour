@@ -124,42 +124,74 @@ function StatsPlaceholderSection({
               )}
             </h2>
           </div>
-          <p className="m-0 text-[3.5vw] leading-[1.5] text-white/70 md:text-[1.8vw] lg:text-[1.2vw]">
-            실제 통계 데이터가 들어오면 이 구역에 카드, 그래프, 지도 기반
-            요약을 자연스럽게 확장할 수 있도록 자리만 먼저 잡아둔 상태입니다.
-          </p>
+          <div className="text-[3.5vw] leading-[1.5] text-white/70 md:text-[1.8vw] lg:text-[1.2vw]">
+            <p className="m-0">어스아워는 매년 3월 마지막 , 1시간 동안 불을 끄며</p>
+            <p className="m-0">지구 환경 보호의 의미를 되새기는 글로벌 캠페인입니다.</p>
+            <p className="m-0 mt-[1vw]">하지만 그 1시간 동안,</p>
+            <p className="m-0">사람들의 마음은 어디에도 남지 않습니다.</p>
+            <p className="m-0 mt-[1vw]">우리 서비스는 그 순간을 기록하고,</p>
+            <p className="m-0">서로의 소원을 연결하는 공간입니다.</p>
+            <p className="m-0 mt-[1vw]">지금, 누군가를 위해 소원을 남겨보세요.</p>
+          </div>
         </article>
 
         {/* 서브 카드 그리드 */}
-        <div className="grid grid-rows-2 gap-[3vw] md:gap-[2vw] lg:gap-[1.5vw]">
-          <article className="flex flex-col justify-between rounded-[3vw] border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[4vw] shadow-[0_0.55vw_1.4vw_rgba(0,0,0,0.12)] md:rounded-[2vw] md:p-[2.3vw] lg:min-h-[13vw] lg:rounded-[1.5vw] lg:p-[1.8vw]">
-            <div>
-              <p className="m-0 text-[3.5vw] uppercase tracking-[0.28vw] text-white/60 md:text-[1.8vw] md:tracking-[0.18vw] lg:text-[1.1vw] lg:tracking-[0.14vw]">
-                Placeholder A
-              </p>
-              <p className="m-0 text-[8.4vw] font-bold leading-none text-white md:text-[5.5vw] lg:text-[4.2vw]">
-                --
-              </p>
-            </div>
-            <p className="m-0 text-[3.5vw] leading-[1.5] text-white/70 md:text-[1.8vw] lg:text-[1.2vw]">
-              어스아워 관련 홈페이지나 설명이 들어갈 예정입니다.
-            </p>
-          </article>
+       {/* 서브 카드 그리드 */}
+<div className="grid grid-rows-2 gap-[2vw] md:gap-[1.6vw] lg:gap-[1.2vw]">
 
-          <article className="flex flex-col justify-between rounded-[3vw] border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[4vw] shadow-[0_0.55vw_1.4vw_rgba(0,0,0,0.12)] md:rounded-[2vw] md:p-[2.3vw] lg:min-h-[13vw] lg:rounded-[1.5vw] lg:p-[1.8vw]">
-            <div>
-              <p className="m-0 text-[3.5vw] uppercase tracking-[0.28vw] text-white/60 md:text-[1.8vw] md:tracking-[0.18vw] lg:text-[1.1vw] lg:tracking-[0.14vw]">
-                Placeholder B
-              </p>
-              <p className="m-0 text-[8.4vw] font-bold leading-none text-white md:text-[5.5vw] lg:text-[4.2vw]">
-                --
-              </p>
-            </div>
-            <p className="m-0 text-[3.5vw] leading-[1.5] text-white/70 md:text-[1.8vw] lg:text-[1.2vw]">
-              어스아워 관련 홈페이지나 설명이 들어갈 예정입니다.
-            </p>
-          </article>
-        </div>
+  {/* 어스아워 전 */}
+  <article className="flex flex-col rounded-[3vw] border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw]">
+
+    <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
+      어스아워 전
+    </p>
+
+    <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+      지금 소원을 남겨보세요
+    </p>
+
+    <p className="mt-[0.6vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw] leading-[1.5]">
+      대상에게 빈 소원은 실시간으로 반영됩니다
+    </p>
+
+    <div className="mt-[0.8vw] space-y-[0.3vw] text-white/80 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]">
+      <p>• 대상에게 보내는 소원</p>
+      <p>• 나에게 전해질 소원</p>
+    </div>
+
+    <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+      1,245명 참여 중
+    </p>
+
+  </article>
+
+  {/* 어스아워 후 */}
+  <article className="flex flex-col rounded-[3vw] border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw]">
+
+    <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
+      어스아워 후
+    </p>
+
+    <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+      결과를 확인해보세요
+    </p>
+
+    <p className="mt-[0.6vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]">
+      나에게 도착한 소원을 확인할 수 있습니다.
+    </p>
+
+    <p className="mt-[0.6vw] text-white font-semibold text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]">
+      나를 위해 도착한 소원
+    </p>
+
+    <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+      총 12,482개 소원
+    </p>
+
+  </article>
+
+</div>
+
       </div>
 
       {/* 위 화살표 */}
