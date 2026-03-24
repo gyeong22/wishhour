@@ -3,6 +3,7 @@ package com.star.wishhourbe.social.naver.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.star.wishhourbe.social.naver.dto.NaverProfile;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
@@ -64,7 +65,7 @@ public class NaverLoginService {
         return jsonNode.get("access_token").asText();
     }
 
-    public String getNaverUserId(String accessToken) throws Exception {
+    public NaverProfile getNaverProfile(String accessToken) throws Exception {
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(accessToken);
 
@@ -81,12 +82,11 @@ public class NaverLoginService {
         JsonNode responseNode = root.path("response");
         String id = responseNode.path("id").asText(null);
         String nickname = responseNode.path("nickname").asText(null);
-        String email = responseNode.path("email").asText(null);
 
         if (id == null || id.isBlank()) {
             throw new IllegalStateException("네이버 userId가 존재하지 않습니다.");
         }
 
-        return id;
+        return new NaverProfile(id, nickname);
     }
 }
