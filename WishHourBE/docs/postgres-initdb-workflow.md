@@ -30,6 +30,7 @@ docker/postgres/
 
 scripts/
   apply-country-audit-migration.ps1
+  apply-stats-recipient-hourly-migration.ps1
   generate_country_init_sql.ps1
   apply-country-seed.ps1
 ```
@@ -131,7 +132,36 @@ powershell -ExecutionPolicy Bypass -File .\scripts\apply-country-audit-migration
 docker exec star-postgres-dev psql -U app -d app -c "SELECT column_name, column_default, is_nullable FROM information_schema.columns WHERE table_name = 'country' AND column_name IN ('created_at','updated_at') ORDER BY column_name;"
 ```
 
-## 가이드 5. Postgres 최초 초기화를 다시 재현하고 싶을 때
+## 가이드 5. 기존 DB에 stats recipient_type migration을 즉시 반영할 때
+
+### 언제 쓰나
+- `wish_stats_hourly` 테이블은 이미 있는데
+- 운영/개발 DB에 `recipient_type` 컬럼이 빠져 있을 때
+- `projection/hourly` 같은 최신 stats API가 컬럼 미존재로 실패할 때
+
+### 실행 명령
+```powershell
+cd "C:\Users\SSAFY\Desktop\2학기 2PJT\S14P21C107\WishHourBE"
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-stats-recipient-hourly-migration.ps1
+```
+
+### 특정 DB에 적용하고 싶을 때
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-stats-recipient-hourly-migration.ps1 -ContainerName star-postgres-dev -DbUser app -DbName app
+```
+
+### 기대 결과
+- `wish_stats_hourly`에 `recipient_type` 컬럼이 추가된다
+- PK가 `(event_id, recipient_type, bucket_hour, country_id, category_id)` 기준으로 맞춰진다
+- `wish_stats_source` 기준으로 `wish_stats_hourly`가 다시 적재된다
+
+### 확인 명령
+```powershell
+docker exec star-postgres-dev psql -U app -d app -c "SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_name = 'wish_stats_hourly' ORDER BY ordinal_position;"
+docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS wish_stats_hourly_count FROM wish_stats_hourly;"
+```
+
+## 가이드 6. Postgres 최초 초기화를 다시 재현하고 싶을 때
 
 ### 언제 쓰나
 - `initdb` 자동 실행이 실제로 되는지 다시 확인하고 싶을 때
@@ -152,7 +182,7 @@ docker logs star-postgres-dev --tail 200
 docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
 ```
 
-## 가이드 6. CSV 기준 SQL을 다시 생성할 때
+## 가이드 7. CSV 기준 SQL을 다시 생성할 때
 
 ### 언제 쓰나
 - country seed CSV가 바뀌었을 때
@@ -170,7 +200,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\generate_country_init_sql.ps1
 - `docker/postgres/manual/country_seed.sql`
 - `docker/postgres/init.sql`
 
-## 가이드 7. schema 변경이 필요할 때
+## 가이드 8. schema 변경이 필요할 때
 
 ### 규칙
 - `initdb/`에 넣지 않는다
