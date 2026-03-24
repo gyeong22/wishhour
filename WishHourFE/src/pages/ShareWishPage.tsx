@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import type { CSSProperties } from 'react';
 import { getShareLinkApi } from '../features/users/api';
 import { createWish } from '../features/wishes/api';
+import Header from '../components/common/Header';
+import SideMenu from '../components/common/SideMenu';
 import FormCard from '../components/ui/FormCard';
 import SubmitButton from '../components/ui/SubmitButton';
 import GoldButton from '../components/ui/GoldButton';
 import CityBackground from '../sections/home/CityBackground';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
+import { useErrorToast } from '../hooks/useErrorToast';
 
 // ============================================
 // 레이아웃 크기
@@ -29,6 +33,13 @@ const INPUT =
     ' lg:h-[3vw] lg:px-[1.3vw]';
 
 const RECIPIENT_COLOR = '#efc598';
+
+const CARD_BLUR_STYLE: CSSProperties = {
+    padding: 0,
+    background: 'rgba(255, 255, 255, 0.38)',
+    backdropFilter: 'blur(0.3vw)',
+    WebkitBackdropFilter: 'blur(0.3vw)',
+};
 
 const TEXTAREA =
     FIELD +
@@ -83,7 +94,7 @@ export default function ShareWishPage() {
     const [errors, setErrors] = useState<{ nickname?: string; wish?: string }>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
-    const [errorToast, setErrorToast] = useState('');
+    const { errorToast, showErrorToast: setErrorToast } = useErrorToast();
 
     useEffect(() => {
         if (!token) {
@@ -128,7 +139,6 @@ export default function ShareWishPage() {
             setIsSubmitted(true);
         } catch {
             setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
-            setTimeout(() => setErrorToast(''), 3000);
         } finally {
             setIsSubmitting(false);
         }
@@ -142,20 +152,28 @@ export default function ShareWishPage() {
                 position: 'relative',
                 overflow: 'hidden',
                 background: 'linear-gradient(to bottom, #453967 24%, #8A688D 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
             }}
         >
+            <Header showTitle={false} />
+            <SideMenu />
             <CityBackground />
 
-            <div style={{ position: 'relative', zIndex: 2 }}>
+            <div
+                style={{
+                    position: 'absolute',
+                    inset: 0,
+                    zIndex: 2,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+            >
                 {isLoading ? (
                     <p className="text-[4vw] text-white md:text-[2.5vw] lg:text-[1.2vw]">
                         불러오는 중...
                     </p>
                 ) : isInvalid ? (
-                    <FormCard className={CARD_WIDTH} style={{ padding: 0 }}>
+                    <FormCard className={CARD_WIDTH} style={CARD_BLUR_STYLE}>
                         <div className={CARD_INNER}>
                             <h2 className="text-center text-[6vw] font-bold text-[#2a2535] md:text-[3.8vw] lg:text-[1.5vw]">
                                 유효하지 않은 링크야...
@@ -166,7 +184,7 @@ export default function ShareWishPage() {
                         </div>
                     </FormCard>
                 ) : isSubmitted ? (
-                    <FormCard className={CARD_WIDTH} style={{ padding: 0 }}>
+                    <FormCard className={CARD_WIDTH} style={CARD_BLUR_STYLE}>
                         <div className="flex flex-col items-start gap-[3.2vw] px-[8vw] py-[10vw] md:gap-[2vw] md:px-[5vw] md:py-[6.3vw] lg:gap-[0.7vw] lg:px-[2vw] lg:py-[2.5vw]">
                             <img
                                 src={wishCompleteStarImage}
@@ -203,12 +221,12 @@ export default function ShareWishPage() {
                         </div>
                     </FormCard>
                 ) : (
-                    <FormCard className={CARD_WIDTH} style={{ padding: 0 }}>
+                    <FormCard className={CARD_WIDTH} style={CARD_BLUR_STYLE}>
                         <style>{`.share-placeholder::placeholder { color: rgba(61,57,74,0.5); }`}</style>
                         <div className={CARD_INNER}>
-                            <h2 className="pb-[1.3vw] text-center text-[6vw] font-bold leading-tight text-[#2a2535] md:pb-[0.8vw] md:text-[3.8vw] lg:pb-[0.5vw] lg:text-[1.5vw]">
+                            <h2 className="pb-[1.3vw] text-center text-[6.5vw] font-bold leading-tight text-[#2a2535] md:pb-[0.8vw] md:text-[4vw] lg:pb-[0.5vw] lg:text-[2vw]">
                                 {recipientNickname
-                                    ? <><span style={{ color: RECIPIENT_COLOR }}>{recipientNickname}</span>를 위한 소원을 빌어봐...</>
+                                    ? <><span style={{ color: RECIPIENT_COLOR }}>{recipientNickname}</span>를 위한 <br/>소원을 빌어봐...</>
                                     : '소원을 빌어봐...'
                                 }
                             </h2>
