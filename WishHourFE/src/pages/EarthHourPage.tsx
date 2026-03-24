@@ -483,10 +483,21 @@ export default function EarthHourPage() {
             sectionRef={statsSectionRef}
           />
 
-          <DevToggleButton
-            label="[DEV] 종료 화면 보기"
-            onClick={() => setDebugEnded(true)}
-          />
+
+
+
+
+          {/* 위시아워 종료 시 화면 임시로 보기 */}
+          {/*<DevToggleButton*/}
+          {/*  label="[DEV] 종료 화면 보기"*/}
+          {/*  onClick={() => setDebugEnded(true)}*/}
+          {/*/>*/}
+
+
+
+
+
+
         </div>
       )}
     </CityBackground>
