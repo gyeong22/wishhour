@@ -12,6 +12,7 @@ import EarthHourPage from '../../pages/EarthHourPage';
 import FeedbackPage from '../../pages/FeedbackPage';
 import KakaoLoginCallbackPage from '../../pages/KakaoLoginCallbackPage';
 import NaverLoginCallbackPage from '../../pages/NaverLoginCallbackPage';
+import ShareWishPage from '../../pages/ShareWishPage';
 
 export const router = createBrowserRouter([
   {
@@ -62,6 +63,10 @@ export const router = createBrowserRouter([
       {
         path: 'auth/naver/callback',
         element: <NaverLoginCallbackPage />,
+      },
+      {
+        path: 'w/:token',
+        element: <ShareWishPage />,
       },
     ],
   },

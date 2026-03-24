@@ -27,7 +27,7 @@ public class ShareLinkServiceImpl implements ShareLinkService {
     private final EventRepository eventRepository;
 
     // TODO: properties 값으로 바꾸기(배포 전)
-    @Value("${app.share-link.base-url:http://localhost:8080}")
+    @Value("${app.share-link.base-url:http://localhost:5173}")
     private String shareLinkBaseUrl;
 
     @Override

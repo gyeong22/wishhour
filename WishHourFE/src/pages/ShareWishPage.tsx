@@ -1,0 +1,229 @@
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { getShareLinkApi } from '../features/users/api';
+import { createWish } from '../features/wishes/api';
+import FormCard from '../components/ui/FormCard';
+import SubmitButton from '../components/ui/SubmitButton';
+import CityBackground from '../sections/home/CityBackground';
+import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
+
+// ============================================
+// 레이아웃 크기
+// ============================================
+const CARD_WIDTH = 'w-[83vw] md:w-[50vw] lg:w-[23vw]';
+const CARD_INNER =
+    'flex flex-col items-center gap-[2.8vw] px-[8vw] py-[10vw] md:gap-[1.8vw] md:px-[5vw] md:py-[6.3vw] lg:gap-[0.7vw] lg:px-[2vw] lg:py-[2.5vw]';
+
+const FIELD =
+    'w-full box-border outline-none ' +
+    'bg-[rgba(255,255,255,0.6)] text-[#2a2535] ' +
+    'border-[0.6vw] border-white/80 rounded-[1.2vw] text-[3.6vw] ' +
+    'md:border-[0.4vw] md:rounded-[0.75vw] md:text-[2.3vw] ' +
+    'lg:border-[0.15vw] lg:rounded-[0.3vw] lg:text-[0.9vw]';
+
+const INPUT =
+    FIELD +
+    ' h-[11vw] px-[5.2vw]' +
+    ' md:h-[7vw] md:px-[3.3vw]' +
+    ' lg:h-[3vw] lg:px-[1.3vw]';
+
+const TEXTAREA =
+    FIELD +
+    ' resize-none leading-relaxed' +
+    ' h-[36vw] px-[5.2vw] py-[2.8vw]' +
+    ' md:h-[15vw] md:px-[3.3vw] md:py-[1.8vw]' +
+    ' lg:h-[9vw] lg:px-[1.3vw] lg:py-[0.7vw]';
+
+function WishFooter({
+    error,
+    count,
+    max,
+    maxError,
+}: {
+    error?: string;
+    count: number;
+    max: number;
+    maxError: string;
+}) {
+    const atMax = count >= max;
+    const msg = error ?? (atMax ? maxError : '');
+    return (
+        <div className="-mt-[1.6vw] flex w-full items-center justify-between md:-mt-[1vw] lg:-mt-[0.4vw]">
+            <span
+                className={`overflow-hidden text-[3vw] leading-[1.2em] text-[#e05c5c] md:text-[1.9vw] lg:text-[0.75vw] ${msg ? 'visible' : 'invisible'}`}
+            >
+                {msg || '\u00A0'}
+            </span>
+            <span
+                className={`shrink-0 text-[2.8vw] md:text-[1.8vw] lg:text-[0.7vw] ${atMax ? 'text-[#e05c5c]' : 'text-[rgba(61,57,74,0.5)]'}`}
+            >
+                {count}/{max}
+            </span>
+        </div>
+    );
+}
+
+// ============================================
+// 메인 컴포넌트
+// ============================================
+export default function ShareWishPage() {
+    const { token } = useParams<{ token: string }>();
+
+    const [isLoading, setIsLoading] = useState(true);
+    const [isInvalid, setIsInvalid] = useState(false);
+    const [eventId, setEventId] = useState<number | null>(null);
+
+    const [nickname, setNickname] = useState('');
+    const [wish, setWish] = useState('');
+    const [errors, setErrors] = useState<{ nickname?: string; wish?: string }>({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSubmitted, setIsSubmitted] = useState(false);
+    const [errorToast, setErrorToast] = useState('');
+
+    useEffect(() => {
+        if (!token) {
+            setIsInvalid(true);
+            setIsLoading(false);
+            return;
+        }
+
+        getShareLinkApi(token)
+            .then((res) => {
+                if (!res.success || !res.data || res.data.expired || !res.data.isActive) {
+                    setIsInvalid(true);
+                    return;
+                }
+                setEventId(res.data.eventId);
+            })
+            .catch(() => setIsInvalid(true))
+            .finally(() => setIsLoading(false));
+    }, [token]);
+
+    const handleSubmit = async () => {
+        const newErrors: { nickname?: string; wish?: string } = {};
+        if (nickname.trim() === '') newErrors.nickname = '한 글자 이상 입력해야 해';
+        if (nickname.length > 8) newErrors.nickname = '최대 8자까지 입력할 수 있어';
+        if (wish.trim() === '') newErrors.wish = '소원을 입력해줘';
+        if (wish.length > 1000) newErrors.wish = '최대 1,000자까지 입력할 수 있어';
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            return;
+        }
+        setErrors({});
+        setIsSubmitting(true);
+        try {
+            await createWish({
+                recipientType: 'USER',
+                content: wish.trim(),
+                nickname: nickname.trim(),
+                shareToken: token,
+                eventId,
+            });
+            setIsSubmitted(true);
+        } catch {
+            setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
+            setTimeout(() => setErrorToast(''), 3000);
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    return (
+        <div
+            style={{
+                width: '100%',
+                minHeight: '100vh',
+                position: 'relative',
+                overflow: 'hidden',
+                background: 'linear-gradient(to bottom, #453967 24%, #8A688D 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+            }}
+        >
+            <CityBackground />
+
+            <div style={{ position: 'relative', zIndex: 2 }}>
+                {isLoading ? (
+                    <p className="text-[4vw] text-white md:text-[2.5vw] lg:text-[1.2vw]">
+                        불러오는 중...
+                    </p>
+                ) : isInvalid ? (
+                    <FormCard className={CARD_WIDTH} style={{ padding: 0 }}>
+                        <div className={CARD_INNER}>
+                            <h2 className="text-center text-[6vw] font-bold text-[#2a2535] md:text-[3.8vw] lg:text-[1.5vw]">
+                                유효하지 않은 링크야...
+                            </h2>
+                            <p className="text-center text-[3.2vw] text-[rgba(30,30,30,0.6)] md:text-[2vw] lg:text-[0.8vw]">
+                                링크가 만료되었거나 존재하지 않아.
+                            </p>
+                        </div>
+                    </FormCard>
+                ) : isSubmitted ? (
+                    <FormCard className={CARD_WIDTH} style={{ padding: 0 }}>
+                        <div className="flex flex-col items-start gap-[3.2vw] px-[8vw] py-[10vw] md:gap-[2vw] md:px-[5vw] md:py-[6.3vw] lg:gap-[0.7vw] lg:px-[2vw] lg:py-[2.5vw]">
+                            <img
+                                src={wishCompleteStarImage}
+                                alt="star"
+                                className="absolute z-[1] h-auto w-[24vw] -top-[8.8vw] -left-[8.8vw] md:w-[15vw] md:-top-[5.5vw] md:-left-[5.5vw] lg:w-[6vw] lg:-top-[2.2vw] lg:-left-[2.2vw]"
+                            />
+                            <div className="w-full pb-[2.5vw] text-center text-[6vw] font-bold leading-none text-[#2a2535] md:pb-[1.6vw] md:text-[3.8vw] lg:pb-[1vw] lg:text-[1.5vw]">
+                                별에게 보내는<br />소원이 접수됐어...
+                            </div>
+                            <div className="text-[3.6vw] leading-snug text-[#2a2535] md:text-[2.3vw] lg:text-[0.9vw]">
+                                별이 더 밝게 빛날 수 있도록<br />
+                                3/28 오후 8시 반부터<br />
+                                1시간 동안 전등을 꺼줄래...?
+                            </div>
+                        </div>
+                    </FormCard>
+                ) : (
+                    <FormCard className={CARD_WIDTH} style={{ padding: 0 }}>
+                        <style>{`.share-placeholder::placeholder { color: rgba(61,57,74,0.5); }`}</style>
+                        <div className={CARD_INNER}>
+                            <h2 className="pb-[1.3vw] text-center text-[6vw] font-bold leading-tight text-[#2a2535] md:pb-[0.8vw] md:text-[3.8vw] lg:pb-[0.5vw] lg:text-[1.5vw]">
+                                소원을 빌어봐...
+                            </h2>
+
+                            <input
+                                type="text"
+                                placeholder="닉네임을 입력해줘"
+                                value={nickname}
+                                onChange={(e) => setNickname(e.target.value)}
+                                maxLength={8}
+                                className={`${INPUT} share-placeholder`}
+                            />
+                            <WishFooter
+                                error={errors.nickname}
+                                count={nickname.length}
+                                max={8}
+                                maxError="최대 8자까지 입력할 수 있어"
+                            />
+
+                            <textarea
+                                placeholder="소원을 입력해줘"
+                                value={wish}
+                                onChange={(e) => setWish(e.target.value)}
+                                maxLength={1000}
+                                className={`${TEXTAREA} share-placeholder`}
+                            />
+                            <WishFooter
+                                error={errors.wish}
+                                count={wish.length}
+                                max={1000}
+                                maxError="최대 1,000자까지 입력할 수 있어"
+                            />
+
+                            <SubmitButton
+                                onClick={handleSubmit}
+                                disabled={isSubmitting}
+                                errorToast={errorToast}
+                                label="위하여!"
+                            />
+                        </div>
+                    </FormCard>
+                )}
+            </div>
+        </div>
+    );
+}
