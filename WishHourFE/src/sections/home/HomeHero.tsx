@@ -532,6 +532,10 @@ export function HomeHero() {
   useEffect(() => {
     const updateBubbleScales = () => {
       const width = window.innerWidth;
+      if (width >= 768) {
+        setZoomed(false);
+        setMobileHintVisible(false);
+      }
       // 캐러셀은 모바일 전용이므로 고정값 사용
       setCarouselBubbleScale(CAROUSEL_KOALA_BUBBLE_MOBILE);
       // 원경 말풍선 scale — 화면 크기별로 다르게

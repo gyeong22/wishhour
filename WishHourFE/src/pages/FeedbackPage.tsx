@@ -143,7 +143,6 @@ export default function FeedbackPage() {
   };
 
   return (
-    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-[12.22vw]">
     <CityBackground fixedToViewport contentClassName="flex min-h-dvh flex-col pb-[12.22vw]">
       <Header />
       <SideMenu />

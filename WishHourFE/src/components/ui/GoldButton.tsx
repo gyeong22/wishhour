@@ -25,7 +25,7 @@ export default function GoldButton({
   onClick,
   disabled = false,
   style,
-  className = '',
+  className = GOLD_BUTTON_BASE_CLASS,
   type = 'button',
   color = GOLD_COLOR,
   hoverColor = GOLD_COLOR_HOVER,
@@ -44,7 +44,7 @@ export default function GoldButton({
       disabled={disabled}
       onMouseEnter={applyColor(hoverColor)}
       onMouseLeave={applyColor(color)}
-      className={`font-bold ${GOLD_BUTTON_BASE_CLASS} ${className}`}
+      className={`font-bold ${className}`}
       style={{
         background: color,
         color: textColor,
