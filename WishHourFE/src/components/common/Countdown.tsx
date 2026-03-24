@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import earthVectorImage from '../../assets/images/EarthVector.svg';
 import sandglassVectorImage from '../../assets/images/SandglassVector.svg';
+import { fetchEventMeta, fetchStatsOverview } from '../../features/stats/api';
+import type { EventMeta } from '../../features/stats/types';
 import SpeechBubble from './SpeechBubble';
 import TimeBox from './TimeBox';
 import { getTimeLeft } from '../../utils/countdownUtils';
@@ -95,17 +97,69 @@ const NEON_PULSE_CSS = `
 
 
 /** 오늘까지 접수된 소원 총 개수 (추후 API 연동 예정) */
-const TOTAL_WISH_COUNT = 0;
+const DEFAULT_TOTAL_WISH_COUNT = 0;
+const WISH_COUNT_ANIMATION_MS = 900;
+const DEFAULT_COUNTDOWN_EVENT_ID = 1;
+const OVERVIEW_REFRESH_MS = 10000;
+
+/**
+ * 홈 Countdown은 Earth Hour 대표 이벤트 1개만 기준으로 total을 보여준다.
+ *
+ * 우선순위:
+ * 1. active=true 이벤트
+ * 2. 남아 있는 이벤트 중 가장 먼저 끝나는 이벤트
+ * 3. 그래도 없으면 첫 번째 이벤트
+ * 4. 이벤트 목록 자체가 비어 있으면 fallback eventId=1
+ */
+function resolveCountdownEventId(events: EventMeta[]): number | null {
+  if (events.length === 0) {
+    return DEFAULT_COUNTDOWN_EVENT_ID;
+  }
+
+  const activeEvent = events.find((event) => event.active);
+  if (activeEvent) {
+    return activeEvent.eventId;
+  }
+
+  const now = Date.now();
+  const upcomingEvent = [...events]
+    .filter((event) => new Date(event.endsAt).getTime() >= now)
+    .sort((a, b) => new Date(a.endsAt).getTime() - new Date(b.endsAt).getTime())[0];
+
+  return upcomingEvent?.eventId ?? events[0].eventId;
+}
 
 // ============================================
 // Countdown 메인 컴포넌트
 // ============================================
 type CountdownProps = {
   mobileCarousel?: boolean;
+  /**
+   * 부모에서 total을 이미 계산해 전달할 수 있게 열어둔 prop.
+   * 값을 넘기면 Countdown 내부 overview polling은 생략한다.
+   */
+  totalWishCount?: number;
+  /**
+   * 특정 이벤트를 기준으로 total을 강제하고 싶을 때 사용한다.
+   * 값을 넘기지 않으면 이벤트 목록에서 대표 eventId를 자동 선택한다.
+   */
+  eventId?: number | null;
 };
 
-export default function Countdown({ mobileCarousel = false }: CountdownProps) {
+export default function Countdown({
+  mobileCarousel = false,
+  totalWishCount,
+  eventId = null,
+}: CountdownProps) {
   const [timeLeft, setTimeLeft] = useState(getTimeLeft);
+  const [resolvedWishCount, setResolvedWishCount] = useState(
+    totalWishCount ?? DEFAULT_TOTAL_WISH_COUNT
+  );
+  const [displayedWishCount, setDisplayedWishCount] = useState(
+    totalWishCount ?? DEFAULT_TOTAL_WISH_COUNT
+  );
+  const [isWishCountAnimating, setIsWishCountAnimating] = useState(false);
+  const previousWishCountRef = useRef(displayedWishCount);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -113,6 +167,89 @@ export default function Countdown({ mobileCarousel = false }: CountdownProps) {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (totalWishCount !== undefined) {
+      setResolvedWishCount(totalWishCount);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadOverviewTotal() {
+      try {
+        let targetEventId = eventId;
+
+        if (targetEventId == null) {
+          const events = await fetchEventMeta();
+          targetEventId = resolveCountdownEventId(events);
+        }
+
+        targetEventId = targetEventId ?? DEFAULT_COUNTDOWN_EVENT_ID;
+
+        const overview = await fetchStatsOverview(targetEventId);
+
+        if (!cancelled) {
+          setResolvedWishCount(overview.total);
+        }
+      } catch {
+        // Countdown은 홈의 보조 숫자라서, stats 요청 실패가 홈 전체를 깨지 않게 0으로 fallback한다.
+        if (!cancelled) {
+          setResolvedWishCount(DEFAULT_TOTAL_WISH_COUNT);
+        }
+      }
+    }
+
+    void loadOverviewTotal();
+    const intervalId = window.setInterval(() => {
+      void loadOverviewTotal();
+    }, OVERVIEW_REFRESH_MS);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [eventId, totalWishCount]);
+
+  useEffect(() => {
+    const startValue = previousWishCountRef.current;
+    const endValue = resolvedWishCount;
+
+    if (startValue === endValue) {
+      previousWishCountRef.current = endValue;
+      setDisplayedWishCount(endValue);
+      return;
+    }
+
+    let animationFrameId = 0;
+    const startedAt = performance.now();
+    setIsWishCountAnimating(true);
+
+    const animate = (now: number) => {
+      const elapsed = now - startedAt;
+      const progress = Math.min(elapsed / WISH_COUNT_ANIMATION_MS, 1);
+      const easedProgress = 1 - Math.pow(1 - progress, 3);
+      const nextValue = Math.round(startValue + (endValue - startValue) * easedProgress);
+
+      setDisplayedWishCount(nextValue);
+
+      if (progress < 1) {
+        animationFrameId = window.requestAnimationFrame(animate);
+        return;
+      }
+
+      setDisplayedWishCount(endValue);
+      previousWishCountRef.current = endValue;
+      setIsWishCountAnimating(false);
+    };
+
+    animationFrameId = window.requestAnimationFrame(animate);
+
+    return () => {
+      window.cancelAnimationFrame(animationFrameId);
+      setIsWishCountAnimating(false);
+    };
+  }, [resolvedWishCount]);
 
   return (
     <>
@@ -134,7 +271,18 @@ export default function Countdown({ mobileCarousel = false }: CountdownProps) {
             <>
               오늘까지 빈 소원은
               <br />
-              <span className={`font-bold ${BUBBLE_COUNT_TEXT}`}>{TOTAL_WISH_COUNT}</span> 개야 ...
+              <span
+                className={`font-bold ${BUBBLE_COUNT_TEXT}`}
+                style={{
+                  display: 'inline-block',
+                  transition: 'transform 180ms ease, color 180ms ease',
+                  transform: isWishCountAnimating ? 'scale(1.08)' : 'scale(1)',
+                  color: isWishCountAnimating ? '#7c3aed' : 'inherit',
+                }}
+              >
+                {displayedWishCount}
+              </span>{' '}
+              개야 ...
             </>
           }
         />

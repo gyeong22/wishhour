@@ -176,6 +176,12 @@ public class WishServiceImpl implements WishService {
         if (shareLink.isExpired()) {
             throw new CustomException(ErrorCode.SHARE_LINK_EXPIRED);
         }
+
+        // 본인에게 못 쓰게
+        if (shareLink.getUserId().equals(userId)) {
+            throw new CustomException(ErrorCode.WISH_SELF_NOT_ALLOWED);
+        }
+
         // TODO 욕설 검증 분리하기
         // 3. Wish 생성
         Wish wish = Wish.builder()
@@ -227,7 +233,7 @@ public class WishServiceImpl implements WishService {
 
 
         // kjs: 링크 생성 소원도 동일하게 stats projection/after-commit 집계 대상으로 반영한다.
-        wishStatsProjectionService.recordWishActivated(savedWish, null);
+        wishStatsProjectionService.recordWishActivated(savedWish, request.getCategoryId());
 //        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
         return savedWish.getId();
     }

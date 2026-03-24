@@ -12,7 +12,39 @@ import EarthHourPage from '../../pages/EarthHourPage';
 import FeedbackPage from '../../pages/FeedbackPage';
 import KakaoLoginCallbackPage from '../../pages/KakaoLoginCallbackPage';
 import NaverLoginCallbackPage from '../../pages/NaverLoginCallbackPage';
+import StatsPreviewPage from '../../pages/StatsPreviewPage';
 import ShareWishPage from '../../pages/ShareWishPage';
+
+const isStatsPreviewEnabled =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_STATS_PREVIEW === 'true';
+
+/**
+ * 통계 preview는 정식 사용자 기능이 아니라
+ * 개발/검증 중 숫자를 눈으로 확인하는 숨김 route다.
+ *
+ * 원칙:
+ * - 기존 공개 route는 그대로 유지한다.
+ * - Home / EarthHour 등 기존 화면 코드는 건드리지 않는다.
+ * - preview는 메뉴에 노출하지 않는다.
+ * - dev에서는 기본 활성화한다.
+ * - 운영/스테이징에서는 env flag를 켠 경우에만 등록한다.
+ *
+ * 이 route는 "실제 서비스용 통계 상세화면"이 아니다.
+ * 목적은 아래 두 가지다.
+ * 1. 개발자가 시간대별/나라별/카테고리별 숫자를 빠르게 눈검사하기
+ * 2. 팀원이 필요할 때 주소를 직접 입력해서 응답 형태를 함께 확인하기
+ *
+ * 운영/스테이징에서 잠깐 열고 싶다면:
+ * - `VITE_ENABLE_STATS_PREVIEW=true`
+ */
+const previewRoutes = isStatsPreviewEnabled
+  ? [
+      {
+        path: '__preview/stats',
+        element: <StatsPreviewPage />,
+      },
+    ]
+  : [];
 
 export const router = createBrowserRouter([
   {
@@ -64,10 +96,12 @@ export const router = createBrowserRouter([
         path: 'auth/naver/callback',
         element: <NaverLoginCallbackPage />,
       },
+      ...previewRoutes,
       {
         path: 'w/:token',
         element: <ShareWishPage />,
       },
+      ...previewRoutes,
     ],
   },
 ]);

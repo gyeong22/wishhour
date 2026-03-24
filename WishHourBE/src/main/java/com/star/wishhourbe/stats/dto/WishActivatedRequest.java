@@ -8,19 +8,20 @@ import java.util.List;
  */
 public class WishActivatedRequest {
     @NotNull
-    private Long countryId;
+    private Long eventId;
 
-    private List<Long> keywordIds;
+    @NotNull
+    private Long countryId;
 
     // ISO-8601 string. Example: 2026-03-05T15:30:00
     // If null/blank, server current time is used.
     private String activatedAt;
 
+    public Long getEventId() { return eventId; }
+    public void setEventId(Long eventId) { this.eventId = eventId; }
+
     public Long getCountryId() { return countryId; }
     public void setCountryId(Long countryId) { this.countryId = countryId; }
-
-    public List<Long> getKeywordIds() { return keywordIds; }
-    public void setKeywordIds(List<Long> keywordIds) { this.keywordIds = keywordIds; }
 
     public String getActivatedAt() { return activatedAt; }
     public void setActivatedAt(String activatedAt) { this.activatedAt = activatedAt; }
