@@ -43,7 +43,9 @@ public class WishStatsProjectionService {
         Instant countedAt = wish.getCreatedAt() != null ? wish.getCreatedAt() : Instant.now();
         Instant bucketHour = countedAt.truncatedTo(ChronoUnit.HOURS);
         Long countryId = requireCountryId(wish);
-        Long normalizedCategoryId = normalizeCategoryId(wish.getRecipientType(), categoryId);
+        RecipientType recipientType = wish.getRecipientType();
+        String recipientTypeValue = recipientType.name();
+        Long sourceCategoryId = resolveSourceCategoryId(recipientType, categoryId);
 
         wishStatsSourceRepository.save(WishStatsSource.builder()
                 .wishId(wish.getId())
@@ -52,29 +54,36 @@ public class WishStatsProjectionService {
                 .counted(true)
                 .countedAt(countedAt)
                 .countryId(countryId)
-                .recipientType(wish.getRecipientType().name())
+                .recipientType(recipientTypeValue)
                 .recipientTargetId(wish.getRecipientTargetId())
                 .recipientUserId(wish.getRecipientUserId())
-                .categoryId(normalizedCategoryId)
+                .categoryId(sourceCategoryId)
                 .build());
 
-        incrementHourly(wish.getEventId(), bucketHour, ALL_COUNTRIES, ALL_CATEGORIES);
-        incrementHourly(wish.getEventId(), bucketHour, countryId, ALL_CATEGORIES);
+        incrementHourly(wish.getEventId(), recipientTypeValue, bucketHour, ALL_COUNTRIES, ALL_CATEGORIES);
+        incrementHourly(wish.getEventId(), recipientTypeValue, bucketHour, countryId, ALL_CATEGORIES);
 
-        if (normalizedCategoryId != null) {
-            incrementHourly(wish.getEventId(), bucketHour, countryId, normalizedCategoryId);
+        if (recipientType == RecipientType.TARGET) {
+            incrementHourly(wish.getEventId(), recipientTypeValue, bucketHour, countryId, sourceCategoryId);
         }
 
-        if (wish.getRecipientType() == RecipientType.TARGET && wish.getRecipientTargetId() != null) {
+        // target 집계는 현재 핵심 범위는 아니지만, 기존 구조를 깨지 않도록 로직은 유지한다.
+        if (recipientType == RecipientType.TARGET && wish.getRecipientTargetId() != null) {
             incrementTargetStats(wish.getEventId(), wish.getRecipientTargetId());
         }
 
         // kjs: DB projection 적재가 끝나면 after-commit Redis 집계를 위한 이벤트를 발행한다.
-        applicationEventPublisher.publishEvent(new WishActivatedRedisStatsEvent(countryId, countedAt));
+        applicationEventPublisher.publishEvent(new WishActivatedRedisStatsEvent(wish.getEventId(), countryId, countedAt));
     }
 
-    private void incrementHourly(Long eventId, Instant bucketHour, Long countryId, Long categoryId) {
-        WishStatsHourlyId id = new WishStatsHourlyId(eventId, bucketHour, countryId, categoryId);
+    private void incrementHourly(
+            Long eventId,
+            String recipientType,
+            Instant bucketHour,
+            Long countryId,
+            Long categoryId
+    ) {
+        WishStatsHourlyId id = new WishStatsHourlyId(eventId, recipientType, bucketHour, countryId, categoryId);
         WishStatsHourly hourly = wishStatsHourlyRepository.findById(id)
                 .orElseGet(() -> WishStatsHourly.builder()
                         .id(id)
@@ -102,10 +111,15 @@ public class WishStatsProjectionService {
         return wish.getCountryId();
     }
 
-    private Long normalizeCategoryId(RecipientType recipientType, Long categoryId) {
-        if (recipientType != RecipientType.TARGET) {
+    private Long resolveSourceCategoryId(RecipientType recipientType, Long categoryId) {
+        if (recipientType == RecipientType.USER) {
             return null;
         }
+
+        if (categoryId == null) {
+            throw new IllegalStateException("TARGET wish requires categoryId for stats projection");
+        }
+
         return categoryId;
     }
 }
