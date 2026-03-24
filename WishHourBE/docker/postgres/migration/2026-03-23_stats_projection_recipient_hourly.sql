@@ -22,8 +22,29 @@ ALTER TABLE IF EXISTS wish_stats_hourly
 ALTER TABLE IF EXISTS wish_stats_hourly
     ALTER COLUMN recipient_type SET NOT NULL;
 
-ALTER TABLE IF EXISTS wish_stats_hourly
-    DROP CONSTRAINT IF EXISTS pk_wish_stats_hourly;
+DO $$
+DECLARE
+    existing_pk_name text;
+BEGIN
+    SELECT con.conname
+    INTO existing_pk_name
+    FROM pg_constraint con
+    JOIN pg_class rel
+      ON rel.oid = con.conrelid
+    JOIN pg_namespace nsp
+      ON nsp.oid = rel.relnamespace
+    WHERE rel.relname = 'wish_stats_hourly'
+      AND nsp.nspname = current_schema()
+      AND con.contype = 'p'
+    LIMIT 1;
+
+    IF existing_pk_name IS NOT NULL THEN
+        EXECUTE format(
+            'ALTER TABLE wish_stats_hourly DROP CONSTRAINT %I',
+            existing_pk_name
+        );
+    END IF;
+END $$;
 
 ALTER TABLE IF EXISTS wish_stats_hourly
     ADD CONSTRAINT pk_wish_stats_hourly
