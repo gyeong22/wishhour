@@ -179,7 +179,7 @@ export default function PasswordResetPage() {
   };
 
   return (
-    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-44">
+    <CityBackground fixedToViewport contentClassName="flex min-h-dvh flex-col pb-44">
       <Header showTitle={false} />
       <SideMenu />
       <button type="button" aria-label="메뉴" className="hidden">

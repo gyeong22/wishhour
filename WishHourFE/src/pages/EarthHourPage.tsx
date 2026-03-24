@@ -95,7 +95,7 @@ function StatsPlaceholderSection({
     <section
       ref={sectionRef}
       aria-label="지구를 위한 다음 통계 영역"
-      className="relative flex min-h-screen items-center justify-center px-[5vw] py-[10vw] md:px-[5vw] md:py-[6vw] lg:px-[4vw] lg:py-[5vw]"
+      className="relative flex min-h-dvh items-center justify-center px-[5vw] py-[10vw] md:px-[5vw] md:py-[6vw] lg:px-[4vw] lg:py-[5vw]"
     >
       <style>{`
         @keyframes tw-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
@@ -400,7 +400,7 @@ export default function EarthHourPage() {
   }, [isEnded]);
 
   return (
-    <CityBackground fixedToViewport scrollable contentClassName="flex min-h-screen flex-col">
+    <CityBackground fixedToViewport scrollable contentClassName="flex min-h-dvh flex-col">
       <Header />
       <SideMenu />
 
@@ -409,8 +409,8 @@ export default function EarthHourPage() {
           {/* ============================================ */}
           {/* 종료 화면                                     */}
           {/* ============================================ */}
-          <section className="relative min-h-screen">
-            <div className="relative z-10 flex h-screen flex-col items-center justify-center gap-[2vw] text-center md:gap-[1.3vw] lg:gap-[1vw]">
+          <section className="relative min-h-dvh">
+            <div className="relative z-10 flex h-dvh flex-col items-center justify-center gap-[2vw] text-center md:gap-[1.3vw] lg:gap-[1vw]">
               <h1 className="absolute left-1/2 top-[15%] m-0 -translate-x-1/2 whitespace-nowrap text-[5.6vw] font-normal tracking-[0.6vw] text-white md:text-[3.6vw] md:tracking-[0.4vw] lg:text-[2.8vw] lg:tracking-[0.3vw]">
                 어스아워가 끝났어요
               </h1>
@@ -441,9 +441,9 @@ export default function EarthHourPage() {
           {/* ============================================ */}
           {/* 히어로 섹션 — 카운트다운                       */}
           {/* ============================================ */}
-          <section className="relative min-h-screen">
+          <section className="relative min-h-dvh">
             <style>{SCROLL_HINT_CSS}</style>
-            <div className="relative z-10 flex h-screen flex-col items-center justify-center text-center">
+            <div className="relative z-10 flex h-dvh flex-col items-center justify-center text-center">
               <h1 className="absolute left-1/2 top-[25%] m-0 -translate-x-1/2 whitespace-nowrap text-[5.6vw] font-normal tracking-[0.8vw] text-white md:text-[3.6vw] md:tracking-[0.5vw] lg:text-[2.8vw] lg:tracking-[0.4vw]">
                 지구를 위한 한 시간
               </h1>

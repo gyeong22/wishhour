@@ -28,7 +28,7 @@ export default function SubmitButton({
   errorToast = '',
   label = '위하여!',
   className = 'w-full',
-  wrapperClassName = 'relative mt-[3.2vw] w-1/2 md:mt-[2vw] lg:mt-[0.8vw]',
+  wrapperClassName = 'relative mt-[3.2vw] mx-auto w-1/2 md:mt-[2vw] lg:mt-[0.8vw]',
 }: SubmitButtonProps) {
   return (
     <div className={wrapperClassName}>

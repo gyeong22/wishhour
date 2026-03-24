@@ -202,6 +202,7 @@ export interface ShareLinkDetailResponseData {
   shareLinkId: number;
   eventId: number;
   userId: number;
+  nickname: string | null;
   token: string;
   shareUrl: string;
   expireAt: string | null;

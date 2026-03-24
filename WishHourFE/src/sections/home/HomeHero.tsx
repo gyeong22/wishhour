@@ -58,6 +58,11 @@ const SHADOW_WHITE =
 const SHADOW_LIT =
   '0 0 0.4vw 0.15vw rgba(236,196,151,0.5), 0 0 2vw 0.7vw rgba(236,196,151,0.2)';
 
+const MOBILE_HINT_TEXT = '밤하늘을 터치하면 홈화면으로 돌아갑니다';
+const MOBILE_HINT_TEXT_SHADOW =
+  '0 0 0.6vw rgba(255,255,255,0.95), 0 0 1.8vw rgba(239,197,152,0.75), 0 0 3vw rgba(239,197,152,0.45)';
+const MOBILE_HINT_SHOW_MS = 2600;
+
 // ============================================
 // 반응형 CSS 변수
 // --h        : 창문 등 내부 요소 vw 기반 배율
@@ -81,6 +86,10 @@ const HERO_SCALE_CSS = `
     65%  { opacity: 0.3; }
     75%  { opacity: 0; }
     100% { opacity: 1; }
+  }
+  @keyframes mobileHintGlow {
+    0%, 100% { text-shadow: 0 0 0.6vw rgba(255,255,255,0.95), 0 0 1.8vw rgba(239,197,152,0.75), 0 0 3vw rgba(239,197,152,0.45); }
+    50% { text-shadow: 0 0 0.8vw rgba(255,255,255,1), 0 0 2.2vw rgba(239,197,152,0.9), 0 0 3.6vw rgba(239,197,152,0.55); }
   }
   ${SCROLL_ARROW_KEYFRAMES}
 `;
@@ -499,9 +508,11 @@ export function HomeHero() {
   const [cycleVisible, setCycleVisible] = useState(true);
   const [carouselBubbleScale, setCarouselBubbleScale] = useState(0.85);
   const [sceneBubbleScale, setSceneBubbleScale] = useState(1.0);
+  const [mobileHintVisible, setMobileHintVisible] = useState(false);
 
   const toggleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cycleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mobileHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 캐러셀 슬라이드 이동 or 캐러셀 닫기(zoomed=false) 시 실시간보기 자동 닫기
   useEffect(() => {
@@ -521,6 +532,10 @@ export function HomeHero() {
   useEffect(() => {
     const updateBubbleScales = () => {
       const width = window.innerWidth;
+      if (width >= 768) {
+        setZoomed(false);
+        setMobileHintVisible(false);
+      }
       // 캐러셀은 모바일 전용이므로 고정값 사용
       setCarouselBubbleScale(CAROUSEL_KOALA_BUBBLE_MOBILE);
       // 원경 말풍선 scale — 화면 크기별로 다르게
@@ -542,6 +557,7 @@ export function HomeHero() {
     return () => {
       if (toggleTimerRef.current !== null) clearTimeout(toggleTimerRef.current);
       if (cycleTimerRef.current !== null) clearTimeout(cycleTimerRef.current);
+      if (mobileHintTimerRef.current !== null) clearTimeout(mobileHintTimerRef.current);
     };
   }, []);
 
@@ -589,6 +605,12 @@ export function HomeHero() {
 
     setCarouselIndex(newIndex);
     setZoomed(true);
+    setMobileHintVisible(true);
+
+    if (mobileHintTimerRef.current !== null) clearTimeout(mobileHintTimerRef.current);
+    mobileHintTimerRef.current = setTimeout(() => {
+      setMobileHintVisible(false);
+    }, MOBILE_HINT_SHOW_MS);
   };
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -620,7 +642,7 @@ export function HomeHero() {
                   top: 0,
                   left: 0,
                   width: '100vw',
-                  height: '100vh',
+                  height: '100dvh',
                   zIndex: 2,
                   display: zoomed ? 'none' : 'block',
                   transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s)) translateY(var(--scene-ty))',
@@ -709,6 +731,18 @@ export function HomeHero() {
                 onClick={() => setZoomed(false)}  // 하늘(빈 영역) 클릭 → 원경 복귀
             >
               {/* 왼쪽 클릭 영역 — 이전 슬라이드 (stopPropagation으로 zoom-out 차단) */}
+              <div
+                className="pointer-events-none absolute left-1/2 z-[40] text-center text-[3.4vw] font-semibold tracking-[-0.02em] text-white/70 transition-all duration-700 ease-out"
+                style={{
+                  top: '6vh',
+                  textShadow: MOBILE_HINT_TEXT_SHADOW,
+                  animation: mobileHintVisible ? 'mobileHintGlow 2.4s ease-in-out infinite' : 'none',
+                  opacity: mobileHintVisible ? 1 : 0,
+                  transform: `translateX(-50%) translateY(${mobileHintVisible ? '0' : '-0.8vw'})`,
+                }}
+              >
+                {MOBILE_HINT_TEXT}
+              </div>
               <div
                 className="absolute inset-y-0 left-0 z-[30] w-1/4 cursor-pointer"
                 onClick={(e) => { e.stopPropagation(); setCarouselIndex((prev) => (prev - 1 + 3) % 3); }}
