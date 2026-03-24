@@ -159,7 +159,7 @@ function WishStep1({ target, category, onChangeTarget, onChangeCategory, errors 
                 위하여...!
             </h2>
 
-            <p className="pb-[3.2vw] text-center text-[3.2vw] leading-snug text-[rgba(30,30,30,0.5)] md:pb-[2vw] md:text-[2vw] lg:pb-[0.8vw] lg:text-[0.8vw]">
+            <p className="pb-[3.2vw] text-center text-[3.2vw] leading-snug text-[rgba(30,30,30,0.5)] md:pb-[2vw] md:text-[2vw] lg:pb-[0.8vw] lg:text-[1vw]">
                 이곳에서는 나를 위한 소원보다
                 지구 위의 다른 존재를 위한 소원을 빌어 볼래?
                 <br />
@@ -335,7 +335,12 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
             <div onClick={(e) => e.stopPropagation()} data-no-cursor className="relative">
                 <FormCard
                     className={CARD_WIDTH}
-                    style={{ padding: 0 }}
+                    style={{
+                        padding: 0,
+                        background: 'rgba(255, 255, 255, 0.52)',
+                        backdropFilter: 'blur(1vw)',
+                        WebkitBackdropFilter: 'blur(1vw)',
+                    }}
                 >
                     <style>{`.wish-placeholder::placeholder { color: rgba(61,57,74,0.5); }`}</style>
 
