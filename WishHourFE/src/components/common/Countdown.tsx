@@ -19,11 +19,11 @@ const COLOR_TIME  = '#008BFF';
 /** 말풍선 안 소원 개수 텍스트 */
 const BUBBLE_COUNT_TEXT  = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
 /** 배지 타이틀 텍스트 (EARTH HOUR) */
-const BADGE_TITLE_TEXT   = 'text-[3.5vw] tracking-[0.15vw] md:text-[1.8vw] md:tracking-[0.12vw] lg:text-[1.4vw] lg:tracking-[0.1vw]';
+const BADGE_TITLE_TEXT   = 'text-[5vw] tracking-[0.15vw] md:text-[3.5vw] md:tracking-[0.12vw] lg:text-[2.5vw] lg:tracking-[0.1vw]';
 /** 배지 날짜 텍스트 (26.03.28) */
-const BADGE_DATE_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[1.8vw] md:tracking-[0.12vw] lg:text-[1.4vw] lg:tracking-[0.1vw]';
+const BADGE_DATE_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[2vw] md:tracking-[0.12vw] lg:text-[1.5vw] lg:tracking-[0.1vw]';
 /** 배지 시간 텍스트 (8:30pm) */
-const BADGE_TIME_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[1.8vw] md:tracking-[0.12vw] lg:text-[1.4vw] lg:tracking-[0.1vw]';
+const BADGE_TIME_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[2vw] md:tracking-[0.12vw] lg:text-[1.5vw] lg:tracking-[0.1vw]';
 /** 카운트다운 날짜 ("3월 28일...") */
 const DATE_TEXT          = 'text-[3.2vw] md:text-[2.1vw] lg:text-[1.6vw]';
 
@@ -44,11 +44,11 @@ const BADGE_OUTER = 'rounded-l-[0.6vw] py-[1.2vw] pl-[1.1vw] md:rounded-l-[0.48v
 /** 배지 내부 최소 너비 — 전광판 가로 크기 */
 const BADGE_MIN_WIDTH = 'min-w-[21vw] md:min-w-[16.8vw] lg:min-w-[14vw]';
 /** 배지 내부 패딩 */
-const BADGE_PADDING = 'px-[7vw] py-[1.2vw] md:px-[7vw] md:py-[1.2vw] lg:px-[7vw] lg:py-[1.2vw]';
+const BADGE_PADDING = 'px-[7vw] py-[1.2vw] md:px-[7vw] md:py-[1.2vw] lg:px-[5vw] lg:py-[1vw]';
 /** 배지 내부 테두리 두께 (네온 보더) */
 const BADGE_BORDER = 'border-[0.3vw] md:border-[0.36vw] lg:border-[0.3vw]';
 /** 배지 내부 아이템 간격 */
-const BADGE_INNER_GAP = 'gap-[0vw] md:gap-[0.36vw] lg:gap-[0.3vw]';
+const BADGE_INNER_GAP = 'gap-[0vw] md:gap-[0vw] lg:gap-[0vw]';
 
 /** 기둥 높이 — 배지와 카운트다운 박스를 잇는 기둥 */
 const PILLAR_HEIGHT = 'h-[2vw] md:h-[1.6vw] lg:h-[1.3vw]';
@@ -65,10 +65,10 @@ const TIMEBOX_GAP = 'gap-[1vw] md:gap-[0.8vw] lg:gap-[0.67vw]';
 // ============================================
 // 네온 펄스 애니메이션 — keyframe에서 색상값 참조 필요
 // ============================================
-const neonBright     = (c: string) => `0 0 0.8vw ${c}, 0 0 1vw ${c}, 0 0 0.1vw ${c}`;
-const neonDim        = (c: string) => `0 0 0.3vw ${c}, 0 0 0.5vw ${c}`;
-const neonDropBright = (c: string) => `drop-shadow(0 0 0.2vw ${c}) drop-shadow(0 0 0.4vw ${c})`;
-const neonDropDim    = (c: string) => `drop-shadow(0 0 0.3vw ${c})`;
+const neonBright     = (c: string) => `0 0 0.8vw ${c}, 0 0 0.8vw ${c}, 0 0 0.08vw ${c}`;
+const neonDim        = (c: string) => `0 0 0.3vw ${c}, 0 0 0.3vw ${c}`;
+const neonDropBright = (c: string) => `drop-shadow(0 0 0.2vw ${c}) drop-shadow(0 0 0.3vw ${c})`;
+const neonDropDim    = (c: string) => `drop-shadow(0 0 0.2vw ${c})`;
 
 const NEON_PULSE_CSS = `
   @keyframes neonPulse {
