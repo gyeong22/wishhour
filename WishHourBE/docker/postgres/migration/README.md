@@ -10,6 +10,10 @@
   - 이미 존재하는 DB 구조를 바꿔야 할 때 사용하는 SQL을 둔다.
 - `2026-03-20_country_audit_columns.sql`
   - `country` 테이블에 `created_at`, `updated_at`를 추가하고 기존 row를 backfill 한다.
+- `2026-03-22_wish_stats_mvp_tables.sql`
+  - `wish_stats_source`, `wish_stats_hourly`, `wish_target_stats` 기본 테이블을 만든다.
+- `2026-03-23_stats_projection_recipient_hourly.sql`
+  - `wish_stats_hourly`에 `recipient_type` 축을 추가하고 source 기준으로 hourly를 다시 만든다.
 - `start-postgres-with-repeatable-seed.sh`
   - 기존 Postgres volume이 있는 상태로 컨테이너가 다시 시작되면
     `migration/*.sql`과 `manual/country_seed.sql`을 자동 적용한다.
