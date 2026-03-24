@@ -138,7 +138,7 @@ export default function ShareWishPage() {
         <div
             style={{
                 width: '100%',
-                minHeight: '100vh',
+                minHeight: '100dvh',
                 position: 'relative',
                 overflow: 'hidden',
                 background: 'linear-gradient(to bottom, #453967 24%, #8A688D 100%)',

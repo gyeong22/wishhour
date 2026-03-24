@@ -370,8 +370,8 @@ export default function CityBackground({
     : 'pointer-events-none absolute inset-x-0 bottom-0 h-[23.61vw]';
 
   const rootClass = scrollable
-    ? 'relative min-h-screen overflow-hidden font-ui'
-    : 'relative h-screen overflow-hidden font-ui';
+    ? 'relative min-h-dvh overflow-hidden font-ui'
+    : 'relative h-dvh overflow-hidden font-ui';
 
   return (
     <div
