@@ -1,43 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// ============================================
-// 받은 소원 공개 목표 시간
-// ============================================
 const TARGET_DATE = new Date('2026-03-28T21:30:00+09:00');
 
-// ============================================
-// ✏️ 크기 조절 — 여기서 수정하세요
-// 비율 기준: 데스크톱(lg) → 태블릿(md ×1.7) → 모바일(×2.84)
-// ============================================
+const TEXT_DATE = 'text-[7.2vw] md:text-[4.3vw] lg:text-[2.45vw]';
+const TEXT_TITLE_CD = 'text-[6.4vw] md:text-[3.85vw] lg:text-[2.2vw]';
+const TEXT_COUNTDOWN = 'text-[7.95vw] md:text-[4.76vw] lg:text-[2.8vw]';
+const TEXT_BASE = 'text-[3.1vw] md:text-[1.86vw] lg:text-[1.05vw]';
 
-/** 텍스트 — 카운트다운 날짜 (36px 기준) */
-const TEXT_DATE = 'text-[7.95vw] md:text-[4.76vw] lg:text-[2.81vw]';
-/** 텍스트 — 카운트다운 타이틀 (32px 기준) */
-const TEXT_TITLE_CD = 'text-[7.1vw] md:text-[4.25vw] lg:text-[2.5vw]';
-/** 텍스트 — 카운트다운 숫자 (40px 기준) */
-const TEXT_COUNTDOWN = 'text-[8.875vw] md:text-[5.3vw] lg:text-[3.125vw]';
-/** 텍스트 — 카운트다운 라벨 (16px 기준) */
-const TEXT_BASE = 'text-[3.55vw] md:text-[2.13vw] lg:text-[1.25vw]';
-
-/** 카운트다운 패널 */
 const COUNTDOWN_PANEL =
-  'flex flex-col items-center justify-center text-center ' +
-  'gap-[2.22vw] min-h-[110vw] md:gap-[1.3vw] md:min-h-[65vw] lg:gap-[0.78vw] lg:min-h-[39vw]';
+  'flex h-full w-full flex-col items-center justify-center text-center ' +
+  'gap-[1.8vw] md:gap-[1.05vw] lg:gap-[0.62vw]';
 
-/** 카운트다운 4열 그리드 */
 const COUNTDOWN_GRID =
-  'grid grid-cols-4 w-full max-w-[65.8vw] mt-[4.88vw] gap-[2.67vw] ' +
-  'md:max-w-[39.6vw] md:mt-[2.92vw] md:gap-[1.6vw] ' +
-  'lg:max-w-[23.1vw] lg:mt-[1.72vw] lg:gap-[0.94vw]';
+  'grid grid-cols-4 w-full max-w-[60vw] mt-[3.9vw] gap-[2vw] ' +
+  'md:max-w-[36vw] md:mt-[2.3vw] md:gap-[1.2vw] ' +
+  'lg:max-w-[21vw] lg:mt-[1.3vw] lg:gap-[0.7vw]';
 
-/** 카운트다운 숫자 박스 */
 const COUNTDOWN_BOX =
   'flex items-center justify-center rounded-[2.22vw] bg-[rgba(255,255,255,0.92)] ' +
-  'min-w-[14.86vw] min-h-[21.3vw] px-[2.22vw] ' +
-  'md:min-w-[8.9vw] md:min-h-[12.75vw] md:px-[1.3vw] md:rounded-[1.3vw] ' +
-  'lg:min-w-[5.23vw] lg:min-h-[7.5vw] lg:px-[0.625vw] lg:rounded-[0.625vw]';
-
-// ============================================
+  'min-w-[13vw] min-h-[18vw] px-[1.8vw] ' +
+  'md:min-w-[7.8vw] md:min-h-[10.8vw] md:px-[1.05vw] md:rounded-[1.1vw] ' +
+  'lg:min-w-[4.7vw] lg:min-h-[6.5vw] lg:px-[0.52vw] lg:rounded-[0.52vw]';
 
 type CountdownState = {
   days: number;
@@ -74,8 +57,6 @@ function pad(value: number) {
   return String(value).padStart(2, '0');
 }
 
-// ============================================
-
 type InboxCountdownProps = {
   onOpen?: () => void;
 };
@@ -91,6 +72,7 @@ export default function InboxCountdown({ onOpen }: InboxCountdownProps) {
   const handleTick = useCallback(() => {
     const next = getTimeLeft();
     setTimeLeft(next);
+
     if (next.totalMs <= 0) {
       onOpenRef.current?.();
     }
@@ -103,17 +85,19 @@ export default function InboxCountdown({ onOpen }: InboxCountdownProps) {
 
   return (
     <div className={COUNTDOWN_PANEL} aria-live="polite">
-      <p className={`m-0 text-text-main ${TEXT_DATE}`}>3월 28일</p>
-      <p className={`m-0 text-text-main ${TEXT_TITLE_CD}`}>오후 9시 반 공개</p>
+      <p className={`m-0 mt-[6vw] md:mt-[4vw] lg:mt-[3vw] text-text-main ${TEXT_DATE}`}>
+        3월 28일
+      </p>
+      <p className={`m-0 text-text-main ${TEXT_TITLE_CD}`}>오후 9시 오픈</p>
       <div className={COUNTDOWN_GRID}>
         {TIME_UNITS.map(({ key, label }) => (
-          <div key={key} className="flex flex-col items-center gap-[2.22vw] md:gap-[1.3vw] lg:gap-[0.78vw]">
+          <div key={key} className="flex flex-col items-center gap-[1.8vw] md:gap-[1.05vw] lg:gap-[0.62vw]">
             <div className={COUNTDOWN_BOX}>
               <span className={`text-text-main leading-none ${TEXT_COUNTDOWN}`}>
                 {pad(timeLeft[key])}
               </span>
             </div>
-            <span className={`text-text-main opacity-80 leading-none ${TEXT_BASE}`}>{label}</span>
+            <span className={`text-text-main leading-none opacity-80 ${TEXT_BASE}`}>{label}</span>
           </div>
         ))}
       </div>
