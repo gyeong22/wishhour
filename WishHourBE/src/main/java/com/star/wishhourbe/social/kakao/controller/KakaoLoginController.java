@@ -45,7 +45,7 @@ public class KakaoLoginController {
         log.info("uesrInfo: {}", userInfo);
 
         // 회원가입 or 로그인 처리
-        User user = socialLoginService.loginOrSignup(userInfo, Provider.KAKAO, null);
+        User user = socialLoginService.loginOrSignup(userInfo, Provider.KAKAO, null, null);
 
         UserDetailsImpl userDetails = new UserDetailsImpl(user);
         String refreshToken = jwtUtil.generateRefreshToken(userDetails);

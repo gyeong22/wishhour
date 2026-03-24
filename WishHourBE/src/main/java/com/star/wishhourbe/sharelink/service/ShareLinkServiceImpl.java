@@ -4,6 +4,8 @@ import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.event.entity.Event;
 import com.star.wishhourbe.event.repository.EventRepository;
+import com.star.wishhourbe.user.entity.User;
+import com.star.wishhourbe.user.repository.UserRepository;
 import com.star.wishhourbe.sharelink.dto.ShareLinkCreateResponse;
 import com.star.wishhourbe.sharelink.dto.ShareLinkDetailResponse;
 import com.star.wishhourbe.sharelink.entity.ShareLink;
@@ -25,6 +27,7 @@ public class ShareLinkServiceImpl implements ShareLinkService {
 
     private final ShareLinkRepository shareLinkRepository;
     private final EventRepository eventRepository;
+    private final UserRepository userRepository;
 
     // TODO: properties 값으로 바꾸기(배포 전)
     @Value("${app.share-link.base-url:http://localhost:5173}")
@@ -92,10 +95,15 @@ public class ShareLinkServiceImpl implements ShareLinkService {
 
         boolean expired = shareLink.getExpireAt().isBefore(Instant.now());
 
+        // TODO 유저 닉네임 때문에 유저 객체 찾으러 디비 들어갔다 나오는 게 비효율이므로, 링크 뒤에 붙이던지 해서 개선 가능
+        User user = userRepository.findById(shareLink.getUserId())
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
         return ShareLinkDetailResponse.builder()
                 .shareLinkId(shareLink.getId())
                 .eventId(shareLink.getEventId())
                 .userId(shareLink.getUserId())
+                .nickname(user.getNickname())
                 .token(shareLink.getToken())
                 .shareUrl(buildShareUrl(shareLink.getToken()))
                 .expireAt(shareLink.getExpireAt())

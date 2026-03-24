@@ -35,7 +35,7 @@ export default function KakaoLoginCallbackPage() {
   }, [navigate]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#453967] px-6 text-center text-white">
+    <div className="flex min-h-dvh items-center justify-center bg-[#453967] px-6 text-center text-white">
       <p className="font-ui text-base md:text-xl">{message}</p>
     </div>
   );

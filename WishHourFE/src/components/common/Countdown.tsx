@@ -48,7 +48,7 @@ const BADGE_MIN_WIDTH = 'min-w-[21vw] md:min-w-[16.8vw] lg:min-w-[14vw]';
 /** 배지 내부 패딩 */
 const BADGE_PADDING = 'px-[7vw] py-[1.2vw] md:px-[7vw] md:py-[1.2vw] lg:px-[5vw] lg:py-[1vw]';
 /** 배지 내부 테두리 두께 (네온 보더) */
-const BADGE_BORDER = 'border-[0.3vw] md:border-[0.36vw] lg:border-[0.3vw]';
+const BADGE_BORDER = 'border-[0.0vw] md:border-[0.0vw] lg:border-[0.1vw]';
 /** 배지 내부 아이템 간격 */
 const BADGE_INNER_GAP = 'gap-[0vw] md:gap-[0vw] lg:gap-[0vw]';
 
@@ -92,6 +92,28 @@ const NEON_PULSE_CSS = `
   @keyframes neonImagePulse {
     0%, 100% { filter: ${neonDropBright(COLOR_DATE)}; }
     50%       { filter: ${neonDropDim(COLOR_DATE)}; }
+  }
+
+  .display-board-texture {
+    background-color: #24031f;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.012), rgba(0, 0, 0, 0.16));
+    background-size: 5px 5px, 5px 5px, 100% 100%;
+    background-position: 0 0, 0 0, 0 0;
+  }
+
+  .display-board-title {
+    color: transparent;
+    background-image:
+      linear-gradient(180deg, rgba(239, 255, 252, 0.96), rgba(29, 255, 237, 0.82)),
+      linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 100% 100%, 4px 4px, 4px 4px;
+    background-position: 0 0, 0 0, 0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
   }
 `;
 
@@ -292,10 +314,10 @@ export default function Countdown({
       <div className={`flex flex-col items-center bg-[#33303c] pr-0 ${BADGE_OUTER}`}>
 
         {/* EARTH HOUR 배지 (네온 테두리) */}
-        <div className={`flex flex-col items-center border-r-0 border-solid border-[#5B23FF] bg-[#320531] [animation:neonPulse_2s_ease-in-out_infinite] ${BADGE_MIN_WIDTH} ${BADGE_PADDING} ${BADGE_BORDER} ${BADGE_INNER_GAP}`}>
+        <div className={`display-board-texture flex flex-col items-center border-r-0 border-solid border-[#5B23FF] [animation:neonPulse_2s_ease-in-out_infinite] ${BADGE_MIN_WIDTH} ${BADGE_PADDING} ${BADGE_BORDER} ${BADGE_INNER_GAP}`}>
 
           {/* EARTH HOUR 타이틀 */}
-          <span className={`font-bold text-white [animation:neonTextPulse_2s_ease-in-out_infinite] ${BADGE_TITLE_TEXT}`}>
+          <span className={`display-board-title font-bold [animation:neonTextPulse_2s_ease-in-out_infinite] ${BADGE_TITLE_TEXT}`}>
             EARTH  HOUR
           </span>
 

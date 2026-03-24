@@ -465,9 +465,10 @@ export default function SearchPage() {
 
   const detailRecipientLabel =
     wishDetail?.recipientTarget?.trim() || wishDetail?.recipientUser?.trim() || '-';
+  const isUserWish = wishDetail?.recipientType === 'USER';
 
   return (
-    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-[12.22vw]">
+    <CityBackground fixedToViewport contentClassName="flex min-h-dvh flex-col pb-[12.22vw]">
       <Header />
       <SideMenu />
 
@@ -610,7 +611,8 @@ export default function SearchPage() {
             <p className={MODAL_DESC}>
               더 나은 소원 공간을 위해 신고 사유를 선택해 주세요.<br />
               신고가 접수되면 운영 정책에 따라 순차적으로 검토됩니다.<br />
-              기타 사유를 선택한 경우에만 상세 내용을 입력해 주세요.
+              {isUserWish && <>신고가 접수된 소원은 목록에서 바로 숨김 처리됩니다.<br /></>}
+              기타 사유를 선택한 경우에는 상세 내용을 입력해 주세요.
             </p>
             <label className={MODAL_LABEL} htmlFor="search-report-reason">신고 사유 선택</label>
             <select

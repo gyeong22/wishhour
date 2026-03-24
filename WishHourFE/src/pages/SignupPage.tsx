@@ -267,7 +267,7 @@ export default function SignupPage() {
   // → 태블릿: 10.7 + 1.2 + 28.3 = 40.2vw, 모바일: 17.9 + 2 + 47.3 = 67.2vw
 
   return (
-    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-[12.22vw]">
+    <CityBackground fixedToViewport contentClassName="flex min-h-dvh flex-col pb-[12.22vw]">
       <Header showTitle={false} />
       <SideMenu />
       <button type="button" aria-label="메뉴" className="hidden">

@@ -11,6 +11,7 @@ public class ShareLinkDetailResponse {
     private Long shareLinkId;
     private Long eventId;
     private Long userId;
+    private String nickname;
     private String token;
     private String shareUrl;
     private Instant expireAt;

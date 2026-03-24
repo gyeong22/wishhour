@@ -20,7 +20,7 @@ public class SocialLoginService {
     private final UserSocialRepository userSocialRepository;
 
     @Transactional
-    public User loginOrSignup(String providerUserId, Provider provider, String email) {
+    public User loginOrSignup(String providerUserId, Provider provider, String email, String nickname) {
 
         return userSocialRepository
                 .findByProviderAndProviderUserId(provider, providerUserId)

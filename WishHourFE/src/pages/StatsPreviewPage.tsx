@@ -19,7 +19,7 @@ import type {
 type RecipientFilter = 'ALL' | 'USER' | 'TARGET';
 
 const pageStyle: CSSProperties = {
-  minHeight: '100vh',
+  minHeight: '100dvh',
   padding: '32px',
   background: '#f8fafc',
   color: '#0f172a',

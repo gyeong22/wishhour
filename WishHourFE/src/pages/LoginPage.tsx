@@ -77,7 +77,7 @@ export default function LoginPage() {
   }};
 
   return (
-    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-[12.22vw]">
+    <CityBackground fixedToViewport contentClassName="flex min-h-dvh flex-col pb-[12.22vw]">
       <Header showTitle={false} />
       <SideMenu />
       <button type="button" aria-label="메뉴" className="hidden">
@@ -234,14 +234,6 @@ export default function LoginPage() {
             {message || '\u00A0'}
           </p>
 
-          {/* TODO: 임시 — 마이페이지 바로가기 */}
-          <button
-            type="button"
-            onClick={() => navigate('/mypage')}
-            className="mt-[2vw] w-full rounded bg-purple-300/70 py-[1.5vw] font-ui text-[2.4vw] text-purple-900 transition hover:bg-purple-400/70 md:py-[0.9vw] md:text-[1.4vw] lg:py-[0.5vw] lg:text-[0.83vw]"
-          >
-            [임시] 마이페이지 보기
-          </button>
           </div>
         </FormCard>
       </div>

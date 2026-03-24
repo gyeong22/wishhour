@@ -87,7 +87,7 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/wishes/realtime").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/wishes/stream").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/wishes/*/reports").authenticated()
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/wishes/*").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/wishes/*").permitAll()
                         .requestMatchers("/api/v1/wishes/**").permitAll()
                         .requestMatchers("/api/stats/**").permitAll()
                         .requestMatchers("/api/v1/stats/**").permitAll()

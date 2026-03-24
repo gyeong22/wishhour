@@ -4,6 +4,7 @@ import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import FormCard from '../components/ui/FormCard';
+import GoldButton from '../components/ui/GoldButton';
 import SubmitButton from '../components/ui/SubmitButton';
 import type { ApiResponse } from '../features/auth/types';
 import apiClient from '../lib/axios';
@@ -39,22 +40,25 @@ const CARD_MAX_W = 'w-full max-w-[83vw] md:max-w-[50vw] lg:max-w-[26vw]';
 const CARD_PADDING = 'px-[4.7vw] py-[6.3vw] md:px-[2.8vw] md:py-[3.8vw] lg:px-[1.67vw] lg:py-[2.22vw]';
 
 /** 제목 텍스트 크기 */
-const TEXT_TITLE = 'text-[6vw] md:text-[3.6vw] lg:text-[1.4vw]';
+const TEXT_TITLE = 'text-[6vw] md:text-[3.6vw] lg:text-[2vw]';
 /** 본문 안내 텍스트 크기 */
-const TEXT_BODY = 'text-[3.5vw] md:text-[2.1vw] lg:text-[1.1vw]';
+const TEXT_BODY = 'text-[3.3vw] md:text-[2.1vw] lg:text-[0.9vw]';
 /** 소제목(레이블) 텍스트 크기 */
-const TEXT_LABEL = 'text-[3.2vw] md:text-[1.9vw] lg:text-[0.8vw]';
+const TEXT_LABEL = 'text-[3.3vw] md:text-[2.1vw] lg:text-[0.9vw]';
 /** 카운터 텍스트 크기 */
-const TEXT_COUNTER = 'text-[2.8vw] md:text-[1.7vw] lg:text-[0.9vw]';
+const TEXT_COUNTER = 'text-[2.8vw] md:text-[1.7vw] lg:text-[0.8vw]';
 /** 에러 메시지 텍스트 크기 */
 const TEXT_ERROR = 'text-[2.8vw] md:text-[1.7vw] lg:text-[0.8vw]';
 
 /** 텍스트에어리어 높이 */
 const TEXTAREA_H = 'min-h-[36vw] md:min-h-[22vw] lg:min-h-[9vw]';
 /** 이메일 인풋 높이 */
-const INPUT_H = 'h-[11vw] md:h-[7vw] lg:h-[3vw]';
-/** 버튼 너비 */
-const BTN_W = 'w-[28vw] md:w-[17vw] lg:w-[7vw]';
+const INPUT_H = 'h-[10vw] md:h-[5.8vw] lg:h-[2.9vw]';
+/** 확인/완료 버튼 크기 */
+const BTN_CLASS =
+  'h-[9.2vw] w-[23vw] rounded-[1.2vw] text-[4vw] ' +
+  'md:h-[5.8vw] md:w-[14.5vw] md:rounded-[0.75vw] md:text-[1.4vw] ' +
+  'lg:h-[2.5vw] lg:w-[6vw] lg:rounded-[0.3vw] lg:text-[1.1vw]';
 
 /** 공통 입력 필드 스타일 (테두리·배경·포커스) */
 const FIELD_BASE =
@@ -139,7 +143,7 @@ export default function FeedbackPage() {
   };
 
   return (
-    <CityBackground fixedToViewport contentClassName="flex min-h-screen flex-col pb-[12.22vw]">
+    <CityBackground fixedToViewport contentClassName="flex min-h-dvh flex-col pb-[12.22vw]">
       <Header />
       <SideMenu />
 
@@ -153,7 +157,7 @@ export default function FeedbackPage() {
             </h1>
 
             {/* 안내 문구 */}
-            <p className={`mt-[3.5vw] w-full leading-snug text-[#362f4f] md:mt-[2.1vw] lg:mt-[0.9vw] ${TEXT_BODY}`}>
+            <p className={`mt-[3.0vw] text-center leading-snug text-[#362f4f] md:mt-[2.1vw] lg:mt-[0.9vw] ${TEXT_BODY}`}>
               서비스 이용 중 불편한 점이나 개선 의견이 있다면 자유롭게 남겨주세요.
               남겨주신 내용은 더 나은 서비스를 만드는 데 소중하게 반영됩니다.
             </p>
@@ -221,7 +225,7 @@ export default function FeedbackPage() {
               onClick={() => void handleSubmit()}
               disabled={isSubmitting}
               label="완료"
-              className={BTN_W}
+              className={BTN_CLASS}
               wrapperClassName="relative mt-[4vw] md:mt-[2.4vw] lg:mt-[1vw]"
             />
           </section>
@@ -238,13 +242,12 @@ export default function FeedbackPage() {
             <p className={`m-0 text-center text-[#4a4666] ${TEXT_TITLE}`}>
               문의 접수가 완료되었습니다.
             </p>
-            <SubmitButton
+            <GoldButton
               onClick={() => setIsSuccessModalOpen(false)}
-              disabled={false}
-              label="확인"
-              className={BTN_W}
-              wrapperClassName="relative"
-            />
+              className={BTN_CLASS}
+            >
+              확인
+            </GoldButton>
           </div>
         </div>
       )}

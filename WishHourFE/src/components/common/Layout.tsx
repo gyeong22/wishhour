@@ -34,7 +34,8 @@ export default function Layout() {
     <div
       style={{
         width: '100%',
-        height: '100vh',
+        minHeight: '100dvh',
+        height: '100dvh',
         position: 'relative',
         overflow: 'hidden',
         background: 'linear-gradient(to bottom, #453967 24%, #8A688D 100%)',

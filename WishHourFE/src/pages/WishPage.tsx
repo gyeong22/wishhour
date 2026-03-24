@@ -3,6 +3,7 @@ import FormCard from '../components/ui/FormCard';
 import SubmitButton from '../components/ui/SubmitButton';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
 import { createWish } from '../features/wishes/api';
+import { useErrorToast } from '../hooks/useErrorToast';
 
 // ============================================
 // 카테고리 목록
@@ -159,7 +160,7 @@ function WishStep1({ target, category, onChangeTarget, onChangeCategory, errors 
                 위하여...!
             </h2>
 
-            <p className="pb-[3.2vw] text-center text-[3.2vw] leading-snug text-[rgba(30,30,30,0.5)] md:pb-[2vw] md:text-[2vw] lg:pb-[0.8vw] lg:text-[0.8vw]">
+            <p className="pb-[3.2vw] text-center text-[3.2vw] leading-snug text-[rgba(30,30,30,0.5)] md:pb-[2vw] md:text-[2vw] lg:pb-[0.8vw] lg:text-[1vw]">
                 이곳에서는 나를 위한 소원보다
                 지구 위의 다른 존재를 위한 소원을 빌어 볼래?
                 <br />
@@ -246,7 +247,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const [step2Errors, setStep2Errors] = useState<{ nickname?: string; wish?: string }>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isCloseButtonHovered, setIsCloseButtonHovered] = useState(false);
-    const [errorToast, setErrorToast] = useState('');
+    const { errorToast, showErrorToast: setErrorToast } = useErrorToast();
 
     const handleStep1Submit = () => {
         const errors: { target?: string; category?: string } = {};
@@ -280,7 +281,6 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
             setIsSubmitted(true);
         } catch {
             setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
-            setTimeout(() => setErrorToast(''), 3000);
         } finally {
             setIsSubmitting(false);
         }
@@ -335,7 +335,12 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
             <div onClick={(e) => e.stopPropagation()} data-no-cursor className="relative">
                 <FormCard
                     className={CARD_WIDTH}
-                    style={{ padding: 0 }}
+                    style={{
+                        padding: 0,
+                        background: 'rgba(255,255,255,0.72)',
+                        backdropFilter: 'blur(1vw)',
+                        WebkitBackdropFilter: 'blur(1vw)',
+                    }}
                 >
                     <style>{`.wish-placeholder::placeholder { color: rgba(61,57,74,0.5); }`}</style>
 
