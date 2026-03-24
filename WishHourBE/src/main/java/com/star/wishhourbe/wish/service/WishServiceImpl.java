@@ -244,7 +244,7 @@ public class WishServiceImpl implements WishService {
             }
         }
 
-        String country = "KR"; // TODO country濡?諛붽씀湲?
+        String country = "KR"; // TODO country
         Long recipientUserId = wish.getRecipientUserId();
         Long recipientTargetId = wish.getRecipientTargetId();
 
