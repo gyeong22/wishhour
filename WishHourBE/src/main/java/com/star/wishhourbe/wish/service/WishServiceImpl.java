@@ -8,6 +8,7 @@ import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.country.repository.CountryRepository;
 import com.star.wishhourbe.country.service.CountryInfoService;
 import com.star.wishhourbe.target.repository.TargetRepository;
+import com.star.wishhourbe.user.entity.User;
 import com.star.wishhourbe.user.repository.UserRepository;
 import com.star.wishhourbe.moderation.dto.ModerationResponse;
 import com.star.wishhourbe.moderation.service.ModerationService;
@@ -30,6 +31,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -157,12 +159,22 @@ public class WishServiceImpl implements WishService {
         if (shareLink.getUserId().equals(userId)) {
             throw new CustomException(ErrorCode.WISH_SELF_NOT_ALLOWED);
         }
+        User recipientUser = userRepository.findById(shareLink.getUserId())
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 익명 소원 허락 안했으면 로그인한 유저만
+        if (!recipientUser.getAllowAnonymousWish()) {
+            if(userId == null) {
+                throw new CustomException(ErrorCode.WISH_ANONYMOUS_NOT_ALLOWED);
+            }
+        }
+
 
         // TODO 욕설 검증 분리하기
         // 3. Wish 생성
         Wish wish = Wish.builder()
-                .writerUserId(userId) // UserPrincipal?먯꽌 爰쇰궡???ｊ린
-                .countryId(410L) // TODO ?뷀떚??nullable ?놁븷湲?
+                .writerUserId(userId)
+                .countryId(410L)
                 .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)

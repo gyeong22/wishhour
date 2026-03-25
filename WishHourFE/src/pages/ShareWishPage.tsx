@@ -11,7 +11,8 @@ import GoldButton from '../components/ui/GoldButton';
 import CityBackground from '../sections/home/CityBackground';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
 import { useErrorToast } from '../hooks/useErrorToast';
-
+import axios from 'axios';
+import type { ApiResponse } from '../features/auth/types';
 // ============================================
 // 레이아웃 크기
 // ============================================
@@ -59,8 +60,8 @@ function WishFooter({
     max: number;
     maxError: string;
 }) {
-    const atMax = count >= max;
-    const msg = error ?? (atMax ? maxError : '');
+    const isOverMax = count > max;
+    const msg = error ?? (isOverMax ? maxError : '');
     return (
         <div className="-mt-[1.6vw] flex w-full items-center justify-between md:-mt-[1vw] lg:-mt-[0.4vw]">
             <span
@@ -69,7 +70,7 @@ function WishFooter({
                 {msg || '\u00A0'}
             </span>
             <span
-                className={`shrink-0 text-[2.8vw] md:text-[1.8vw] lg:text-[0.7vw] ${atMax ? 'text-[#e05c5c]' : 'text-[rgba(61,57,74,0.5)]'}`}
+                className={`shrink-0 text-[2.8vw] md:text-[1.8vw] lg:text-[0.7vw] ${isOverMax ? 'text-[#e05c5c]' : 'text-[rgba(61,57,74,0.5)]'}`}
             >
                 {count}/{max}
             </span>
@@ -121,7 +122,7 @@ export default function ShareWishPage() {
         if (nickname.trim() === '') newErrors.nickname = '한 글자 이상 입력해야 해';
         if (nickname.length > 8) newErrors.nickname = '최대 8자까지 입력할 수 있어';
         if (wish.trim() === '') newErrors.wish = '소원을 입력해줘';
-        if (wish.length > 1000) newErrors.wish = '최대 1,000자까지 입력할 수 있어';
+        if (wish.length > 300) newErrors.wish = '최대 300자까지 입력할 수 있어';
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors);
             return;
@@ -137,8 +138,13 @@ export default function ShareWishPage() {
                 eventId,
             });
             setIsSubmitted(true);
-        } catch {
-            setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
+        } catch (error: any) {
+            if (axios.isAxiosError<ApiResponse<null>>(error)) {
+                const serverMessage = error.response?.data?.message;
+                setErrorToast(serverMessage ?? '소원을 전하지 못했어... 다시 시도해줘');
+            } else {
+                setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
+            }
         } finally {
             setIsSubmitting(false);
         }
@@ -236,7 +242,7 @@ export default function ShareWishPage() {
                                 placeholder="닉네임을 입력해줘"
                                 value={nickname}
                                 onChange={(e) => setNickname(e.target.value)}
-                                maxLength={8}
+                                onBlur={(e) => setNickname(e.target.value.slice(0, 8))}
                                 className={`${INPUT} share-placeholder`}
                             />
                             <WishFooter
@@ -250,14 +256,14 @@ export default function ShareWishPage() {
                                 placeholder="소원을 입력해줘"
                                 value={wish}
                                 onChange={(e) => setWish(e.target.value)}
-                                maxLength={1000}
+                                maxLength={300}
                                 className={`${TEXTAREA} share-placeholder`}
                             />
                             <WishFooter
                                 error={errors.wish}
                                 count={wish.length}
-                                max={1000}
-                                maxError="최대 1,000자까지 입력할 수 있어"
+                                max={300}
+                                maxError="최대 300자까지 입력할 수 있어"
                             />
 
                             <SubmitButton

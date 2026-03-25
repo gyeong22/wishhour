@@ -111,6 +111,7 @@ public class SecurityConfig {
                                 "/api/v1/users/password/reset",
                                 "/api/v1/login/kakao/callback",
                                 "/api/v1/login/naver/callback",
+                                "/api/v1/login/google/callback",
                                 "/api/v1/wishes/ingest"
                         ).permitAll()
 

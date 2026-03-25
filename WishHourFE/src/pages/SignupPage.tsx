@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
+import CustomInput from '../components/ui/CustomInput';
+import CustomInputWithAction from '../components/ui/CustomInputWithAction';
 import FormCard from '../components/ui/FormCard';
 import {
   checkEmailApi,
@@ -14,14 +16,21 @@ import {
 import type { ApiResponse } from '../features/auth/types';
 
 const EMAIL_CODE_DURATION = 5 * 60;
+const MIN_NICKNAME_LENGTH = 2;
 const MAX_NICKNAME_LENGTH = 8;
 const MIN_PASSWORD_LENGTH = 8;
-const PASSWORD_LOWERCASE_REGEX = /[a-z]/;
+const MAX_PASSWORD_LENGTH = 20;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PASSWORD_LETTER_REGEX = /[A-Za-z]/;
 const PASSWORD_NUMBER_REGEX = /\d/;
+const PASSWORD_ALLOWED_REGEX = /^[A-Za-z\d]+$/;
 const DUPLICATE_EMAIL_MESSAGE = '이미 사용 중인 이메일입니다.';
 const AVAILABLE_EMAIL_MESSAGE = '사용 가능한 이메일입니다.';
 const EMAIL_CODE_SENT_MESSAGE = '인증 메일을 발송했습니다.';
 const INVALID_EMAIL_CODE_MESSAGE = '인증코드가 올바르지 않습니다.';
+const EMAIL_CODE_FORMAT_MESSAGE = '인증코드는 숫자 6자리여야 합니다.';
+
+const INVALID_EMAIL_MESSAGE = '올바른 이메일 형식으로 입력해주세요.';
 
 export default function SignupPage() {
   const navigate = useNavigate();
@@ -49,27 +58,48 @@ export default function SignupPage() {
     passwordConfirm !== '' &&
     password !== passwordConfirm;
 
-  const isNicknameLengthValid = nickname.length <= MAX_NICKNAME_LENGTH;
-  const isPasswordLengthValid = password.length >= MIN_PASSWORD_LENGTH;
-  const hasPasswordLowercase = PASSWORD_LOWERCASE_REGEX.test(password);
+  const isNicknameLengthValid =
+    nickname.length >= MIN_NICKNAME_LENGTH &&
+    nickname.length <= MAX_NICKNAME_LENGTH;
+  const isPasswordLengthValid =
+    password.length >= MIN_PASSWORD_LENGTH &&
+    password.length <= MAX_PASSWORD_LENGTH;
+  const hasPasswordLetter = PASSWORD_LETTER_REGEX.test(password);
   const hasPasswordNumber = PASSWORD_NUMBER_REGEX.test(password);
+  const isPasswordAllowed = PASSWORD_ALLOWED_REGEX.test(password);
   const isPasswordRuleValid =
     isPasswordLengthValid &&
-    hasPasswordLowercase &&
-    hasPasswordNumber;
+    hasPasswordLetter &&
+    hasPasswordNumber &&
+    isPasswordAllowed;
   // ============================================
   // 통합 메시지 — 우선순위별로 하나만 표시
   // ============================================
   const displayMessage = (() => {
-    if (isEmailChecked && !isEmailAvailable) return { text: DUPLICATE_EMAIL_MESSAGE, color: 'text-[#b14a2f]' };
-    if (isEmailChecked && isEmailAvailable) return { text: AVAILABLE_EMAIL_MESSAGE, color: 'text-[#4b47ff]' };
-    if (message === INVALID_EMAIL_CODE_MESSAGE) return { text: INVALID_EMAIL_CODE_MESSAGE, color: 'text-[#b14a2f]' };
-    if (nickname && !isNicknameLengthValid) return { text: '닉네임은 8자 이하로 입력해주세요.', color: 'text-[#b14a2f]' };
-    if (password && !isPasswordRuleValid) return { text: '비밀번호는 소문자와 숫자를 포함해 8자 이상이어야 합니다.', color: 'text-[#b14a2f]' };
-    if (isPasswordMismatched) return { text: '비밀번호가 일치하지 않습니다.', color: 'text-[#b14a2f]' };
+    if (message === '이메일을 입력해주세요.') return { text: message, color: 'text-[#e53102]' };
+    if (message === INVALID_EMAIL_MESSAGE) return { text: INVALID_EMAIL_MESSAGE, color: 'text-[#e53102]' };
+    if (message === '이메일 중복 확인을 먼저 진행해주세요.') return { text: message, color: 'text-[#e53102]' };
+    if (isEmailChecked && !isEmailAvailable) return { text: DUPLICATE_EMAIL_MESSAGE, color: 'text-[#e53102]' };
+    if (message === '사용 가능한 이메일인지 먼저 확인해주세요.') return { text: message, color: 'text-[#e53102]' };
+    if (message === INVALID_EMAIL_CODE_MESSAGE) return { text: INVALID_EMAIL_CODE_MESSAGE, color: 'text-[#e53102]' };
+    if (message === EMAIL_CODE_FORMAT_MESSAGE) return { text: EMAIL_CODE_FORMAT_MESSAGE, color: 'text-[#e53102]' };
+    if (message === '인증코드를 입력해주세요.') return { text: message, color: 'text-[#e53102]' };
+    if (message === '이메일 인증을 완료해주세요.') return { text: message, color: 'text-[#e53102]' };
+    if (nickname && !isNicknameLengthValid) return { text: '닉네임은 2자 이상 8자 이하로 입력해주세요.', color: 'text-[#e53102]' };
+    if (password && !isPasswordRuleValid) return { text: '영문과 숫자를 포함해 8~20자로 입력해주세요.', color: 'text-[#e53102]' };
+    if (isPasswordMismatched) return { text: '비밀번호가 일치하지 않습니다.', color: 'text-[#e53102]' };
     if (isPasswordMatched) return { text: '비밀번호가 일치합니다.', color: 'text-[#4b47ff]' };
-    if (message !== '' && message !== DUPLICATE_EMAIL_MESSAGE && message !== AVAILABLE_EMAIL_MESSAGE && message !== INVALID_EMAIL_CODE_MESSAGE) {
+    if (
+      message !== '' &&
+      message !== DUPLICATE_EMAIL_MESSAGE &&
+      message !== AVAILABLE_EMAIL_MESSAGE &&
+      message !== INVALID_EMAIL_CODE_MESSAGE &&
+      message !== INVALID_EMAIL_MESSAGE
+    ) {
       return { text: message, color: 'text-text-main' };
+    }
+    if (isEmailChecked && isEmailAvailable && !isEmailVerified) {
+      return { text: AVAILABLE_EMAIL_MESSAGE, color: 'text-[#4b47ff]' };
     }
     return null;
   })();
@@ -112,6 +142,18 @@ export default function SignupPage() {
     return fallbackMessage;
   };
 
+  const mapEmailCodeErrorMessage = (rawMessage: string) => {
+    if (rawMessage === 'Verification code is required') {
+      return '인증코드를 입력해주세요.';
+    }
+
+    if (rawMessage === 'Verification code must be 6 digits') {
+      return EMAIL_CODE_FORMAT_MESSAGE;
+    }
+
+    return rawMessage;
+  };
+
   const resetEmailVerificationState = () => {
     setIsEmailChecked(false);
     setIsEmailAvailable(false);
@@ -123,14 +165,22 @@ export default function SignupPage() {
     setMessage('');
   };
 
+  const isEmailFormatValid = (value: string) => EMAIL_REGEX.test(value.trim());
+
   const handleCheckEmail = async () => {
-    if (!email) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
       setMessage('이메일을 입력해주세요.');
       return;
     }
 
+    if (!isEmailFormatValid(trimmedEmail)) {
+      setMessage(INVALID_EMAIL_MESSAGE);
+      return;
+    }
+
     try {
-      const result = await checkEmailApi(email);
+      const result = await checkEmailApi(trimmedEmail);
 
       if (result.success && result.data) {
         const isAvailable =
@@ -151,6 +201,7 @@ export default function SignupPage() {
   };
 
   const handleSendEmailCode = async () => {
+    const trimmedEmail = email.trim();
     if (!isEmailChecked) {
       setMessage('이메일 중복 확인을 먼저 진행해주세요.');
       return;
@@ -161,14 +212,19 @@ export default function SignupPage() {
       return;
     }
 
-    if (!email) {
+    if (!trimmedEmail) {
       setMessage('이메일을 입력해주세요.');
+      return;
+    }
+
+    if (!isEmailFormatValid(trimmedEmail)) {
+      setMessage(INVALID_EMAIL_MESSAGE);
       return;
     }
 
     try {
       setIsSendingEmailCode(true);
-      const result = await sendEmailCodeApi({ email });
+      const result = await sendEmailCodeApi({ email: trimmedEmail });
 
       if (result.success) {
         setIsCodeSent(true);
@@ -195,7 +251,7 @@ export default function SignupPage() {
 
     try {
       const result = await verifyEmailCodeApi({
-        email,
+        email: email.trim(),
         code: emailCode,
       });
 
@@ -206,10 +262,10 @@ export default function SignupPage() {
         return;
       }
 
-      setMessage(result.message ?? INVALID_EMAIL_CODE_MESSAGE);
+      setMessage(mapEmailCodeErrorMessage(result.message ?? INVALID_EMAIL_CODE_MESSAGE));
     } catch (error) {
       console.error('인증코드 확인 실패:', error);
-      setMessage(extractErrorMessage(error, INVALID_EMAIL_CODE_MESSAGE));
+      setMessage(mapEmailCodeErrorMessage(extractErrorMessage(error, INVALID_EMAIL_CODE_MESSAGE)));
     }
   };
 
@@ -220,12 +276,12 @@ export default function SignupPage() {
     }
 
     if (!isNicknameLengthValid) {
-      setMessage('닉네임은 8자 이하로 입력해주세요.');
+      setMessage('닉네임은 2자 이상 8자 이하로 입력해주세요.');
       return;
     }
 
     if (!isPasswordRuleValid) {
-      setMessage('비밀번호는 소문자와 숫자를 포함해 8자 이상이어야 합니다.');
+      setMessage('영문과 숫자를 포함해 8~20자로 입력해주세요.');
       return;
     }
 
@@ -246,7 +302,7 @@ export default function SignupPage() {
 
     try {
       const result = await signupApi({
-        email,
+        email: email.trim(),
         password,
         nickname,
       });
@@ -297,10 +353,10 @@ export default function SignupPage() {
           className="w-full max-w-[77vw] border border-white/70 bg-white/55 md:max-w-[46vw] lg:max-w-[27vw]"
           style={{ padding: 0 }}
         >
-          <div className="px-[4.7vw] py-[6.3vw] md:px-[2.8vw] md:py-[3.8vw] lg:px-[1.67vw] lg:py-[2.22vw]">
+          <div className="px-[4.7vw] py-[2.9vw] md:px-[2.8vw] md:py-[1.7vw] lg:px-[1.67vw] lg:py-[1vw]">
 
           {/* 회원가입 타이틀 */}
-          <h2 className="mb-[6.3vw] text-center font-ui text-[7.1vw] text-text-main md:mb-[3.8vw] md:text-[4.3vw] lg:mb-[2.22vw] lg:text-[2.5vw]">
+          <h2 className="mb-[3.2vw] text-center font-ui text-billboard text-text-main md:mb-[1.9vw] lg:mb-[1.1vw]">
             회원가입
           </h2>
 
@@ -311,16 +367,15 @@ export default function SignupPage() {
             <label htmlFor="email" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               이메일
             </label>
-            <input
+            <CustomInput
               id="email"
               type="email"
               value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
+              onChange={(value) => {
+                setEmail(value);
                 resetEmailVerificationState();
               }}
               disabled={isEmailVerified}
-              className="h-[7.9vw] w-[47.3vw] rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 px-[2.4vw] font-ui text-[3.2vw] text-text-main outline-none placeholder:text-text-main/45 focus:border-text-accent md:h-[4.7vw] md:w-[28.3vw] md:rounded-[0.48vw] md:border-[0.24vw] md:px-[1.4vw] md:text-[1.9vw] lg:h-[2.78vw] lg:w-[16.67vw] lg:rounded-[0.28vw] lg:border-[0.14vw] lg:px-[0.83vw] lg:text-[1.11vw]"
             />
           </div>
 
@@ -351,49 +406,40 @@ export default function SignupPage() {
             <label htmlFor="emailCode" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               인증코드
             </label>
-            <div className="flex h-[7.9vw] w-[47.3vw] items-center rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 md:h-[4.7vw] md:w-[28.3vw] md:rounded-[0.48vw] md:border-[0.24vw] lg:h-[2.78vw] lg:w-[16.67vw] lg:rounded-[0.28vw] lg:border-[0.14vw]">
-              <input
-                id="emailCode"
-                type="text"
-                value={emailCode}
-                onChange={(event) => setEmailCode(event.target.value)}
-                disabled={!isCodeSent || isEmailVerified}
-                className="min-w-0 flex-1 border-none bg-transparent px-[2.4vw] font-ui text-[3.2vw] text-text-main outline-none placeholder:text-text-main/45 md:px-[1.4vw] md:text-[1.9vw] lg:px-[0.83vw] lg:text-[1.11vw]"
-              />
-              <button
-                type="button"
-                onClick={handleVerifyEmailCode}
-                disabled={!isCodeSent || isEmailVerified}
-                className={`mx-[0.8vw] h-[5.7vw] w-[8.5vw] shrink-0 cursor-pointer rounded-[0.57vw] border-none font-ui text-[2.4vw] leading-none disabled:cursor-default disabled:opacity-60 md:mx-[0.48vw] md:h-[3.4vw] md:w-[5.1vw] md:rounded-[0.34vw] md:text-[1.4vw] lg:mx-[0.28vw] lg:h-[2vw] lg:w-[3vw] lg:rounded-[0.2vw] lg:text-[0.83vw] ${isEmailVerified ? 'bg-text-accent text-text-main' : 'bg-[#5b4f83] text-white'}`}
-              >
-                {isEmailVerified ? '완료' : '확인'}
-              </button>
-            </div>
+            <CustomInputWithAction
+              id="emailCode"
+              type="text"
+              value={emailCode}
+              onChange={setEmailCode}
+              disabled={!isCodeSent || isEmailVerified}
+              actionLabel={isEmailVerified ? '완료' : '확인'}
+              onActionClick={handleVerifyEmailCode}
+              actionDisabled={!isCodeSent || isEmailVerified}
+              actionClassName={isEmailVerified ? 'bg-text-accent text-text-main' : ''}
+            />
           </div>
 
-          {/* 인증 상태 (타이머 / 재전송 / 완료) */}
-          {(isEmailVerified || (isCodeSent && remainingSeconds !== null)) && (
-            <div className="mx-auto -mt-[1.4vw] mb-[3.2vw] flex w-[67.2vw] items-center justify-end gap-[2vw] md:-mt-[0.83vw] md:mb-[1.9vw] md:w-[40.2vw] md:gap-[1.2vw] lg:-mt-[0.49vw] lg:mb-[1.11vw] lg:w-[23.66vw] lg:gap-[0.69vw]">
-              {isEmailVerified ? (
-                <p className="font-ui text-[2.4vw] text-[#4b47ff] md:text-[1.4vw] lg:text-[0.83vw]">
-                  이메일 인증이 완료되었습니다.
-                </p>
-              ) : (
-                <>
-                  <span className="font-ui text-[2.8vw] text-[#4b47ff] md:text-[1.65vw] lg:text-[0.97vw]">
-                    {remainingSeconds !== null && remainingSeconds > 0 ? formatRemainingTime(remainingSeconds) : '만료됨'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleSendEmailCode}
-                    className="cursor-pointer border-none bg-transparent p-0 font-ui text-[2.8vw] text-text-main md:text-[1.65vw] lg:text-[0.97vw]"
-                  >
-                    재전송
-                  </button>
-                </>
-              )}
-            </div>
-          )}
+          {/* 인증 상태 (타이머 / 재전송) */}
+          <div className="mx-auto -mt-[1.4vw] mb-[3.2vw] flex min-h-[3.8vw] w-[67.2vw] items-center justify-end gap-[2vw] md:min-h-[2.2vw] md:-mt-[0.83vw] md:mb-[1.9vw] md:w-[40.2vw] md:gap-[1.2vw] lg:min-h-[1.3vw] lg:-mt-[0.49vw] lg:mb-[1.11vw] lg:w-[23.66vw] lg:gap-[0.69vw]">
+            {isCodeSent && !isEmailVerified && remainingSeconds !== null ? (
+              <>
+                <span className="font-ui text-[2.8vw] text-[#4b47ff] md:text-[1.65vw] lg:text-[0.97vw]">
+                  {remainingSeconds > 0 ? formatRemainingTime(remainingSeconds) : '만료됨'}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSendEmailCode}
+                  className="cursor-pointer border-none bg-transparent p-0 font-ui text-[2.8vw] text-text-main md:text-[1.65vw] lg:text-[0.97vw]"
+                >
+                  재전송
+                </button>
+              </>
+            ) : (
+              <span className="invisible font-ui text-[2.8vw] md:text-[1.65vw] lg:text-[0.97vw]">
+                00:00
+              </span>
+            )}
+          </div>
 
           {/* ============================================ */}
           {/* 닉네임 입력 */}
@@ -402,12 +448,12 @@ export default function SignupPage() {
             <label htmlFor="nickname" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               닉네임
             </label>
-            <input
+            <CustomInput
               id="nickname"
               type="text"
               value={nickname}
-              onChange={(event) => setNickname(event.target.value)}
-              className="h-[7.9vw] w-[47.3vw] rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 px-[2.4vw] font-ui text-[3.2vw] text-text-main outline-none placeholder:text-text-main/45 focus:border-text-accent md:h-[4.7vw] md:w-[28.3vw] md:rounded-[0.48vw] md:border-[0.24vw] md:px-[1.4vw] md:text-[1.9vw] lg:h-[2.78vw] lg:w-[16.67vw] lg:rounded-[0.28vw] lg:border-[0.14vw] lg:px-[0.83vw] lg:text-[1.11vw]"
+              onChange={setNickname}
+              onBlur={() => setNickname((prev) => prev.slice(0, MAX_NICKNAME_LENGTH))}
             />
           </div>
 
@@ -418,12 +464,11 @@ export default function SignupPage() {
             <label htmlFor="password" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               비밀번호
             </label>
-            <input
+            <CustomInput
               id="password"
               type="password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className="h-[7.9vw] w-[47.3vw] rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 px-[2.4vw] font-ui text-[3.2vw] text-text-main outline-none placeholder:text-text-main/45 focus:border-text-accent md:h-[4.7vw] md:w-[28.3vw] md:rounded-[0.48vw] md:border-[0.24vw] md:px-[1.4vw] md:text-[1.9vw] lg:h-[2.78vw] lg:w-[16.67vw] lg:rounded-[0.28vw] lg:border-[0.14vw] lg:px-[0.83vw] lg:text-[1.11vw]"
+              onChange={setPassword}
             />
           </div>
 
@@ -434,31 +479,23 @@ export default function SignupPage() {
             <label htmlFor="passwordConfirm" className="w-[17.9vw] whitespace-nowrap font-ui text-[2.8vw] font-semibold text-text-main md:w-[10.7vw] md:text-[1.65vw] lg:w-[6.3vw] lg:text-[0.97vw]">
               비밀번호 확인
             </label>
-            <input
+            <CustomInput
               id="passwordConfirm"
               type="password"
               value={passwordConfirm}
-              onChange={(event) => setPasswordConfirm(event.target.value)}
-              className="h-[7.9vw] w-[47.3vw] rounded-[0.8vw] border-[0.4vw] border-solid border-white/80 bg-white/45 px-[2.4vw] font-ui text-[3.2vw] text-text-main outline-none placeholder:text-text-main/45 focus:border-text-accent md:h-[4.7vw] md:w-[28.3vw] md:rounded-[0.48vw] md:border-[0.24vw] md:px-[1.4vw] md:text-[1.9vw] lg:h-[2.78vw] lg:w-[16.67vw] lg:rounded-[0.28vw] lg:border-[0.14vw] lg:px-[0.83vw] lg:text-[1.11vw]"
+              onChange={setPasswordConfirm}
             />
           </div>
 
           {/* 통합 메시지 — 항상 공간 확보하여 카드 크기 변동 방지 */}
-          <p className={`mt-[3.2vw] text-center font-ui text-[2.8vw] md:mt-[1.9vw] md:text-[1.65vw] lg:mt-[1.11vw] lg:text-[0.97vw] ${displayMessage ? `visible ${displayMessage.color}` : 'invisible'}`}>
+          <p className={`mx-auto mt-[3.2vw] w-[67.2vw] rounded-[1vw] bg-white/80 px-[2.4vw] py-[1.6vw] text-center font-ui text-[2.8vw] md:mt-[1.9vw] md:w-[40.2vw] md:rounded-[0.6vw] md:px-[1.4vw] md:py-[0.95vw] md:text-[1.65vw] lg:mt-[1.11vw] lg:w-[23.66vw] lg:rounded-[0.35vw] lg:px-[0.83vw] lg:py-[0.56vw] lg:text-[0.97vw] ${displayMessage ? `visible ${displayMessage.color}` : 'invisible'}`}>
             {displayMessage?.text || '\u00A0'}
           </p>
 
           {/* ============================================ */}
-          {/* 로그인 / 회원가입 버튼 */}
+          {/* 회원가입 버튼 */}
           {/* ============================================ */}
-          <div className="mt-[3.2vw] mb-[3.2vw] flex justify-center gap-[2.4vw] md:mt-[1.9vw] md:mb-[1.9vw] md:gap-[1.4vw] lg:mt-[1.11vw] lg:mb-[1.11vw] lg:gap-[0.83vw]">
-            <button
-              type="button"
-              onClick={() => navigate('/login')}
-              className="h-[6.5vw] w-[14.8vw] cursor-pointer rounded-[0.57vw] border-none bg-[#d9d9d9] font-ui text-[2.4vw] text-text-main transition-[filter] duration-200 hover:brightness-95 md:h-[3.9vw] md:w-[8.8vw] md:rounded-[0.34vw] md:text-[1.4vw] lg:h-[2.3vw] lg:w-[5.2vw] lg:rounded-[0.2vw] lg:text-[0.85vw]"
-            >
-              로그인
-            </button>
+          <div className="mt-[1.9vw] mb-[1.5vw] flex justify-center md:mt-[1.1vw] md:mb-[0.9vw] lg:mt-[0.65vw] lg:mb-[0.55vw]">
             <button
               type="button"
               onClick={handleSignup}

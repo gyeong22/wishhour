@@ -23,7 +23,7 @@ public class StatsController {
 
     @GetMapping("/overview")
     public ResponseEntity<ApiResponse<StatsOverviewResponse>> overview(@RequestParam Long eventId) {
-        StatsOverviewResponse response = new StatsOverviewResponse(eventId, queryService.getTotal(eventId));
+        StatsOverviewResponse response = queryService.getOverview(eventId);
         return ResponseEntity.ok(ApiResponse.success("이벤트 전체 집계 조회 성공", response));
     }
 

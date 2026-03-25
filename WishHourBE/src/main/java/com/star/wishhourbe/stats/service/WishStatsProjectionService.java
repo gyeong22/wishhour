@@ -1,13 +1,12 @@
 package com.star.wishhourbe.stats.service;
 
 import com.star.wishhourbe.stats.event.WishActivatedRedisStatsEvent;
-import com.star.wishhourbe.stats.entity.WishStatsHourly;
-import com.star.wishhourbe.stats.entity.WishStatsHourlyId;
+import com.star.wishhourbe.stats.entity.WishLiveCounterKey;
 import com.star.wishhourbe.stats.entity.WishStatsSource;
-import com.star.wishhourbe.stats.entity.WishTargetStats;
-import com.star.wishhourbe.stats.entity.WishTargetStatsId;
+import com.star.wishhourbe.stats.repository.WishLiveCounterRepository;
 import com.star.wishhourbe.stats.repository.WishStatsHourlyRepository;
 import com.star.wishhourbe.stats.repository.WishStatsSourceRepository;
+import com.star.wishhourbe.stats.repository.WishStatsTotalRepository;
 import com.star.wishhourbe.stats.repository.WishTargetStatsRepository;
 import com.star.wishhourbe.wish.entity.RecipientType;
 import com.star.wishhourbe.wish.entity.Wish;
@@ -27,7 +26,9 @@ public class WishStatsProjectionService {
     private static final long ALL_CATEGORIES = 0L;
 
     private final WishStatsSourceRepository wishStatsSourceRepository;
+    private final WishLiveCounterRepository wishLiveCounterRepository;
     private final WishStatsHourlyRepository wishStatsHourlyRepository;
+    private final WishStatsTotalRepository wishStatsTotalRepository;
     private final WishTargetStatsRepository wishTargetStatsRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -60,11 +61,15 @@ public class WishStatsProjectionService {
                 .categoryId(sourceCategoryId)
                 .build());
 
+        incrementLiveCounter(wish.getEventId(), recipientType);
         incrementHourly(wish.getEventId(), recipientTypeValue, bucketHour, ALL_COUNTRIES, ALL_CATEGORIES);
         incrementHourly(wish.getEventId(), recipientTypeValue, bucketHour, countryId, ALL_CATEGORIES);
+        incrementTotal(wish.getEventId(), recipientTypeValue, ALL_COUNTRIES, ALL_CATEGORIES);
+        incrementTotal(wish.getEventId(), recipientTypeValue, countryId, ALL_CATEGORIES);
 
         if (recipientType == RecipientType.TARGET) {
             incrementHourly(wish.getEventId(), recipientTypeValue, bucketHour, countryId, sourceCategoryId);
+            incrementTotal(wish.getEventId(), recipientTypeValue, countryId, sourceCategoryId);
         }
 
         // target 집계는 현재 핵심 범위는 아니지만, 기존 구조를 깨지 않도록 로직은 유지한다.
@@ -83,25 +88,45 @@ public class WishStatsProjectionService {
             Long countryId,
             Long categoryId
     ) {
-        WishStatsHourlyId id = new WishStatsHourlyId(eventId, recipientType, bucketHour, countryId, categoryId);
-        WishStatsHourly hourly = wishStatsHourlyRepository.findById(id)
-                .orElseGet(() -> WishStatsHourly.builder()
-                        .id(id)
-                        .wishCount(0L)
-                        .build());
-        hourly.increment(1L);
-        wishStatsHourlyRepository.save(hourly);
+        wishStatsHourlyRepository.upsertIncrement(
+                eventId,
+                recipientType,
+                bucketHour,
+                countryId,
+                categoryId,
+                1L
+        );
     }
 
     private void incrementTargetStats(Long eventId, Long targetId) {
-        WishTargetStatsId id = new WishTargetStatsId(eventId, targetId);
-        WishTargetStats targetStats = wishTargetStatsRepository.findById(id)
-                .orElseGet(() -> WishTargetStats.builder()
-                        .id(id)
-                        .wishCount(0L)
-                        .build());
-        targetStats.increment(1L);
-        wishTargetStatsRepository.save(targetStats);
+        wishTargetStatsRepository.upsertIncrement(eventId, targetId, 1L);
+    }
+
+    private void incrementTotal(
+            Long eventId,
+            String recipientType,
+            Long countryId,
+            Long categoryId
+    ) {
+        wishStatsTotalRepository.upsertIncrement(
+                eventId,
+                recipientType,
+                countryId,
+                categoryId,
+                1L
+        );
+    }
+
+    private void incrementLiveCounter(Long eventId, RecipientType recipientType) {
+        // Legacy key names are kept for now, but the values now mean source(counted=true)-based live totals.
+        wishLiveCounterRepository.upsertIncrement(eventId, WishLiveCounterKey.RAW_TOTAL.name(), 1L);
+        wishLiveCounterRepository.upsertIncrement(
+                eventId,
+                recipientType == RecipientType.USER
+                        ? WishLiveCounterKey.RAW_USER_TOTAL.name()
+                        : WishLiveCounterKey.RAW_TARGET_TOTAL.name(),
+                1L
+        );
     }
 
     private Long requireCountryId(Wish wish) {

@@ -239,7 +239,7 @@ export default function FeedbackPage() {
           role="presentation"
         >
           <div className={MODAL_PANEL} role="dialog" aria-modal="true">
-            <p className={`m-0 text-center text-[#4a4666] ${TEXT_TITLE}`}>
+            <p className={`m-0 text-center text-[#4a4666] ${TEXT_BODY}`}>
               문의 접수가 완료되었습니다.
             </p>
             <GoldButton

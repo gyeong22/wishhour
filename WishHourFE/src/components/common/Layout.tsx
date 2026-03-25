@@ -9,6 +9,7 @@ export default function Layout() {
   const isStandalonePage =
     pathname === '/login' ||
     pathname === '/auth/kakao/callback' ||
+    pathname === '/auth/google/callback' ||
     pathname === '/auth/naver/callback' ||
     pathname === '/password-reset' ||
     pathname === '/signup' ||
@@ -16,6 +17,7 @@ export default function Layout() {
     pathname === '/earthhour' ||
     pathname === '/feedback' ||
     pathname === '/search' ||
+    pathname === '/stats' ||
     pathname.startsWith('/__preview/') ||
     pathname.startsWith('/wish/') ||
     pathname.startsWith('/w/');

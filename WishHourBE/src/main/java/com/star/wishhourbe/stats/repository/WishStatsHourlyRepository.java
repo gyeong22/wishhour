@@ -5,6 +5,7 @@ import com.star.wishhourbe.stats.dto.StatsHourlyPointResponse;
 import com.star.wishhourbe.stats.entity.WishStatsHourly;
 import com.star.wishhourbe.stats.entity.WishStatsHourlyId;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -14,6 +15,42 @@ import java.util.List;
 
 @Repository
 public interface WishStatsHourlyRepository extends JpaRepository<WishStatsHourly, WishStatsHourlyId> {
+
+    @Modifying
+    @Query(value = """
+            INSERT INTO wish_stats_hourly (
+                event_id,
+                recipient_type,
+                bucket_hour,
+                country_id,
+                category_id,
+                wish_count,
+                created_at,
+                updated_at
+            )
+            VALUES (
+                :eventId,
+                :recipientType,
+                :bucketHour,
+                :countryId,
+                :categoryId,
+                :amount,
+                NOW(),
+                NOW()
+            )
+            ON CONFLICT ON CONSTRAINT pk_wish_stats_hourly
+            DO UPDATE
+            SET wish_count = wish_stats_hourly.wish_count + EXCLUDED.wish_count,
+                updated_at = NOW()
+            """, nativeQuery = true)
+    void upsertIncrement(
+            @Param("eventId") Long eventId,
+            @Param("recipientType") String recipientType,
+            @Param("bucketHour") Instant bucketHour,
+            @Param("countryId") Long countryId,
+            @Param("categoryId") Long categoryId,
+            @Param("amount") long amount
+    );
 
     @Query("""
             select new com.star.wishhourbe.stats.dto.StatsHourlyPointResponse(h.id.bucketHour, sum(h.wishCount))
