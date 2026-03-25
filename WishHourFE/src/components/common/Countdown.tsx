@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import earthVectorImage from '../../assets/images/EarthVector.svg';
 import sandglassVectorImage from '../../assets/images/SandglassVector.svg';
 import { fetchEventMeta, fetchStatsOverview } from '../../features/stats/api';
 import type { EventMeta } from '../../features/stats/types';
-import SpeechBubble from './SpeechBubble';
 import TimeBox from './TimeBox';
 import { getTimeLeft } from '../../utils/countdownUtils';
 
@@ -18,14 +17,16 @@ const COLOR_TIME  = '#008BFF';
 // ============================================
 // ✏️ 폰트 사이즈 — 여기서 수정하세요
 // ============================================
-/** 말풍선 안 소원 개수 텍스트 */
-const BUBBLE_COUNT_TEXT  = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
 /** 배지 타이틀 텍스트 (EARTH HOUR) */
 const BADGE_TITLE_TEXT   = 'text-[5vw] tracking-[0.15vw] md:text-[3.5vw] md:tracking-[0.12vw] lg:text-[2.5vw] lg:tracking-[0.1vw]';
 /** 배지 날짜 텍스트 (26.03.28) */
 const BADGE_DATE_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[2vw] md:tracking-[0.12vw] lg:text-[1.5vw] lg:tracking-[0.1vw]';
 /** 배지 시간 텍스트 (8:30pm) */
 const BADGE_TIME_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[2vw] md:tracking-[0.12vw] lg:text-[1.5vw] lg:tracking-[0.1vw]';
+/** 배지 보조 타이틀 텍스트 (오늘까지 빈 소원) */
+const BADGE_ALT_TITLE_TEXT = 'text-[4vw] md:text-[3.3vw] lg:text-[2vw]';
+/** 배지 소원 개수 텍스트 */
+const BADGE_COUNT_VALUE_TEXT = 'text-[4.1vw] md:text-[2.6vw] lg:text-[1.9vw]';
 /** 카운트다운 날짜 ("3월 28일...") */
 const DATE_TEXT          = 'text-[3.2vw] md:text-[2.1vw] lg:text-[1.6vw]';
 
@@ -38,19 +39,24 @@ const SCALE_MOBILE = 'scale-[0.55]';
 /** 전체 컨테이너 스케일 — 데스크톱 크기 (lg: 이상) */
 const SCALE_DESKTOP = 'lg:scale-100';
 
-/** 말풍선 wrapper 패딩 (우하단 여백) */
-const BUBBLE_WRAPPER = 'hidden pb-[3vw] pr-[7.5vw] md:pb-[2.4vw] md:pr-[6vw] lg:block lg:pb-[2vw] lg:pr-[5vw]';
-
 /** 배지 외부 래퍼 — 배지 전체를 감싸는 어두운 박스의 패딩/라운드 */
 const BADGE_OUTER = 'rounded-l-[0.6vw] py-[1.2vw] pl-[1.1vw] md:rounded-l-[0.48vw] md:py-[1vw] md:pl-[0.84vw] lg:rounded-l-[0.4vw] lg:py-[0.8vw] lg:pl-[0.7vw]';
-/** 배지 내부 최소 너비 — 전광판 가로 크기 */
+/** 배지 내부 최소 너비 — 원본 전광판 가로 크기 유지 */
 const BADGE_MIN_WIDTH = 'min-w-[21vw] md:min-w-[16.8vw] lg:min-w-[14vw]';
 /** 배지 내부 패딩 */
 const BADGE_PADDING = 'px-[7vw] py-[1.2vw] md:px-[7vw] md:py-[1.2vw] lg:px-[5vw] lg:py-[1vw]';
+/** 배지 보조 페이지 내부 패딩 — 긴 한글 타이틀이 줄바꿈되지 않도록 좌우 여백을 줄인다 */
+const BADGE_ALT_PADDING = 'px-[5vw] py-[1.2vw] md:px-[1.8vw] md:py-[1.2vw] lg:px-[3vw] lg:py-[1vw]';
 /** 배지 내부 테두리 두께 (네온 보더) */
 const BADGE_BORDER = 'border-[0.0vw] md:border-[0.0vw] lg:border-[0.1vw]';
 /** 배지 내부 아이템 간격 */
 const BADGE_INNER_GAP = 'gap-[0vw] md:gap-[0vw] lg:gap-[0vw]';
+/** 배지 보조 페이지 수직 정렬 — 제목과 숫자 묶음을 전광판 중앙 쪽으로 내린다 */
+const BADGE_ALT_LAYOUT = 'justify-center gap-[0.5vw] md:gap-[0.4vw] lg:gap-[0.3vw]';
+/** 배지 네온 반짝임 1주기 */
+const BADGE_NEON_PULSE_DURATION_MS = 2000;
+/** 배지 내용 전환 주기 — 네온 반짝임 주기의 두 배 */
+const BADGE_ROTATE_INTERVAL_MS = BADGE_NEON_PULSE_DURATION_MS * 2;
 
 /** 기둥 높이 — 배지와 카운트다운 박스를 잇는 기둥 */
 const PILLAR_HEIGHT = 'h-[2vw] md:h-[1.6vw] lg:h-[1.3vw]';
@@ -123,6 +129,31 @@ const DEFAULT_TOTAL_WISH_COUNT = 0;
 const WISH_COUNT_ANIMATION_MS = 900;
 const DEFAULT_COUNTDOWN_EVENT_ID = 1;
 const OVERVIEW_REFRESH_MS = 10000;
+const BADGE_SLIDES = ['default', 'wishCount'] as const;
+
+type BadgeSlide = (typeof BADGE_SLIDES)[number];
+
+const styles = {
+  badgeBoardAnimation: {
+    animation: `neonPulse ${BADGE_NEON_PULSE_DURATION_MS}ms ease-in-out infinite`,
+  } satisfies CSSProperties,
+
+  badgeTitleAnimation: {
+    animation: `neonTextPulse ${BADGE_NEON_PULSE_DURATION_MS}ms ease-in-out infinite`,
+  } satisfies CSSProperties,
+
+  badgePinkTextAnimation: {
+    animation: `neonTextPulsePink ${BADGE_NEON_PULSE_DURATION_MS}ms ease-in-out infinite`,
+  } satisfies CSSProperties,
+
+  badgeBlueTextAnimation: {
+    animation: `neonTextPulseBlue ${BADGE_NEON_PULSE_DURATION_MS}ms ease-in-out infinite`,
+  } satisfies CSSProperties,
+
+  badgeImageAnimation: {
+    animation: `neonImagePulse ${BADGE_NEON_PULSE_DURATION_MS}ms ease-in-out infinite`,
+  } satisfies CSSProperties,
+} as const;
 
 /**
  * 홈 Countdown은 Earth Hour 대표 이벤트 1개만 기준으로 total을 보여준다.
@@ -180,14 +211,27 @@ export default function Countdown({
   const [displayedWishCount, setDisplayedWishCount] = useState(
     totalWishCount ?? DEFAULT_TOTAL_WISH_COUNT
   );
-  const [isWishCountAnimating, setIsWishCountAnimating] = useState(false);
+  const [activeBadgeSlide, setActiveBadgeSlide] = useState<BadgeSlide>(BADGE_SLIDES[0]);
   const previousWishCountRef = useRef(displayedWishCount);
+  const isDefaultBadgeSlide = activeBadgeSlide === 'default';
+  const badgeContentPaddingClass = isDefaultBadgeSlide ? BADGE_PADDING : BADGE_ALT_PADDING;
+  const badgeContentLayoutClass = isDefaultBadgeSlide ? '' : BADGE_ALT_LAYOUT;
 
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft(getTimeLeft());
     }, 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setActiveBadgeSlide((currentSlide) =>
+        currentSlide === BADGE_SLIDES[0] ? BADGE_SLIDES[1] : BADGE_SLIDES[0]
+      );
+    }, BADGE_ROTATE_INTERVAL_MS);
+
+    return () => window.clearInterval(intervalId);
   }, []);
 
   useEffect(() => {
@@ -245,7 +289,6 @@ export default function Countdown({
 
     let animationFrameId = 0;
     const startedAt = performance.now();
-    setIsWishCountAnimating(true);
 
     const animate = (now: number) => {
       const elapsed = now - startedAt;
@@ -262,14 +305,12 @@ export default function Countdown({
 
       setDisplayedWishCount(endValue);
       previousWishCountRef.current = endValue;
-      setIsWishCountAnimating(false);
     };
 
     animationFrameId = window.requestAnimationFrame(animate);
 
     return () => {
       window.cancelAnimationFrame(animationFrameId);
-      setIsWishCountAnimating(false);
     };
   }, [resolvedWishCount]);
 
@@ -283,52 +324,106 @@ export default function Countdown({
       style={mobileCarousel ? { position: 'relative', bottom: 'auto', right: 'auto' } : {}}
     >
 
-      {/* 오늘까지 빈 소원 수 말풍선 */}
-      <div
-        className={BUBBLE_WRAPPER}
-        style={mobileCarousel ? { paddingBottom: '1vh', paddingRight: 0 } : {}}
-      >
-        <SpeechBubble
-          text={
-            <>
-              오늘까지 빈 소원은
-              <br />
-              <span
-                className={`font-bold ${BUBBLE_COUNT_TEXT}`}
-                style={{
-                  display: 'inline-block',
-                  transition: 'transform 180ms ease, color 180ms ease',
-                  transform: isWishCountAnimating ? 'scale(1.08)' : 'scale(1)',
-                  color: isWishCountAnimating ? '#7c3aed' : 'inherit',
-                }}
-              >
-                {displayedWishCount}
-              </span>{' '}
-              개야 ...
-            </>
-          }
-        />
-      </div>
-
       {/* ========== EARTH HOUR 배지 박스 ========== */}
       <div className={`flex flex-col items-center bg-[#33303c] pr-0 ${BADGE_OUTER}`}>
 
         {/* EARTH HOUR 배지 (네온 테두리) */}
-        <div className={`display-board-texture flex flex-col items-center border-r-0 border-solid border-[#5B23FF] [animation:neonPulse_2s_ease-in-out_infinite] ${BADGE_MIN_WIDTH} ${BADGE_PADDING} ${BADGE_BORDER} ${BADGE_INNER_GAP}`}>
+        <div
+          className={`display-board-texture relative overflow-hidden border-r-0 border-solid border-[#5B23FF] ${BADGE_MIN_WIDTH} ${BADGE_BORDER}`}
+          style={styles.badgeBoardAnimation}
+        >
+          {/* 원본 EARTH HOUR 레이아웃을 invisible로 유지해 전광판 크기를 고정한다. */}
+          <div
+            className={`invisible flex flex-col items-center ${BADGE_PADDING} ${BADGE_INNER_GAP}`}
+            aria-hidden="true"
+          >
+            <span
+              className={`display-board-title font-bold ${BADGE_TITLE_TEXT}`}
+              style={styles.badgeTitleAnimation}
+            >
+              EARTH  HOUR
+            </span>
 
-          {/* EARTH HOUR 타이틀 */}
-          <span className={`display-board-title font-bold [animation:neonTextPulse_2s_ease-in-out_infinite] ${BADGE_TITLE_TEXT}`}>
-            EARTH  HOUR
-          </span>
-
-          {/* 아이콘(좌우) + 날짜·시간(가운데) */}
-          <div className="flex w-full items-center justify-between gap-[3vw] md:gap-[1.2vw] lg:gap-[1vw]">
-            <img src={earthVectorImage} className="h-[2em] w-[2em] [animation:neonImagePulse_2s_ease-in-out_infinite]" alt="earth" />
-            <div className={`flex flex-col items-center ${BADGE_INNER_GAP}`}>
-              <span className={`text-[#FF22FB] [animation:neonTextPulsePink_2s_ease-in-out_infinite] ${BADGE_DATE_TEXT}`}>26.03.28</span>
-              <span className={`font-bold text-[#008BFF] [animation:neonTextPulseBlue_2s_ease-in-out_infinite] ${BADGE_TIME_TEXT}`}>8:30pm</span>
+            <div className="flex w-full items-center justify-between gap-[3vw] md:gap-[1.2vw] lg:gap-[1vw]">
+              <img
+                src={earthVectorImage}
+                className="h-[2em] w-[2em]"
+                style={styles.badgeImageAnimation}
+                alt="earth"
+              />
+              <div className={`flex flex-col items-center ${BADGE_INNER_GAP}`}>
+                <span
+                  className={`block whitespace-nowrap text-[#FF22FB] ${BADGE_DATE_TEXT}`}
+                  style={styles.badgePinkTextAnimation}
+                >
+                  26.03.28
+                </span>
+                <span
+                  className={`block whitespace-nowrap font-bold text-[#008BFF] ${BADGE_TIME_TEXT}`}
+                  style={styles.badgeBlueTextAnimation}
+                >
+                  8:30pm
+                </span>
+              </div>
+              <img
+                src={sandglassVectorImage}
+                className="h-[2em] w-[2em]"
+                style={styles.badgeImageAnimation}
+                alt="sandglass"
+              />
             </div>
-            <img src={sandglassVectorImage} className="h-[2em] w-[2em] [animation:neonImagePulse_2s_ease-in-out_infinite]" alt="sandglass" />
+          </div>
+
+          <div
+            className={`absolute inset-0 flex flex-col items-center ${badgeContentPaddingClass} ${BADGE_INNER_GAP} ${badgeContentLayoutClass}`}
+          >
+            <span
+              className={`display-board-title whitespace-nowrap font-bold ${isDefaultBadgeSlide ? BADGE_TITLE_TEXT : BADGE_ALT_TITLE_TEXT}`}
+              style={styles.badgeTitleAnimation}
+            >
+              {isDefaultBadgeSlide ? 'EARTH  HOUR' : '오늘까지 빈 소원'}
+            </span>
+
+            <div className="flex w-full items-center justify-between gap-[3vw] md:gap-[1.2vw] lg:gap-[1vw]">
+              <img
+                src={earthVectorImage}
+                className="h-[2em] w-[2em]"
+                style={styles.badgeImageAnimation}
+                alt="earth"
+              />
+              <div className={`flex flex-col items-center ${BADGE_INNER_GAP}`}>
+                {isDefaultBadgeSlide ? (
+                  <>
+                    <span
+                      className={`block whitespace-nowrap text-[#FF22FB] ${BADGE_DATE_TEXT}`}
+                      style={styles.badgePinkTextAnimation}
+                    >
+                      26.03.28
+                    </span>
+                    <span
+                      className={`block whitespace-nowrap font-bold text-[#008BFF] ${BADGE_TIME_TEXT}`}
+                      style={styles.badgeBlueTextAnimation}
+                    >
+                      8:30pm
+                    </span>
+                  </>
+                ) : (
+                  <span
+                    className={`block whitespace-nowrap font-bold tabular-nums text-[#FF22FB] ${BADGE_COUNT_VALUE_TEXT}`}
+                    style={styles.badgePinkTextAnimation}
+                  >
+                    {displayedWishCount.toLocaleString()}
+                    <span className="text-white"> 개</span>
+                  </span>
+                )}
+              </div>
+              <img
+                src={sandglassVectorImage}
+                className="h-[2em] w-[2em]"
+                style={styles.badgeImageAnimation}
+                alt="sandglass"
+              />
+            </div>
           </div>
         </div>
       </div>

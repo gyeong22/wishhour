@@ -243,17 +243,16 @@ const SHARE_LINK_TOAST =
   'lg:bottom-[calc(100%+0.8vw)] lg:rounded-[0.3vw] lg:px-[1.2vw] lg:py-[0.4vw] lg:text-[0.9vw]';
 
 /** 소원 받기 링크 생성 버튼 */
-const SHARE_LINK_BUTTON =
+export const SHARE_LINK_BUTTON =
   'flex items-center justify-center gap-[1.5vw] md:gap-[0.9vw] lg:gap-[0.5vw] ' +
   'mx-auto bg-[#e4c28f] text-white font-ui font-semibold ' +
-  '[text-shadow:_-2px_-2px_0_#3e2f5a,_2px_-2px_0_#3e2f5a,_-2px_2px_0_#3e2f5a,_2px_2px_0_#3e2f5a] ' +
   'border-[0.7vw] border-white md:border-[0.4vw] lg:border-[0.2vw] cursor-pointer disabled:opacity-70 transition-opacity ' +
   'mt-[4.44vw] w-full rounded-[2.22vw] py-[3vw] ' +
   'md:mt-[2.65vw] md:rounded-[1.3vw] md:py-[1.5vw] ' +
   `lg:mt-[2vw] lg:rounded-[0.625vw] lg:py-[0.8vw] ${TEXT_SHARE_BUTTON}`;
 
 /** 소원 받기 링크 생성 버튼 양쪽 별 이미지 */
-const SHARE_LINK_STAR_IMAGE =
+export const SHARE_LINK_STAR_IMAGE =
   'h-[5vw] w-[5vw] shrink-0 md:h-[3vw] md:w-[3vw] lg:h-[1.3vw] lg:w-[1.3vw]';
 
 type TabKey = 'sent' | 'inbox' | 'settings';
