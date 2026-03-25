@@ -1,8 +1,7 @@
 package com.star.wishhourbe.realtime.dto;
 
-import com.star.wishhourbe.country.entity.Country;
-
-import java.time.Instant;
+import com.star.wishhourbe.outbox.dto.WishCreatedEvent;
+import com.star.wishhourbe.wish.dto.WishPreviewFormatter;
 
 public record RealtimeWishEventResponse(
         Long wishId,
@@ -10,4 +9,12 @@ public record RealtimeWishEventResponse(
         String content,
         String country
 ) {
+    public static RealtimeWishEventResponse from(WishCreatedEvent event) {
+        return new RealtimeWishEventResponse(
+                event.wishId(),
+                event.nickname(),
+                WishPreviewFormatter.buildPreview(event.content()),
+                event.country()
+        );
+    }
 }
