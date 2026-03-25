@@ -13,6 +13,7 @@ import SpeechBubble, { SPEECH_BUBBLE_DURATION_MS } from '../../components/common
 import { useUIStore } from '../../stores/uiStore';
 import Countdown from '../../components/common/Countdown';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../../components/common/ScrollArrow';
+import HelpModal from './HelpModal';
 
 // ============================================
 // 타이밍 상수
@@ -62,6 +63,16 @@ const MOBILE_HINT_TEXT = '밤하늘을 터치하면 홈화면으로 돌아갑니
 const MOBILE_HINT_TEXT_SHADOW =
   '0 0 0.6vw rgba(255,255,255,0.95), 0 0 1.8vw rgba(239,197,152,0.75), 0 0 3vw rgba(239,197,152,0.45)';
 const MOBILE_HINT_SHOW_MS = 2600;
+const HELP_BUTTON_COLORS = {
+  border: '#e4c28f',
+  borderHover: '#f6e4ba',
+  fill: 'rgb(40,30,70)',
+  fillHover: 'rgb(82,62,126)',
+  text: '#f7d9a7',
+  textHover: '#fff4d6',
+  shadow: 'drop-shadow(2px 2px 0 #7a5a20)',
+  shadowHover: 'drop-shadow(2px 2px 0 #9c7a36)',
+} as const;
 
 // ============================================
 // 반응형 CSS 변수
@@ -464,7 +475,7 @@ function WindowGrid({ windows, showWishForm, showBubbleOnMobile = false, bubbleS
 // ============================================
 // WishButton — "불 끄고 소원 빌기" 버튼
 // ============================================
-function WishButton({ onClick }: { onClick: () => void }) {
+export function WishButton({ onClick, preview = false }: { onClick: () => void; preview?: boolean }) {
   const [btnState, setBtnState] = useState<'idle' | 'hover'>('idle');
 
   return (
@@ -485,8 +496,8 @@ function WishButton({ onClick }: { onClick: () => void }) {
       <button
         type="button"
         onClick={onClick}
-        onMouseEnter={() => setBtnState('hover')}
-        onMouseLeave={() => setBtnState('idle')}
+        onMouseEnter={() => !preview && setBtnState('hover')}
+        onMouseLeave={() => !preview && setBtnState('idle')}
         className="relative flex w-full cursor-pointer items-center justify-center border-none transition-[filter] duration-200"
         style={{
           padding: `${s(WISH_BTN_PAD_Y)} ${s(WISH_BTN_PAD_X)}`,
@@ -497,53 +508,55 @@ function WishButton({ onClick }: { onClick: () => void }) {
           pointerEvents: 'auto',
         }}
       >
-        <div
-          className="pointer-events-none absolute"
-          style={{
-            top: '-54%',
-            right: '-18%',
-            bottom: '-54%',
-            left: '-18%',
-            background: WISH_BTN_FIREWORK_GLOW,
-            opacity: btnState === 'hover' ? 0.62 : 0.38,
-            animation: 'wishButtonFireworkPulse 4.2s ease-in-out infinite',
-            mixBlendMode: 'screen',
-            borderRadius: '999px',
-            filter: 'blur(0.58vw)',
-          }}
-        />
-        <div
-          className="pointer-events-none absolute inset-[-20%]"
-          style={{
-            background: WISH_BTN_SPARKLE_LAYER_A,
-            animation: 'wishButtonSparkleDriftA 2.2s ease-in-out infinite',
-            opacity: btnState === 'hover' ? 0.78 : 0.58,
-            mixBlendMode: 'screen',
-          }}
-        />
-        <div
-          className="pointer-events-none absolute inset-[-26%]"
-          style={{
-            background: WISH_BTN_SPARKLE_LAYER_B,
-            animation: 'wishButtonSparkleDriftB 2.9s ease-in-out infinite',
-            opacity: btnState === 'hover' ? 0.62 : 0.42,
-            mixBlendMode: 'screen',
-          }}
-        />
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            borderRadius: s(WISH_BTN_RADIUS),
-            boxShadow: WISH_BTN_FIREWORK_OUTER_SHADOW,
-            opacity: btnState === 'hover' ? 0.72 : 0.48,
-          }}
-        />
+        {/* 스파클 효과 — preview 모드에서 숨김 */}
+        {!preview && (
+          <>
+            <div
+              className="pointer-events-none absolute"
+              style={{
+                top: '-54%', right: '-18%', bottom: '-54%', left: '-18%',
+                background: WISH_BTN_FIREWORK_GLOW,
+                opacity: btnState === 'hover' ? 0.62 : 0.38,
+                animation: 'wishButtonFireworkPulse 4.2s ease-in-out infinite',
+                mixBlendMode: 'screen',
+                borderRadius: '999px',
+                filter: 'blur(0.58vw)',
+              }}
+            />
+            <div
+              className="pointer-events-none absolute inset-[-20%]"
+              style={{
+                background: WISH_BTN_SPARKLE_LAYER_A,
+                animation: 'wishButtonSparkleDriftA 2.2s ease-in-out infinite',
+                opacity: btnState === 'hover' ? 0.78 : 0.58,
+                mixBlendMode: 'screen',
+              }}
+            />
+            <div
+              className="pointer-events-none absolute inset-[-26%]"
+              style={{
+                background: WISH_BTN_SPARKLE_LAYER_B,
+                animation: 'wishButtonSparkleDriftB 2.9s ease-in-out infinite',
+                opacity: btnState === 'hover' ? 0.62 : 0.42,
+                mixBlendMode: 'screen',
+              }}
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                borderRadius: s(WISH_BTN_RADIUS),
+                boxShadow: WISH_BTN_FIREWORK_OUTER_SHADOW,
+                opacity: btnState === 'hover' ? 0.72 : 0.48,
+              }}
+            />
+          </>
+        )}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             border: `${s(WISH_BTN_BORDER)} solid #fff`,
             borderRadius: s(WISH_BTN_RADIUS),
-            filter: 'url(#rough-border)', // SVG 필터 ID — rough-border filter 참조
+            filter: 'url(#rough-border)',
           }}
         />
         <span style={{ fontSize: s(WISH_BTN_FONT), textShadow: SHADOW_WHITE }}>⭐</span>
@@ -590,6 +603,8 @@ export function HomeHero() {
   const [carouselBubbleScale, setCarouselBubbleScale] = useState(0.85);
   const [sceneBubbleScale, setSceneBubbleScale] = useState(1.0);
   const [mobileHintVisible, setMobileHintVisible] = useState(false);
+  const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
+  const [isHelpButtonHovered, setIsHelpButtonHovered] = useState(false);
 
   const toggleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cycleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -979,6 +994,104 @@ export function HomeHero() {
 
         {/* 실시간 소원 패널 */}
         {showWishes && <RealtimeWishes/>}
+
+        {/* 도움말 버튼 — 픽셀아트 원, 화면 우상단 고정 */}
+        <button
+          type="button"
+          className={
+            'fixed z-[55] flex aspect-square items-center justify-center cursor-pointer select-none border-none bg-transparent p-0 leading-none ' +
+            'top-[4.5vw] right-[4.5vw] w-[11vw] h-[11vw] text-[5vw] ' +
+            'md:top-[2.6vw] md:right-[2.6vw] md:w-[6.5vw] md:h-[6.5vw] md:text-[3vw] ' +
+            'lg:top-[1.5vw] lg:right-[1.5vw] lg:w-[3.8vw] lg:h-[3.8vw] lg:text-[1.8vw]'
+          }
+          style={{
+            filter: isHelpButtonHovered ? HELP_BUTTON_COLORS.shadowHover : HELP_BUTTON_COLORS.shadow,
+          }}
+          onMouseEnter={() => setIsHelpButtonHovered(true)}
+          onMouseLeave={() => setIsHelpButtonHovered(false)}
+          onClick={() => setIsHelpModalOpen(true)}
+          aria-label="도움말"
+          title="도움말"
+        >
+          {/* 픽셀아트 원 — 32×32 동심원 격자로 정원 비율과 균일한 외곽선 유지 */}
+          <svg
+            viewBox="0 0 32 32"
+            className="absolute inset-0 h-full w-full"
+            preserveAspectRatio="xMidYMid meet"
+            shapeRendering="crispEdges"
+            aria-hidden="true"
+          >
+            {/* 금색 테두리 */}
+            <rect x="11" y="1" width="10" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="8" y="2" width="16" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="7" y="3" width="18" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="6" y="4" width="20" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="5" y="5" width="22" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="4" y="6" width="24" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="3" y="7" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="2" y="8" width="28" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="2" y="9" width="28" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="2" y="10" width="28" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="1" y="11" width="30" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="1" y="12" width="30" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="1" y="13" width="30" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="1" y="14" width="30" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="1" y="15" width="30" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="1" y="16" width="30" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="1" y="17" width="30" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="1" y="18" width="30" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="1" y="19" width="30" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="1" y="20" width="30" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="2" y="21" width="28" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="2" y="22" width="28" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="2" y="23" width="28" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="3" y="24" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="4" y="25" width="24" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="5" y="26" width="22" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="6" y="27" width="20" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="7" y="28" width="18" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="8" y="29" width="16" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+            <rect x="11" y="30" width="10" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.borderHover : HELP_BUTTON_COLORS.border} />
+
+            {/* 어두운 내부 채우기 */}
+            <rect x="11" y="3" width="10" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="9" y="4" width="14" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="8" y="5" width="16" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="6" y="6" width="20" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="6" y="7" width="20" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="5" y="8" width="22" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="4" y="9" width="24" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="4" y="10" width="24" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="3" y="11" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="3" y="12" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="3" y="13" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="3" y="14" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="3" y="15" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="3" y="16" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="3" y="17" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="3" y="18" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="3" y="19" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="3" y="20" width="26" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="4" y="21" width="24" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="4" y="22" width="24" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="5" y="23" width="22" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="6" y="24" width="20" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="6" y="25" width="20" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="8" y="26" width="16" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="9" y="27" width="14" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+            <rect x="11" y="28" width="10" height="1" fill={isHelpButtonHovered ? HELP_BUTTON_COLORS.fillHover : HELP_BUTTON_COLORS.fill} />
+          </svg>
+          {/* ? 텍스트 */}
+          <span
+            className="relative z-10 font-bold font-ui"
+            style={{ color: isHelpButtonHovered ? HELP_BUTTON_COLORS.textHover : HELP_BUTTON_COLORS.text }}
+          >
+            ?
+          </span>
+        </button>
+
+        {/* ── 도움말 모달 ── */}
+        <HelpModal open={isHelpModalOpen} onClose={() => setIsHelpModalOpen(false)} />
       </div>
   );
 }
