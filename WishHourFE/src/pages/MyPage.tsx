@@ -89,6 +89,12 @@ const SCROLLBAR_THUMB_COLOR = '#cbb8f2';
 /** 스크롤 썸의 가장 어두운 음영 색 */
 /** 스크롤 썸 외곽선 색 */
 const SCROLLBAR_THUMB_BORDER = '#7f68ac';
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 20;
+const PASSWORD_LETTER_REGEX = /[A-Za-z]/;
+const PASSWORD_NUMBER_REGEX = /\d/;
+const PASSWORD_ALLOWED_REGEX = /^[A-Za-z\d]+$/;
+const PASSWORD_RULE_MESSAGE = '영문과 숫자를 포함해 8~20자로 입력해주세요.';
 
 /** hover 시 스크롤 썸의 밝은 하이라이트 색 */
 const SCROLLBAR_THUMB_HOVER_COLOR = '#dbc7ff';
@@ -224,7 +230,7 @@ const INLINE_FEEDBACK =
   'w-full max-w-[64.7vw] mx-auto text-right ' +
   '-mt-[1.33vw] mb-[2.22vw] ' +
   'md:max-w-[38.8vw] md:-mt-[0.8vw] md:mb-[1.3vw] ' +
-  `lg:max-w-[22.8vw] lg:-mt-[0.47vw] lg:mb-[0.78vw] ${TEXT_SM}`;
+  `lg:max-w-[22.8vw] lg:-mt-[0.47vw] lg:mb-[0.78vw] ${TEXT_XS}`;
 
 /** 소원 받기 링크 생성 버튼 래퍼 */
 const SHARE_LINK_ACTION_WRAP = 'relative';
@@ -263,7 +269,9 @@ const MYPAGE_TAB_STORAGE_KEY = 'myPageActiveTab';
 const MYPAGE_SENT_PAGE_STORAGE_KEY = 'myPageSentPage';
 const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
-const MAX_NICKNAME_LENGTH = 10;
+const MIN_NICKNAME_LENGTH = 2;
+const MAX_NICKNAME_LENGTH = 8;
+const NICKNAME_RULE_MESSAGE = '닉네임은 2자 이상 8자 이하로 입력해주세요.';
 const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
 const FORCE_OPEN_INBOX = false; // 받은 소원 목록 공개 강제 온오프 (false: 카운트다운 사용)
 
@@ -534,8 +542,8 @@ export default function MyPage() {
       return;
     }
 
-    if (nextNickname.length > MAX_NICKNAME_LENGTH) {
-      setSettingsMessage('닉네임은 10자 이하로 입력해주세요.');
+    if (nextNickname.length < MIN_NICKNAME_LENGTH || nextNickname.length > MAX_NICKNAME_LENGTH) {
+      setSettingsMessage(NICKNAME_RULE_MESSAGE);
       return;
     }
 
@@ -597,6 +605,17 @@ export default function MyPage() {
     const trimmedCurrentPassword = currentPassword.trim();
     const trimmedNewPassword = newPassword.trim();
     const trimmedNewPasswordConfirm = newPasswordConfirm.trim();
+    const isNewPasswordLengthValid =
+      trimmedNewPassword.length >= MIN_PASSWORD_LENGTH &&
+      trimmedNewPassword.length <= MAX_PASSWORD_LENGTH;
+    const hasNewPasswordLetter = PASSWORD_LETTER_REGEX.test(trimmedNewPassword);
+    const hasNewPasswordNumber = PASSWORD_NUMBER_REGEX.test(trimmedNewPassword);
+    const isNewPasswordAllowed = PASSWORD_ALLOWED_REGEX.test(trimmedNewPassword);
+    const isNewPasswordRuleValid =
+      isNewPasswordLengthValid &&
+      hasNewPasswordLetter &&
+      hasNewPasswordNumber &&
+      isNewPasswordAllowed;
 
     if (!trimmedCurrentPassword) {
       setSettingsMessage('현재 비밀번호를 입력해 주세요.');
@@ -610,6 +629,11 @@ export default function MyPage() {
 
     if (!trimmedNewPasswordConfirm) {
       setSettingsMessage('비밀번호 확인을 입력해 주세요.');
+      return;
+    }
+
+    if (!isNewPasswordRuleValid) {
+      setSettingsMessage(PASSWORD_RULE_MESSAGE);
       return;
     }
 
@@ -684,14 +708,33 @@ export default function MyPage() {
   const shouldShowInboxCountdown = activeTab === 'inbox' && !isInboxOpen;
   const shouldShowListLoading =
     isListLoading && ((activeTab === 'sent' && !hasLoadedSentOnce) || (activeTab === 'inbox' && !hasLoadedInboxOnce));
+  const trimmedNicknameDraft = nicknameDraft.trim();
+  const isNicknameLengthValid =
+    trimmedNicknameDraft.length === 0 ||
+    (trimmedNicknameDraft.length >= MIN_NICKNAME_LENGTH &&
+      trimmedNicknameDraft.length <= MAX_NICKNAME_LENGTH);
+  const isNewPasswordLengthValid =
+    newPassword.length >= MIN_PASSWORD_LENGTH &&
+    newPassword.length <= MAX_PASSWORD_LENGTH;
+  const hasNewPasswordLetter = PASSWORD_LETTER_REGEX.test(newPassword);
+  const hasNewPasswordNumber = PASSWORD_NUMBER_REGEX.test(newPassword);
+  const isNewPasswordAllowed = PASSWORD_ALLOWED_REGEX.test(newPassword);
+  const isNewPasswordRuleValid =
+    isNewPasswordLengthValid &&
+    hasNewPasswordLetter &&
+    hasNewPasswordNumber &&
+    isNewPasswordAllowed;
   const isPasswordMatched =
     newPassword !== '' &&
     newPasswordConfirm !== '' &&
-    newPassword === newPasswordConfirm;
+    newPassword === newPasswordConfirm &&
+    isNewPasswordRuleValid;
   const isPasswordMismatched =
     newPassword !== '' &&
     newPasswordConfirm !== '' &&
     newPassword !== newPasswordConfirm;
+  const shouldShowSettingsMessage =
+    settingsMessage !== '' && settingsMessage !== NICKNAME_RULE_MESSAGE;
 
   return (
     <CityBackground
@@ -788,6 +831,7 @@ export default function MyPage() {
                         type="text"
                         value={nicknameDraft}
                         onChange={(event) => setNicknameDraft(event.target.value)}
+                        onBlur={() => setNicknameDraft((prev) => prev.slice(0, MAX_NICKNAME_LENGTH))}
                         disabled={isUpdatingProfile}
                         className={INLINE_INPUT}
                       />
@@ -801,6 +845,10 @@ export default function MyPage() {
                       </button>
                     </div>
                   </div>
+
+                  {!isNicknameLengthValid ? (
+                    <p className={`${INLINE_FEEDBACK} text-[#b14a2f]`}>{NICKNAME_RULE_MESSAGE}</p>
+                  ) : null}
 
                   {/* 현재 비밀번호 */}
                   <div className={INLINE_FIELD}>
@@ -856,7 +904,9 @@ export default function MyPage() {
                   </div>
 
                   {/* 비밀번호 일치 여부 */}
-                  {isPasswordMatched ? (
+                  {newPassword && !isNewPasswordRuleValid ? (
+                    <p className={`${INLINE_FEEDBACK} text-[#b14a2f]`}>{PASSWORD_RULE_MESSAGE}</p>
+                  ) : isPasswordMatched ? (
                     <p className={`${INLINE_FEEDBACK} text-[#4b47ff]`}>비밀번호가 일치합니다.</p>
                   ) : isPasswordMismatched ? (
                     <p className={`${INLINE_FEEDBACK} text-[#b14a2f]`}>비밀번호가 일치하지 않습니다.</p>
@@ -864,7 +914,7 @@ export default function MyPage() {
                 </div>
 
                 {/* 설정 피드백 */}
-                {settingsMessage ? (
+                {shouldShowSettingsMessage ? (
                   <p className={TEXT_FEEDBACK}>{settingsMessage}</p>
                 ) : isProfileLoading ? (
                   <p className={TEXT_FEEDBACK}>내 정보를 불러오는 중입니다.</p>
