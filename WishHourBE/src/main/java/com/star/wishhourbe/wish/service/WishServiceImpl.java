@@ -173,8 +173,8 @@ public class WishServiceImpl implements WishService {
         // TODO 욕설 검증 분리하기
         // 3. Wish 생성
         Wish wish = Wish.builder()
-                .writerUserId(userId) // UserPrincipal?먯꽌 爰쇰궡???ｊ린
-                .countryId(410L) // TODO ?뷀떚??nullable ?놁븷湲?
+                .writerUserId(userId)
+                .countryId(410L)
                 .nickname(request.getNickname())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)

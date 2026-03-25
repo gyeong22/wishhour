@@ -28,12 +28,7 @@ public class RealtimeWishCreatedConsumer {
             WishCreatedEvent event = objectMapper.readValue(payload, WishCreatedEvent.class);
             log.info("Received wish.created.v1 event. wishId={}", event.wishId());
 
-            RealtimeWishEventResponse response = new RealtimeWishEventResponse(
-                    event.wishId(),
-                    event.nickname(),
-                    event.content(),
-                    event.country()
-            );
+            RealtimeWishEventResponse response = RealtimeWishEventResponse.from(event);
             realtimeWishService.broadcast(GLOBAL_CHANNEL, response);
             acknowledgment.acknowledge();
 

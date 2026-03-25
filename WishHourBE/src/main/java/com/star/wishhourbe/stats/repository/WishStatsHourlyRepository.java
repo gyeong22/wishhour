@@ -38,7 +38,7 @@ public interface WishStatsHourlyRepository extends JpaRepository<WishStatsHourly
                 NOW(),
                 NOW()
             )
-            ON CONFLICT (event_id, recipient_type, bucket_hour, country_id, category_id)
+            ON CONFLICT ON CONSTRAINT pk_wish_stats_hourly
             DO UPDATE
             SET wish_count = wish_stats_hourly.wish_count + EXCLUDED.wish_count,
                 updated_at = NOW()

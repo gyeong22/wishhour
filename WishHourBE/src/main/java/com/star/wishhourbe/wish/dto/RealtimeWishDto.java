@@ -33,9 +33,6 @@ public class RealtimeWishDto {
     }
 
     public static String buildPreview(String content) {
-        if (content.length() <= 50) {
-            return content;
-        }
-        return content.substring(0, 50) + "...";
+        return WishPreviewFormatter.buildPreview(content);
     }
 }

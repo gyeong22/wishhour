@@ -27,9 +27,6 @@ const naverRedirectUri = import.meta.env.VITE_NAVER_REDIRECT_URI;
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const googleRedirectUri = import.meta.env.VITE_GOOGLE_REDIRECT_URI;
 
-console.log('Google Client ID:', googleClientId);
-console.log('Google Redirect URI:', googleRedirectUri);
-
 const createNaverState = () => crypto.randomUUID();
 
 
@@ -119,10 +116,10 @@ export default function LoginPage() {
           style={{ padding: 0 }}
         >
           {/* 패딩을 FormCard.module.css 기본값 대신 직접 제어 */}
-          <div className="px-[4.7vw] py-[6.3vw] md:px-[2.8vw] md:py-[3.8vw] lg:px-[1.67vw] lg:py-[2.22vw]">
+          <div className="px-[4.7vw] py-[2.9vw] md:px-[2.8vw] md:py-[1.7vw] lg:px-[1.67vw] lg:py-[1vw]">
           {/* 로그인 타이틀 */}
           <h2
-            className="mb-[6.3vw] text-center font-ui text-[7.1vw] text-text-main md:mb-[3.8vw] md:text-[4.3vw] lg:mb-[2.22vw] lg:text-[2.5vw]"
+            className="mb-[3.8vw] text-center font-ui text-billboard text-text-main md:mb-[2.2vw] lg:mb-[1.3vw]"
           >
             로그인
           </h2>

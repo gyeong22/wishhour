@@ -24,21 +24,21 @@ const MASK_GRADIENT = `linear-gradient(to bottom, transparent 0%, black ${MASK_F
 
 // 컨테이너 — 너비, 위치, 패딩, 라운딩
 const CONTAINER_CLS =
-  'fixed top-0 z-50 pointer-events-none overflow-hidden flex flex-col justify-end bg-white/10 ' +
-  'left-[3vw] w-[70vw] h-[80vh] rounded-[1.25vw] px-[6.25vw] py-[54.5vh] gap-[0.8vh] ' +
-  'md:left-[4.5vw] md:w-[35vw] md:rounded-[0.8vw] md:px-[4vw] ' +
-  'lg:left-[7vw] lg:w-[22vw] lg:rounded-[0.5vw] lg:px-[2.5vw]';
+    'fixed top-0 z-50 pointer-events-none overflow-hidden flex flex-col justify-end bg-white/10 ' +
+    'left-[3vw] w-[70vw] h-[80vh] rounded-[1.25vw] px-[6.25vw] py-[54.5vh] gap-[0.8vh] ' +
+    'md:left-[4.5vw] md:w-[35vw] md:rounded-[0.8vw] md:px-[4vw] ' +
+    'lg:left-[7vw] lg:w-[22vw] lg:rounded-[0.5vw] lg:px-[2vw]';
 
 // 소원 텍스트 — 폰트 크기
 // 목표 ~16px: 모바일(390px) → 4.1vw≈16px / 태블릿(768px) → 2.1vw≈16px / 데스크톱(1920px) → 1.0vw≈19px
 const WISH_TEXT_CLS =
-  'flex-shrink-0 pt-[1.3vh] leading-[1.2] text-white/85 ' +
-  'text-[4.1vw] md:text-[2.1vw] lg:text-[1.0vw]';
+    'flex-shrink-0 pt-[1.3vh] leading-[1.2] text-white/85 ' +
+    'text-[4.1vw] md:text-[2.1vw] lg:text-[1.0vw]';
 
 // 빈 상태 텍스트 — 폰트 크기
 const EMPTY_CLS =
-  'leading-[1.5] text-white/65 ' +
-  'text-[4.1vw] md:text-[2.1vw] lg:text-[1.0vw]';
+    'leading-[1.5] text-white/65 ' +
+    'text-[4.1vw] md:text-[2.1vw] lg:text-[1.0vw]';
 
 // 닉네임 강조
 const NICKNAME_CLS = 'font-bold text-[#f7d9a7]';
@@ -101,10 +101,10 @@ function isRealtimeWishPayload(value: unknown): value is RealtimeWishEventPayloa
   if (!value || typeof value !== 'object') return false;
   const payload = value as Record<string, unknown>;
   return (
-    typeof payload.wishId === 'number' &&
-    (typeof payload.nickname === 'string' || payload.nickname === null) &&
-    typeof payload.content === 'string' &&
-    typeof payload.country === 'string'
+      typeof payload.wishId === 'number' &&
+      (typeof payload.nickname === 'string' || payload.nickname === null) &&
+      typeof payload.content === 'string' &&
+      typeof payload.country === 'string'
   );
 }
 
@@ -129,7 +129,7 @@ function toWishFromEvent(payload: RealtimeWishEventPayload): Wish {
 function mergeVisibleWishes(prev: Wish[], incoming: Wish[]) {
   const next = [...prev, ...incoming];
   const deduped = next.filter(
-    (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
+      (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
   );
   return deduped.slice(-MAX_VISIBLE);
 }
@@ -141,7 +141,7 @@ export default function RealtimeWishes() {
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [, setPendingWishes] = useState<Wish[]>([]);
   const [statusMessage, setStatusMessage] = useState(
-    '실시간 소원이 도착하면 이 영역에 바로 표시됩니다.'
+      '실시간 소원이 도착하면 이 영역에 바로 표시됩니다.'
   );
 
   useEffect(() => {
@@ -162,7 +162,7 @@ export default function RealtimeWishes() {
         const initialWishes = response.data.data;
         setPendingWishes((prev) => {
           const dedupedQueue = [...prev, ...[...initialWishes].reverse().map(toWish)].filter(
-            (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
+              (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
           );
           return dedupedQueue.slice(-MAX_PENDING_WISHES);
         });
@@ -184,7 +184,7 @@ export default function RealtimeWishes() {
         setStatusMessage('실시간 소원이 도착하면 이 영역에 바로 표시됩니다.');
         setPendingWishes((prev) => {
           const dedupedQueue = [...prev, nextWish].filter(
-            (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
+              (wish, index, array) => array.findIndex((candidate) => candidate.id === wish.id) === index
           );
           return dedupedQueue.slice(-MAX_PENDING_WISHES);
         });
@@ -217,32 +217,32 @@ export default function RealtimeWishes() {
   }, []);
 
   return (
-    <>
-      <style>{SLIDE_IN_CSS}</style>
+      <>
+        <style>{SLIDE_IN_CSS}</style>
 
-      <div
-        className={CONTAINER_CLS}
-        style={{ maskImage: MASK_GRADIENT, WebkitMaskImage: MASK_GRADIENT }}
-      >
-        {wishes.length > 0 ? (
-          wishes.map((wish, index) => (
-            <div
-              key={wish.id}
-              className={WISH_TEXT_CLS}
-              style={{
-                animation: 'wishSlideIn 0.4s ease-out',
-                ...getWishItemBorderStyle(index === 0),
-              }}
-            >
-              <span className={NICKNAME_CLS}>{wish.user}</span>
-              {': '}
-              {wish.text}
-            </div>
-          ))
-        ) : (
-          <div className={EMPTY_CLS}>{statusMessage}</div>
-        )}
-      </div>
-    </>
+        <div
+            className={CONTAINER_CLS}
+            style={{ maskImage: MASK_GRADIENT, WebkitMaskImage: MASK_GRADIENT }}
+        >
+          {wishes.length > 0 ? (
+              wishes.map((wish, index) => (
+                  <div
+                      key={wish.id}
+                      className={WISH_TEXT_CLS}
+                      style={{
+                        animation: 'wishSlideIn 0.4s ease-out',
+                        ...getWishItemBorderStyle(index === 0),
+                      }}
+                  >
+                    <span className={NICKNAME_CLS}>{wish.user}</span>
+                    {': '}
+                    {wish.text}
+                  </div>
+              ))
+          ) : (
+              <div className={EMPTY_CLS}>{statusMessage}</div>
+          )}
+        </div>
+      </>
   );
 }

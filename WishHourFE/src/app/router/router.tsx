@@ -15,6 +15,7 @@ import NaverLoginCallbackPage from '../../pages/NaverLoginCallbackPage';
 import GoogleLoginCallbackPage from '../../pages/GoogleLoginCallbackPage';
 import StatsPreviewPage from '../../pages/StatsPreviewPage';
 import ShareWishPage from '../../pages/ShareWishPage';
+import StatsPage from '../../pages/Stats';
 
 const isStatsPreviewEnabled =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_STATS_PREVIEW === 'true';
@@ -64,6 +65,10 @@ export const router = createBrowserRouter([
       {
         path: 'mypage',
         element: <MyPage />,
+      },
+      {
+        path: 'stats',
+        element: <StatsPage />,
       },
       {
         path: 'login',
