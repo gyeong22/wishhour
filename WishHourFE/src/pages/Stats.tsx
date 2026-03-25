@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
+import { fetchCountryCountView, fetchEventMeta, fetchStatsOverview } from '../features/stats/api';
 import { STATIC_STATS_CATEGORIES } from '../features/stats/categoryMeta';
+import type { CountryCountView, StatsOverview } from '../features/stats/types';
 
 // ============================================
 // ✏️ 크기 조절 — 여기서 수정하세요
@@ -289,22 +291,39 @@ function RankingSection() {
 // Stats Page
 // ============================================
 
-// TODO: API에서 데이터 가져오기
-const STATS_MOCK = {
-  totalWishCount: 322394,
-  personCount: 1994,
-  thingCount: 11063,
-  countryTop5: [
-    { name: '대한민국', count: 95230 },
-    { name: '일본',     count: 65420 },
-    { name: '필리핀',   count: 45890 },
-    { name: '인도',     count: 32150 },
-    { name: '대만',     count: 28320 },
-  ],
-};
-
 export default function StatsPage() {
   const [activeTab, setActiveTab] = useState<StatsTab>('stats');
+  const [overview, setOverview] = useState<StatsOverview | null>(null);
+  const [countries, setCountries] = useState<CountryCountView[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const events = await fetchEventMeta();
+        const activeEvent = events.find((e) => e.active) ?? events[0];
+        if (!activeEvent || cancelled) return;
+
+        const [nextOverview, nextCountries] = await Promise.all([
+          fetchStatsOverview(activeEvent.eventId),
+          fetchCountryCountView(activeEvent.eventId, undefined, undefined, 5),
+        ]);
+
+        if (!cancelled) {
+          setOverview(nextOverview);
+          setCountries(nextCountries);
+        }
+      } catch {
+        // 로드 실패 시 초기 null 상태 유지
+      }
+    }
+
+    void load();
+    return () => { cancelled = true; };
+  }, []);
+
+  const countryTop5 = countries.map((c) => ({ name: c.countryName, count: c.wishCount }));
 
   return (
     <CityBackground
@@ -322,12 +341,12 @@ export default function StatsPage() {
           <div className={`${CARD} ${SECTION_GAP} ${CARD_MIN_H}`}>
             {activeTab === 'stats' ? (
               <>
-                <WishCountSection totalCount={STATS_MOCK.totalWishCount} />
+                <WishCountSection totalCount={overview?.total ?? 0} />
                 <WishTargetSection
-                  personCount={STATS_MOCK.personCount}
-                  thingCount={STATS_MOCK.thingCount}
+                  personCount={overview?.userTotal ?? 0}
+                  thingCount={overview?.targetTotal ?? 0}
                 />
-                <CountryTopSection data={STATS_MOCK.countryTop5} />
+                <CountryTopSection data={countryTop5} />
               </>
             ) : (
               <div className="my-auto">
