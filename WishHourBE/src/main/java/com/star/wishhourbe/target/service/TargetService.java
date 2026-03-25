@@ -1,11 +1,9 @@
 package com.star.wishhourbe.target.service;
 
 import com.star.wishhourbe.common.response.OffsetPageResponse;
-import com.star.wishhourbe.target.dto.TargetCreateRequest;
-import com.star.wishhourbe.target.dto.TargetDetailResponse;
-import com.star.wishhourbe.target.dto.TargetDto;
-import com.star.wishhourbe.target.dto.TargetSearchRequest;
-import com.star.wishhourbe.target.dto.TargetUpdateRequest;
+import com.star.wishhourbe.target.dto.*;
+
+import java.util.List;
 
 public interface TargetService {
 
@@ -22,4 +20,6 @@ public interface TargetService {
     OffsetPageResponse<TargetDto> searchTargets(TargetSearchRequest request);
 
     Long getOrCreateTargetId(String name, Long categoryId);
+
+    List<TargetSuggestionResponse> suggestTargets(String q, int size);
 }

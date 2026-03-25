@@ -57,6 +57,20 @@ public class RedisService {
         return result == null ? 0L : result;
     }
 
+    public long addToSet(String key, String... members) {
+        Long result = redisTemplate.addToSet(key, members);
+        return result == null ? 0L : result;
+    }
+
+    public long removeFromSet(String key, String... members) {
+        Long result = redisTemplate.removeFromSet(key, members);
+        return result == null ? 0L : result;
+    }
+
+    public Set<String> getSetMembers(String key) {
+        return redisTemplate.getSetMembers(key);
+    }
+
     public Optional<String> hashGet(String key, String hashKey) {
         return redisTemplate.hGet(key, hashKey);
     }

@@ -1,8 +1,11 @@
 package com.star.wishhourbe.stats.service;
 
+import com.star.wishhourbe.stats.dto.StatsOverviewResponse;
 import com.star.wishhourbe.stats.dto.TimelinePoint;
+import com.star.wishhourbe.stats.entity.WishLiveCounter;
+import com.star.wishhourbe.stats.entity.WishLiveCounterKey;
 import com.star.wishhourbe.stats.redis.StatsRedisKeys;
-import com.star.wishhourbe.stats.repository.WishStatsSourceRepository;
+import com.star.wishhourbe.stats.repository.WishLiveCounterRepository;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -10,28 +13,38 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Read-side query service.
- * Overview follows wish_stats_source counted rows and synchronizes the
- * event total Redis key. Timeline keeps using Redis hour buckets.
+ * Overview reads wish_live_counter and timeline keeps using Redis hour buckets.
  */
 @Service
 public class StatsQueryService {
 
     private final StringRedisTemplate redis;
-    private final WishStatsSourceRepository wishStatsSourceRepository;
+    private final WishLiveCounterRepository wishLiveCounterRepository;
     private static final ZoneId STATS_ZONE = ZoneId.of("Asia/Seoul");
 
-    public StatsQueryService(StringRedisTemplate redis, WishStatsSourceRepository wishStatsSourceRepository) {
+    public StatsQueryService(StringRedisTemplate redis, WishLiveCounterRepository wishLiveCounterRepository) {
         this.redis = redis;
-        this.wishStatsSourceRepository = wishStatsSourceRepository;
+        this.wishLiveCounterRepository = wishLiveCounterRepository;
     }
 
-    public long getTotal(long eventId) {
-        long total = wishStatsSourceRepository.countByEventIdAndCountedTrue(eventId);
-        synchronizeEventTotalKey(eventId, total);
-        return total;
+    public StatsOverviewResponse getOverview(long eventId) {
+        Map<String, Long> counterMap = wishLiveCounterRepository.findByIdEventId(eventId).stream()
+                .collect(Collectors.toMap(
+                        counter -> counter.getId().getCounterKey(),
+                        WishLiveCounter::getCounterValue,
+                        (left, right) -> right
+                ));
+
+        long total = counterMap.getOrDefault(WishLiveCounterKey.RAW_TOTAL.name(), 0L);
+        long userTotal = counterMap.getOrDefault(WishLiveCounterKey.RAW_USER_TOTAL.name(), 0L);
+        long targetTotal = counterMap.getOrDefault(WishLiveCounterKey.RAW_TARGET_TOTAL.name(), 0L);
+
+        return new StatsOverviewResponse(eventId, total, userTotal, targetTotal);
     }
 
     public List<TimelinePoint> getTimeline(long eventId, int size) {
@@ -54,15 +67,5 @@ public class StatsQueryService {
             result.add(new TimelinePoint(bucket.atZone(STATS_ZONE).toOffsetDateTime().toString(), count));
         }
         return result;
-    }
-
-    private void synchronizeEventTotalKey(long eventId, long total) {
-        String key = StatsRedisKeys.eventTotalKey(eventId);
-        String nextValue = Long.toString(total);
-        String currentValue = redis.opsForValue().get(key);
-
-        if (!nextValue.equals(currentValue)) {
-            redis.opsForValue().set(key, nextValue);
-        }
     }
 }

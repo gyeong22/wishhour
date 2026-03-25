@@ -1,4 +1,4 @@
-import {
+﻿import {
   useEffect,
   useMemo,
   useRef,
@@ -14,10 +14,45 @@ import { getTimeLeft } from '../utils/countdownUtils';
 import DotWorldMap from '../components/common/DotWorldMap';
 import KoalaBuilding from '../sections/home/KoalaCharacter';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/ScrollArrow';
+import { useNavigate } from 'react-router-dom';
+import { getInboxWishesApi } from '../features/users/api';
+import { hasStoredAccessToken } from '../lib/axios';
 
 const TOTAL_WISH_COUNT = 9478578941730;
+const PARTICIPANT_STREAM_URL = '/api/v1/wishes/stream';
+const PARTICIPANT_CLIENT_ID_KEY = 'wishhour:participant-client-id';
 
 type TimeLeft = ReturnType<typeof getTimeLeft>;
+type ParticipantStatus = 'connecting' | 'live' | 'error';
+type InboxCountStatus = 'idle' | 'loading' | 'ready' | 'error';
+type ParticipantCountEventPayload = {
+  channel: string;
+  count: number;
+  timestamp: string;
+};
+
+function isParticipantCountPayload(value: unknown): value is ParticipantCountEventPayload {
+  if (!value || typeof value !== 'object') return false;
+  const payload = value as Record<string, unknown>;
+  return (
+    typeof payload.channel === 'string' &&
+    typeof payload.count === 'number' &&
+    typeof payload.timestamp === 'string'
+  );
+}
+
+function getOrCreateParticipantClientId(): string {
+  const stored = window.localStorage.getItem(PARTICIPANT_CLIENT_ID_KEY);
+  if (stored && stored.trim().length > 0) return stored;
+
+  const generated =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+  window.localStorage.setItem(PARTICIPANT_CLIENT_ID_KEY, generated);
+  return generated;
+}
 
 // ============================================
 // Keyframe 애니메이션 — Tailwind으로 표현 불가하여 <style> 유지
@@ -32,6 +67,7 @@ const SCROLL_HINT_CSS = `
 
 const STATS_TRANSITION =
   'opacity 850ms cubic-bezier(0.22, 1, 0.36, 1), transform 850ms cubic-bezier(0.22, 1, 0.36, 1)';
+const EARTH_HOUR_BOX_RADIUS = 'rounded-[3.3vw] md:rounded-[2vw] lg:rounded-[1.3vw]';
 
 // ============================================
 // 타이핑 효과 훅
@@ -75,9 +111,21 @@ function useTypewriter(isActive: boolean, speedMs = 120) {
 function StatsPlaceholderSection({
   isVisible,
   sectionRef,
+  participantCountText,
+  isAuthenticated,
+  inboxWishCount,
+  inboxCountStatus,
+  onLoginClick,
+  onOpenMyPageClick,
 }: {
   isVisible: boolean;
   sectionRef: RefObject<HTMLElement | null>;
+  participantCountText: string;
+  isAuthenticated: boolean;
+  inboxWishCount: number | null;
+  inboxCountStatus: InboxCountStatus;
+  onLoginClick: () => void;
+  onOpenMyPageClick: () => void;
 }) {
   const { line1, line2, isLine2Started } = useTypewriter(isVisible);
 
@@ -90,6 +138,13 @@ function StatsPlaceholderSection({
     }),
     [isVisible],
   );
+
+  const inboxWishCountText =
+    inboxCountStatus === 'loading'
+      ? '집계 중...'
+      : inboxCountStatus === 'error'
+        ? '불러오지 못했어요'
+        : `${(inboxWishCount ?? 0).toLocaleString()}개`;
 
   return (
     <section
@@ -107,7 +162,9 @@ function StatsPlaceholderSection({
         style={dynamicStyle}
       >
         {/* 히어로 카드 */}
-        <article className="flex flex-col justify-between rounded-[4vw] border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[5vw] shadow-[0_0.7vw_1.8vw_rgba(0,0,0,0.14)] md:rounded-[2.5vw] md:p-[3vw] lg:min-h-[34vw] lg:rounded-[2vw] lg:p-[2.4vw]">
+        <article
+          className={`flex flex-col justify-between border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[5vw] shadow-[0_0.7vw_1.8vw_rgba(0,0,0,0.14)] md:p-[3vw] lg:min-h-[34vw] lg:p-[2.4vw] ${EARTH_HOUR_BOX_RADIUS}`}
+        >
           <div>
             <p className="m-0 text-[3.5vw] uppercase tracking-[0.28vw] text-white/60 md:text-[1.8vw] md:tracking-[0.18vw] lg:text-[1.1vw] lg:tracking-[0.14vw]">
               Next Section
@@ -135,61 +192,77 @@ function StatsPlaceholderSection({
           </div>
         </article>
 
-       {/* 서브 카드 그리드 */}
-<div className="grid grid-rows-2 gap-[2vw] md:gap-[1.6vw] lg:gap-[1.2vw]">
+        {/* 서브 카드 그리드 */}
+        <div className="grid grid-rows-2 gap-[2vw] md:gap-[1.6vw] lg:gap-[1.2vw]">
+          {/* 어스아워 전 */}
+          <article
+            className={`flex flex-col border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw] ${EARTH_HOUR_BOX_RADIUS}`}
+          >
+            <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
+              어스아워 전
+            </p>
 
-  {/* 어스아워 전 */}
-  <article className="flex flex-col rounded-[3vw] border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw]">
+            <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+              소원을 남겨보세요
+            </p>
 
-    <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
-      어스아워 전
-    </p>
+            <p className="mt-[0.6vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw] leading-[1.5]">
+              대상에게 빈 소원은 실시간으로 반영됩니다
+            </p>
 
-    <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
-      지금 소원을 남겨보세요
-    </p>
+            <div className="mt-[0.8vw] space-y-[0.3vw] text-white/80 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]">
+              <p>• 대상에게 보내는 소원</p>
+              <p>• 나에게 전해질 소원</p>
+            </div>
 
-    <p className="mt-[0.6vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw] leading-[1.5]">
-      대상에게 빈 소원은 실시간으로 반영됩니다
-    </p>
+            <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+              {participantCountText}
+            </p>
 
-    <div className="mt-[0.8vw] space-y-[0.3vw] text-white/80 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]">
-      <p>• 대상에게 보내는 소원</p>
-      <p>• 나에게 전해질 소원</p>
-    </div>
+            {/* <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+              1,245명 참여 중
+            </p> */}
+          </article>
 
-    {/* <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
-      1,245명 참여 중
-    </p> */}
+          {/* 어스아워 후 */}
+          <article
+            className={`flex flex-col border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw] ${EARTH_HOUR_BOX_RADIUS}`}
+          >
+            <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
+              어스아워 후
+            </p>
 
-  </article>
+            <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw] leading-[1.4]">
+              소원의 통계와
+              <br />
+              나에게 도착한 소원을 확인해보세요
+            </p>
 
-  {/* 어스아워 후 */}
-  <article className="flex flex-col rounded-[3vw] border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw]">
+            <p className="mt-[0.8vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw] leading-[1.5]">
+              {isAuthenticated
+                ? `내가 받은 소원: ${inboxWishCountText}`
+                : '로그인하면 내가 받은 소원의 개수를 미리 확인할 수 있습니다'}
+            </p>
 
-    <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
-      어스아워 후
-    </p>
-
-    <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
-      결과를 확인해보세요
-    </p>
-
-    <p className="mt-[0.6vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]">
-      나에게 도착한 소원을 확인할 수 있습니다.
-    </p>
-
-    {/* <p className="mt-[0.6vw] text-white font-semibold text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]">
-      나를 위해 도착한 소원
-    </p> */}
-
-    {/* <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
-      총 12,482개 소원
-    </p> */}
-
-  </article>
-
-</div>
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={onOpenMyPageClick}
+                className={`mt-[1.2vw] w-fit bg-[#efc598] px-[1.6vw] py-[0.8vw] text-[3.2vw] font-semibold text-black transition hover:scale-105 md:text-[1.6vw] lg:text-[1.1vw] ${EARTH_HOUR_BOX_RADIUS}`}
+              >
+                마이페이지에서 확인하기
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onLoginClick}
+                className={`mt-[1.2vw] w-fit bg-[#efc598] px-[1.6vw] py-[0.8vw] text-[3.2vw] font-semibold text-black transition hover:scale-105 md:text-[1.6vw] lg:text-[1.1vw] ${EARTH_HOUR_BOX_RADIUS}`}
+              >
+                로그인하고 확인하기
+              </button>
+            )}
+          </article>
+        </div>
 
       </div>
 
@@ -206,6 +279,7 @@ function StatsPlaceholderSection({
 // ============================================
 // 개발용 토글 버튼
 // ============================================
+/*
 function DevToggleButton({
   label,
   onClick,
@@ -222,14 +296,21 @@ function DevToggleButton({
     </button>
   );
 }
+*/
 
 // ============================================
 // 메인 페이지
 // ============================================
 export default function EarthHourPage() {
+  const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(getTimeLeft);
-  const [debugEnded, setDebugEnded] = useState(false);
+  // const [debugEnded, setDebugEnded] = useState(false);
   const [isStatsVisible, setIsStatsVisible] = useState(false);
+  const [participantCount, setParticipantCount] = useState<number | null>(null);
+  const [participantStatus, setParticipantStatus] = useState<ParticipantStatus>('connecting');
+  const [isAuthenticated, setIsAuthenticated] = useState(() => hasStoredAccessToken());
+  const [inboxWishCount, setInboxWishCount] = useState<number | null>(null);
+  const [inboxCountStatus, setInboxCountStatus] = useState<InboxCountStatus>('idle');
   const statsSectionRef = useRef<HTMLElement | null>(null);
   const headerFadeFrameRef = useRef<number | null>(null);
   const autoScrollDirectionRef = useRef<'down' | 'up' | null>(null);
@@ -238,12 +319,90 @@ export default function EarthHourPage() {
   const hasArrivedAtStatsRef = useRef(false);
 
   useEffect(() => {
+    const clientId = getOrCreateParticipantClientId();
+    const streamUrl = `${PARTICIPANT_STREAM_URL}?clientId=${encodeURIComponent(clientId)}`;
+    const eventSource = new EventSource(streamUrl);
+
+    const handleParticipantCount = (event: Event) => {
+      const messageEvent = event as MessageEvent<string>;
+      try {
+        const payload = JSON.parse(messageEvent.data) as unknown;
+        if (!isParticipantCountPayload(payload)) return;
+        setParticipantCount(payload.count);
+        setParticipantStatus('live');
+      } catch (error) {
+        console.error('Failed to parse participant count event.', error);
+      }
+    };
+
+    eventSource.addEventListener('participant-count', handleParticipantCount);
+    eventSource.onerror = () => {
+      setParticipantStatus('error');
+    };
+
+    return () => {
+      eventSource.removeEventListener('participant-count', handleParticipantCount);
+      eventSource.close();
+    };
+  }, []);
+
+  useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft(getTimeLeft());
     }, 1000);
 
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const syncAuthState = () => {
+      setIsAuthenticated(hasStoredAccessToken());
+    };
+
+    window.addEventListener('focus', syncAuthState);
+    window.addEventListener('storage', syncAuthState);
+
+    return () => {
+      window.removeEventListener('focus', syncAuthState);
+      window.removeEventListener('storage', syncAuthState);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setInboxWishCount(null);
+      setInboxCountStatus('idle');
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadInboxWishCount = async () => {
+      setInboxCountStatus('loading');
+      try {
+        const response = await getInboxWishesApi({ page: 0, size: 1 });
+        if (!response.success) {
+          throw new Error(response.message ?? 'Failed to load inbox wish count');
+        }
+
+        if (!cancelled) {
+          setInboxWishCount(response.data?.totalElements ?? 0);
+          setInboxCountStatus('ready');
+        }
+      } catch {
+        if (!cancelled) {
+          setInboxWishCount(null);
+          setInboxCountStatus('error');
+        }
+      }
+    };
+
+    void loadInboxWishCount();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated]);
 
   useEffect(() => {
     const statsSection = statsSectionRef.current;
@@ -308,11 +467,22 @@ export default function EarthHourPage() {
   }, []);
 
   const isEnded =
-    debugEnded ||
-    (timeLeft.days === 0 &&
-      timeLeft.hours === 0 &&
-      timeLeft.minutes === 0 &&
-      timeLeft.seconds === 0);
+    timeLeft.days === 0 &&
+    timeLeft.hours === 0 &&
+    timeLeft.minutes === 0 &&
+    timeLeft.seconds === 0;
+  const participantCountText =
+    participantCount !== null
+      ? `${participantCount.toLocaleString()}명 참여 중`
+      : participantStatus === 'error'
+        ? '연결 지연'
+        : '집계 중...';
+  const handleGoToLogin = () => {
+    navigate('/login?redirect=/earthhour');
+  };
+  const handleGoToMyPage = () => {
+    navigate('/mypage');
+  };
 
   useEffect(() => {
     if (isEnded) return;
@@ -462,10 +632,12 @@ export default function EarthHourPage() {
 
           <KoalaBuilding text="우리가 해냈어...!" isBubbleVisible />
 
+          {/*
           <DevToggleButton
             label="[DEV] 카운트다운 보기"
             onClick={() => setDebugEnded(false)}
           />
+          */}
         </>
       ) : (
         <div className="min-h-[200vh]">
@@ -490,10 +662,22 @@ export default function EarthHourPage() {
               </p>
 
               <div className="absolute left-1/2 top-[55%] flex -translate-x-1/2 items-start gap-[1.34vw] md:gap-[0.87vw] lg:gap-[0.67vw]">
-                <TimeBox value={timeLeft.days} label="day" />
-                <TimeBox value={timeLeft.hours} label="hours" />
-                <TimeBox value={timeLeft.minutes} label="minutes" />
-                <TimeBox value={timeLeft.seconds} label="seconds" />
+                <TimeBox value={timeLeft.days} label="day" boxClassName={EARTH_HOUR_BOX_RADIUS} />
+                <TimeBox
+                  value={timeLeft.hours}
+                  label="hours"
+                  boxClassName={EARTH_HOUR_BOX_RADIUS}
+                />
+                <TimeBox
+                  value={timeLeft.minutes}
+                  label="minutes"
+                  boxClassName={EARTH_HOUR_BOX_RADIUS}
+                />
+                <TimeBox
+                  value={timeLeft.seconds}
+                  label="seconds"
+                  boxClassName={EARTH_HOUR_BOX_RADIUS}
+                />
               </div>
 
               {/* 스크롤 유도 텍스트 */}
@@ -512,12 +696,20 @@ export default function EarthHourPage() {
           <StatsPlaceholderSection
             isVisible={isStatsVisible}
             sectionRef={statsSectionRef}
+            participantCountText={participantCountText}
+            isAuthenticated={isAuthenticated}
+            inboxWishCount={inboxWishCount}
+            inboxCountStatus={inboxCountStatus}
+            onLoginClick={handleGoToLogin}
+            onOpenMyPageClick={handleGoToMyPage}
           />
 
+          {/*
           <DevToggleButton
             label="[DEV] 종료 화면 보기"
             onClick={() => setDebugEnded(true)}
           />
+          */}
         </div>
       )}
     </CityBackground>

@@ -16,7 +16,8 @@ type LinkMenuItem = {
 const COMMON_MENU_ITEMS: LinkMenuItem[] = [
   { label: '메인', to: '/' },
   { label: '어스아워', to: '/earthhour' },
-  { label: '문의하기', to: '/feedback' },
+  // { label: '실시간 집계', to: '/stats' },
+  { label: '문의 / 피드백', to: '/feedback' },
 ];
 
 const GUEST_MENU_ITEMS: LinkMenuItem[] = [
@@ -132,12 +133,12 @@ const SideMenu = memo(function SideMenu() {
       {/* 배경 오버레이 */}
       <div
         onClick={closeMenu}
-        className={`fixed inset-0 z-[40] transition-opacity duration-300 ${isMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 z-[57] transition-opacity duration-300 ${isMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
       />
 
       {/* 좌측 사이드 패널 */}
       <nav
-        className={`fixed top-0 left-0 z-[50] flex flex-col h-full transition-transform duration-300 w-[70vw] pt-[15vw] md:w-[35vw] md:pt-[8.75vw] lg:w-[15vw] lg:pt-[5vw] gap-[1.5vw] md:gap-[0.88vw] lg:gap-[0.5vw] ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed top-0 left-0 z-[58] flex flex-col h-full transition-transform duration-300 w-[70vw] pt-[15vw] md:w-[35vw] md:pt-[8.75vw] lg:w-[15vw] lg:pt-[5vw] gap-[1.5vw] md:gap-[0.88vw] lg:gap-[0.5vw] ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         {/* 패널 반투명 배경 */}
         <div className="absolute inset-0 opacity-95 pointer-events-none" style={{ background: 'var(--color-panel-bg)' }} />
