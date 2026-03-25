@@ -200,7 +200,7 @@ function BarItem({ name, count, maxCount, rank }: BarItemProps) {
   return (
     <div className="flex items-center gap-[1.78vw] md:gap-[1.07vw] lg:gap-[0.63vw]">
       {/* 이름 — 우측 정렬 고정 너비 */}
-      <span className={`shrink-0 text-right text-[#555] ${TEXT_SM}`} style={{ width: '10%' }}>
+      <span className={`shrink-0 text-right text-[#555] ${TEXT_SM}`} style={{ width: '22%' }}>
         {name}
       </span>
 
