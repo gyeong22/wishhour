@@ -61,7 +61,6 @@ function WishFooter({
     maxError: string;
 }) {
     const isOverMax = count > max;
-    const isAtMax = count === max;
     const msg = error ?? (isOverMax ? maxError : '');
     return (
         <div className="-mt-[1.6vw] flex w-full items-center justify-between md:-mt-[1vw] lg:-mt-[0.4vw]">
