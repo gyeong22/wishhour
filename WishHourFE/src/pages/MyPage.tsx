@@ -89,6 +89,12 @@ const SCROLLBAR_THUMB_COLOR = '#cbb8f2';
 /** 스크롤 썸의 가장 어두운 음영 색 */
 /** 스크롤 썸 외곽선 색 */
 const SCROLLBAR_THUMB_BORDER = '#7f68ac';
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 20;
+const PASSWORD_LETTER_REGEX = /[A-Za-z]/;
+const PASSWORD_NUMBER_REGEX = /\d/;
+const PASSWORD_ALLOWED_REGEX = /^[A-Za-z\d]+$/;
+const PASSWORD_RULE_MESSAGE = '영문과 숫자를 포함해 8~20자로 입력해주세요.';
 
 /** hover 시 스크롤 썸의 밝은 하이라이트 색 */
 const SCROLLBAR_THUMB_HOVER_COLOR = '#dbc7ff';
@@ -224,7 +230,7 @@ const INLINE_FEEDBACK =
   'w-full max-w-[64.7vw] mx-auto text-right ' +
   '-mt-[1.33vw] mb-[2.22vw] ' +
   'md:max-w-[38.8vw] md:-mt-[0.8vw] md:mb-[1.3vw] ' +
-  `lg:max-w-[22.8vw] lg:-mt-[0.47vw] lg:mb-[0.78vw] ${TEXT_SM}`;
+  `lg:max-w-[22.8vw] lg:-mt-[0.47vw] lg:mb-[0.78vw] ${TEXT_XS}`;
 
 /** 소원 받기 링크 생성 버튼 래퍼 */
 const SHARE_LINK_ACTION_WRAP = 'relative';
@@ -597,6 +603,17 @@ export default function MyPage() {
     const trimmedCurrentPassword = currentPassword.trim();
     const trimmedNewPassword = newPassword.trim();
     const trimmedNewPasswordConfirm = newPasswordConfirm.trim();
+    const isNewPasswordLengthValid =
+      trimmedNewPassword.length >= MIN_PASSWORD_LENGTH &&
+      trimmedNewPassword.length <= MAX_PASSWORD_LENGTH;
+    const hasNewPasswordLetter = PASSWORD_LETTER_REGEX.test(trimmedNewPassword);
+    const hasNewPasswordNumber = PASSWORD_NUMBER_REGEX.test(trimmedNewPassword);
+    const isNewPasswordAllowed = PASSWORD_ALLOWED_REGEX.test(trimmedNewPassword);
+    const isNewPasswordRuleValid =
+      isNewPasswordLengthValid &&
+      hasNewPasswordLetter &&
+      hasNewPasswordNumber &&
+      isNewPasswordAllowed;
 
     if (!trimmedCurrentPassword) {
       setSettingsMessage('현재 비밀번호를 입력해 주세요.');
@@ -610,6 +627,11 @@ export default function MyPage() {
 
     if (!trimmedNewPasswordConfirm) {
       setSettingsMessage('비밀번호 확인을 입력해 주세요.');
+      return;
+    }
+
+    if (!isNewPasswordRuleValid) {
+      setSettingsMessage(PASSWORD_RULE_MESSAGE);
       return;
     }
 
@@ -684,10 +706,22 @@ export default function MyPage() {
   const shouldShowInboxCountdown = activeTab === 'inbox' && !isInboxOpen;
   const shouldShowListLoading =
     isListLoading && ((activeTab === 'sent' && !hasLoadedSentOnce) || (activeTab === 'inbox' && !hasLoadedInboxOnce));
+  const isNewPasswordLengthValid =
+    newPassword.length >= MIN_PASSWORD_LENGTH &&
+    newPassword.length <= MAX_PASSWORD_LENGTH;
+  const hasNewPasswordLetter = PASSWORD_LETTER_REGEX.test(newPassword);
+  const hasNewPasswordNumber = PASSWORD_NUMBER_REGEX.test(newPassword);
+  const isNewPasswordAllowed = PASSWORD_ALLOWED_REGEX.test(newPassword);
+  const isNewPasswordRuleValid =
+    isNewPasswordLengthValid &&
+    hasNewPasswordLetter &&
+    hasNewPasswordNumber &&
+    isNewPasswordAllowed;
   const isPasswordMatched =
     newPassword !== '' &&
     newPasswordConfirm !== '' &&
-    newPassword === newPasswordConfirm;
+    newPassword === newPasswordConfirm &&
+    isNewPasswordRuleValid;
   const isPasswordMismatched =
     newPassword !== '' &&
     newPasswordConfirm !== '' &&
@@ -856,7 +890,9 @@ export default function MyPage() {
                   </div>
 
                   {/* 비밀번호 일치 여부 */}
-                  {isPasswordMatched ? (
+                  {newPassword && !isNewPasswordRuleValid ? (
+                    <p className={`${INLINE_FEEDBACK} text-[#b14a2f]`}>{PASSWORD_RULE_MESSAGE}</p>
+                  ) : isPasswordMatched ? (
                     <p className={`${INLINE_FEEDBACK} text-[#4b47ff]`}>비밀번호가 일치합니다.</p>
                   ) : isPasswordMismatched ? (
                     <p className={`${INLINE_FEEDBACK} text-[#b14a2f]`}>비밀번호가 일치하지 않습니다.</p>
