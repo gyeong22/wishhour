@@ -19,9 +19,9 @@ public record SignupRequestDto(
         String password,
 
         @NotBlank
-        @Size(min = 2, max = 20, message = "닉네임은 2자 이상 8자 이하여야 합니다")
+        @Size(min = 2, max = 8, message = "닉네임은 2자 이상 8자 이하여야 합니다")
         @Pattern(
-            regexp = "^[a-zA-Z0-9가-힣]{2,20}$",
+            regexp = "^[a-zA-Z0-9가-힣]{2,8}$",
             message = "닉네임은 영문, 숫자, 한글만 사용 가능합니다"
         )
         String nickname

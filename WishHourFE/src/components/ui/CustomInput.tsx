@@ -3,6 +3,7 @@ type CustomInputProps = {
   type?: 'text' | 'email' | 'password';
   value: string;
   onChange: (value: string) => void;
+  onBlur?: () => void;
   disabled?: boolean;
   placeholder?: string;
   className?: string;
@@ -19,6 +20,7 @@ export default function CustomInput({
   type = 'text',
   value,
   onChange,
+  onBlur,
   disabled = false,
   placeholder,
   className = '',
@@ -29,6 +31,7 @@ export default function CustomInput({
       type={type}
       value={value}
       onChange={(event) => onChange(event.target.value)}
+      onBlur={onBlur}
       disabled={disabled}
       placeholder={placeholder}
       className={`${CUSTOM_INPUT_BASE_CLASS} ${className}`}

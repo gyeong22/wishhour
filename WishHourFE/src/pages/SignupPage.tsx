@@ -16,6 +16,7 @@ import {
 import type { ApiResponse } from '../features/auth/types';
 
 const EMAIL_CODE_DURATION = 5 * 60;
+const MIN_NICKNAME_LENGTH = 2;
 const MAX_NICKNAME_LENGTH = 8;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 20;
@@ -56,7 +57,9 @@ export default function SignupPage() {
     passwordConfirm !== '' &&
     password !== passwordConfirm;
 
-  const isNicknameLengthValid = nickname.length <= MAX_NICKNAME_LENGTH;
+  const isNicknameLengthValid =
+    nickname.length >= MIN_NICKNAME_LENGTH &&
+    nickname.length <= MAX_NICKNAME_LENGTH;
   const isPasswordLengthValid =
     password.length >= MIN_PASSWORD_LENGTH &&
     password.length <= MAX_PASSWORD_LENGTH;
@@ -73,7 +76,7 @@ export default function SignupPage() {
   // ============================================
   const displayMessage = (() => {
     if (message === INVALID_EMAIL_CODE_MESSAGE) return { text: INVALID_EMAIL_CODE_MESSAGE, color: 'text-[#b14a2f]' };
-    if (nickname && !isNicknameLengthValid) return { text: '닉네임은 8자 이하로 입력해주세요.', color: 'text-[#b14a2f]' };
+    if (nickname && !isNicknameLengthValid) return { text: '닉네임은 2자 이상 8자 이하로 입력해주세요.', color: 'text-[#b14a2f]' };
     if (password && !isPasswordRuleValid) return { text: '영문과 숫자를 포함해 8~20자로 입력해주세요.', color: 'text-[#b14a2f]' };
     if (isPasswordMismatched) return { text: '비밀번호가 일치하지 않습니다.', color: 'text-[#b14a2f]' };
     if (isPasswordMatched) return { text: '비밀번호가 일치합니다.', color: 'text-[#4b47ff]' };
@@ -245,7 +248,7 @@ export default function SignupPage() {
     }
 
     if (!isNicknameLengthValid) {
-      setMessage('닉네임은 8자 이하로 입력해주세요.');
+      setMessage('닉네임은 2자 이상 8자 이하로 입력해주세요.');
       return;
     }
 
@@ -424,6 +427,7 @@ export default function SignupPage() {
               type="text"
               value={nickname}
               onChange={setNickname}
+              onBlur={() => setNickname((prev) => prev.slice(0, MAX_NICKNAME_LENGTH))}
             />
           </div>
 

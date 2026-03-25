@@ -269,7 +269,9 @@ const MYPAGE_TAB_STORAGE_KEY = 'myPageActiveTab';
 const MYPAGE_SENT_PAGE_STORAGE_KEY = 'myPageSentPage';
 const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
-const MAX_NICKNAME_LENGTH = 10;
+const MIN_NICKNAME_LENGTH = 2;
+const MAX_NICKNAME_LENGTH = 8;
+const NICKNAME_RULE_MESSAGE = '닉네임은 2자 이상 8자 이하로 입력해주세요.';
 const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
 const FORCE_OPEN_INBOX = false; // 받은 소원 목록 공개 강제 온오프 (false: 카운트다운 사용)
 
@@ -540,8 +542,8 @@ export default function MyPage() {
       return;
     }
 
-    if (nextNickname.length > MAX_NICKNAME_LENGTH) {
-      setSettingsMessage('닉네임은 10자 이하로 입력해주세요.');
+    if (nextNickname.length < MIN_NICKNAME_LENGTH || nextNickname.length > MAX_NICKNAME_LENGTH) {
+      setSettingsMessage(NICKNAME_RULE_MESSAGE);
       return;
     }
 
@@ -706,6 +708,11 @@ export default function MyPage() {
   const shouldShowInboxCountdown = activeTab === 'inbox' && !isInboxOpen;
   const shouldShowListLoading =
     isListLoading && ((activeTab === 'sent' && !hasLoadedSentOnce) || (activeTab === 'inbox' && !hasLoadedInboxOnce));
+  const trimmedNicknameDraft = nicknameDraft.trim();
+  const isNicknameLengthValid =
+    trimmedNicknameDraft.length === 0 ||
+    (trimmedNicknameDraft.length >= MIN_NICKNAME_LENGTH &&
+      trimmedNicknameDraft.length <= MAX_NICKNAME_LENGTH);
   const isNewPasswordLengthValid =
     newPassword.length >= MIN_PASSWORD_LENGTH &&
     newPassword.length <= MAX_PASSWORD_LENGTH;
@@ -726,6 +733,8 @@ export default function MyPage() {
     newPassword !== '' &&
     newPasswordConfirm !== '' &&
     newPassword !== newPasswordConfirm;
+  const shouldShowSettingsMessage =
+    settingsMessage !== '' && settingsMessage !== NICKNAME_RULE_MESSAGE;
 
   return (
     <CityBackground
@@ -822,6 +831,7 @@ export default function MyPage() {
                         type="text"
                         value={nicknameDraft}
                         onChange={(event) => setNicknameDraft(event.target.value)}
+                        onBlur={() => setNicknameDraft((prev) => prev.slice(0, MAX_NICKNAME_LENGTH))}
                         disabled={isUpdatingProfile}
                         className={INLINE_INPUT}
                       />
@@ -835,6 +845,10 @@ export default function MyPage() {
                       </button>
                     </div>
                   </div>
+
+                  {!isNicknameLengthValid ? (
+                    <p className={`${INLINE_FEEDBACK} text-[#b14a2f]`}>{NICKNAME_RULE_MESSAGE}</p>
+                  ) : null}
 
                   {/* 현재 비밀번호 */}
                   <div className={INLINE_FIELD}>
@@ -900,7 +914,7 @@ export default function MyPage() {
                 </div>
 
                 {/* 설정 피드백 */}
-                {settingsMessage ? (
+                {shouldShowSettingsMessage ? (
                   <p className={TEXT_FEEDBACK}>{settingsMessage}</p>
                 ) : isProfileLoading ? (
                   <p className={TEXT_FEEDBACK}>내 정보를 불러오는 중입니다.</p>
