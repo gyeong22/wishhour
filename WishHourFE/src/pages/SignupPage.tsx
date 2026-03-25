@@ -28,6 +28,7 @@ const DUPLICATE_EMAIL_MESSAGE = '이미 사용 중인 이메일입니다.';
 const AVAILABLE_EMAIL_MESSAGE = '사용 가능한 이메일입니다.';
 const EMAIL_CODE_SENT_MESSAGE = '인증 메일을 발송했습니다.';
 const INVALID_EMAIL_CODE_MESSAGE = '인증코드가 올바르지 않습니다.';
+const EMAIL_CODE_FORMAT_MESSAGE = '인증코드는 숫자 6자리여야 합니다.';
 
 const INVALID_EMAIL_MESSAGE = '올바른 이메일 형식으로 입력해주세요.';
 
@@ -81,6 +82,7 @@ export default function SignupPage() {
     if (isEmailChecked && !isEmailAvailable) return { text: DUPLICATE_EMAIL_MESSAGE, color: 'text-[#e53102]' };
     if (message === '사용 가능한 이메일인지 먼저 확인해주세요.') return { text: message, color: 'text-[#e53102]' };
     if (message === INVALID_EMAIL_CODE_MESSAGE) return { text: INVALID_EMAIL_CODE_MESSAGE, color: 'text-[#e53102]' };
+    if (message === EMAIL_CODE_FORMAT_MESSAGE) return { text: EMAIL_CODE_FORMAT_MESSAGE, color: 'text-[#e53102]' };
     if (message === '인증코드를 입력해주세요.') return { text: message, color: 'text-[#e53102]' };
     if (message === '이메일 인증을 완료해주세요.') return { text: message, color: 'text-[#e53102]' };
     if (nickname && !isNicknameLengthValid) return { text: '닉네임은 2자 이상 8자 이하로 입력해주세요.', color: 'text-[#e53102]' };
@@ -138,6 +140,18 @@ export default function SignupPage() {
     }
 
     return fallbackMessage;
+  };
+
+  const mapEmailCodeErrorMessage = (rawMessage: string) => {
+    if (rawMessage === 'Verification code is required') {
+      return '인증코드를 입력해주세요.';
+    }
+
+    if (rawMessage === 'Verification code must be 6 digits') {
+      return EMAIL_CODE_FORMAT_MESSAGE;
+    }
+
+    return rawMessage;
   };
 
   const resetEmailVerificationState = () => {
@@ -248,10 +262,10 @@ export default function SignupPage() {
         return;
       }
 
-      setMessage(result.message ?? INVALID_EMAIL_CODE_MESSAGE);
+      setMessage(mapEmailCodeErrorMessage(result.message ?? INVALID_EMAIL_CODE_MESSAGE));
     } catch (error) {
       console.error('인증코드 확인 실패:', error);
-      setMessage(extractErrorMessage(error, INVALID_EMAIL_CODE_MESSAGE));
+      setMessage(mapEmailCodeErrorMessage(extractErrorMessage(error, INVALID_EMAIL_CODE_MESSAGE)));
     }
   };
 
