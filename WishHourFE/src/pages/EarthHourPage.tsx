@@ -16,8 +16,39 @@ import KoalaBuilding from '../sections/home/KoalaCharacter';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/ScrollArrow';
 
 const TOTAL_WISH_COUNT = 9478578941730;
+const PARTICIPANT_STREAM_URL = '/api/v1/wishes/stream';
+const PARTICIPANT_CLIENT_ID_KEY = 'wishhour:participant-client-id';
 
 type TimeLeft = ReturnType<typeof getTimeLeft>;
+type ParticipantStatus = 'connecting' | 'live' | 'error';
+type ParticipantCountEventPayload = {
+  channel: string;
+  count: number;
+  timestamp: string;
+};
+
+function isParticipantCountPayload(value: unknown): value is ParticipantCountEventPayload {
+  if (!value || typeof value !== 'object') return false;
+  const payload = value as Record<string, unknown>;
+  return (
+    typeof payload.channel === 'string' &&
+    typeof payload.count === 'number' &&
+    typeof payload.timestamp === 'string'
+  );
+}
+
+function getOrCreateParticipantClientId(): string {
+  const stored = window.localStorage.getItem(PARTICIPANT_CLIENT_ID_KEY);
+  if (stored && stored.trim().length > 0) return stored;
+
+  const generated =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+  window.localStorage.setItem(PARTICIPANT_CLIENT_ID_KEY, generated);
+  return generated;
+}
 
 // ============================================
 // Keyframe 애니메이션 — Tailwind으로 표현 불가하여 <style> 유지
@@ -75,9 +106,11 @@ function useTypewriter(isActive: boolean, speedMs = 120) {
 function StatsPlaceholderSection({
   isVisible,
   sectionRef,
+  participantCountText,
 }: {
   isVisible: boolean;
   sectionRef: RefObject<HTMLElement | null>;
+  participantCountText: string;
 }) {
   const { line1, line2, isLine2Started } = useTypewriter(isVisible);
 
@@ -158,6 +191,10 @@ function StatsPlaceholderSection({
       <p>• 나에게 전해질 소원</p>
     </div>
 
+    <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+      {participantCountText}
+    </p>
+
     {/* <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
       1,245명 참여 중
     </p> */}
@@ -230,12 +267,42 @@ export default function EarthHourPage() {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(getTimeLeft);
   const [debugEnded, setDebugEnded] = useState(false);
   const [isStatsVisible, setIsStatsVisible] = useState(false);
+  const [participantCount, setParticipantCount] = useState<number | null>(null);
+  const [participantStatus, setParticipantStatus] = useState<ParticipantStatus>('connecting');
   const statsSectionRef = useRef<HTMLElement | null>(null);
   const headerFadeFrameRef = useRef<number | null>(null);
   const autoScrollDirectionRef = useRef<'down' | 'up' | null>(null);
   const autoScrollTimerRef = useRef<number | null>(null);
   const lastScrollYRef = useRef(0);
   const hasArrivedAtStatsRef = useRef(false);
+
+  useEffect(() => {
+    const clientId = getOrCreateParticipantClientId();
+    const streamUrl = `${PARTICIPANT_STREAM_URL}?clientId=${encodeURIComponent(clientId)}`;
+    const eventSource = new EventSource(streamUrl);
+
+    const handleParticipantCount = (event: Event) => {
+      const messageEvent = event as MessageEvent<string>;
+      try {
+        const payload = JSON.parse(messageEvent.data) as unknown;
+        if (!isParticipantCountPayload(payload)) return;
+        setParticipantCount(payload.count);
+        setParticipantStatus('live');
+      } catch (error) {
+        console.error('Failed to parse participant count event.', error);
+      }
+    };
+
+    eventSource.addEventListener('participant-count', handleParticipantCount);
+    eventSource.onerror = () => {
+      setParticipantStatus('error');
+    };
+
+    return () => {
+      eventSource.removeEventListener('participant-count', handleParticipantCount);
+      eventSource.close();
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -313,6 +380,12 @@ export default function EarthHourPage() {
       timeLeft.hours === 0 &&
       timeLeft.minutes === 0 &&
       timeLeft.seconds === 0);
+  const participantCountText =
+    participantCount !== null
+      ? `${participantCount.toLocaleString()}명 참여 중`
+      : participantStatus === 'error'
+        ? '연결 지연'
+        : '집계 중...';
 
   useEffect(() => {
     if (isEnded) return;
@@ -512,6 +585,7 @@ export default function EarthHourPage() {
           <StatsPlaceholderSection
             isVisible={isStatsVisible}
             sectionRef={statsSectionRef}
+            participantCountText={participantCountText}
           />
 
           <DevToggleButton
