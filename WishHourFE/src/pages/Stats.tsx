@@ -1,6 +1,5 @@
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
-import SideMenu from '../components/common/SideMenu';
 
 // ============================================
 // ✏️ 크기 조절 — 여기서 수정하세요
