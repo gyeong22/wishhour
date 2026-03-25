@@ -38,11 +38,13 @@ public class StatsProjectionController {
     @GetMapping("/countries")
     public ResponseEntity<ApiResponse<List<StatsAxisCountResponse>>> countries(
             @RequestParam Long eventId,
-            @RequestParam(required = false) RecipientType recipientType
+            @RequestParam(required = false) RecipientType recipientType,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Integer size
     ) {
         return ResponseEntity.ok(ApiResponse.success(
                 "나라별 집계 조회 성공",
-                statsProjectionQueryService.getCountryCounts(eventId, recipientType)
+                statsProjectionQueryService.getCountryCounts(eventId, recipientType, categoryId, size)
         ));
     }
 
