@@ -108,10 +108,10 @@ export default function LoginPage() {
           style={{ padding: 0 }}
         >
           {/* 패딩을 FormCard.module.css 기본값 대신 직접 제어 */}
-          <div className="px-[4.7vw] py-[6.3vw] md:px-[2.8vw] md:py-[3.8vw] lg:px-[1.67vw] lg:py-[2.22vw]">
+          <div className="px-[4.7vw] py-[2.9vw] md:px-[2.8vw] md:py-[1.7vw] lg:px-[1.67vw] lg:py-[1vw]">
           {/* 로그인 타이틀 */}
           <h2
-            className="mb-[6.3vw] text-center font-ui text-[7.1vw] text-text-main md:mb-[3.8vw] md:text-[4.3vw] lg:mb-[2.22vw] lg:text-[2.5vw]"
+            className="mb-[3.8vw] text-center font-ui text-billboard text-text-main md:mb-[2.2vw] lg:mb-[1.3vw]"
           >
             로그인
           </h2>
@@ -220,13 +220,13 @@ export default function LoginPage() {
             >
               K
             </button>
-            <button
+            {/* <button
               type="button"
               aria-label="구글 로그인"
               className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-white text-[2.8vw] font-bold text-[#4285f4] md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
             >
               G
-            </button>
+            </button> */}
           </div>
 
           {/* 에러 메시지 — 항상 공간 확보하여 카드 크기 변동 방지 */}
