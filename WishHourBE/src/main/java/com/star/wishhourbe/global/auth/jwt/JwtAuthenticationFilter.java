@@ -56,6 +56,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 "/api/v1/users/password/reset".equals(requestURI) ||
                 "/api/v1/login/kakao/callback".equals(requestURI) ||
                 "/api/v1/login/naver/callback".equals(requestURI) ||
+                "/api/v1/login/google/callback".equals(requestURI) ||
                 requestURI.startsWith("/api-docs") // 기존 api-docs 경로
         ) {
             log.debug("JwtAuthentication 스킵: {}", requestURI);
