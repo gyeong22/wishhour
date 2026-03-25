@@ -30,7 +30,7 @@ public enum ErrorCode {
     WISH_NOT_FOUND(HttpStatus.NOT_FOUND, "WISH_NOT_FOUND", "존재하지 않는 소원입니다."),
     WISH_CONTAINS_PROFANITY(HttpStatus.BAD_REQUEST, "WISH_CONTAINS_PROFANITY", "비속어가 포함된 소원입니다."),
     WISH_DELETED(HttpStatus.GONE, "WISH_DELETED", "삭제된 소원입니다."),
-
+    WISH_ANONYMOUS_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "WISH_ANONYMOUS_NOT_ALLOWED","해당 사용자는 익명 소원을 받지 않도록 설정했습니다."),
     // 공유 링크
     SHARE_LINK_EXPIRED(HttpStatus.GONE, "SHARE_LINK_EXPIRED", "만료된 링크입니다."),
     SHARE_LINK_NOT_FOUND(HttpStatus.NOT_FOUND, "SHARE_LINK_NOT_FOUND", "존재하지 않는 링크입니다."),

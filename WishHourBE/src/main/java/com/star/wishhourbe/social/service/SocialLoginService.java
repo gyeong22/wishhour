@@ -37,10 +37,14 @@ public class SocialLoginService {
                             ? email
                             : generateSocialEmail(provider);
 
+                    String resolvedNickname = (nickname != null && !nickname.isBlank())
+                            ? nickname
+                            : "user";
+
                     User user = userRepository.save(
                             User.builder()
                                     .email(resolvedEmail)
-                                    .nickname("user")
+                                    .nickname(resolvedNickname)
                                     .role(Role.USER)
                                     .build()
                     );
