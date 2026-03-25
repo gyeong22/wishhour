@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
@@ -12,6 +12,7 @@ import axios from 'axios';
 import type { ApiResponse } from '../features/auth/types';
 
 const SAVED_EMAIL_KEY = 'savedLoginEmail';
+const LOGIN_REDIRECT_KEY = 'login_redirect_path';
 
 const kakaoClientId = import.meta.env.VITE_KAKAO_CLIENT_ID;
 const kakaoRedirectUri = import.meta.env.VITE_KAKAO_REDIRECT_URI;
@@ -32,13 +33,36 @@ const createNaverState = () => crypto.randomUUID();
 
 const createGoogleState = () => crypto.randomUUID();
 
+function resolveRedirectPath(rawRedirect: string | null) {
+  if (!rawRedirect) {
+    return '/';
+  }
+
+  if (!rawRedirect.startsWith('/') || rawRedirect.startsWith('//')) {
+    return '/';
+  }
+
+  return rawRedirect;
+}
+
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState(() => window.localStorage.getItem(SAVED_EMAIL_KEY) ?? '');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [saveEmail, setSaveEmail] = useState(() => Boolean(window.localStorage.getItem(SAVED_EMAIL_KEY)));
+  const redirectPath = resolveRedirectPath(searchParams.get('redirect'));
+
+  const persistLoginRedirect = () => {
+    if (redirectPath === '/') {
+      window.sessionStorage.removeItem(LOGIN_REDIRECT_KEY);
+      return;
+    }
+
+    window.sessionStorage.setItem(LOGIN_REDIRECT_KEY, redirectPath);
+  };
 
   const handleLoginKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Enter') {
@@ -67,7 +91,8 @@ export default function LoginPage() {
           window.localStorage.removeItem(SAVED_EMAIL_KEY);
         }
 
-        navigate('/');
+        window.sessionStorage.removeItem(LOGIN_REDIRECT_KEY);
+        navigate(redirectPath, { replace: true });
         return;
       }
 
@@ -199,6 +224,7 @@ export default function LoginPage() {
               aria-label="네이버 로그인"
               className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-[#25c322] text-[2.8vw] font-bold text-white md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
               onClick={() => {
+                persistLoginRedirect();
                 const state = createNaverState();
                 sessionStorage.setItem('naver_oauth_state', state);
 
@@ -218,6 +244,7 @@ export default function LoginPage() {
               aria-label="카카오 로그인"
               className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-[#fee500] text-[2.8vw] font-bold text-[#3c1e1e] md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
               onClick={() => {
+                persistLoginRedirect();
                 console.log('Kakao click, URL=', KAKAO_AUTH_URL);
                 try {
                   void (window.location.assign(KAKAO_AUTH_URL));
@@ -233,6 +260,7 @@ export default function LoginPage() {
   aria-label="구글 로그인"
   className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-white text-[2.8vw] font-bold text-[#4285f4] md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
   onClick={() => {
+    persistLoginRedirect();
     const state = createGoogleState();
     sessionStorage.setItem('google_oauth_state', state);
 
