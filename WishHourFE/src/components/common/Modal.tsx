@@ -126,13 +126,17 @@ export default function ModalCard({
 }: ModalCardProps) {
   if (!open) return null;
 
-  const overlayZ = zIndex ? `z-[${zIndex}]` : '';
   const overlayClass = zIndex
-    ? MODAL_OVERLAY.replace('z-50', overlayZ)
+    ? MODAL_OVERLAY.replace('z-50', '')
     : MODAL_OVERLAY;
 
   const modal = (
-    <div className={overlayClass} role="presentation" onClick={onClose}>
+    <div
+      className={overlayClass}
+      style={zIndex ? { zIndex } : undefined}
+      role="presentation"
+      onClick={onClose}
+    >
       <div
         className={`${MODAL_CARD} ${cardClassName}`}
         role="dialog"
