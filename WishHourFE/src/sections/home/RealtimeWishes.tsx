@@ -11,17 +11,22 @@ const SCROLL_BOTTOM_THRESHOLD = 30;
 const MASK_FADE_TOP_END = '30%';
 const MASK_FADE_BOTTOM_START = '40%';
 const MASK_GRADIENT = `linear-gradient(to bottom, transparent 0%, black ${MASK_FADE_TOP_END}, black ${MASK_FADE_BOTTOM_START}, transparent 100%)`;
+// 외부 래퍼 — 마스크 적용, flex 컨테이너 (소원 영역을 패널 하단에 고정)
 const WRAPPER_CLS =
-  'fixed z-50 pointer-events-none overflow-hidden bg-white/10 ' +
-  'left-[3vw] top-[8vh] bottom-[18vh] w-[70vw] rounded-[1.25vw] ' +
-  'md:left-[4.5vw] md:top-[9vh] md:bottom-[14vh] md:w-[35vw] md:rounded-[0.8vw] ' +
-  'lg:left-[2.8vw] lg:top-[8vh] lg:bottom-[12vh] lg:w-[22vw] lg:rounded-[0.5vw]';
+  'fixed top-0 z-50 overflow-hidden bg-white/10 flex flex-col ' +
+  'left-[3vw] w-[70vw] h-[80vh] rounded-[1.25vw] ' +
+  'md:left-[4.5vw] md:w-[35vw] md:rounded-[0.8vw] ' +
+  'lg:left-[7vw] lg:w-[22vw] lg:rounded-[0.5vw]';
 
+// 스크롤 영역 — 패널 전체 높이 채움, 소원이 적으면 아래 정렬, 넘치면 스크롤
 const SCROLL_AREA_CLS =
-  'pointer-events-auto h-full overflow-y-auto flex flex-col scrollbar-hide ' +
-  'px-[4.2vw] py-[2.4vh] gap-[0.8vh] ' +
-  'md:px-[2.8vw] md:py-[2vh] ' +
-  'lg:px-[1.7vw] lg:py-[1.8vh]';
+  'pointer-events-auto flex-1 min-h-0 overflow-y-auto scrollbar-hide ' +
+  'px-[6.25vw] ' +
+  'md:px-[4vw] ' +
+  'lg:px-[2.5vw]';
+
+// 콘텐츠 — 소원 적을 땐 아래 정렬, 넘치면 위로 스크롤
+const CONTENT_CLS = 'flex min-h-full flex-col justify-end gap-[0.8vh] pb-[2vh]';
 
 const NOTICE_WRAPPER_CLS =
   'fixed z-[56] pointer-events-none flex justify-center ' +
@@ -135,7 +140,8 @@ export default function RealtimeWishes() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const bottomAnchorRef = useRef<HTMLDivElement>(null);
   const isNearBottomRef = useRef(true);
-  const visibleWishCountRef = useRef(0);
+  // 이전 wishes 길이를 추적해 첫 번째 소원인지 판별 (auto vs smooth)
+  const prevWishCountRef = useRef(0);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = 'smooth') => {
     const el = scrollRef.current;
@@ -224,36 +230,33 @@ export default function RealtimeWishes() {
     };
   }, []);
 
+  // pending → visible 이동 (순수하게 상태만 변경)
   useEffect(() => {
     const intervalId = window.setInterval(() => {
       setPendingWishes((prev) => {
         if (prev.length === 0) return prev;
-
         const [nextWish, ...rest] = prev;
-        const shouldAutoScroll = isNearBottomRef.current;
-        const previousVisibleCount = visibleWishCountRef.current;
-        const nextScrollBehavior: ScrollBehavior = previousVisibleCount === 0 ? 'auto' : 'smooth';
-
-        setWishes((current) => {
-          const nextVisibleWishes = mergeVisibleWishes(current, [nextWish]);
-          visibleWishCountRef.current = nextVisibleWishes.length;
-          return nextVisibleWishes;
-        });
-
-        if (shouldAutoScroll) {
-          window.requestAnimationFrame(() => {
-            scrollToBottom(nextScrollBehavior);
-          });
-        } else if (previousVisibleCount > 0) {
-          setHasUnseenWishes(true);
-        }
-
+        setWishes((current) => mergeVisibleWishes(current, [nextWish]));
         return rest;
       });
     }, DISPLAY_INTERVAL_MS);
 
     return () => window.clearInterval(intervalId);
-  }, [scrollToBottom]);
+  }, []);
+
+  // wishes가 바뀐 뒤 DOM 커밋 이후에 스크롤 처리
+  useEffect(() => {
+    if (wishes.length === 0) return;
+
+    const behavior: ScrollBehavior = prevWishCountRef.current === 0 ? 'auto' : 'smooth';
+    prevWishCountRef.current = wishes.length;
+
+    if (isNearBottomRef.current) {
+      scrollToBottom(behavior);
+    } else {
+      setHasUnseenWishes(true);
+    }
+  }, [wishes, scrollToBottom]);
 
   return createPortal(
     <>
@@ -268,27 +271,27 @@ export default function RealtimeWishes() {
           className={SCROLL_AREA_CLS}
           onScroll={handleScroll}
         >
-          {wishes.length > 0 ? (
-            wishes.map((wish, index) => (
-              <div
-                key={wish.id}
-                className={WISH_TEXT_CLS}
-                style={{
-                  animation: 'wishSlideIn 0.4s ease-out',
-                  ...getWishItemBorderStyle(index === 0),
-                }}
-              >
-                <span className={NICKNAME_CLS}>{wish.user}</span>
-                {': '}
-                {wish.text}
-              </div>
-            ))
-          ) : (
-            <div className={EMPTY_CLS}>
-              {statusMessage}
-            </div>
-          )}
-          <div ref={bottomAnchorRef} />
+          <div className={CONTENT_CLS}>
+            {wishes.length > 0 ? (
+              wishes.map((wish, index) => (
+                <div
+                  key={wish.id}
+                  className={WISH_TEXT_CLS}
+                  style={{
+                    animation: 'wishSlideIn 0.4s ease-out',
+                    ...getWishItemBorderStyle(index === 0),
+                  }}
+                >
+                  <span className={NICKNAME_CLS}>{wish.user}</span>
+                  {': '}
+                  {wish.text}
+                </div>
+              ))
+            ) : (
+              <div className={EMPTY_CLS}>{statusMessage}</div>
+            )}
+            <div ref={bottomAnchorRef} />
+          </div>
         </div>
       </div>
 
