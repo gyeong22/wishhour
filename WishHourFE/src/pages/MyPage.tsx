@@ -6,6 +6,7 @@ import CityBackground from '../components/common/CityBackground';
 import InboxCountdown from '../components/common/InboxCountdown';
 import PaginationNav from '../components/common/PaginationNav';
 import Header from '../components/common/Header';
+import MyPageTabNav, { type TabKey, MYPAGE_TAB_STORAGE_KEY } from '../components/common/MyPageTabNav';
 import SideMenu from '../components/common/SideMenu';
 import type { ApiResponse } from '../features/auth/types';
 import { useErrorToast } from '../hooks/useErrorToast';
@@ -40,22 +41,10 @@ const TEXT_SHARE_BUTTON = 'text-[5vw] md:text-[3vw] lg:text-[1.5vw]';
 /** 텍스트 — 중형 (16px 기준) */
 const TEXT_BASE = 'text-[2.84vw] md:text-[1.7vw] lg:text-[1vw]';
 
-/** 탭 버튼 — 공통 */
-const TAB_COMMON =
-  'border border-b-0 border-[#59506f] font-ui cursor-pointer transition-all ' +
-  'w-[24.4vw] rounded-t-[2.22vw] ' +
-  'md:w-[14.6vw] md:rounded-t-[1.3vw] ' +
-  'lg:w-[8.59vw] lg:rounded-t-[0.78vw]';
-/** 탭 버튼 — 비활성 (활성보다 짧아서 아래쪽이 맞춰짐 — 컨테이너 items-end) */
-const TAB_INACTIVE =
-  'bg-[rgba(125,116,141,0.82)] text-white ' +
-  'h-[7.1vw] md:h-[4.25vw] lg:h-[2.5vw]';
-/** 탭 버튼 — 활성 */
-const TAB_ACTIVE = 'bg-[#e4c28f] text-[#3e3959] h-[8.875vw] md:h-[5.31vw] lg:h-[3.125vw]';
-
-/** 패널 (탭 하단 메인 카드) */
+/** 패널 (탭 하단 메인 카드) — Stats 페이지 카드와 동일한 min-h */
 const PANEL =
   'w-full flex flex-col justify-between ' +
+  'min-h-[81.41vw] md:min-h-[48.83vw] lg:min-h-[28.76vw] ' +
   'border-[0.5vw] border-[#4a435d] rounded-[2.22vw] ' +
   'bg-[rgba(243,242,245,0.96)] shadow-[0_8px_18px_rgba(34,27,54,0.12)] ' +
   'px-[5.33vw] pt-[3.97vw] pb-[4.44vw] ' +
@@ -95,6 +84,9 @@ const PASSWORD_LETTER_REGEX = /[A-Za-z]/;
 const PASSWORD_NUMBER_REGEX = /\d/;
 const PASSWORD_ALLOWED_REGEX = /^[A-Za-z\d]+$/;
 const PASSWORD_RULE_MESSAGE = '영문과 숫자를 포함해 8~20자로 입력해주세요.';
+const CURRENT_PASSWORD_MISMATCH_MESSAGE = '현재 비밀번호가 일치하지 않습니다.';
+const PASSWORD_UPDATED_MESSAGE = '비밀번호를 수정했습니다.';
+const NICKNAME_UPDATED_MESSAGE = '닉네임을 수정했습니다.';
 
 /** hover 시 스크롤 썸의 밝은 하이라이트 색 */
 const SCROLLBAR_THUMB_HOVER_COLOR = '#dbc7ff';
@@ -183,10 +175,15 @@ const PROFILE_ROW =
 const PROFILE_LABEL = `w-[24.9vw] text-[#4a4666] whitespace-nowrap md:w-[14.9vw] lg:w-[8.75vw] ${TEXT_XS}`;
 
 /** 설정 — 인라인 필드 컨테이너 (레이블 + 컨트롤) */
-const INLINE_FIELD =
-  'flex items-center w-full max-w-[64.7vw] mx-auto mb-[3.97vw] gap-[2.67vw] ' +
-  'md:max-w-[38.8vw] md:mb-[2.38vw] md:gap-[1.6vw] ' +
-  'lg:max-w-[22.8vw] lg:mb-[1.4vw] lg:gap-[0.94vw]';
+const PASSWORD_INLINE_FIELD =
+  'flex items-center w-full max-w-[64.7vw] mx-auto mb-[2.1vw] gap-[2.67vw] ' +
+  'md:max-w-[38.8vw] md:mb-[1.25vw] md:gap-[1.6vw] ' +
+  'lg:max-w-[22.8vw] lg:mb-[0.74vw] lg:gap-[0.94vw]';
+
+const NICKNAME_INLINE_FIELD =
+  'flex items-center w-full max-w-[64.7vw] mx-auto mb-[2.1vw] gap-[2.67vw] ' +
+  'md:max-w-[38.8vw] md:mb-[1.25vw] md:gap-[1.6vw] ' +
+  'lg:max-w-[22.8vw] lg:mb-[0.74vw] lg:gap-[0.94vw]';
 
 /** 설정 — 인라인 레이블 */
 const INLINE_LABEL = `w-[24.9vw] text-[#4a4666] whitespace-nowrap md:w-[14.9vw] lg:w-[8.75vw] ${TEXT_XS}`;
@@ -200,23 +197,34 @@ const INLINE_CONTROL =
 /** 설정 — 인라인 인풋 (우측에 버튼 공간 확보) */
 const INLINE_INPUT =
   'w-full border-white/80 bg-white/45 text-text-main font-ui outline-none focus:border-[#f0d09e] ' +
-  'h-[9.32vw] rounded-[2.22vw] border-[0.5vw] pl-[2.67vw] pr-[12.5vw] ' +
-  'md:h-[5.58vw] md:rounded-[1.3vw] md:border-[0.3vw] md:pl-[1.6vw] md:pr-[7.5vw] ' +
-  `lg:h-[3.28vw] lg:rounded-[0.625vw] lg:border-[0.156vw] lg:pl-[0.94vw] lg:pr-[4.4vw] ${TEXT_INPUT}`;
+  'h-[8.2vw] rounded-[2vw] border-[0.5vw] pl-[2.67vw] pr-[11.5vw] ' +
+  'md:h-[4.9vw] md:rounded-[1.15vw] md:border-[0.3vw] md:pl-[1.6vw] md:pr-[6.9vw] ' +
+  `lg:h-[2.9vw] lg:rounded-[0.55vw] lg:border-[0.156vw] lg:pl-[0.94vw] lg:pr-[4.05vw] ${TEXT_INPUT}`;
 
 /** 설정 — 인라인 인풋 (버튼 없음, 패딩 균등) */
 const INLINE_INPUT_ONLY =
   'w-full border-white/80 bg-white/45 text-text-main font-ui outline-none focus:border-[#f0d09e] ' +
-  'h-[9.32vw] rounded-[2.22vw] border-[0.5vw] px-[2.67vw] ' +
-  'md:h-[5.58vw] md:rounded-[1.3vw] md:border-[0.3vw] md:px-[1.6vw] ' +
-  `lg:h-[3.28vw] lg:rounded-[0.625vw] lg:border-[0.156vw] lg:px-[0.94vw] ${TEXT_INPUT}`;
+  'h-[8.2vw] rounded-[2vw] border-[0.5vw] px-[2.67vw] ' +
+  'md:h-[4.9vw] md:rounded-[1.15vw] md:border-[0.3vw] md:px-[1.6vw] ' +
+  `lg:h-[2.9vw] lg:rounded-[0.55vw] lg:border-[0.156vw] lg:px-[0.94vw] ${TEXT_INPUT}`;
 
 /** 설정 — 인라인 버튼 (입력 내부 우측 고정) */
 const INLINE_BUTTON =
   'absolute top-1/2 -translate-y-1/2 bg-[var(--color-accept-button)] text-white font-ui leading-none cursor-pointer disabled:opacity-70 ' +
-  'right-[1.6vw] h-[5.33vw] rounded-[1.7vw] px-[1.42vw] ' +
-  'md:right-[0.96vw] md:h-[3.19vw] md:rounded-[1vw] md:px-[0.85vw] ' +
-  `lg:right-[0.47vw] lg:h-[1.875vw] lg:rounded-[0.47vw] lg:px-[0.39vw] ${TEXT_XS}`;
+  'right-[1.6vw] h-[4.8vw] rounded-[1.5vw] px-[1.42vw] ' +
+  'md:right-[0.96vw] md:h-[2.85vw] md:rounded-[0.88vw] md:px-[0.85vw] ' +
+  `lg:right-[0.47vw] lg:h-[1.68vw] lg:rounded-[0.42vw] lg:px-[0.39vw] ${TEXT_XS}`;
+
+const PASSWORD_ACTION_ROW =
+  'flex w-full max-w-[64.7vw] mx-auto justify-end ' +
+  'md:max-w-[38.8vw] ' +
+  'lg:max-w-[22.8vw]';
+
+const PASSWORD_ACTION_BUTTON =
+  'bg-[var(--color-accept-button)] text-white font-ui leading-none cursor-pointer disabled:opacity-70 ' +
+  'min-w-[15.1vw] h-[4.8vw] rounded-[1.5vw] px-[1.42vw] ' +
+  'md:min-w-[9vw] md:h-[2.85vw] md:rounded-[0.88vw] md:px-[0.85vw] ' +
+  `lg:min-w-[5.3vw] lg:h-[1.68vw] lg:rounded-[0.42vw] lg:px-[0.39vw] ${TEXT_XS}`;
 
 /** 설정 — 토글 버튼 (허용/거부) */
 const TOGGLE_BTN =
@@ -228,9 +236,9 @@ const TOGGLE_BTN =
 /** 설정 — 비밀번호 일치 여부 피드백 */
 const INLINE_FEEDBACK =
   'w-full max-w-[64.7vw] mx-auto text-right ' +
-  '-mt-[1.33vw] mb-[2.22vw] ' +
-  'md:max-w-[38.8vw] md:-mt-[0.8vw] md:mb-[1.3vw] ' +
-  `lg:max-w-[22.8vw] lg:-mt-[0.47vw] lg:mb-[0.78vw] ${TEXT_XS}`;
+  '-mt-[1.33vw] mb-[1.2vw] ' +
+  'md:max-w-[38.8vw] md:-mt-[0.8vw] md:mb-[0.72vw] ' +
+  `lg:max-w-[22.8vw] lg:-mt-[0.47vw] lg:mb-[0.42vw] ${TEXT_XS}`;
 
 /** 소원 받기 링크 생성 버튼 래퍼 */
 const SHARE_LINK_ACTION_WRAP = 'relative';
@@ -241,6 +249,12 @@ const SHARE_LINK_TOAST =
   'rounded-[1.2vw] bg-black/60 px-[5.2vw] py-[1.4vw] text-[3.6vw] text-[#f7a0a0] ' +
   'md:bottom-[calc(100%+1.2vw)] md:rounded-[0.75vw] md:px-[3.3vw] md:py-[0.9vw] md:text-[2.3vw] ' +
   'lg:bottom-[calc(100%+0.8vw)] lg:rounded-[0.3vw] lg:px-[1.2vw] lg:py-[0.4vw] lg:text-[0.9vw]';
+
+const SETTINGS_TOAST =
+  'pointer-events-none absolute left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap ' +
+  'rounded-[1.2vw] bg-black/78 px-[5.2vw] py-[1.4vw] text-base text-[#f7a0a0] ' +
+  'md:rounded-[0.75vw] md:px-[3.3vw] md:py-[0.9vw] ' +
+  'lg:rounded-[0.3vw] lg:px-[1.2vw] lg:py-[0.4vw]';
 
 /** 소원 받기 링크 생성 버튼 */
 export const SHARE_LINK_BUTTON =
@@ -255,8 +269,6 @@ export const SHARE_LINK_BUTTON =
 export const SHARE_LINK_STAR_IMAGE =
   'h-[5vw] w-[5vw] shrink-0 md:h-[3vw] md:w-[3vw] lg:h-[1.3vw] lg:w-[1.3vw]';
 
-type TabKey = 'sent' | 'inbox' | 'settings';
-
 type NormalizedWish = {
   id: number | string;
   targetLabel: string;
@@ -264,7 +276,6 @@ type NormalizedWish = {
   message: string;
 };
 
-const MYPAGE_TAB_STORAGE_KEY = 'myPageActiveTab';
 const MYPAGE_SENT_PAGE_STORAGE_KEY = 'myPageSentPage';
 const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
@@ -274,18 +285,18 @@ const NICKNAME_RULE_MESSAGE = '닉네임은 2자 이상 8자 이하로 입력해
 const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
 const FORCE_OPEN_INBOX = false; // 받은 소원 목록 공개 강제 온오프 (false: 카운트다운 사용)
 
-const tabs: Array<{ key: TabKey; label: string }> = [
-  { key: 'sent', label: '보낸 소원' },
-  { key: 'inbox', label: '받은 소원' },
-  { key: 'settings', label: '설정' },
-];
-
 function extractErrorMessage(error: unknown, fallbackMessage: string) {
   if (axios.isAxiosError<ApiResponse<null>>(error)) {
     return error.response?.data?.message ?? fallbackMessage;
   }
 
   return fallbackMessage;
+}
+
+function normalizePasswordActionMessage(message: string) {
+  return message === '비밀번호가 일치하지 않습니다.'
+    ? CURRENT_PASSWORD_MISMATCH_MESSAGE
+    : message;
 }
 
 function formatDate(value?: string | null) {
@@ -353,7 +364,6 @@ export default function MyPage() {
   });
   const [sentWishes, setSentWishes] = useState<NormalizedWish[]>([]);
   const [receivedWishes, setReceivedWishes] = useState<NormalizedWish[]>([]);
-  const [nickname, setNickname] = useState('');
   const [email, setEmail] = useState('');
   const [allowAnonymousWish, setAllowAnonymousWish] = useState<boolean | null>(null);
   const [nicknameDraft, setNicknameDraft] = useState('');
@@ -362,8 +372,14 @@ export default function MyPage() {
   const [newPasswordConfirm, setNewPasswordConfirm] = useState('');
   const [listMessage, setListMessage] = useState('');
   const [settingsMessage, setSettingsMessage] = useState('');
+  const [passwordActionMessage, setPasswordActionMessage] = useState('');
   const [isCreatingLink, setIsCreatingLink] = useState(false);
   const { errorToast: shareLinkMessage, showErrorToast: setShareLinkMessage } = useErrorToast();
+  const {
+    errorToast: settingsToastMessage,
+    showErrorToast: setSettingsToastMessage,
+    clearErrorToast: clearSettingsToastMessage,
+  } = useErrorToast();
   const [isListLoading, setIsListLoading] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [isUpdatingProfileRequest, setIsUpdatingProfileRequest] = useState(false);
@@ -495,6 +511,7 @@ export default function MyPage() {
       setNewPassword('');
       setNewPasswordConfirm('');
       setSettingsMessage('');
+      clearSettingsToastMessage();
       return;
     }
 
@@ -507,23 +524,21 @@ export default function MyPage() {
         const profile = result.data;
 
         if (!result.success || !profile) {
-          setSettingsMessage(result.message ?? '프로필 정보를 불러오지 못했습니다.');
+          setSettingsToastMessage(result.message ?? '프로필 정보를 불러오지 못했습니다.');
           return;
         }
 
         const nextEmail = typeof profile.email === 'string' ? profile.email : '';
-        const nextNickname = typeof profile.nickname === 'string' ? profile.nickname : '';
         const nextAllowAnonymousWish =
           typeof profile.allowAnonymousWish === 'boolean' ? profile.allowAnonymousWish : null;
         setEmail(nextEmail);
-        setNickname(nextNickname);
-        setNicknameDraft(nextNickname);
+        setNicknameDraft(typeof profile.nickname === 'string' ? profile.nickname : '');
         setAllowAnonymousWish(nextAllowAnonymousWish);
       } catch (error) {
         if (axios.isAxiosError(error) && error.response?.status === 404) {
-          setSettingsMessage('프로필 조회 API를 찾을 수 없습니다.');
+          setSettingsToastMessage('프로필 조회 API를 찾을 수 없습니다.');
         } else {
-          setSettingsMessage(extractErrorMessage(error, '프로필 정보를 불러오지 못했습니다.'));
+          setSettingsToastMessage(extractErrorMessage(error, '프로필 정보를 불러오지 못했습니다.'));
         }
       } finally {
         setIsProfileLoading(false);
@@ -531,13 +546,13 @@ export default function MyPage() {
     };
 
     void loadProfile();
-  }, [activeTab]);
+  }, [activeTab, clearSettingsToastMessage, setSettingsToastMessage]);
 
   const handleNicknameUpdate = async () => {
     const nextNickname = nicknameDraft.trim();
 
     if (!nextNickname) {
-      setSettingsMessage('닉네임을 입력해 주세요.');
+      setSettingsToastMessage('닉네임을 입력해 주세요.');
       return;
     }
 
@@ -553,18 +568,17 @@ export default function MyPage() {
       const result = await updateMyProfileApi({ nickname: nextNickname });
 
       if (!result.success) {
-        setSettingsMessage(result.message ?? '닉네임을 수정하지 못했습니다.');
+        setSettingsToastMessage(result.message ?? '닉네임을 수정하지 못했습니다.');
         return;
       }
 
-      setNickname(result.data?.nickname ?? nextNickname);
       setNicknameDraft(result.data?.nickname ?? nextNickname);
       setSettingsMessage(result.message ?? '닉네임을 수정했습니다.');
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 404) {
-        setSettingsMessage('닉네임 수정 API를 찾을 수 없습니다.');
+        setSettingsToastMessage('닉네임 수정 API를 찾을 수 없습니다.');
       } else {
-        setSettingsMessage(extractErrorMessage(error, '닉네임을 수정하지 못했습니다.'));
+        setSettingsToastMessage(extractErrorMessage(error, '닉네임을 수정하지 못했습니다.'));
       }
     } finally {
       setIsUpdatingProfileRequest(false);
@@ -583,7 +597,7 @@ export default function MyPage() {
       const result = await updateMyProfileApi({ allowAnonymousWish: nextValue });
 
       if (!result.success) {
-        setSettingsMessage(result.message ?? '익명 수신 설정을 수정하지 못했습니다.');
+        setSettingsToastMessage(result.message ?? '익명 수신 설정을 수정하지 못했습니다.');
         return;
       }
 
@@ -591,9 +605,9 @@ export default function MyPage() {
       setSettingsMessage('');
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 404) {
-        setSettingsMessage('프로필 수정 API를 찾을 수 없습니다.');
+        setSettingsToastMessage('프로필 수정 API를 찾을 수 없습니다.');
       } else {
-        setSettingsMessage(extractErrorMessage(error, '익명 수신 설정을 수정하지 못했습니다.'));
+        setSettingsToastMessage(extractErrorMessage(error, '익명 수신 설정을 수정하지 못했습니다.'));
       }
     } finally {
       setIsUpdatingProfileRequest(false);
@@ -617,37 +631,37 @@ export default function MyPage() {
       isNewPasswordAllowed;
 
     if (!trimmedCurrentPassword) {
-      setSettingsMessage('현재 비밀번호를 입력해 주세요.');
+      setPasswordActionMessage('현재 비밀번호를 입력해 주세요.');
       return;
     }
 
     if (!trimmedNewPassword) {
-      setSettingsMessage('새 비밀번호를 입력해 주세요.');
+      setPasswordActionMessage('새 비밀번호를 입력해 주세요.');
       return;
     }
 
     if (!trimmedNewPasswordConfirm) {
-      setSettingsMessage('비밀번호 확인을 입력해 주세요.');
+      setPasswordActionMessage('비밀번호 확인을 입력해 주세요.');
       return;
     }
 
     if (!isNewPasswordRuleValid) {
-      setSettingsMessage(PASSWORD_RULE_MESSAGE);
+      setPasswordActionMessage('');
       return;
     }
 
     if (trimmedNewPassword !== trimmedNewPasswordConfirm) {
-      setSettingsMessage('비밀번호가 일치하지 않습니다.');
+      setPasswordActionMessage('');
       return;
     }
 
     if (trimmedCurrentPassword === trimmedNewPassword) {
-      setSettingsMessage('새 비밀번호는 현재 비밀번호와 달라야 합니다.');
+      setPasswordActionMessage('새 비밀번호는 현재 비밀번호와 달라야 합니다.');
       return;
     }
 
     setIsUpdatingPassword(true);
-    setSettingsMessage('');
+    setPasswordActionMessage('');
 
     try {
       const result = await updateMyPasswordApi({
@@ -656,16 +670,20 @@ export default function MyPage() {
       });
 
       if (!result.success) {
-        setSettingsMessage(result.message ?? '비밀번호를 수정하지 못했습니다.');
+        setPasswordActionMessage(
+          normalizePasswordActionMessage(result.message ?? '비밀번호를 수정하지 못했습니다.')
+        );
         return;
       }
 
       setCurrentPassword('');
       setNewPassword('');
       setNewPasswordConfirm('');
-      setSettingsMessage(result.message ?? '비밀번호를 수정했습니다.');
+      setPasswordActionMessage(result.message ?? PASSWORD_UPDATED_MESSAGE);
     } catch (error) {
-      setSettingsMessage(extractErrorMessage(error, '비밀번호를 수정하지 못했습니다.'));
+      setPasswordActionMessage(
+        normalizePasswordActionMessage(extractErrorMessage(error, '비밀번호를 수정하지 못했습니다.'))
+      );
     } finally {
       setIsUpdatingPassword(false);
     }
@@ -732,8 +750,35 @@ export default function MyPage() {
     newPassword !== '' &&
     newPasswordConfirm !== '' &&
     newPassword !== newPasswordConfirm;
-  const shouldShowSettingsMessage =
-    settingsMessage !== '' && settingsMessage !== NICKNAME_RULE_MESSAGE;
+  const nicknameFeedbackMessage =
+    settingsMessage === NICKNAME_UPDATED_MESSAGE
+      ? NICKNAME_UPDATED_MESSAGE
+      : !isNicknameLengthValid
+        ? NICKNAME_RULE_MESSAGE
+        : '';
+  const nicknameFeedbackColor =
+    settingsMessage === NICKNAME_UPDATED_MESSAGE ? 'text-[#4b47ff]' : 'text-[#b14a2f]';
+  const isPasswordUpdateSuccess = passwordActionMessage === PASSWORD_UPDATED_MESSAGE;
+  const passwordFeedbackMessage =
+    isPasswordUpdateSuccess
+      ? PASSWORD_UPDATED_MESSAGE
+      : newPassword && !isNewPasswordRuleValid
+      ? PASSWORD_RULE_MESSAGE
+      : isPasswordMatched
+        ? '비밀번호가 일치합니다.'
+        : isPasswordMismatched
+          ? '비밀번호가 일치하지 않습니다.'
+          : '';
+  const passwordFeedbackColor =
+    isPasswordUpdateSuccess
+      ? 'text-[#4b47ff]'
+      : newPassword && !isNewPasswordRuleValid
+      ? 'text-[#b14a2f]'
+      : isPasswordMatched
+        ? 'text-[#4b47ff]'
+        : 'text-[#b14a2f]';
+  const passwordActionColor =
+    'text-[#b14a2f]';
 
   return (
     <CityBackground
@@ -748,27 +793,11 @@ export default function MyPage() {
       <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center px-[4.7vw] pt-[calc(5vh+17vw)] md:px-[2.8vw] md:pt-[calc(5vh+10vw)] lg:px-[1.67vw] lg:pt-[calc(5vh+6vw)]">
 
         {/* 게시판 섹션 */}
-        <div className={BOARD_MAX_W} aria-label="마이페이지">
+        <div className={`relative ${BOARD_MAX_W}`} aria-label="마이페이지">
+          {settingsToastMessage ? <div className={SETTINGS_TOAST}>{settingsToastMessage}</div> : null}
 
           {/* 탭 목록 */}
-          <div
-            className="flex items-end gap-[0.44vw] px-[1.1vw] md:gap-[0.26vw] md:px-[0.65vw] lg:gap-[0.156vw] lg:px-[0.39vw]"
-            role="tablist"
-            aria-label="마이페이지 탭"
-          >
-            {tabs.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.key}
-                className={`${TAB_COMMON} ${TEXT_XS} ${activeTab === tab.key ? TAB_ACTIVE : TAB_INACTIVE}`}
-                onClick={() => setActiveTab(tab.key)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <MyPageTabNav activeTab={activeTab} onTabChange={setActiveTab} />
 
           {/* 패널 */}
           <div className={PANEL}>
@@ -777,22 +806,13 @@ export default function MyPage() {
               /* 설정 탭 */
               <div className="flex flex-col gap-[6.65vw] md:gap-[3.98vw] lg:gap-[1.875vw]">
 
-                {/* 내 정보 섹션 */}
-                <div className="border-b border-dashed border-[rgba(73,68,97,0.45)] pb-[5.55vw] md:pb-[3.33vw] lg:pb-[1.56vw]">
+                <div>
                   <h2 className={SECTION_TITLE}>내 정보</h2>
+
                   <div className={PROFILE_ROW}>
                     <span className={PROFILE_LABEL}>이메일</span>
                     <span className={`text-[#4a4666] break-all ${TEXT_SM}`}>{email || '-'}</span>
                   </div>
-                  <div className={PROFILE_ROW}>
-                    <span className={PROFILE_LABEL}>닉네임</span>
-                    <span className={`text-[#4a4666] break-all ${TEXT_SM}`}>{nickname || '-'}</span>
-                  </div>
-                </div>
-
-                {/* 내 정보 수정 섹션 */}
-                <div>
-                  <h2 className={SECTION_TITLE}>내 정보 수정</h2>
 
                   {/* 익명 수신 여부 토글 */}
                   <div className={PROFILE_ROW}>
@@ -822,7 +842,7 @@ export default function MyPage() {
                   </div>
 
                   {/* 닉네임 수정 */}
-                  <div className={INLINE_FIELD}>
+                  <div className={NICKNAME_INLINE_FIELD}>
                     <label htmlFor="nickname" className={INLINE_LABEL}>수정할 닉네임</label>
                     <div className={INLINE_CONTROL}>
                       <input
@@ -845,19 +865,22 @@ export default function MyPage() {
                     </div>
                   </div>
 
-                  {!isNicknameLengthValid ? (
-                    <p className={`${INLINE_FEEDBACK} text-[#b14a2f]`}>{NICKNAME_RULE_MESSAGE}</p>
-                  ) : null}
+                  <p className={`${INLINE_FEEDBACK} ${nicknameFeedbackColor} ${nicknameFeedbackMessage ? '' : 'invisible'}`}>
+                    {nicknameFeedbackMessage || '\u00A0'}
+                  </p>
 
                   {/* 현재 비밀번호 */}
-                  <div className={INLINE_FIELD}>
+                  <div className={PASSWORD_INLINE_FIELD}>
                     <label htmlFor="current-password" className={INLINE_LABEL}>현재 비밀번호</label>
                     <div className={INLINE_CONTROL}>
                       <input
                         id="current-password"
                         type="password"
                         value={currentPassword}
-                        onChange={(event) => setCurrentPassword(event.target.value)}
+                        onChange={(event) => {
+                          setCurrentPassword(event.target.value);
+                          setPasswordActionMessage('');
+                        }}
                         disabled={isProfileLoading || isUpdatingPassword}
                         className={INLINE_INPUT_ONLY}
                       />
@@ -865,14 +888,17 @@ export default function MyPage() {
                   </div>
 
                   {/* 새로운 비밀번호 */}
-                  <div className={INLINE_FIELD}>
+                  <div className={PASSWORD_INLINE_FIELD}>
                     <label htmlFor="new-password" className={INLINE_LABEL}>새로운 비밀번호</label>
                     <div className={INLINE_CONTROL}>
                       <input
                         id="new-password"
                         type="password"
                         value={newPassword}
-                        onChange={(event) => setNewPassword(event.target.value)}
+                        onChange={(event) => {
+                          setNewPassword(event.target.value);
+                          setPasswordActionMessage('');
+                        }}
                         disabled={isProfileLoading || isUpdatingPassword}
                         className={INLINE_INPUT_ONLY}
                       />
@@ -880,44 +906,48 @@ export default function MyPage() {
                   </div>
 
                   {/* 비밀번호 확인 */}
-                  <div className={INLINE_FIELD}>
+                  <div className={PASSWORD_INLINE_FIELD}>
                     <label htmlFor="new-password-confirm" className={INLINE_LABEL}>비밀번호 확인</label>
                     <div className={INLINE_CONTROL}>
                       <input
                         id="new-password-confirm"
                         type="password"
                         value={newPasswordConfirm}
-                        onChange={(event) => setNewPasswordConfirm(event.target.value)}
+                        onChange={(event) => {
+                          setNewPasswordConfirm(event.target.value);
+                          setPasswordActionMessage('');
+                        }}
                         disabled={isProfileLoading || isUpdatingPassword}
-                        className={INLINE_INPUT}
+                        className={INLINE_INPUT_ONLY}
                       />
-                      <button
-                        type="button"
-                        className={INLINE_BUTTON}
-                        onClick={() => void handlePasswordUpdate()}
-                        disabled={isProfileLoading || isUpdatingPassword}
-                      >
-                        {isUpdatingPassword ? '수정 중...' : '수정'}
-                      </button>
                     </div>
                   </div>
 
                   {/* 비밀번호 일치 여부 */}
-                  {newPassword && !isNewPasswordRuleValid ? (
-                    <p className={`${INLINE_FEEDBACK} text-[#b14a2f]`}>{PASSWORD_RULE_MESSAGE}</p>
-                  ) : isPasswordMatched ? (
-                    <p className={`${INLINE_FEEDBACK} text-[#4b47ff]`}>비밀번호가 일치합니다.</p>
-                  ) : isPasswordMismatched ? (
-                    <p className={`${INLINE_FEEDBACK} text-[#b14a2f]`}>비밀번호가 일치하지 않습니다.</p>
-                  ) : null}
+                  <p className={`${INLINE_FEEDBACK} ${passwordFeedbackColor} ${passwordFeedbackMessage ? '' : 'invisible'}`}>
+                    {passwordFeedbackMessage || '\u00A0'}
+                  </p>
+
+                  <p
+                    className={`${INLINE_FEEDBACK} ${passwordActionColor} ${
+                      passwordActionMessage && !isPasswordUpdateSuccess ? '' : 'invisible'
+                    }`}
+                  >
+                    {passwordActionMessage || '\u00A0'}
+                  </p>
+
+                  <div className={PASSWORD_ACTION_ROW}>
+                    <button
+                      type="button"
+                      className={PASSWORD_ACTION_BUTTON}
+                      onClick={() => void handlePasswordUpdate()}
+                      disabled={isProfileLoading || isUpdatingPassword}
+                    >
+                      {isUpdatingPassword ? '수정 중...' : '수정'}
+                    </button>
+                  </div>
                 </div>
 
-                {/* 설정 피드백 */}
-                {shouldShowSettingsMessage ? (
-                  <p className={TEXT_FEEDBACK}>{settingsMessage}</p>
-                ) : isProfileLoading ? (
-                  <p className={TEXT_FEEDBACK}>내 정보를 불러오는 중입니다.</p>
-                ) : null}
               </div>
 
             ) : shouldShowInboxCountdown ? (

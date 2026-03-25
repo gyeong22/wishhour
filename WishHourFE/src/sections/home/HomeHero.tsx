@@ -981,7 +981,7 @@ export function HomeHero() {
             }}>
               <KoalaBuilding
                   text={koalaBubbleText}
-                  isBubbleVisible={koalaBubbleVisible && !showWishForm}
+                  isBubbleVisible={koalaBubbleVisible && !showWishForm && !showWishes}
                   onClick={handleKoalaClick}
                   showBubbleOnMobile={false}
                   bubbleScale={sceneBubbleScale}
