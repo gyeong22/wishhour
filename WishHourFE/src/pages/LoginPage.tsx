@@ -22,7 +22,18 @@ const KAKAO_AUTH_URL =
 
 const naverClientId = import.meta.env.VITE_NAVER_CLIENT_ID;
 const naverRedirectUri = import.meta.env.VITE_NAVER_REDIRECT_URI;
+
+
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+const googleRedirectUri = import.meta.env.VITE_GOOGLE_REDIRECT_URI;
+
+console.log('Google Client ID:', googleClientId);
+console.log('Google Redirect URI:', googleRedirectUri);
+
 const createNaverState = () => crypto.randomUUID();
+
+
+const createGoogleState = () => crypto.randomUUID();
 
 
 export default function LoginPage() {
@@ -220,13 +231,28 @@ export default function LoginPage() {
             >
               K
             </button>
-            <button
-              type="button"
-              aria-label="구글 로그인"
-              className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-white text-[2.8vw] font-bold text-[#4285f4] md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
-            >
-              G
-            </button>
+           <button
+  type="button"
+  aria-label="구글 로그인"
+  className="flex h-[7.9vw] w-[7.9vw] items-center justify-center rounded-full bg-white text-[2.8vw] font-bold text-[#4285f4] md:h-[4.7vw] md:w-[4.7vw] md:text-[1.7vw] lg:h-[2.78vw] lg:w-[2.78vw] lg:text-[0.97vw]"
+  onClick={() => {
+    const state = createGoogleState();
+    sessionStorage.setItem('google_oauth_state', state);
+
+    const googleAuthUrl =
+      `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(googleClientId)}` +
+      `&redirect_uri=${encodeURIComponent(googleRedirectUri)}` +
+      `&response_type=code` +
+      `&scope=${encodeURIComponent('openid email profile')}` +
+      `&state=${encodeURIComponent(state)}` +
+      `&access_type=offline` +
+      `&prompt=consent`;
+
+    window.location.assign(googleAuthUrl);
+  }}
+>
+  G
+</button>
           </div>
 
           {/* 에러 메시지 — 항상 공간 확보하여 카드 크기 변동 방지 */}
