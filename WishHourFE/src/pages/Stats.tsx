@@ -186,20 +186,6 @@ function CountryTopSection({ data }: CountryTopSectionProps) {
 
 type RankingItem = { name: string; count: number };
 
-// TODO: API 연동 시 categoryId를 key로 실제 데이터로 교체
-const RANKING_MOCK: Record<number, RankingItem[]> = {
-  1:  [{ name: '엄마', count: 31000 }, { name: '아빠', count: 27500 }, { name: '친구', count: 24200 }, { name: '형제', count: 21800 }, { name: '선생님', count: 19400 }, { name: '연인', count: 17000 }, { name: '동료', count: 14600 }, { name: '이웃', count: 12200 }, { name: '멘토', count: 10800 }, { name: '의사', count: 9400 }],
-  2:  [{ name: '강아지', count: 18800 }, { name: '고양이', count: 16200 }, { name: '토끼', count: 14900 }, { name: '햄스터', count: 12600 }, { name: '앵무새', count: 10300 }, { name: '물고기', count: 9100 }, { name: '거북이', count: 8200 }, { name: '고슴도치', count: 7400 }, { name: '페럿', count: 6800 }, { name: '친칠라', count: 5500 }],
-  3:  [{ name: '벚꽃', count: 15200 }, { name: '소나무', count: 13800 }, { name: '해바라기', count: 12400 }, { name: '장미', count: 11000 }, { name: '대나무', count: 9600 }, { name: '은행나무', count: 8200 }, { name: '민들레', count: 6800 }, { name: '클로버', count: 5400 }, { name: '라벤더', count: 4000 }, { name: '튤립', count: 3800 }],
-  4:  [{ name: '대한민국', count: 95230 }, { name: '일본', count: 65420 }, { name: '필리핀', count: 45890 }, { name: '인도', count: 32150 }, { name: '대만', count: 28320 }, { name: '미국', count: 21000 }, { name: '중국', count: 18700 }, { name: '프랑스', count: 14500 }, { name: '독일', count: 11200 }, { name: '영국', count: 9800 }],
-  5:  [{ name: '회사', count: 22000 }, { name: '학교', count: 19500 }, { name: '정부', count: 17000 }, { name: '병원', count: 14500 }, { name: '군대', count: 12000 }, { name: '교회', count: 9500 }, { name: '시민단체', count: 7000 }, { name: 'NGO', count: 4500 }, { name: '협회', count: 2000 }, { name: '조합', count: 1500 }],
-  6:  [{ name: '손흥민', count: 18800 }, { name: '박지성', count: 16200 }, { name: '이강인', count: 14900 }, { name: '류현진', count: 12600 }, { name: '김연아', count: 10300 }, { name: '박태환', count: 9100 }, { name: '이종범', count: 8200 }, { name: '차범근', count: 7400 }, { name: '황희찬', count: 6800 }, { name: '조현우', count: 5500 }],
-  7:  [{ name: '지구', count: 28000 }, { name: '바다', count: 24500 }, { name: '숲', count: 21000 }, { name: '대기', count: 17500 }, { name: '빙하', count: 14000 }, { name: '산호초', count: 10500 }, { name: '습지', count: 7000 }, { name: '강', count: 3500 }, { name: '사막', count: 2000 }, { name: '툰드라', count: 1500 }],
-  8:  [{ name: '기장산', count: 23392 }, { name: '대한민국', count: 23392 }, { name: '일본', count: 20100 }, { name: '일본', count: 19800 }, { name: '미국', count: 17500 }, { name: '미국', count: 16200 }, { name: '중국', count: 12400 }, { name: '중국', count: 11900 }, { name: '프랑스', count: 8800 }, { name: '프랑스', count: 8500 }],
-  9:  [{ name: '건강', count: 31000 }, { name: '합격', count: 27500 }, { name: '취업', count: 24200 }, { name: '사랑', count: 21800 }, { name: '돈', count: 19400 }, { name: '행복', count: 17000 }, { name: '평화', count: 14600 }, { name: '가족', count: 12200 }, { name: '성공', count: 10800 }, { name: '여행', count: 9400 }],
-  10: [{ name: '소원1', count: 9000 }, { name: '소원2', count: 8000 }, { name: '소원3', count: 7000 }, { name: '소원4', count: 6000 }, { name: '소원5', count: 5000 }, { name: '소원6', count: 4000 }, { name: '소원7', count: 3000 }, { name: '소원8', count: 2000 }, { name: '소원9', count: 1500 }, { name: '소원10', count: 1000 }],
-};
-
 const TOP_N = 10;
 
 type BarItemProps = { name: string; count: number; maxCount: number; rank: number };
@@ -244,9 +230,31 @@ function BarItem({ name, count, maxCount, rank }: BarItemProps) {
   );
 }
 
-function RankingSection() {
+type RankingSectionProps = { eventId: number | null };
+
+function RankingSection({ eventId }: RankingSectionProps) {
   const [categoryId, setCategoryId] = useState(STATIC_STATS_CATEGORIES[0].categoryId);
-  const items = (RANKING_MOCK[categoryId] ?? []).slice(0, TOP_N);
+  const [items, setItems] = useState<RankingItem[]>([]);
+
+  useEffect(() => {
+    if (eventId === null) return;
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const data = await fetchCountryCountView(eventId!, undefined, categoryId, TOP_N);
+        if (!cancelled) {
+          setItems(data.map((c) => ({ name: c.countryName, count: c.wishCount })));
+        }
+      } catch {
+        if (!cancelled) setItems([]);
+      }
+    }
+
+    void load();
+    return () => { cancelled = true; };
+  }, [eventId, categoryId]);
+
   const maxCount = Math.max(...items.map((d) => d.count), 1);
 
   return (
@@ -293,6 +301,7 @@ function RankingSection() {
 
 export default function StatsPage() {
   const [activeTab, setActiveTab] = useState<StatsTab>('stats');
+  const [eventId, setEventId] = useState<number | null>(null);
   const [overview, setOverview] = useState<StatsOverview | null>(null);
   const [countries, setCountries] = useState<CountryCountView[]>([]);
 
@@ -311,6 +320,7 @@ export default function StatsPage() {
         ]);
 
         if (!cancelled) {
+          setEventId(activeEvent.eventId);
           setOverview(nextOverview);
           setCountries(nextCountries);
         }
@@ -349,8 +359,8 @@ export default function StatsPage() {
                 <CountryTopSection data={countryTop5} />
               </>
             ) : (
-              <div className="my-auto">
-                <RankingSection />
+              <div className="flex-1 flex flex-col">
+                <RankingSection eventId={eventId} />
               </div>
             )}
           </div>
