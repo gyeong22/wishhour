@@ -6,6 +6,7 @@ import CityBackground from '../components/common/CityBackground';
 import InboxCountdown from '../components/common/InboxCountdown';
 import PaginationNav from '../components/common/PaginationNav';
 import Header from '../components/common/Header';
+import MyPageTabNav, { type TabKey, MYPAGE_TAB_STORAGE_KEY } from '../components/common/MyPageTabNav';
 import SideMenu from '../components/common/SideMenu';
 import type { ApiResponse } from '../features/auth/types';
 import { useErrorToast } from '../hooks/useErrorToast';
@@ -40,22 +41,10 @@ const TEXT_SHARE_BUTTON = 'text-[5vw] md:text-[3vw] lg:text-[1.5vw]';
 /** 텍스트 — 중형 (16px 기준) */
 const TEXT_BASE = 'text-[2.84vw] md:text-[1.7vw] lg:text-[1vw]';
 
-/** 탭 버튼 — 공통 */
-const TAB_COMMON =
-  'border border-b-0 border-[#59506f] font-ui cursor-pointer transition-all ' +
-  'w-[24.4vw] rounded-t-[2.22vw] ' +
-  'md:w-[14.6vw] md:rounded-t-[1.3vw] ' +
-  'lg:w-[8.59vw] lg:rounded-t-[0.78vw]';
-/** 탭 버튼 — 비활성 (활성보다 짧아서 아래쪽이 맞춰짐 — 컨테이너 items-end) */
-const TAB_INACTIVE =
-  'bg-[rgba(125,116,141,0.82)] text-white ' +
-  'h-[7.1vw] md:h-[4.25vw] lg:h-[2.5vw]';
-/** 탭 버튼 — 활성 */
-const TAB_ACTIVE = 'bg-[#e4c28f] text-[#3e3959] h-[8.875vw] md:h-[5.31vw] lg:h-[3.125vw]';
-
-/** 패널 (탭 하단 메인 카드) */
+/** 패널 (탭 하단 메인 카드) — Stats 페이지 카드와 동일한 min-h */
 const PANEL =
   'w-full flex flex-col justify-between ' +
+  'min-h-[81.41vw] md:min-h-[48.83vw] lg:min-h-[28.76vw] ' +
   'border-[0.5vw] border-[#4a435d] rounded-[2.22vw] ' +
   'bg-[rgba(243,242,245,0.96)] shadow-[0_8px_18px_rgba(34,27,54,0.12)] ' +
   'px-[5.33vw] pt-[3.97vw] pb-[4.44vw] ' +
@@ -280,8 +269,6 @@ export const SHARE_LINK_BUTTON =
 export const SHARE_LINK_STAR_IMAGE =
   'h-[5vw] w-[5vw] shrink-0 md:h-[3vw] md:w-[3vw] lg:h-[1.3vw] lg:w-[1.3vw]';
 
-type TabKey = 'sent' | 'inbox' | 'settings';
-
 type NormalizedWish = {
   id: number | string;
   targetLabel: string;
@@ -289,7 +276,6 @@ type NormalizedWish = {
   message: string;
 };
 
-const MYPAGE_TAB_STORAGE_KEY = 'myPageActiveTab';
 const MYPAGE_SENT_PAGE_STORAGE_KEY = 'myPageSentPage';
 const MYPAGE_INBOX_PAGE_STORAGE_KEY = 'myPageInboxPage';
 const PAGE_SIZE = 5;
@@ -298,12 +284,6 @@ const MAX_NICKNAME_LENGTH = 8;
 const NICKNAME_RULE_MESSAGE = '닉네임은 2자 이상 8자 이하로 입력해주세요.';
 const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
 const FORCE_OPEN_INBOX = false; // 받은 소원 목록 공개 강제 온오프 (false: 카운트다운 사용)
-
-const tabs: Array<{ key: TabKey; label: string }> = [
-  { key: 'sent', label: '보낸 소원' },
-  { key: 'inbox', label: '받은 소원' },
-  { key: 'settings', label: '설정' },
-];
 
 function extractErrorMessage(error: unknown, fallbackMessage: string) {
   if (axios.isAxiosError<ApiResponse<null>>(error)) {
@@ -817,24 +797,7 @@ export default function MyPage() {
           {settingsToastMessage ? <div className={SETTINGS_TOAST}>{settingsToastMessage}</div> : null}
 
           {/* 탭 목록 */}
-          <div
-            className="flex items-end gap-[0.44vw] px-[1.1vw] md:gap-[0.26vw] md:px-[0.65vw] lg:gap-[0.156vw] lg:px-[0.39vw]"
-            role="tablist"
-            aria-label="마이페이지 탭"
-          >
-            {tabs.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.key}
-                className={`${TAB_COMMON} ${TEXT_XS} ${activeTab === tab.key ? TAB_ACTIVE : TAB_INACTIVE}`}
-                onClick={() => setActiveTab(tab.key)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <MyPageTabNav activeTab={activeTab} onTabChange={setActiveTab} />
 
           {/* 패널 */}
           <div className={PANEL}>
