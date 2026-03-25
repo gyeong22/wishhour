@@ -100,10 +100,12 @@ export async function fetchStatsTimeline(eventId: number, size = 24): Promise<St
  */
 export async function fetchStatsCountryCounts(
   eventId: number,
-  recipientType?: 'USER' | 'TARGET'
+  recipientType?: 'USER' | 'TARGET',
+  categoryId?: number,
+  size?: number,
 ): Promise<StatsAxisCount[]> {
-  const query = toSearchParams({ eventId, recipientType });
-  const response = await apiClient.get<ApiStatsAxisCountResponse>(`/api/stats/projection/countries?${query}`);
+  const query = toSearchParams({ eventId, recipientType, categoryId, size });
+  const response = await apiClient.get<ApiStatsAxisCountResponse>(`/api/v1/stats/projection/countries?${query}`);
   return response.data.data;
 }
 
@@ -179,10 +181,12 @@ export async function fetchTargetMeta(targetId: number): Promise<TargetMeta> {
  */
 export async function fetchCountryCountView(
   eventId: number,
-  recipientType?: 'USER' | 'TARGET'
+  recipientType?: 'USER' | 'TARGET',
+  categoryId?: number,
+  size?: number,
 ): Promise<CountryCountView[]> {
   const [counts, countries] = await Promise.all([
-    fetchStatsCountryCounts(eventId, recipientType),
+    fetchStatsCountryCounts(eventId, recipientType, categoryId, size),
     fetchCountryMeta(),
   ]);
 

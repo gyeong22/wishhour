@@ -24,6 +24,8 @@ export type StatsHourlyPoint = {
 export type StatsOverview = {
   eventId: number;
   total: number;
+  userTotal: number;
+  targetTotal: number;
 };
 
 /**
