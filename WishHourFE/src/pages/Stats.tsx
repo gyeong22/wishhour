@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
+import SideMenu from '../components/common/SideMenu';
 import { STATIC_STATS_CATEGORIES } from '../features/stats/categoryMeta';
 
 // ============================================
@@ -311,6 +312,7 @@ export default function StatsPage() {
       contentClassName="flex min-h-dvh flex-col"
     >
       <Header />
+      <SideMenu />
 
       {/* 메인 콘텐츠 */}
       <div className="flex flex-1 items-center justify-center px-[5.33vw] md:px-[3.19vw] lg:px-[1.875vw] py-[3.33vw] md:py-[2vw] lg:py-[1.17vw]">
