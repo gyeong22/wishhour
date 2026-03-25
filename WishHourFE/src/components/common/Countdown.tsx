@@ -3,7 +3,6 @@ import earthVectorImage from '../../assets/images/EarthVector.svg';
 import sandglassVectorImage from '../../assets/images/SandglassVector.svg';
 import { fetchEventMeta, fetchStatsOverview } from '../../features/stats/api';
 import type { EventMeta } from '../../features/stats/types';
-import SpeechBubble from './SpeechBubble';
 import TimeBox from './TimeBox';
 import { getTimeLeft } from '../../utils/countdownUtils';
 
@@ -18,8 +17,6 @@ const COLOR_TIME  = '#008BFF';
 // ============================================
 // ✏️ 폰트 사이즈 — 여기서 수정하세요
 // ============================================
-/** 말풍선 안 소원 개수 텍스트 */
-const BUBBLE_COUNT_TEXT  = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
 /** 배지 타이틀 텍스트 (EARTH HOUR) */
 const BADGE_TITLE_TEXT   = 'text-[5vw] tracking-[0.15vw] md:text-[3.5vw] md:tracking-[0.12vw] lg:text-[2.5vw] lg:tracking-[0.1vw]';
 /** 배지 날짜 텍스트 (26.03.28) */
@@ -41,9 +38,6 @@ const DATE_TEXT          = 'text-[3.2vw] md:text-[2.1vw] lg:text-[1.6vw]';
 const SCALE_MOBILE = 'scale-[0.55]';
 /** 전체 컨테이너 스케일 — 데스크톱 크기 (lg: 이상) */
 const SCALE_DESKTOP = 'lg:scale-100';
-
-/** 말풍선 wrapper 패딩 (우하단 여백) */
-const BUBBLE_WRAPPER = 'hidden pb-[3vw] pr-[7.5vw] md:pb-[2.4vw] md:pr-[6vw] lg:block lg:pb-[2vw] lg:pr-[5vw]';
 
 /** 배지 외부 래퍼 — 배지 전체를 감싸는 어두운 박스의 패딩/라운드 */
 const BADGE_OUTER = 'rounded-l-[0.6vw] py-[1.2vw] pl-[1.1vw] md:rounded-l-[0.48vw] md:py-[1vw] md:pl-[0.84vw] lg:rounded-l-[0.4vw] lg:py-[0.8vw] lg:pl-[0.7vw]';
@@ -217,7 +211,6 @@ export default function Countdown({
   const [displayedWishCount, setDisplayedWishCount] = useState(
     totalWishCount ?? DEFAULT_TOTAL_WISH_COUNT
   );
-  const [isWishCountAnimating, setIsWishCountAnimating] = useState(false);
   const [activeBadgeSlide, setActiveBadgeSlide] = useState<BadgeSlide>(BADGE_SLIDES[0]);
   const previousWishCountRef = useRef(displayedWishCount);
   const isDefaultBadgeSlide = activeBadgeSlide === 'default';
@@ -296,7 +289,6 @@ export default function Countdown({
 
     let animationFrameId = 0;
     const startedAt = performance.now();
-    setIsWishCountAnimating(true);
 
     const animate = (now: number) => {
       const elapsed = now - startedAt;
@@ -313,14 +305,12 @@ export default function Countdown({
 
       setDisplayedWishCount(endValue);
       previousWishCountRef.current = endValue;
-      setIsWishCountAnimating(false);
     };
 
     animationFrameId = window.requestAnimationFrame(animate);
 
     return () => {
       window.cancelAnimationFrame(animationFrameId);
-      setIsWishCountAnimating(false);
     };
   }, [resolvedWishCount]);
 
@@ -333,33 +323,6 @@ export default function Countdown({
       className={`fixed bottom-0 right-0 z-10 flex flex-col items-end gap-0${!mobileCarousel ? ` ${SCALE_MOBILE} origin-bottom-right ${SCALE_DESKTOP}` : ''}`}
       style={mobileCarousel ? { position: 'relative', bottom: 'auto', right: 'auto' } : {}}
     >
-
-      {/* 오늘까지 빈 소원 수 말풍선 */}
-      <div
-        className={BUBBLE_WRAPPER}
-        style={mobileCarousel ? { paddingBottom: '1vh', paddingRight: 0 } : {}}
-      >
-        <SpeechBubble
-          text={
-            <>
-              오늘까지 빈 소원은
-              <br />
-              <span
-                className={`font-bold ${BUBBLE_COUNT_TEXT}`}
-                style={{
-                  display: 'inline-block',
-                  transition: 'transform 180ms ease, color 180ms ease',
-                  transform: isWishCountAnimating ? 'scale(1.08)' : 'scale(1)',
-                  color: isWishCountAnimating ? '#7c3aed' : 'inherit',
-                }}
-              >
-                {displayedWishCount}
-              </span>{' '}
-              개야 ...
-            </>
-          }
-        />
-      </div>
 
       {/* ========== EARTH HOUR 배지 박스 ========== */}
       <div className={`flex flex-col items-center bg-[#33303c] pr-0 ${BADGE_OUTER}`}>
