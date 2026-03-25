@@ -17,8 +17,10 @@ import type { ApiResponse } from '../features/auth/types';
 
 const EMAIL_GUIDE_MESSAGE = '인증번호 전송 중 오류가 발생했습니다.';
 const MIN_PASSWORD_LENGTH = 8;
-const PASSWORD_LOWERCASE_REGEX = /[a-z]/;
+const MAX_PASSWORD_LENGTH = 20;
+const PASSWORD_LETTER_REGEX = /[A-Za-z]/;
 const PASSWORD_NUMBER_REGEX = /\d/;
+const PASSWORD_ALLOWED_REGEX = /^[A-Za-z\d]+$/;
 
 const CARD_MAX_W = 'w-full max-w-[75vw] md:max-w-[45vw] lg:max-w-[26.39vw]';
 const CARD_PADDING = 'px-[4.7vw] py-[6.3vw] md:px-[2.8vw] md:py-[3.8vw] lg:px-[1.67vw] lg:py-[2.22vw]';
@@ -46,13 +48,17 @@ export default function PasswordResetPage() {
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [isCodeVerified, setIsCodeVerified] = useState(false);
 
-  const isPasswordLengthValid = nextPassword.length >= MIN_PASSWORD_LENGTH;
-  const hasPasswordLowercase = PASSWORD_LOWERCASE_REGEX.test(nextPassword);
+  const isPasswordLengthValid =
+    nextPassword.length >= MIN_PASSWORD_LENGTH &&
+    nextPassword.length <= MAX_PASSWORD_LENGTH;
+  const hasPasswordLetter = PASSWORD_LETTER_REGEX.test(nextPassword);
   const hasPasswordNumber = PASSWORD_NUMBER_REGEX.test(nextPassword);
+  const isPasswordAllowed = PASSWORD_ALLOWED_REGEX.test(nextPassword);
   const isPasswordRuleValid =
     isPasswordLengthValid &&
-    hasPasswordLowercase &&
-    hasPasswordNumber;
+    hasPasswordLetter &&
+    hasPasswordNumber &&
+    isPasswordAllowed;
   const isPasswordMatched =
     nextPassword !== '' &&
     nextPasswordConfirm !== '' &&
@@ -65,7 +71,7 @@ export default function PasswordResetPage() {
 
   const passwordRuleMessage =
     nextPassword && !isPasswordRuleValid
-      ? '비밀번호는 영문 소문자와 숫자를 포함해 8자 이상이어야 합니다.'
+      ? '영문과 숫자를 포함해 8~20자로 입력해주세요.'
       : '';
   const passwordMatchMessage = isPasswordMatched
     ? '비밀번호가 일치합니다.'
@@ -168,7 +174,7 @@ export default function PasswordResetPage() {
     }
 
     if (!isPasswordRuleValid) {
-      setMessage('비밀번호 규칙에 맞게 입력해주세요.');
+      setMessage('영문과 숫자를 포함해 8~20자로 입력해주세요.');
       return;
     }
 
