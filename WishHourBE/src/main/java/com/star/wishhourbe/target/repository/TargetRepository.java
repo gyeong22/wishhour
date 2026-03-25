@@ -1,5 +1,6 @@
 package com.star.wishhourbe.target.repository;
 
+import com.star.wishhourbe.target.dto.TargetSuggestionRow;
 import com.star.wishhourbe.target.entity.Target;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -8,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -30,4 +32,20 @@ public interface TargetRepository extends JpaRepository<Target, Long> {
     Optional<Target> findByName(String name);
 
     Target getTargetById(Long recipientTargetId);
+
+    @Query(value = """
+      SELECT
+        t.target_id AS targetId,
+        t.name AS name,
+        similarity(t.name, :q) AS score
+      FROM target t
+      WHERE t.name % :q
+         OR t.name ILIKE CONCAT('%', :q, '%')
+      ORDER BY
+        CASE WHEN t.name ILIKE CONCAT(:q, '%') THEN 0 ELSE 1 END,
+        similarity(t.name, :q) DESC,
+        t.name ASC
+      LIMIT :size
+      """, nativeQuery = true)
+    List<TargetSuggestionRow> suggest(@Param("q") String q, @Param("size") int size);
 }
