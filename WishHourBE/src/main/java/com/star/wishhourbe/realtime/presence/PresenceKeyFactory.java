@@ -12,4 +12,5 @@ public class PresenceKeyFactory {
     public String channelKey(String channel) {
         return "presence:channel:" + channel;
     }
+
 }

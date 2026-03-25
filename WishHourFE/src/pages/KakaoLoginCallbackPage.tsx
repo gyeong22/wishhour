@@ -2,6 +2,19 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { refreshAccessToken } from '../lib/axios';
 
+const LOGIN_REDIRECT_KEY = 'login_redirect_path';
+
+function consumeRedirectPath() {
+  const storedRedirect = window.sessionStorage.getItem(LOGIN_REDIRECT_KEY);
+  window.sessionStorage.removeItem(LOGIN_REDIRECT_KEY);
+
+  if (!storedRedirect || !storedRedirect.startsWith('/') || storedRedirect.startsWith('//')) {
+    return '/';
+  }
+
+  return storedRedirect;
+}
+
 export default function KakaoLoginCallbackPage() {
   const navigate = useNavigate();
   const [message, setMessage] = useState('로그인 처리 중입니다.');
@@ -17,7 +30,7 @@ export default function KakaoLoginCallbackPage() {
           throw new Error('Missing access token');
         }
 
-        navigate('/', { replace: true });
+        navigate(consumeRedirectPath(), { replace: true });
       } catch {
         if (!isMounted) {
           return;
