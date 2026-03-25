@@ -3,12 +3,8 @@ package com.star.wishhourbe.target.service;
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
+import com.star.wishhourbe.target.dto.*;
 import org.springframework.data.domain.Page;
-import com.star.wishhourbe.target.dto.TargetCreateRequest;
-import com.star.wishhourbe.target.dto.TargetDetailResponse;
-import com.star.wishhourbe.target.dto.TargetDto;
-import com.star.wishhourbe.target.dto.TargetSearchRequest;
-import com.star.wishhourbe.target.dto.TargetUpdateRequest;
 import com.star.wishhourbe.target.entity.Target;
 import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.wish.repository.WishRepository;
@@ -19,6 +15,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -117,6 +114,22 @@ public class TargetServiceImpl implements TargetService {
                     );
                     return newTarget.getId();
                 });
+    }
+
+    @Override
+    public List<TargetSuggestionResponse> suggestTargets(String q, int size) {
+        String keyword = (q == null) ? "" : q.trim();
+        if(keyword.isBlank()) return List.of();
+
+        int limit = Math.max(1, Math.min(size, 5));
+
+        return targetRepository.suggest(keyword, limit).stream()
+                .map(row -> TargetSuggestionResponse.builder()
+                        .targetId(row.getTargetId())
+                        .name(row.getName())
+                        .score(row.getScore())
+                        .build())
+                .toList();
     }
 
     private void validate(TargetSearchRequest request) {
