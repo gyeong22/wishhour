@@ -26,12 +26,10 @@ const BADGE_TITLE_TEXT   = 'text-[5vw] tracking-[0.15vw] md:text-[3.5vw] md:trac
 const BADGE_DATE_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[2vw] md:tracking-[0.12vw] lg:text-[1.5vw] lg:tracking-[0.1vw]';
 /** 배지 시간 텍스트 (8:30pm) */
 const BADGE_TIME_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[2vw] md:tracking-[0.12vw] lg:text-[1.5vw] lg:tracking-[0.1vw]';
-/** 배지 보조 타이틀 텍스트 (WISH COUNT) */
-const BADGE_ALT_TITLE_TEXT = 'text-[4.5vw] tracking-[0.2vw] md:text-[2.7vw] md:tracking-[0.14vw] lg:text-[1.9vw] lg:tracking-[0.1vw]';
+/** 배지 보조 타이틀 텍스트 (오늘까지 빈 소원) */
+const BADGE_ALT_TITLE_TEXT = 'text-[4vw] md:text-[3.3vw] lg:text-[2vw]';
 /** 배지 소원 개수 텍스트 */
 const BADGE_COUNT_VALUE_TEXT = 'text-[4.1vw] md:text-[2.6vw] lg:text-[1.9vw]';
-/** 배지 보조 라벨 텍스트 (SO FAR) */
-const BADGE_COUNT_LABEL_TEXT = 'text-[2.8vw] tracking-[0.22vw] md:text-[1.7vw] md:tracking-[0.16vw] lg:text-[1.2vw] lg:tracking-[0.1vw]';
 /** 카운트다운 날짜 ("3월 28일...") */
 const DATE_TEXT          = 'text-[3.2vw] md:text-[2.1vw] lg:text-[1.6vw]';
 
@@ -53,10 +51,14 @@ const BADGE_OUTER = 'rounded-l-[0.6vw] py-[1.2vw] pl-[1.1vw] md:rounded-l-[0.48v
 const BADGE_MIN_WIDTH = 'min-w-[21vw] md:min-w-[16.8vw] lg:min-w-[14vw]';
 /** 배지 내부 패딩 */
 const BADGE_PADDING = 'px-[7vw] py-[1.2vw] md:px-[7vw] md:py-[1.2vw] lg:px-[5vw] lg:py-[1vw]';
+/** 배지 보조 페이지 내부 패딩 — 긴 한글 타이틀이 줄바꿈되지 않도록 좌우 여백을 줄인다 */
+const BADGE_ALT_PADDING = 'px-[5vw] py-[1.2vw] md:px-[1.8vw] md:py-[1.2vw] lg:px-[3vw] lg:py-[1vw]';
 /** 배지 내부 테두리 두께 (네온 보더) */
 const BADGE_BORDER = 'border-[0.0vw] md:border-[0.0vw] lg:border-[0.1vw]';
 /** 배지 내부 아이템 간격 */
 const BADGE_INNER_GAP = 'gap-[0vw] md:gap-[0vw] lg:gap-[0vw]';
+/** 배지 보조 페이지 수직 정렬 — 제목과 숫자 묶음을 전광판 중앙 쪽으로 내린다 */
+const BADGE_ALT_LAYOUT = 'justify-center gap-[0.5vw] md:gap-[0.4vw] lg:gap-[0.3vw]';
 /** 배지 네온 반짝임 1주기 */
 const BADGE_NEON_PULSE_DURATION_MS = 2000;
 /** 배지 내용 전환 주기 — 네온 반짝임 주기의 두 배 */
@@ -219,6 +221,8 @@ export default function Countdown({
   const [activeBadgeSlide, setActiveBadgeSlide] = useState<BadgeSlide>(BADGE_SLIDES[0]);
   const previousWishCountRef = useRef(displayedWishCount);
   const isDefaultBadgeSlide = activeBadgeSlide === 'default';
+  const badgeContentPaddingClass = isDefaultBadgeSlide ? BADGE_PADDING : BADGE_ALT_PADDING;
+  const badgeContentLayoutClass = isDefaultBadgeSlide ? '' : BADGE_ALT_LAYOUT;
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -407,9 +411,11 @@ export default function Countdown({
             </div>
           </div>
 
-          <div className={`absolute inset-0 flex flex-col items-center ${BADGE_PADDING} ${BADGE_INNER_GAP}`}>
+          <div
+            className={`absolute inset-0 flex flex-col items-center ${badgeContentPaddingClass} ${BADGE_INNER_GAP} ${badgeContentLayoutClass}`}
+          >
             <span
-              className={`display-board-title font-bold ${isDefaultBadgeSlide ? BADGE_TITLE_TEXT : BADGE_ALT_TITLE_TEXT}`}
+              className={`display-board-title whitespace-nowrap font-bold ${isDefaultBadgeSlide ? BADGE_TITLE_TEXT : BADGE_ALT_TITLE_TEXT}`}
               style={styles.badgeTitleAnimation}
             >
               {isDefaultBadgeSlide ? 'EARTH  HOUR' : '오늘까지 빈 소원'}
@@ -439,20 +445,13 @@ export default function Countdown({
                     </span>
                   </>
                 ) : (
-                  <>
-                    <span
-                      className={`block whitespace-nowrap font-bold tabular-nums text-[#FF22FB] ${BADGE_COUNT_VALUE_TEXT}`}
-                      style={styles.badgePinkTextAnimation}
-                    >
-                      {displayedWishCount.toLocaleString()}
-                    </span>
-                    <span
-                      className={`block whitespace-nowrap font-bold text-[#008BFF] ${BADGE_COUNT_LABEL_TEXT}`}
-                      style={styles.badgeBlueTextAnimation}
-                    >
-                      SO FAR
-                    </span>
-                  </>
+                  <span
+                    className={`block whitespace-nowrap font-bold tabular-nums text-[#FF22FB] ${BADGE_COUNT_VALUE_TEXT}`}
+                    style={styles.badgePinkTextAnimation}
+                  >
+                    {displayedWishCount.toLocaleString()}
+                    <span className="text-white"> 개</span>
+                  </span>
                 )}
               </div>
               <img
