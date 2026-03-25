@@ -67,6 +67,7 @@ const SCROLL_HINT_CSS = `
 
 const STATS_TRANSITION =
   'opacity 850ms cubic-bezier(0.22, 1, 0.36, 1), transform 850ms cubic-bezier(0.22, 1, 0.36, 1)';
+const EARTH_HOUR_BOX_RADIUS = 'rounded-[3.3vw] md:rounded-[2vw] lg:rounded-[1.3vw]';
 
 // ============================================
 // 타이핑 효과 훅
@@ -161,7 +162,9 @@ function StatsPlaceholderSection({
         style={dynamicStyle}
       >
         {/* 히어로 카드 */}
-        <article className="flex flex-col justify-between rounded-[4vw] border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[5vw] shadow-[0_0.7vw_1.8vw_rgba(0,0,0,0.14)] md:rounded-[2.5vw] md:p-[3vw] lg:min-h-[34vw] lg:rounded-[2vw] lg:p-[2.4vw]">
+        <article
+          className={`flex flex-col justify-between border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[5vw] shadow-[0_0.7vw_1.8vw_rgba(0,0,0,0.14)] md:p-[3vw] lg:min-h-[34vw] lg:p-[2.4vw] ${EARTH_HOUR_BOX_RADIUS}`}
+        >
           <div>
             <p className="m-0 text-[3.5vw] uppercase tracking-[0.28vw] text-white/60 md:text-[1.8vw] md:tracking-[0.18vw] lg:text-[1.1vw] lg:tracking-[0.14vw]">
               Next Section
@@ -189,80 +192,77 @@ function StatsPlaceholderSection({
           </div>
         </article>
 
-       {/* 서브 카드 그리드 */}
-<div className="grid grid-rows-2 gap-[2vw] md:gap-[1.6vw] lg:gap-[1.2vw]">
+        {/* 서브 카드 그리드 */}
+        <div className="grid grid-rows-2 gap-[2vw] md:gap-[1.6vw] lg:gap-[1.2vw]">
+          {/* 어스아워 전 */}
+          <article
+            className={`flex flex-col border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw] ${EARTH_HOUR_BOX_RADIUS}`}
+          >
+            <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
+              어스아워 전
+            </p>
 
-  {/* 어스아워 전 */}
-  <article className="flex flex-col rounded-[3vw] border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw]">
+            <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+              소원을 남겨보세요
+            </p>
 
-    <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
-      어스아워 전
-    </p>
+            <p className="mt-[0.6vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw] leading-[1.5]">
+              대상에게 빈 소원은 실시간으로 반영됩니다
+            </p>
 
-    <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
-      소원을 남겨보세요
-    </p>
+            <div className="mt-[0.8vw] space-y-[0.3vw] text-white/80 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]">
+              <p>• 대상에게 보내는 소원</p>
+              <p>• 나에게 전해질 소원</p>
+            </div>
 
-    <p className="mt-[0.6vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw] leading-[1.5]">
-      대상에게 빈 소원은 실시간으로 반영됩니다
-    </p>
+            <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+              {participantCountText}
+            </p>
 
-    <div className="mt-[0.8vw] space-y-[0.3vw] text-white/80 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]">
-      <p>• 대상에게 보내는 소원</p>
-      <p>• 나에게 전해질 소원</p>
-    </div>
+            {/* <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+              1,245명 참여 중
+            </p> */}
+          </article>
 
-    <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
-      {participantCountText}
-    </p>
+          {/* 어스아워 후 */}
+          <article
+            className={`flex flex-col border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw] ${EARTH_HOUR_BOX_RADIUS}`}
+          >
+            <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
+              어스아워 후
+            </p>
 
-    {/* <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
-      1,245명 참여 중
-    </p> */}
+            <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw] leading-[1.4]">
+              소원의 통계와
+              <br />
+              나에게 도착한 소원을 확인해보세요
+            </p>
 
-  </article>
+            <p className="mt-[0.8vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw] leading-[1.5]">
+              {isAuthenticated
+                ? `내가 받은 소원: ${inboxWishCountText}`
+                : '로그인하면 내가 받은 소원의 개수를 미리 확인할 수 있습니다'}
+            </p>
 
-  {/* 어스아워 후 */}
-<article className="flex flex-col rounded-[3vw] border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw]">
-
-  <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
-    어스아워 후
-  </p>
-
-  {/* 핵심 메시지 */}
-  <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw] leading-[1.4]">
-    소원의 통계와<br />
-    나에게 도착한 소원을 확인해보세요
-  </p>
-
-  {/* 설명 */}
-  <p className="mt-[0.8vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw] leading-[1.5]">
-    {isAuthenticated
-      ? `내가 받은 소원: ${inboxWishCountText}`
-      : '로그인하면 내가 받은 소원의 개수를 미리 확인할 수 있습니다'}
-  </p>
-
-  {isAuthenticated ? (
-    <button
-      type="button"
-      onClick={onOpenMyPageClick}
-      className="mt-[1.2vw] w-fit rounded-[1vw] bg-[#efc598] px-[1.6vw] py-[0.8vw] text-[3.2vw] font-semibold text-black transition hover:scale-105 md:text-[1.6vw] lg:text-[1.1vw]"
-    >
-      마이페이지에서 확인하기
-    </button>
-  ) : (
-    <button
-      type="button"
-      onClick={onLoginClick}
-      className="mt-[1.2vw] w-fit rounded-[1vw] bg-[#efc598] px-[1.6vw] py-[0.8vw] text-[3.2vw] font-semibold text-black transition hover:scale-105 md:text-[1.6vw] lg:text-[1.1vw]"
-    >
-      로그인하고 확인하기
-    </button>
-  )}
-
-</article>
-
-</div>
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={onOpenMyPageClick}
+                className={`mt-[1.2vw] w-fit bg-[#efc598] px-[1.6vw] py-[0.8vw] text-[3.2vw] font-semibold text-black transition hover:scale-105 md:text-[1.6vw] lg:text-[1.1vw] ${EARTH_HOUR_BOX_RADIUS}`}
+              >
+                마이페이지에서 확인하기
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onLoginClick}
+                className={`mt-[1.2vw] w-fit bg-[#efc598] px-[1.6vw] py-[0.8vw] text-[3.2vw] font-semibold text-black transition hover:scale-105 md:text-[1.6vw] lg:text-[1.1vw] ${EARTH_HOUR_BOX_RADIUS}`}
+              >
+                로그인하고 확인하기
+              </button>
+            )}
+          </article>
+        </div>
 
       </div>
 
@@ -279,6 +279,7 @@ function StatsPlaceholderSection({
 // ============================================
 // 개발용 토글 버튼
 // ============================================
+/*
 function DevToggleButton({
   label,
   onClick,
@@ -295,6 +296,7 @@ function DevToggleButton({
     </button>
   );
 }
+*/
 
 // ============================================
 // 메인 페이지
@@ -302,7 +304,7 @@ function DevToggleButton({
 export default function EarthHourPage() {
   const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(getTimeLeft);
-  const [debugEnded, setDebugEnded] = useState(false);
+  // const [debugEnded, setDebugEnded] = useState(false);
   const [isStatsVisible, setIsStatsVisible] = useState(false);
   const [participantCount, setParticipantCount] = useState<number | null>(null);
   const [participantStatus, setParticipantStatus] = useState<ParticipantStatus>('connecting');
@@ -465,11 +467,10 @@ export default function EarthHourPage() {
   }, []);
 
   const isEnded =
-    debugEnded ||
-    (timeLeft.days === 0 &&
-      timeLeft.hours === 0 &&
-      timeLeft.minutes === 0 &&
-      timeLeft.seconds === 0);
+    timeLeft.days === 0 &&
+    timeLeft.hours === 0 &&
+    timeLeft.minutes === 0 &&
+    timeLeft.seconds === 0;
   const participantCountText =
     participantCount !== null
       ? `${participantCount.toLocaleString()}명 참여 중`
@@ -631,10 +632,12 @@ export default function EarthHourPage() {
 
           <KoalaBuilding text="우리가 해냈어...!" isBubbleVisible />
 
+          {/*
           <DevToggleButton
             label="[DEV] 카운트다운 보기"
             onClick={() => setDebugEnded(false)}
           />
+          */}
         </>
       ) : (
         <div className="min-h-[200vh]">
@@ -659,10 +662,22 @@ export default function EarthHourPage() {
               </p>
 
               <div className="absolute left-1/2 top-[55%] flex -translate-x-1/2 items-start gap-[1.34vw] md:gap-[0.87vw] lg:gap-[0.67vw]">
-                <TimeBox value={timeLeft.days} label="day" />
-                <TimeBox value={timeLeft.hours} label="hours" />
-                <TimeBox value={timeLeft.minutes} label="minutes" />
-                <TimeBox value={timeLeft.seconds} label="seconds" />
+                <TimeBox value={timeLeft.days} label="day" boxClassName={EARTH_HOUR_BOX_RADIUS} />
+                <TimeBox
+                  value={timeLeft.hours}
+                  label="hours"
+                  boxClassName={EARTH_HOUR_BOX_RADIUS}
+                />
+                <TimeBox
+                  value={timeLeft.minutes}
+                  label="minutes"
+                  boxClassName={EARTH_HOUR_BOX_RADIUS}
+                />
+                <TimeBox
+                  value={timeLeft.seconds}
+                  label="seconds"
+                  boxClassName={EARTH_HOUR_BOX_RADIUS}
+                />
               </div>
 
               {/* 스크롤 유도 텍스트 */}
@@ -689,10 +704,12 @@ export default function EarthHourPage() {
             onOpenMyPageClick={handleGoToMyPage}
           />
 
+          {/*
           <DevToggleButton
             label="[DEV] 종료 화면 보기"
             onClick={() => setDebugEnded(true)}
           />
+          */}
         </div>
       )}
     </CityBackground>
