@@ -10,6 +10,8 @@ import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
 import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
 import com.star.wishhourbe.target.repository.TargetRepository;
 import com.star.wishhourbe.target.service.TargetService;
+import com.star.wishhourbe.user.entity.User;
+import com.star.wishhourbe.user.repository.UserRepository;
 import com.star.wishhourbe.wish.dto.WishCreateByLinkRequest;
 import com.star.wishhourbe.wish.dto.WishCreateRequest;
 import com.star.wishhourbe.wish.service.WishService;
@@ -36,6 +38,7 @@ public class WishIngestService {
     private final OutboxEventRepository outboxEventRepository;
     private final ObjectMapper objectMapper;
     private final WishService wishService;
+    private final UserRepository userRepository;
 
     @Transactional
     public Long ingest(String idempotencyKey, WishIngestRequest request, Long writerId) {
@@ -64,6 +67,8 @@ public class WishIngestService {
                     .build();
             wishId = wishService.createWish(req, writerId);
         } else { // 2. 사람 대상
+            // TODO login User로 조회해서 익명소원수신여부 확인
+
             WishCreateByLinkRequest req = WishCreateByLinkRequest.builder()
                     .content(request.getContent())
                     .nickname(request.getNickname())
