@@ -2,6 +2,7 @@ package com.star.wishhourbe.wish.dto;
 
 import com.star.wishhourbe.country.entity.Country;
 import com.star.wishhourbe.wish.entity.Wish;
+import com.star.wishhourbe.wish.entity.WishStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,9 +26,16 @@ public class RealtimeWishDto {
                 .nickname(
                         wish.getNickname() != null ? wish.getNickname() : "닉네임 없어서 익명처리"
                 )
-                .content(wish.getContent())
+                .content(buildPreview(wish.getContent()))
                 .country("KR") // TODO countryRepository에서 조회해서 찾기
                 .createdAt(wish.getCreatedAt())
                 .build();
+    }
+
+    public static String buildPreview(String content) {
+        if (content.length() <= 50) {
+            return content;
+        }
+        return content.substring(0, 50) + "...";
     }
 }
