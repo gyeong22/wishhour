@@ -186,11 +186,6 @@ const PROFILE_ROW =
 const PROFILE_LABEL = `w-[24.9vw] text-[#4a4666] whitespace-nowrap md:w-[14.9vw] lg:w-[8.75vw] ${TEXT_XS}`;
 
 /** 설정 — 인라인 필드 컨테이너 (레이블 + 컨트롤) */
-const INLINE_FIELD =
-  'flex items-center w-full max-w-[64.7vw] mx-auto mb-[3.97vw] gap-[2.67vw] ' +
-  'md:max-w-[38.8vw] md:mb-[2.38vw] md:gap-[1.6vw] ' +
-  'lg:max-w-[22.8vw] lg:mb-[1.4vw] lg:gap-[0.94vw]';
-
 const PASSWORD_INLINE_FIELD =
   'flex items-center w-full max-w-[64.7vw] mx-auto mb-[2.1vw] gap-[2.67vw] ' +
   'md:max-w-[38.8vw] md:mb-[1.25vw] md:gap-[1.6vw] ' +
@@ -389,7 +384,6 @@ export default function MyPage() {
   });
   const [sentWishes, setSentWishes] = useState<NormalizedWish[]>([]);
   const [receivedWishes, setReceivedWishes] = useState<NormalizedWish[]>([]);
-  const [nickname, setNickname] = useState('');
   const [email, setEmail] = useState('');
   const [allowAnonymousWish, setAllowAnonymousWish] = useState<boolean | null>(null);
   const [nicknameDraft, setNicknameDraft] = useState('');
@@ -555,12 +549,10 @@ export default function MyPage() {
         }
 
         const nextEmail = typeof profile.email === 'string' ? profile.email : '';
-        const nextNickname = typeof profile.nickname === 'string' ? profile.nickname : '';
         const nextAllowAnonymousWish =
           typeof profile.allowAnonymousWish === 'boolean' ? profile.allowAnonymousWish : null;
         setEmail(nextEmail);
-        setNickname(nextNickname);
-        setNicknameDraft(nextNickname);
+        setNicknameDraft(typeof profile.nickname === 'string' ? profile.nickname : '');
         setAllowAnonymousWish(nextAllowAnonymousWish);
       } catch (error) {
         if (axios.isAxiosError(error) && error.response?.status === 404) {
@@ -600,7 +592,6 @@ export default function MyPage() {
         return;
       }
 
-      setNickname(result.data?.nickname ?? nextNickname);
       setNicknameDraft(result.data?.nickname ?? nextNickname);
       setSettingsMessage(result.message ?? '닉네임을 수정했습니다.');
     } catch (error) {
