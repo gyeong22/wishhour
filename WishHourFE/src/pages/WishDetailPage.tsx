@@ -3,6 +3,21 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
+import ModalCard, {
+  MODAL_PADDING,
+  MODAL_CONFIRM_CONTENT,
+  MODAL_TITLE,
+  MODAL_DESC,
+  MODAL_CONFIRM_MSG,
+  MODAL_LABEL,
+  MODAL_SELECT,
+  MODAL_TEXTAREA,
+  MODAL_HELP,
+  MODAL_ERROR,
+  MODAL_ACTIONS,
+  MODAL_BTN,
+  MODAL_BTN_SECONDARY,
+} from '../components/common/Modal';
 import SideMenu from '../components/common/SideMenu';
 import type { ApiResponse } from '../features/auth/types';
 import {
@@ -49,15 +64,6 @@ const BOARD_MAX_W = 'w-full max-w-[89vw] md:max-w-[53vw] lg:max-w-[31.25vw]';
 
 /** 텍스트 — 소형 (MyPage TEXT_XS) */
 const TEXT_XS = 'text-[3.08vw] md:text-[1.6vw] lg:text-[0.9vw]';
-
-/** 텍스트 — 중소형 (MyPage TEXT_SM) */
-const TEXT_SM = 'text-[3.33vw] md:text-[2vw] lg:text-[1.17vw]';
-
-/** 텍스트 — 중형 */
-const TEXT_BASE = 'text-[2.84vw] md:text-[1.7vw] lg:text-[1vw]';
-
-/** 텍스트 — 대형 (모달 제목) */
-const TEXT_LG = 'text-[5.68vw] md:text-[3.4vw] lg:text-[2vw]';
 
 // ============================================
 // 탭 — MyPage와 동일
@@ -132,88 +138,6 @@ const ACTION_BTN =
 const MSG_TEXT =
   `text-center text-[#4a4666] ${TEXT_XS} ` +
   'mt-[15.78vw] md:mt-[9.44vw] lg:mt-[5.56vw]';
-
-// ============================================
-// 모달
-// ============================================
-
-/** 모달 오버레이 */
-const MODAL_OVERLAY =
-  'fixed inset-0 z-50 flex items-center justify-center bg-[rgba(48,41,68,0.42)] ' +
-  'p-[5.68vw] md:p-[3.4vw] lg:p-[2vw]';
-
-/** 모달 카드 */
-const MODAL_CARD =
-  'w-full max-w-[82vw] border-[0.4vw] border-[rgba(104,97,125,0.78)] rounded-[1.19vw] ' +
-  'bg-[rgba(232,231,234,0.98)] shadow-[0_20px_34px_rgba(20,14,37,0.18)] ' +
-  'md:max-w-[49vw] md:border-[0.24vw] md:rounded-[0.71vw] ' +
-  'lg:max-w-[29vw] lg:border-[0.14vw] lg:rounded-[0.42vw]';
-
-/** 신고 모달 내부 패딩 */
-const MODAL_PADDING =
-  'px-[4.73vw] pt-[3.95vw] pb-[4.44vw] ' +
-  'md:px-[2.83vw] md:pt-[2.36vw] md:pb-[2.65vw] ' +
-  'lg:px-[1.67vw] lg:pt-[1.39vw] lg:pb-[1.56vw]';
-
-/** 확인 모달 내부 */
-const CONFIRM_CONTENT =
-  'flex flex-col items-center gap-[3.55vw] px-[4.73vw] pt-[5.51vw] pb-[3.95vw] ' +
-  'md:gap-[2.12vw] md:px-[2.83vw] md:pt-[3.3vw] md:pb-[2.36vw] ' +
-  'lg:gap-[1.25vw] lg:px-[1.67vw] lg:pt-[1.94vw] lg:pb-[1.39vw]';
-
-/** 모달 제목 */
-const MODAL_TITLE = `m-0 text-center text-[#4a4666] ${TEXT_LG}`;
-
-/** 모달 설명 */
-const MODAL_DESC =
-  `m-0 text-[#4a4666] text-center leading-[1.3] ${TEXT_XS} ` +
-  'mt-[1.84vw] md:mt-[1.1vw] lg:mt-[0.69vw]';
-
-/** 모달 확인 메시지 */
-const CONFIRM_MSG = 'text-[3.95vw] md:text-[2.36vw] lg:text-[1.39vw] m-0 text-[#4a4666] text-center';
-
-/** 모달 레이블 */
-const MODAL_LABEL =
-  `block text-[#4a4666] ${TEXT_SM} ` +
-  'mt-[3.95vw] mb-[1.13vw] md:mt-[2.36vw] md:mb-[0.68vw] lg:mt-[0.97vw] lg:mb-[0.42vw]';
-
-/** 모달 select */
-const MODAL_SELECT =
-  `w-full border-[0.4vw] border-white/[0.92] rounded-[1.58vw] ` +
-  `bg-[rgba(245,245,247,0.98)] text-[#4a4666] font-ui ${TEXT_SM} ` +
-  'min-h-[9.07vw] px-[1.97vw] ' +
-  'md:border-[0.24vw] md:rounded-[0.94vw] md:min-h-[5.42vw] md:px-[1.18vw] ' +
-  'lg:border-[0.14vw] lg:rounded-[0.56vw] lg:min-h-[3.19vw] lg:px-[0.69vw]';
-
-/** 모달 textarea */
-const MODAL_TEXTAREA =
-  `w-full border-[0.4vw] border-white/[0.92] rounded-[1.58vw] ` +
-  `bg-[rgba(245,245,247,0.98)] text-[#4a4666] font-ui resize-none leading-[1.7] ${TEXT_SM} ` +
-  'min-h-[23.3vw] py-[2.76vw] px-[3.15vw] ' +
-  'md:border-[0.24vw] md:rounded-[0.94vw] md:min-h-[13.9vw] md:py-[1.65vw] md:px-[1.89vw] ' +
-  'lg:border-[0.14vw] lg:rounded-[0.56vw] lg:min-h-[8.19vw] lg:py-[0.97vw] lg:px-[1.11vw]';
-
-/** 모달 도움말 텍스트 */
-const MODAL_HELP = `m-0 text-[#4a4666] text-right ${TEXT_XS} mt-[1.42vw] md:mt-[0.85vw] lg:mt-[0.5vw]`;
-
-/** 모달 에러 텍스트 */
-const MODAL_ERROR = `m-0 text-[#8b3554] text-center ${TEXT_XS} mt-[1.42vw] md:mt-[0.85vw] lg:mt-[0.5vw]`;
-
-/** 모달 액션 행 */
-const MODAL_ACTIONS =
-  'flex justify-center gap-[2.42vw] mt-[3.97vw] ' +
-  'md:gap-[1.45vw] md:mt-[2.38vw] ' +
-  'lg:gap-[0.83vw] lg:mt-[1.4vw]';
-
-/** 모달 버튼 — 기본 */
-const MODAL_BTN =
-  `min-w-[19.7vw] border-none rounded-[1.19vw] bg-[#e4c28f] text-[#4a4666] font-ui cursor-pointer ` +
-  `py-[2.16vw] px-[3.15vw] disabled:opacity-[0.72] disabled:cursor-wait ${TEXT_BASE} ` +
-  'md:min-w-[11.8vw] md:rounded-[0.71vw] md:py-[1.29vw] md:px-[1.89vw] ' +
-  'lg:min-w-[6.94vw] lg:rounded-[0.42vw] lg:py-[0.76vw] lg:px-[1.11vw]';
-
-/** 모달 버튼 — 보조 */
-const MODAL_BTN_SECONDARY = `${MODAL_BTN} bg-[rgba(120,112,138,0.82)] text-[#f8f6ff]`;
 
 // ============================================
 // 유틸 함수
@@ -529,114 +453,97 @@ export default function WishDetailPage() {
       </div>
 
       {/* ── 신고 모달 ── */}
-      {isReportModalOpen && (
-        <div className={MODAL_OVERLAY} role="presentation">
-          <div
-            className={`${MODAL_CARD} ${MODAL_PADDING}`}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="wish-report-title"
-          >
-            <h2 id="wish-report-title" className={MODAL_TITLE}>소원 신고하기</h2>
-            <p className={MODAL_DESC}>
-              더 나은 소원 공간을 위해 신고 사유를 선택해 주세요.<br />
-              신고가 접수되면 운영 정책에 따라 순차적으로 검토됩니다.<br />
-              {isUserWish && <>신고가 접수된 소원은 목록에서 바로 숨김 처리됩니다.<br /></>}
-              기타 사유를 선택한 경우에는 상세 내용을 입력해 주세요.
-            </p>
+      <ModalCard open={isReportModalOpen} onClose={handleCloseReportModal} cardClassName={MODAL_PADDING}>
+        <h2 id="wish-report-title" className={MODAL_TITLE}>소원 신고하기</h2>
+        <p className={MODAL_DESC}>
+          더 나은 소원 공간을 위해 신고 사유를 선택해 주세요.<br />
+          신고가 접수되면 운영 정책에 따라 순차적으로 검토됩니다.<br />
+          {isUserWish && <>신고가 접수된 소원은 목록에서 바로 숨김 처리됩니다.<br /></>}
+          기타 사유를 선택한 경우에는 상세 내용을 입력해 주세요.
+        </p>
 
-            <label className={MODAL_LABEL} htmlFor="wish-report-reason">신고 사유 선택</label>
-            <select
-              id="wish-report-reason"
-              className={MODAL_SELECT}
-              value={selectedReason}
-              onChange={(e) => setSelectedReason(e.target.value as ReportReasonType | '')}
+        <label className={MODAL_LABEL} htmlFor="wish-report-reason">신고 사유 선택</label>
+        <select
+          id="wish-report-reason"
+          className={MODAL_SELECT}
+          value={selectedReason}
+          onChange={(e) => setSelectedReason(e.target.value as ReportReasonType | '')}
+          disabled={isSubmittingReport}
+        >
+          <option value="">신고 사유를 선택해 주세요.</option>
+          {REPORT_REASON_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
+
+        {selectedReason === 'OTHER' && (
+          <>
+            <label className={MODAL_LABEL} htmlFor="wish-report-detail">상세 신고 사유</label>
+            <textarea
+              id="wish-report-detail"
+              className={MODAL_TEXTAREA}
+              value={detailReason}
+              onChange={(e) => setDetailReason(e.target.value)}
+              maxLength={200}
+              placeholder="상세 신고 사유를 입력해 주세요."
               disabled={isSubmittingReport}
-            >
-              <option value="">신고 사유를 선택해 주세요.</option>
-              {REPORT_REASON_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
+            />
+            <p className={MODAL_HELP}>{detailReason.trim().length}/200</p>
+          </>
+        )}
 
-            {selectedReason === 'OTHER' && (
-              <>
-                <label className={MODAL_LABEL} htmlFor="wish-report-detail">상세 신고 사유</label>
-                <textarea
-                  id="wish-report-detail"
-                  className={MODAL_TEXTAREA}
-                  value={detailReason}
-                  onChange={(e) => setDetailReason(e.target.value)}
-                  maxLength={200}
-                  placeholder="상세 신고 사유를 입력해 주세요."
-                  disabled={isSubmittingReport}
-                />
-                <p className={MODAL_HELP}>{detailReason.trim().length}/200</p>
-              </>
-            )}
+        {/* 에러 메시지 — 공간 항상 확보 */}
+        <p className={`${MODAL_ERROR} ${reportMessage ? 'visible' : 'invisible'}`}>
+          {reportMessage || '\u00A0'}
+        </p>
 
-            {/* 에러 메시지 — 공간 항상 확보 */}
-            <p className={`${MODAL_ERROR} ${reportMessage ? 'visible' : 'invisible'}`}>
-              {reportMessage || '\u00A0'}
-            </p>
-
-            <div className={MODAL_ACTIONS}>
-              <button
-                type="button"
-                className={MODAL_BTN_SECONDARY}
-                onClick={handleCloseReportModal}
-                disabled={isSubmittingReport}
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                className={MODAL_BTN}
-                onClick={() => void handleSubmitReport()}
-                disabled={isSubmittingReport}
-              >
-                {isSubmittingReport ? '접수 중...' : '신고하기'}
-              </button>
-            </div>
-          </div>
+        <div className={MODAL_ACTIONS}>
+          <button
+            type="button"
+            className={MODAL_BTN_SECONDARY}
+            onClick={handleCloseReportModal}
+            disabled={isSubmittingReport}
+          >
+            취소
+          </button>
+          <button
+            type="button"
+            className={MODAL_BTN}
+            onClick={() => void handleSubmitReport()}
+            disabled={isSubmittingReport}
+          >
+            {isSubmittingReport ? '접수 중...' : '신고하기'}
+          </button>
         </div>
-      )}
+      </ModalCard>
 
       {/* ── 신고 완료 모달 ── */}
-      {isReportCompleteOpen && (
-        <div className={MODAL_OVERLAY} role="presentation">
-          <div className={`${MODAL_CARD}`} role="dialog" aria-modal="true">
-            <div className={CONFIRM_CONTENT}>
-              <p className={CONFIRM_MSG}>신고가 정상적으로 접수되었습니다.</p>
-              <button
-                type="button"
-                className={MODAL_BTN}
-                onClick={() => setIsReportCompleteOpen(false)}
-              >
-                확인
-              </button>
-            </div>
-          </div>
+      <ModalCard open={isReportCompleteOpen} onClose={() => setIsReportCompleteOpen(false)}>
+        <div className={MODAL_CONFIRM_CONTENT}>
+          <p className={MODAL_CONFIRM_MSG}>신고가 정상적으로 접수되었습니다.</p>
+          <button
+            type="button"
+            className={MODAL_BTN}
+            onClick={() => setIsReportCompleteOpen(false)}
+          >
+            확인
+          </button>
         </div>
-      )}
+      </ModalCard>
 
       {/* ── 공유 완료 모달 ── */}
-      {isShareCompleteOpen && (
-        <div className={MODAL_OVERLAY} role="presentation">
-          <div className={`${MODAL_CARD}`} role="dialog" aria-modal="true">
-            <div className={CONFIRM_CONTENT}>
-              <p className={CONFIRM_MSG}>소원 이미지가 저장되었습니다.</p>
-              <button
-                type="button"
-                className={MODAL_BTN}
-                onClick={() => setIsShareCompleteOpen(false)}
-              >
-                확인
-              </button>
-            </div>
-          </div>
+      <ModalCard open={isShareCompleteOpen} onClose={() => setIsShareCompleteOpen(false)}>
+        <div className={MODAL_CONFIRM_CONTENT}>
+          <p className={MODAL_CONFIRM_MSG}>소원 이미지가 저장되었습니다.</p>
+          <button
+            type="button"
+            className={MODAL_BTN}
+            onClick={() => setIsShareCompleteOpen(false)}
+          >
+            확인
+          </button>
         </div>
-      )}
+      </ModalCard>
 
     </CityBackground>
   );
