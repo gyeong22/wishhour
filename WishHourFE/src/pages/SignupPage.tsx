@@ -18,12 +18,15 @@ import type { ApiResponse } from '../features/auth/types';
 const EMAIL_CODE_DURATION = 5 * 60;
 const MAX_NICKNAME_LENGTH = 8;
 const MIN_PASSWORD_LENGTH = 8;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_LOWERCASE_REGEX = /[a-z]/;
 const PASSWORD_NUMBER_REGEX = /\d/;
 const DUPLICATE_EMAIL_MESSAGE = '이미 사용 중인 이메일입니다.';
 const AVAILABLE_EMAIL_MESSAGE = '사용 가능한 이메일입니다.';
 const EMAIL_CODE_SENT_MESSAGE = '인증 메일을 발송했습니다.';
 const INVALID_EMAIL_CODE_MESSAGE = '인증코드가 올바르지 않습니다.';
+
+const INVALID_EMAIL_MESSAGE = '올바른 이메일 형식으로 입력해주세요.';
 
 export default function SignupPage() {
   const navigate = useNavigate();
@@ -63,16 +66,16 @@ export default function SignupPage() {
   // 통합 메시지 — 우선순위별로 하나만 표시
   // ============================================
   const displayMessage = (() => {
-    if (isEmailChecked && !isEmailAvailable) return { text: DUPLICATE_EMAIL_MESSAGE, color: 'text-[#b14a2f]' };
-    if (isEmailChecked && isEmailAvailable) return { text: AVAILABLE_EMAIL_MESSAGE, color: 'text-[#4b47ff]' };
     if (message === INVALID_EMAIL_CODE_MESSAGE) return { text: INVALID_EMAIL_CODE_MESSAGE, color: 'text-[#b14a2f]' };
     if (nickname && !isNicknameLengthValid) return { text: '닉네임은 8자 이하로 입력해주세요.', color: 'text-[#b14a2f]' };
     if (password && !isPasswordRuleValid) return { text: '비밀번호는 소문자와 숫자를 포함해 8자 이상이어야 합니다.', color: 'text-[#b14a2f]' };
     if (isPasswordMismatched) return { text: '비밀번호가 일치하지 않습니다.', color: 'text-[#b14a2f]' };
     if (isPasswordMatched) return { text: '비밀번호가 일치합니다.', color: 'text-[#4b47ff]' };
+    if (isEmailChecked && !isEmailAvailable) return { text: DUPLICATE_EMAIL_MESSAGE, color: 'text-[#b14a2f]' };
     if (message !== '' && message !== DUPLICATE_EMAIL_MESSAGE && message !== AVAILABLE_EMAIL_MESSAGE && message !== INVALID_EMAIL_CODE_MESSAGE) {
       return { text: message, color: 'text-text-main' };
     }
+    if (isEmailChecked && isEmailAvailable) return { text: AVAILABLE_EMAIL_MESSAGE, color: 'text-[#4b47ff]' };
     return null;
   })();
 
@@ -125,14 +128,22 @@ export default function SignupPage() {
     setMessage('');
   };
 
+  const isEmailFormatValid = (value: string) => EMAIL_REGEX.test(value.trim());
+
   const handleCheckEmail = async () => {
-    if (!email) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
       setMessage('이메일을 입력해주세요.');
       return;
     }
 
+    if (!isEmailFormatValid(trimmedEmail)) {
+      setMessage(INVALID_EMAIL_MESSAGE);
+      return;
+    }
+
     try {
-      const result = await checkEmailApi(email);
+      const result = await checkEmailApi(trimmedEmail);
 
       if (result.success && result.data) {
         const isAvailable =
@@ -153,6 +164,7 @@ export default function SignupPage() {
   };
 
   const handleSendEmailCode = async () => {
+    const trimmedEmail = email.trim();
     if (!isEmailChecked) {
       setMessage('이메일 중복 확인을 먼저 진행해주세요.');
       return;
@@ -163,14 +175,19 @@ export default function SignupPage() {
       return;
     }
 
-    if (!email) {
+    if (!trimmedEmail) {
       setMessage('이메일을 입력해주세요.');
+      return;
+    }
+
+    if (!isEmailFormatValid(trimmedEmail)) {
+      setMessage(INVALID_EMAIL_MESSAGE);
       return;
     }
 
     try {
       setIsSendingEmailCode(true);
-      const result = await sendEmailCodeApi({ email });
+      const result = await sendEmailCodeApi({ email: trimmedEmail });
 
       if (result.success) {
         setIsCodeSent(true);
@@ -197,7 +214,7 @@ export default function SignupPage() {
 
     try {
       const result = await verifyEmailCodeApi({
-        email,
+        email: email.trim(),
         code: emailCode,
       });
 
@@ -248,7 +265,7 @@ export default function SignupPage() {
 
     try {
       const result = await signupApi({
-        email,
+        email: email.trim(),
         password,
         nickname,
       });
@@ -440,16 +457,9 @@ export default function SignupPage() {
           </p>
 
           {/* ============================================ */}
-          {/* 로그인 / 회원가입 버튼 */}
+          {/* 회원가입 버튼 */}
           {/* ============================================ */}
-          <div className="mt-[3.2vw] mb-[3.2vw] flex justify-center gap-[2.4vw] md:mt-[1.9vw] md:mb-[1.9vw] md:gap-[1.4vw] lg:mt-[1.11vw] lg:mb-[1.11vw] lg:gap-[0.83vw]">
-            <button
-              type="button"
-              onClick={() => navigate('/login')}
-              className="h-[6.5vw] w-[14.8vw] cursor-pointer rounded-[0.57vw] border-none bg-[#d9d9d9] font-ui text-[2.4vw] text-text-main transition-[filter] duration-200 hover:brightness-95 md:h-[3.9vw] md:w-[8.8vw] md:rounded-[0.34vw] md:text-[1.4vw] lg:h-[2.3vw] lg:w-[5.2vw] lg:rounded-[0.2vw] lg:text-[0.85vw]"
-            >
-              로그인
-            </button>
+          <div className="mt-[3.2vw] mb-[3.2vw] flex justify-center md:mt-[1.9vw] md:mb-[1.9vw] lg:mt-[1.11vw] lg:mb-[1.11vw]">
             <button
               type="button"
               onClick={handleSignup}
