@@ -37,3 +37,6 @@ build/
 
 # Local Maven cache created when HOME/USERPROFILE is pointed into repo for testing
 .m2/
+
+# Local boot verification logs
+boot-check.*.log

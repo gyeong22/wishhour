@@ -1,9 +1,12 @@
 package com.star.wishhourbe.stats.service;
 
+import com.star.wishhourbe.stats.entity.WishLiveCounterKey;
 import com.star.wishhourbe.stats.entity.WishStatsSource;
 import com.star.wishhourbe.stats.event.WishActivatedRedisStatsEvent;
+import com.star.wishhourbe.stats.repository.WishLiveCounterRepository;
 import com.star.wishhourbe.stats.repository.WishStatsHourlyRepository;
 import com.star.wishhourbe.stats.repository.WishStatsSourceRepository;
+import com.star.wishhourbe.stats.repository.WishStatsTotalRepository;
 import com.star.wishhourbe.stats.repository.WishTargetStatsRepository;
 import com.star.wishhourbe.wish.entity.RecipientType;
 import com.star.wishhourbe.wish.entity.Wish;
@@ -33,7 +36,13 @@ class WishStatsProjectionServiceTest {
     private WishStatsSourceRepository wishStatsSourceRepository;
 
     @Mock
+    private WishLiveCounterRepository wishLiveCounterRepository;
+
+    @Mock
     private WishStatsHourlyRepository wishStatsHourlyRepository;
+
+    @Mock
+    private WishStatsTotalRepository wishStatsTotalRepository;
 
     @Mock
     private WishTargetStatsRepository wishTargetStatsRepository;
@@ -45,7 +54,7 @@ class WishStatsProjectionServiceTest {
     private WishStatsProjectionService wishStatsProjectionService;
 
     @Test
-    @DisplayName("USER 소원은 hourly 2축만 upsert 하고 target 집계는 건너뛴다")
+    @DisplayName("USER 소원은 source 저장 후 live counter/hourly/total을 올리고 target 집계는 건너뛴다")
     void userWishUsesHourlyUpsertOnly() {
         Wish wish = createWish(
                 101L,
@@ -61,18 +70,22 @@ class WishStatsProjectionServiceTest {
         wishStatsProjectionService.recordWishActivated(wish, 2L);
 
         verify(wishStatsSourceRepository).save(any(WishStatsSource.class));
+        verify(wishLiveCounterRepository).upsertIncrement(403L, WishLiveCounterKey.RAW_TOTAL.name(), 1L);
+        verify(wishLiveCounterRepository).upsertIncrement(403L, WishLiveCounterKey.RAW_USER_TOTAL.name(), 1L);
         verify(wishStatsHourlyRepository).upsertIncrement(
                 403L, "USER", Instant.parse("2026-03-25T04:00:00Z"), 0L, 0L, 1L
         );
         verify(wishStatsHourlyRepository).upsertIncrement(
                 403L, "USER", Instant.parse("2026-03-25T04:00:00Z"), 410L, 0L, 1L
         );
+        verify(wishStatsTotalRepository).upsertIncrement(403L, "USER", 0L, 0L, 1L);
+        verify(wishStatsTotalRepository).upsertIncrement(403L, "USER", 410L, 0L, 1L);
         verify(wishTargetStatsRepository, never()).upsertIncrement(any(), any(), anyLong());
         verify(applicationEventPublisher).publishEvent(any(WishActivatedRedisStatsEvent.class));
     }
 
     @Test
-    @DisplayName("TARGET 소원은 hourly 3축과 target 집계를 모두 upsert 한다")
+    @DisplayName("TARGET 소원은 source 저장 후 live counter/hourly/total/target 집계를 모두 올린다")
     void targetWishUsesHourlyAndTargetUpsert() {
         Wish wish = createWish(
                 202L,
@@ -88,6 +101,8 @@ class WishStatsProjectionServiceTest {
         wishStatsProjectionService.recordWishActivated(wish, 7L);
 
         verify(wishStatsSourceRepository).save(any(WishStatsSource.class));
+        verify(wishLiveCounterRepository).upsertIncrement(501L, WishLiveCounterKey.RAW_TOTAL.name(), 1L);
+        verify(wishLiveCounterRepository).upsertIncrement(501L, WishLiveCounterKey.RAW_TARGET_TOTAL.name(), 1L);
         verify(wishStatsHourlyRepository).upsertIncrement(
                 501L, "TARGET", Instant.parse("2026-03-25T07:00:00Z"), 0L, 0L, 1L
         );
@@ -97,8 +112,61 @@ class WishStatsProjectionServiceTest {
         verify(wishStatsHourlyRepository).upsertIncrement(
                 501L, "TARGET", Instant.parse("2026-03-25T07:00:00Z"), 82L, 7L, 1L
         );
+        verify(wishStatsTotalRepository).upsertIncrement(501L, "TARGET", 0L, 0L, 1L);
+        verify(wishStatsTotalRepository).upsertIncrement(501L, "TARGET", 82L, 0L, 1L);
+        verify(wishStatsTotalRepository).upsertIncrement(501L, "TARGET", 82L, 7L, 1L);
         verify(wishTargetStatsRepository).upsertIncrement(501L, 9001L, 1L);
         verify(applicationEventPublisher).publishEvent(any(WishActivatedRedisStatsEvent.class));
+    }
+
+    @Test
+    @DisplayName("ACTIVE가 아닌 소원은 어떤 projection도 건드리지 않는다")
+    void inactiveWishDoesNothing() {
+        Wish wish = createWish(
+                303L,
+                900L,
+                410L,
+                RecipientType.USER,
+                null,
+                10L,
+                Instant.parse("2026-03-25T08:00:00Z")
+        );
+        ReflectionTestUtils.setField(wish, "status", WishStatus.HIDDEN);
+
+        wishStatsProjectionService.recordWishActivated(wish, null);
+
+        verify(wishStatsSourceRepository, never()).existsById(anyLong());
+        verify(wishStatsSourceRepository, never()).save(any(WishStatsSource.class));
+        verify(wishLiveCounterRepository, never()).upsertIncrement(any(), any(), anyLong());
+        verify(wishStatsHourlyRepository, never()).upsertIncrement(any(), any(), any(), any(), any(), anyLong());
+        verify(wishStatsTotalRepository, never()).upsertIncrement(any(), any(), any(), any(), anyLong());
+        verify(wishTargetStatsRepository, never()).upsertIncrement(any(), any(), anyLong());
+        verify(applicationEventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
+    @DisplayName("이미 source에 기록된 wish면 중복 집계를 하지 않는다")
+    void duplicatedWishIdSkipsProjection() {
+        Wish wish = createWish(
+                404L,
+                901L,
+                410L,
+                RecipientType.TARGET,
+                88L,
+                null,
+                Instant.parse("2026-03-25T09:00:00Z")
+        );
+        when(wishStatsSourceRepository.existsById(404L)).thenReturn(true);
+
+        wishStatsProjectionService.recordWishActivated(wish, 7L);
+
+        verify(wishStatsSourceRepository).existsById(404L);
+        verify(wishStatsSourceRepository, never()).save(any(WishStatsSource.class));
+        verify(wishLiveCounterRepository, never()).upsertIncrement(any(), any(), anyLong());
+        verify(wishStatsHourlyRepository, never()).upsertIncrement(any(), any(), any(), any(), any(), anyLong());
+        verify(wishStatsTotalRepository, never()).upsertIncrement(any(), any(), any(), any(), anyLong());
+        verify(wishTargetStatsRepository, never()).upsertIncrement(any(), any(), anyLong());
+        verify(applicationEventPublisher, never()).publishEvent(any());
     }
 
     private Wish createWish(

@@ -94,6 +94,31 @@ export async function refreshAccessToken() {
   return refreshPromise;
 }
 
+export async function handleGoogleOAuthCallback(code: string, state: string) {
+  try {
+    const response = await apiClient.post('/api/v1/auth/google/callback', {
+      code,
+      state,
+    });
+
+    if (!response.data.success || !response.data.data) {
+      throw new Error('Invalid response');
+    }
+
+    const accessToken = response.data.data.accessToken ?? response.data.data.access_token;
+
+    if (!accessToken) {
+      throw new Error('No access token in response');
+    }
+
+    storeAccessToken(accessToken);
+    return accessToken;
+  } catch (error) {
+    console.error('Google OAuth callback failed:', error);
+    throw error;
+  }
+}
+
 function redirectToLogin() {
   if (window.location.pathname !== '/login') {
     window.location.href = '/login';

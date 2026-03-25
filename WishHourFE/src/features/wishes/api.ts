@@ -26,3 +26,31 @@ export async function createWish(body: CreateWishRequest): Promise<CreateWishRes
   });
   return data;
 }
+
+  export type TargetSuggestion = {
+    targetId: number;
+    name: string;
+    score: number;
+  };
+
+  type TargetSuggestionApiResponse = {
+    success: boolean;
+    code: string;
+    message: string | null;
+    data: TargetSuggestion[];
+  };
+
+  export async function fetchTargetSuggestions(
+    q: string,
+    size = 3
+  ): Promise<TargetSuggestion[]> {
+    const keyword = q.trim();
+    if (!keyword) return [];
+
+    const { data } = await apiClient.get<TargetSuggestionApiResponse>(
+      '/api/v1/wishes/targets/suggest',
+      { params: { q: keyword, size } }
+    );
+
+    return data.data ?? [];
+  }
