@@ -18,7 +18,7 @@ const BAR_H = 'h-[4vw] md:h-[2.35vw] lg:h-[1.41vw]';
 const BAR_GAP = 'gap-[3.8vw] md:gap-[2.24vw] lg:gap-[1.34vw]';
 
 /** 카드 최소 높이 — MyPage PANEL(패딩) + INBOX_COUNTDOWN_PANEL(내부 min-h) 합산 */
-const CARD_MIN_H = 'min-h-[100.41vw] md:min-h-[60vw] lg:min-h-[36vw]';
+const CARD_MIN_H = 'min-h-[100.41vw] md:min-h-[65vw] lg:min-h-[36vw]';
 
 /** 텍스트 — 섹션 제목 (20px 기준) */
 const TEXT_SECTION_TITLE = 'text-[4.44vw] md:text-[2.67vw] lg:text-[1.56vw]';
@@ -125,17 +125,17 @@ type WishTargetSectionProps = { personCount: number; thingCount: number };
 
 function WishTargetSection({ personCount, thingCount }: WishTargetSectionProps) {
   return (
-    <div className="flex flex-col gap-[1.11vw] md:gap-[0.67vw] lg:gap-[0.39vw]">
+    <div className="flex flex-col gap-[3vw] md:gap-[2vw] lg:gap-[1vw]">
       <h3 className={`${TEXT_SECTION_TITLE} font-bold text-[#3e3959]`}>소원 대상 수</h3>
-      <div className="flex gap-[2.67vw] md:gap-[1.6vw] lg:gap-[0.94vw]">
-        <div className="flex flex-col gap-[0.56vw] md:gap-[0.33vw] lg:gap-[0.2vw]">
-          <span className={`${TEXT_SM} text-[#666]`}>사용자</span>
+      <div className="flex gap-[8vw] md:gap-[4.8vw] lg:gap-[2.82vw]">
+        <div className="flex flex-col gap-[0vw] md:gap-[0vw] lg:gap-[0vw]">
+          <span className={`${TEXT_SM} text-[#666] text-center` }>사용자</span>
           <span className={`${TEXT_LARGE_NUM} font-bold text-[#6b5ba9]`}>
             {personCount.toLocaleString()}
           </span>
         </div>
-        <div className="flex flex-col gap-[0.56vw] md:gap-[0.33vw] lg:gap-[0.2vw]">
-          <span className={`${TEXT_SM} text-[#666]`}>사용자 외</span>
+        <div className="flex flex-col gap-[0vw] md:gap-[0vw] lg:gap-[0vw]">
+          <span className={`${TEXT_SM} text-[#666] text-center`}>사용자 외</span>
           <span className={`${TEXT_LARGE_NUM} font-bold text-[#6b5ba9]`}>
             {thingCount.toLocaleString()}
           </span>
@@ -247,7 +247,7 @@ function RankingSection() {
   const maxCount = Math.max(...items.map((d) => d.count), 1);
 
   return (
-    <div className="flex flex-col gap-[3.55vw] md:gap-[2.12vw] lg:gap-[1.25vw]">
+    <div className="flex flex-col gap-[6.4vw] md:gap-[3.76vw] lg:gap-[2.25vw]">
       {/* 헤더 — 카테고리 드롭다운 + TOP N */}
       <div className="flex items-center justify-between">
         <div className="relative flex items-center">
