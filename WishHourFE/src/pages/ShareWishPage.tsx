@@ -60,8 +60,9 @@ function WishFooter({
     max: number;
     maxError: string;
 }) {
-    const atMax = count >= max;
-    const msg = error ?? (atMax ? maxError : '');
+    const isOverMax = count > max;
+    const isAtMax = count === max;
+    const msg = error ?? (isOverMax ? maxError : '');
     return (
         <div className="-mt-[1.6vw] flex w-full items-center justify-between md:-mt-[1vw] lg:-mt-[0.4vw]">
             <span
@@ -70,7 +71,7 @@ function WishFooter({
                 {msg || '\u00A0'}
             </span>
             <span
-                className={`shrink-0 text-[2.8vw] md:text-[1.8vw] lg:text-[0.7vw] ${atMax ? 'text-[#e05c5c]' : 'text-[rgba(61,57,74,0.5)]'}`}
+                className={`shrink-0 text-[2.8vw] md:text-[1.8vw] lg:text-[0.7vw] ${isOverMax ? 'text-[#e05c5c]' : 'text-[rgba(61,57,74,0.5)]'}`}
             >
                 {count}/{max}
             </span>
@@ -242,7 +243,7 @@ export default function ShareWishPage() {
                                 placeholder="닉네임을 입력해줘"
                                 value={nickname}
                                 onChange={(e) => setNickname(e.target.value)}
-                                maxLength={8}
+                                onBlur={(e) => setNickname(e.target.value.slice(0, 8))}
                                 className={`${INPUT} share-placeholder`}
                             />
                             <WishFooter
