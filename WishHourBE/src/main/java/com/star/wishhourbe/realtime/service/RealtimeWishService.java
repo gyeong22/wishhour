@@ -1,6 +1,8 @@
 package com.star.wishhourbe.realtime.service;
 
+import com.star.wishhourbe.realtime.dto.ParticipantCountEventResponse;
 import com.star.wishhourbe.realtime.dto.RealtimeWishEventResponse;
+import com.star.wishhourbe.realtime.presence.PresenceService;
 import com.star.wishhourbe.realtime.sse.EmitterManager;
 import com.star.wishhourbe.wish.dto.RealtimeWishDto;
 import com.star.wishhourbe.wish.service.WishService;
@@ -10,6 +12,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import jakarta.annotation.PostConstruct;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -19,38 +25,57 @@ import java.util.concurrent.atomic.AtomicInteger;
 @RequiredArgsConstructor
 @Slf4j
 public class RealtimeWishService {
+    private static final String GLOBAL_CHANNEL = "global";
+
     private final EmitterManager emitterManager;
+    private final PresenceService presenceService;
     private final WishService wishService;
-    // TODO 영은: 임시 구현이라 서버 전역 상태. Kafka 기반 consumer로 전환시 다시 확인
+    // TODO 영진: 임시 구현이라 서버 전역 상태. Kafka 기반 consumer로 전환 후 다시 확인
     private final AtomicInteger realtimeIndex = new AtomicInteger(0);
 
-    public SseEmitter connect(String channel) {
-        SseEmitter emitter = new SseEmitter(60L * 60 * 1000); // SSE 연결 유지 시간 (1시간)
+    private String instanceId;
+
+    @PostConstruct
+    void initInstanceId() {
+        String hostName;
+        try {
+            hostName = InetAddress.getLocalHost().getHostName();
+        } catch (Exception e) {
+            hostName = "unknown-host";
+        }
+        instanceId = hostName + ":" + UUID.randomUUID();
+    }
+
+    public SseEmitter connect(String channel, String clientId) {
+        SseEmitter emitter = new SseEmitter(60L * 60 * 1000);
         String emitterId = UUID.randomUUID().toString();
+        String connectionId = presenceService.register(instanceId, channel, clientId, emitterId);
 
-        emitterManager.add(channel, emitterId, emitter);
+        emitterManager.add(channel, emitterId, connectionId, emitter);
 
-        // emitter 연결 제거 -> 메모리 누수 방지
-        emitter.onCompletion(() -> emitterManager.remove(channel, emitterId));
-        emitter.onTimeout(() -> emitterManager.remove(channel, emitterId));
-        emitter.onError((e) -> emitterManager.remove(channel, emitterId));
+        emitter.onCompletion(() -> disconnect(channel, emitterId));
+        emitter.onTimeout(() -> disconnect(channel, emitterId));
+        emitter.onError((e) -> disconnect(channel, emitterId));
 
         try {
             emitter.send(SseEmitter.event()
                     .name("connect")
                     .data("connected"));
+            sendParticipantCount(channel, emitterId, emitter);
         } catch (Exception e) {
-            emitterManager.remove(channel, emitterId);
+            disconnect(channel, emitterId);
         }
 
+        broadcastParticipantCount();
         return emitter;
     }
 
     @Scheduled(fixedRate = 15000)
     public void sendHeartbeat() {
-        Map<String, SseEmitter> emitters = emitterManager.getEmitters("global");
+        String channel = GLOBAL_CHANNEL;
+        Map<String, SseEmitter> emitters = emitterManager.getEmitters(channel);
 
-        for(Map.Entry<String, SseEmitter> entry : emitters.entrySet()) {
+        for (Map.Entry<String, SseEmitter> entry : emitters.entrySet()) {
             String emitterId = entry.getKey();
             SseEmitter emitter = entry.getValue();
 
@@ -58,21 +83,36 @@ public class RealtimeWishService {
                 emitter.send(SseEmitter.event()
                         .name("heartbeat")
                         .data("ping"));
+                String connectionId = emitterManager.getConnectionId(channel, emitterId);
+                if (connectionId != null) {
+                    presenceService.refresh(connectionId);
+                }
             } catch (Exception e) {
-                emitterManager.remove("global", emitterId);
+                logSseSendFailure("heartbeat", channel, emitterId, e);
+                disconnect(channel, emitterId);
                 try {
                     emitter.complete();
                 } catch (Exception ignored) {
-
                 }
             }
+        }
+    }
+
+    @Scheduled(fixedRate = 5000)
+    public void broadcastParticipantCount() {
+        String channel = GLOBAL_CHANNEL;
+        Map<String, SseEmitter> emitters = emitterManager.getEmitters(channel);
+        for (Map.Entry<String, SseEmitter> entry : emitters.entrySet()) {
+            String emitterId = entry.getKey();
+            SseEmitter emitter = entry.getValue();
+            sendParticipantCount(channel, emitterId, emitter);
         }
     }
 
     public void broadcast(String channel, RealtimeWishEventResponse event) {
         Map<String, SseEmitter> emitters = emitterManager.getEmitters(channel);
 
-        for(Map.Entry<String, SseEmitter> entry : emitters.entrySet()) {
+        for (Map.Entry<String, SseEmitter> entry : emitters.entrySet()) {
             String emitterId = entry.getKey();
             SseEmitter emitter = entry.getValue();
 
@@ -81,19 +121,18 @@ public class RealtimeWishService {
                         .name("wish-created")
                         .data(event));
             } catch (Exception e) {
-                emitterManager.remove(channel, emitterId);
-                log.warn("SSE send failed. channel={}, emitterId={}", channel, emitterId, e);
+                disconnect(channel, emitterId);
+                logSseSendFailure("wish-created", channel, emitterId, e);
                 try {
                     emitter.complete();
                 } catch (Exception ignored) {
-
                 }
             }
         }
     }
 
-//    // TODO 영은: 임시 구현이라 서버 전역 상태. Kafka 기반 consumer로 전환시 다시 확인
-//    // TODO 영은: Kafka 기반 실시간 송출로 전환되어 polling 방식 비활성화
+//    // TODO 영진: 임시 구현이라 서버 전역 상태. Kafka 기반 consumer로 전환 후 다시 확인
+//    // TODO 영진: Kafka 기반 실시간 송출로 전환되어 polling 방식 비활성화
 //    @Scheduled(fixedRate = 3000)
 //    public void sendRealtimeWish() {
 //        Map<String, SseEmitter> emitters = emitterManager.getEmitters("global");
@@ -122,4 +161,58 @@ public class RealtimeWishService {
 //        broadcast("global", event);
 //    }
 
+    private void disconnect(String channel, String emitterId) {
+        String connectionId = emitterManager.remove(channel, emitterId);
+        if (connectionId == null) {
+            return;
+        }
+        presenceService.unregister(channel, connectionId);
+        broadcastParticipantCount();
+    }
+
+    private void sendParticipantCount(String channel, String emitterId, SseEmitter emitter) {
+        long activeCount = presenceService.countActive(channel);
+        ParticipantCountEventResponse payload = new ParticipantCountEventResponse(
+                channel,
+                activeCount,
+                Instant.now()
+        );
+        try {
+            emitter.send(SseEmitter.event()
+                    .name("participant-count")
+                    .data(payload));
+        } catch (Exception e) {
+            logSseSendFailure("participant-count", channel, emitterId, e);
+            disconnect(channel, emitterId);
+            try {
+                emitter.complete();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private void logSseSendFailure(String eventName, String channel, String emitterId, Exception e) {
+        if (isClientAbortException(e)) {
+            log.debug("SSE client closed connection. event={}, channel={}, emitterId={}", eventName, channel, emitterId);
+            return;
+        }
+        log.warn("SSE send failed. event={}, channel={}, emitterId={}", eventName, channel, emitterId, e);
+    }
+
+    private boolean isClientAbortException(Throwable throwable) {
+        Throwable current = throwable;
+        while (current != null) {
+            if (current instanceof IOException && current.getMessage() != null) {
+                String message = current.getMessage().toLowerCase();
+                if (message.contains("broken pipe")
+                        || message.contains("connection reset")
+                        || message.contains("software caused connection abort")
+                        || current.getMessage().contains("호스트 시스템의 소프트웨어에 의해 중단")) {
+                    return true;
+                }
+            }
+            current = current.getCause();
+        }
+        return false;
+    }
 }

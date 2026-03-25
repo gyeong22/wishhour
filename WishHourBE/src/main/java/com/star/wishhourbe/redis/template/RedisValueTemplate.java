@@ -74,6 +74,25 @@ public class RedisValueTemplate {
         return stringRedisTemplate.opsForValue().increment(key, delta);
     }
 
+    public Long addToSet(String key, String... members) {
+        if (members == null || members.length == 0) {
+            return 0L;
+        }
+        return stringRedisTemplate.opsForSet().add(key, members);
+    }
+
+    public Long removeFromSet(String key, String... members) {
+        if (members == null || members.length == 0) {
+            return 0L;
+        }
+        return stringRedisTemplate.opsForSet().remove(key, (Object[]) members);
+    }
+
+    public Set<String> getSetMembers(String key) {
+        Set<String> members = stringRedisTemplate.opsForSet().members(key);
+        return members == null ? Set.of() : members;
+    }
+
     public Optional<String> hGet(String key, String hashKey) {
         Object value = stringRedisTemplate.opsForHash().get(key, hashKey);
         return Optional.ofNullable(value).map(String::valueOf);
