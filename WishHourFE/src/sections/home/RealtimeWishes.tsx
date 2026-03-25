@@ -9,24 +9,32 @@ const DISPLAY_INTERVAL_MS = 1000;
 const SCROLL_BOTTOM_THRESHOLD = 30;
 
 const MASK_FADE_TOP_END = '30%';
-const MASK_FADE_BOTTOM_START = '90%';
+const MASK_FADE_BOTTOM_START = '95%';
 const MASK_GRADIENT = `linear-gradient(to bottom, transparent 2%, black ${MASK_FADE_TOP_END}, black ${MASK_FADE_BOTTOM_START}, transparent 100%)`;
+
+// ============================================
+// ✏️ 실시간 소원 패널 높이 — 여기서 수정하세요
+// ============================================
+const SCROLL_H_MOBILE  = 'h-[70vh]';   // 모바일
+const SCROLL_H_TABLET  = 'md:h-[70vh]'; // 태블릿
+const SCROLL_H_DESKTOP = 'lg:h-[55vh]'; // 데스크톱
+
 // 외부 래퍼 — 마스크 적용, flex 컨테이너 (소원 영역을 패널 하단에 고정)
 const WRAPPER_CLS =
-    'fixed top-0 z-50 overflow-hidden bg-white/10 flex flex-col ' +
-    'left-[3vw] w-[70vw] h-[55vh] rounded-[1.25vw] ' +
-    'md:left-[4.5vw] md:w-[35vw] md:rounded-[0.8vw] ' +
-    'lg:left-[7vw] lg:w-[22vw] lg:rounded-[0.5vw]';
+    `fixed top-0 z-50 overflow-hidden bg-white/10 flex flex-col ` +
+    `left-[3vw] w-[70vw] ${SCROLL_H_MOBILE} rounded-[1.25vw] ` +
+    `md:left-[4.5vw] md:w-[35vw] ${SCROLL_H_TABLET} md:rounded-[0.8vw] ` +
+    `lg:left-[7vw] lg:w-[22vw] ${SCROLL_H_DESKTOP} lg:rounded-[0.5vw]`;
 
-// 스크롤 영역 — 패널 전체 높이 채움, 소원이 적으면 아래 정렬, 넘치면 스크롤
+// 스크롤 영역 — WRAPPER를 flex-1로 채운 뒤 overflow-y-auto + flex-col으로 CONTENT를 mt-auto로 바닥에 고정
 const SCROLL_AREA_CLS =
-    'pointer-events-auto min-h-0 overflow-y-auto scrollbar-hide ' +
+    'pointer-events-auto min-h-0 flex-1 flex flex-col overflow-y-auto scrollbar-hide ' +
     'px-[6.25vw] ' +
     'md:px-[4vw] ' +
     'lg:px-[2.5vw]';
 
-// 콘텐츠 — 소원 적을 땐 아래 정렬, 넘치면 위로 스크롤
-const CONTENT_CLS = 'flex min-h-full flex-col justify-end gap-[0.8vh] pb-[2vh]';
+// 콘텐츠 — mt-auto로 바닥 정렬 (소원 적을 때), 넘치면 자연 스크롤
+const CONTENT_CLS = 'flex flex-col mt-auto gap-[0.8vh] pb-[2vh]';
 
 const NOTICE_WRAPPER_CLS =
     'fixed z-[56] pointer-events-none flex justify-center ' +
