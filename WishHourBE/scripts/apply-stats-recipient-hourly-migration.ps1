@@ -1,12 +1,16 @@
 param(
     [string]$ContainerName = "star-postgres-dev",
-    [string]$DbUser = "app",
-    [string]$DbName = "app"
+    [string]$DbUser = "",
+    [string]$DbName = ""
 )
 
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot "Resolve-PostgresTarget.ps1")
+$postgresTarget = Get-PostgresTarget -ContainerName $ContainerName -DbUser $DbUser -DbName $DbName -RepoRoot $repoRoot
+$DbUser = $postgresTarget.DbUser
+$DbName = $postgresTarget.DbName
 $migrationPath = Join-Path $repoRoot "docker\postgres\migration\2026-03-23_stats_projection_recipient_hourly.sql"
 
 if (-not (Test-Path -LiteralPath $migrationPath)) {
@@ -22,4 +26,5 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Output "Applied: $migrationPath"
 Write-Output "Container: $ContainerName"
+Write-Output "DbUser: $DbUser"
 Write-Output "Database: $DbName"

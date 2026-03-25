@@ -4,6 +4,17 @@
 
 팀원이 Postgres 초기화와 country seed 적용을 상황별로 헷갈리지 않게 실행하는 가이드다.
 
+## 중요
+
+- 현재 팀 표준 로컬 DB 값은 `DB_NAME=star`, `DB_USERNAME=star`, `DB_PASSWORD=star1234` 다.
+- `scripts/*.ps1` 는 아래 우선순위로 DB target 을 자동 감지한다.
+  - 명시 파라미터 `-DbUser/-DbName`
+  - 현재 셸 환경변수 `DB_USERNAME`, `DB_NAME`
+  - 실행 중인 컨테이너 `POSTGRES_USER`, `POSTGRES_DB`
+  - repo root `.env`
+- 따라서 로컬마다 DB 이름이 달라도 스크립트는 기본 실행만으로 맞는 DB target 을 잡도록 유지한다.
+- 직접 `docker exec ... psql ...` 확인할 때도 `app/app` 같은 고정값보다 컨테이너 env 기준 명령을 권장한다.
+
 ## 먼저 구분할 것
 
 ### 새 DB를 처음 올리는 경우
@@ -58,8 +69,8 @@ docker compose -f docker-compose.yml -f docker-compose-dev.yml up -d postgres
 
 ### 확인 명령
 ```powershell
-docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
-docker exec star-postgres-dev psql -U app -d app -c "SELECT country_id, country_code FROM country WHERE country_code IN ('KR','US','JP') ORDER BY country_code;"
+docker exec star-postgres-dev sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT COUNT(*) AS country_count FROM country;"'
+docker exec star-postgres-dev sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT country_id, country_code FROM country WHERE country_code IN ('\''KR'\'','\''US'\'','\''JP'\'') ORDER BY country_code;"'
 ```
 
 ## 가이드 2. 기존 DB / 기존 volume으로 다시 올릴 때
@@ -81,8 +92,8 @@ docker exec star-postgres-dev psql -U app -d app -c "SELECT country_id, country_
 ### 확인 명령
 ```powershell
 docker logs star-postgres-dev --tail 200
-docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
-docker exec star-postgres-dev psql -U app -d app -c "SELECT column_name, column_default, is_nullable FROM information_schema.columns WHERE table_name = 'country' AND column_name IN ('created_at','updated_at') ORDER BY column_name;"
+docker exec star-postgres-dev sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT COUNT(*) AS country_count FROM country;"'
+docker exec star-postgres-dev sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT column_name, column_default, is_nullable FROM information_schema.columns WHERE table_name = '\''country'\'' AND column_name IN ('\''created_at'\'','\''updated_at'\'') ORDER BY column_name;"'
 ```
 
 ## 가이드 3. 기존 DB에 country seed만 즉시 다시 넣을 때
@@ -109,7 +120,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\apply-country-seed.ps1 -DbNam
 
 ### 확인 명령
 ```powershell
-docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
+docker exec star-postgres-dev sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT COUNT(*) AS country_count FROM country;"'
 ```
 
 ## 가이드 4. 기존 DB에 country audit 컬럼을 즉시 반영할 때
@@ -131,7 +142,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\apply-country-audit-migration
 
 ### 확인 명령
 ```powershell
-docker exec star-postgres-dev psql -U app -d app -c "SELECT column_name, column_default, is_nullable FROM information_schema.columns WHERE table_name = 'country' AND column_name IN ('created_at','updated_at') ORDER BY column_name;"
+docker exec star-postgres-dev sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT column_name, column_default, is_nullable FROM information_schema.columns WHERE table_name = '\''country'\'' AND column_name IN ('\''created_at'\'','\''updated_at'\'') ORDER BY column_name;"'
 ```
 
 ## 가이드 5. 기존 DB에 stats recipient_type migration을 즉시 반영할 때
@@ -149,7 +160,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\apply-stats-recipient-hourly-
 
 ### 특정 DB에 적용하고 싶을 때
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\apply-stats-recipient-hourly-migration.ps1 -ContainerName star-postgres-dev -DbUser app -DbName app
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-stats-recipient-hourly-migration.ps1 -ContainerName star-postgres-dev -DbUser star -DbName star
 ```
 
 ### 기대 결과
@@ -159,8 +170,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\apply-stats-recipient-hourly-
 
 ### 확인 명령
 ```powershell
-docker exec star-postgres-dev psql -U app -d app -c "SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_name = 'wish_stats_hourly' ORDER BY ordinal_position;"
-docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS wish_stats_hourly_count FROM wish_stats_hourly;"
+docker exec star-postgres-dev sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_name = '\''wish_stats_hourly'\'' ORDER BY ordinal_position;"'
+docker exec star-postgres-dev sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT COUNT(*) AS wish_stats_hourly_count FROM wish_stats_hourly;"'
 ```
 
 ## 가이드 6. Postgres 최초 초기화를 다시 재현하고 싶을 때
@@ -181,7 +192,7 @@ docker compose -f docker-compose.yml -f docker-compose-dev.yml up -d postgres
 ### 확인 명령
 ```powershell
 docker logs star-postgres-dev --tail 200
-docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS country_count FROM country;"
+docker exec star-postgres-dev sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT COUNT(*) AS country_count FROM country;"'
 ```
 
 ## 가이드 7. 기존 DB에 wish -> wish_stats_source backfill 을 즉시 반영할 때
@@ -199,7 +210,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\apply-wish-stats-source-backf
 
 ### 특정 DB에 적용하고 싶을 때
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\apply-wish-stats-source-backfill.ps1 -ContainerName star-postgres-dev -DbUser app -DbName app
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-wish-stats-source-backfill.ps1 -ContainerName star-postgres-dev -DbUser star -DbName star
 ```
 
 ### 기대 결과
@@ -209,8 +220,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\apply-wish-stats-source-backf
 
 ### 확인 명령
 ```powershell
-docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS active_wish_count FROM wish WHERE status = 'ACTIVE';"
-docker exec star-postgres-dev psql -U app -d app -c "SELECT COUNT(*) AS counted_source_count FROM wish_stats_source WHERE counted = TRUE;"
+docker exec star-postgres-dev sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT COUNT(*) AS active_wish_count FROM wish WHERE status = '\''ACTIVE'\'';"'
+docker exec star-postgres-dev sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT COUNT(*) AS counted_source_count FROM wish_stats_source WHERE counted = TRUE;"'
 ```
 
 ## 가이드 8. CSV 기준 SQL을 다시 생성할 때

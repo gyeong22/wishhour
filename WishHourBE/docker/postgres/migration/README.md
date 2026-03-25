@@ -21,3 +21,6 @@
 - `start-postgres-with-repeatable-seed.sh`
   - 기존 Postgres volume이 있는 상태로 컨테이너가 다시 시작되면
     `migration/*.sql`과 `manual/country_seed.sql`을 자동 적용한다.
+- `scripts/*.ps1`
+  - DB user/name 을 명시하지 않으면 실행 중인 컨테이너 `POSTGRES_USER`, `POSTGRES_DB` 를 우선 감지해서 사용한다.
+  - 팀 표준 로컬값은 현재 `DB_NAME=star`, `DB_USERNAME=star`, `DB_PASSWORD=star1234` 다.
