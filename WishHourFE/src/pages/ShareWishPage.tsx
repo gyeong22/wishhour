@@ -11,7 +11,8 @@ import GoldButton from '../components/ui/GoldButton';
 import CityBackground from '../sections/home/CityBackground';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
 import { useErrorToast } from '../hooks/useErrorToast';
-
+import axios from 'axios';
+import type { ApiResponse } from '../features/auth/types';
 // ============================================
 // 레이아웃 크기
 // ============================================
@@ -137,8 +138,13 @@ export default function ShareWishPage() {
                 eventId,
             });
             setIsSubmitted(true);
-        } catch {
-            setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
+        } catch (error: any) {
+            if (axios.isAxiosError<ApiResponse<null>>(error)) {
+                const serverMessage = error.response?.data?.message;
+                setErrorToast(serverMessage ?? '소원을 전하지 못했어... 다시 시도해줘');
+            } else {
+                setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
+            }
         } finally {
             setIsSubmitting(false);
         }

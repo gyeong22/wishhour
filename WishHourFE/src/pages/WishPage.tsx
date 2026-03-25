@@ -1,10 +1,11 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import FormCard from '../components/ui/FormCard';
 import SubmitButton from '../components/ui/SubmitButton';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
 import { createWish } from '../features/wishes/api';
 import { useErrorToast } from '../hooks/useErrorToast';
-
+import axios from 'axios';
+import type { ApiResponse } from '../features/auth/types';
 // ============================================
 // 카테고리 목록
 // ============================================
@@ -277,10 +278,19 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                 eventId,
                 categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
             };
-            await createWish(wishBody);
+            const result = await createWish(wishBody);
+            if (!result.success) {
+                setErrorToast(result.message ?? '소원을 전하지 못했어... 다시 시도해줘');
+                return;
+            }
             setIsSubmitted(true);
-        } catch {
-            setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
+        } catch (error: any) {
+            if (axios.isAxiosError<ApiResponse<null>>(error)) {
+                const serverMessage = error.response?.data?.message;
+                setErrorToast(serverMessage ?? '소원을 전하지 못했어... 다시 시도해줘');
+            } else {
+                setErrorToast('소원을 전하지 못했어... 다시 시도해줘');
+            }
         } finally {
             setIsSubmitting(false);
         }
