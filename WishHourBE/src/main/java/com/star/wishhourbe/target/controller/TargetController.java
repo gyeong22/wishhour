@@ -2,12 +2,7 @@ package com.star.wishhourbe.target.controller;
 
 import com.star.wishhourbe.common.response.ApiResponse;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
-import com.star.wishhourbe.target.dto.TargetCreateRequest;
-import com.star.wishhourbe.target.dto.TargetCreateResponse;
-import com.star.wishhourbe.target.dto.TargetDetailResponse;
-import com.star.wishhourbe.target.dto.TargetDto;
-import com.star.wishhourbe.target.dto.TargetSearchRequest;
-import com.star.wishhourbe.target.dto.TargetUpdateRequest;
+import com.star.wishhourbe.target.dto.*;
 import com.star.wishhourbe.target.service.TargetService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/wishes/targets")
@@ -71,5 +68,14 @@ public class TargetController {
             @ModelAttribute TargetSearchRequest request) {
         OffsetPageResponse<TargetDto> result = targetService.searchTargets(request);
         return ResponseEntity.ok(ApiResponse.success("target search success", result));
+    }
+
+    @GetMapping("/suggest")
+    public ResponseEntity<ApiResponse<List<TargetSuggestionResponse>>> suggestTargets(
+            @RequestParam String q,
+            @RequestParam(defaultValue = "3") int size
+    ) {
+        List<TargetSuggestionResponse> result = targetService.suggestTargets(q, size);
+        return ResponseEntity.ok(ApiResponse.success("target suggestion success", result));
     }
 }
