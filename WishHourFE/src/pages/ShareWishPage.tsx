@@ -121,7 +121,7 @@ export default function ShareWishPage() {
         if (nickname.trim() === '') newErrors.nickname = '한 글자 이상 입력해야 해';
         if (nickname.length > 8) newErrors.nickname = '최대 8자까지 입력할 수 있어';
         if (wish.trim() === '') newErrors.wish = '소원을 입력해줘';
-        if (wish.length > 1000) newErrors.wish = '최대 1,000자까지 입력할 수 있어';
+        if (wish.length > 300) newErrors.wish = '최대 300자까지 입력할 수 있어';
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors);
             return;
@@ -250,14 +250,14 @@ export default function ShareWishPage() {
                                 placeholder="소원을 입력해줘"
                                 value={wish}
                                 onChange={(e) => setWish(e.target.value)}
-                                maxLength={1000}
+                                maxLength={300}
                                 className={`${TEXTAREA} share-placeholder`}
                             />
                             <WishFooter
                                 error={errors.wish}
                                 count={wish.length}
-                                max={1000}
-                                maxError="최대 1,000자까지 입력할 수 있어"
+                                max={300}
+                                maxError="최대 300자까지 입력할 수 있어"
                             />
 
                             <SubmitButton
