@@ -180,7 +180,7 @@ const BUILDING_CAP = { top: '-4%', left: '10%', width: '80%', height: '5%' };
 const BUILDING_RADIUS = '0.2vw';
 
 /** 빌딩 글로우 이펙트 크기 */
-const GLOW_SIZE = 'h-[83%] w-[143%] md:h-[96%] md:w-[106%] lg:h-[90%] lg:w-[40%]';
+const GLOW_SIZE = 'h-[83%] w-[143%] md:h-[96%] md:w-[106%] lg:h-[90%] lg:w-[55%]';
 
 // --- 창문 그리드 ---
 /** 창문 1칸 너비 */
