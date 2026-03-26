@@ -6,8 +6,8 @@ import com.star.wishhourbe.stats.event.WishActivatedRedisStatsEvent;
 import com.star.wishhourbe.stats.repository.WishLiveCounterRepository;
 import com.star.wishhourbe.stats.repository.WishStatsHourlyRepository;
 import com.star.wishhourbe.stats.repository.WishStatsSourceRepository;
+import com.star.wishhourbe.stats.repository.WishStatsTargetRepository;
 import com.star.wishhourbe.stats.repository.WishStatsTotalRepository;
-import com.star.wishhourbe.stats.repository.WishTargetStatsRepository;
 import com.star.wishhourbe.wish.entity.RecipientType;
 import com.star.wishhourbe.wish.entity.Wish;
 import com.star.wishhourbe.wish.entity.WishStatus;
@@ -45,7 +45,7 @@ class WishStatsProjectionServiceTest {
     private WishStatsTotalRepository wishStatsTotalRepository;
 
     @Mock
-    private WishTargetStatsRepository wishTargetStatsRepository;
+    private WishStatsTargetRepository wishStatsTargetRepository;
 
     @Mock
     private ApplicationEventPublisher applicationEventPublisher;
@@ -80,7 +80,7 @@ class WishStatsProjectionServiceTest {
         );
         verify(wishStatsTotalRepository).upsertIncrement(403L, "USER", 0L, 0L, 1L);
         verify(wishStatsTotalRepository).upsertIncrement(403L, "USER", 410L, 0L, 1L);
-        verify(wishTargetStatsRepository, never()).upsertIncrement(any(), any(), anyLong());
+        verify(wishStatsTargetRepository, never()).upsertIncrement(any(), any(), any(), anyLong());
         verify(applicationEventPublisher).publishEvent(any(WishActivatedRedisStatsEvent.class));
     }
 
@@ -115,7 +115,7 @@ class WishStatsProjectionServiceTest {
         verify(wishStatsTotalRepository).upsertIncrement(501L, "TARGET", 0L, 0L, 1L);
         verify(wishStatsTotalRepository).upsertIncrement(501L, "TARGET", 82L, 0L, 1L);
         verify(wishStatsTotalRepository).upsertIncrement(501L, "TARGET", 82L, 7L, 1L);
-        verify(wishTargetStatsRepository).upsertIncrement(501L, 9001L, 1L);
+        verify(wishStatsTargetRepository).upsertIncrement(501L, 7L, 9001L, 1L);
         verify(applicationEventPublisher).publishEvent(any(WishActivatedRedisStatsEvent.class));
     }
 
@@ -140,7 +140,7 @@ class WishStatsProjectionServiceTest {
         verify(wishLiveCounterRepository, never()).upsertIncrement(any(), any(), anyLong());
         verify(wishStatsHourlyRepository, never()).upsertIncrement(any(), any(), any(), any(), any(), anyLong());
         verify(wishStatsTotalRepository, never()).upsertIncrement(any(), any(), any(), any(), anyLong());
-        verify(wishTargetStatsRepository, never()).upsertIncrement(any(), any(), anyLong());
+        verify(wishStatsTargetRepository, never()).upsertIncrement(any(), any(), any(), anyLong());
         verify(applicationEventPublisher, never()).publishEvent(any());
     }
 
@@ -165,7 +165,7 @@ class WishStatsProjectionServiceTest {
         verify(wishLiveCounterRepository, never()).upsertIncrement(any(), any(), anyLong());
         verify(wishStatsHourlyRepository, never()).upsertIncrement(any(), any(), any(), any(), any(), anyLong());
         verify(wishStatsTotalRepository, never()).upsertIncrement(any(), any(), any(), any(), anyLong());
-        verify(wishTargetStatsRepository, never()).upsertIncrement(any(), any(), anyLong());
+        verify(wishStatsTargetRepository, never()).upsertIncrement(any(), any(), any(), anyLong());
         verify(applicationEventPublisher, never()).publishEvent(any());
     }
 

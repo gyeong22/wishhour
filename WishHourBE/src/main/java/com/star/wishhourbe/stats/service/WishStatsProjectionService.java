@@ -6,8 +6,8 @@ import com.star.wishhourbe.stats.entity.WishStatsSource;
 import com.star.wishhourbe.stats.repository.WishLiveCounterRepository;
 import com.star.wishhourbe.stats.repository.WishStatsHourlyRepository;
 import com.star.wishhourbe.stats.repository.WishStatsSourceRepository;
+import com.star.wishhourbe.stats.repository.WishStatsTargetRepository;
 import com.star.wishhourbe.stats.repository.WishStatsTotalRepository;
-import com.star.wishhourbe.stats.repository.WishTargetStatsRepository;
 import com.star.wishhourbe.wish.entity.RecipientType;
 import com.star.wishhourbe.wish.entity.Wish;
 import com.star.wishhourbe.wish.entity.WishStatus;
@@ -29,7 +29,7 @@ public class WishStatsProjectionService {
     private final WishLiveCounterRepository wishLiveCounterRepository;
     private final WishStatsHourlyRepository wishStatsHourlyRepository;
     private final WishStatsTotalRepository wishStatsTotalRepository;
-    private final WishTargetStatsRepository wishTargetStatsRepository;
+    private final WishStatsTargetRepository wishStatsTargetRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     public void recordWishActivated(Wish wish, Long categoryId) {
@@ -72,9 +72,8 @@ public class WishStatsProjectionService {
             incrementTotal(wish.getEventId(), recipientTypeValue, countryId, sourceCategoryId);
         }
 
-        // target 집계는 현재 핵심 범위는 아니지만, 기존 구조를 깨지 않도록 로직은 유지한다.
         if (recipientType == RecipientType.TARGET && wish.getRecipientTargetId() != null) {
-            incrementTargetStats(wish.getEventId(), wish.getRecipientTargetId());
+            incrementTargetStats(wish.getEventId(), sourceCategoryId, wish.getRecipientTargetId());
         }
 
         // kjs: DB projection 적재가 끝나면 after-commit Redis 집계를 위한 이벤트를 발행한다.
@@ -98,8 +97,8 @@ public class WishStatsProjectionService {
         );
     }
 
-    private void incrementTargetStats(Long eventId, Long targetId) {
-        wishTargetStatsRepository.upsertIncrement(eventId, targetId, 1L);
+    private void incrementTargetStats(Long eventId, Long categoryId, Long targetId) {
+        wishStatsTargetRepository.upsertIncrement(eventId, categoryId, targetId, 1L);
     }
 
     private void incrementTotal(

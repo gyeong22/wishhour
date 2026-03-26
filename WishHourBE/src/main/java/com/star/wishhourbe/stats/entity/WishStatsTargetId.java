@@ -15,10 +15,13 @@ import java.io.Serializable;
 @EqualsAndHashCode
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
-public class WishTargetStatsId implements Serializable {
+public class WishStatsTargetId implements Serializable {
 
     @Column(name = "event_id", nullable = false)
     private Long eventId;
+
+    @Column(name = "category_id", nullable = false)
+    private Long categoryId;
 
     @Column(name = "target_id", nullable = false)
     private Long targetId;

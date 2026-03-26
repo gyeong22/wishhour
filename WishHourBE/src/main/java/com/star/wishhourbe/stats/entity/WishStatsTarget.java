@@ -15,17 +15,15 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.Instant;
 
 @Entity
-@Table(name = "wish_target_stats")
+@Table(name = "wish_stats_target")
 @Getter
 @NoArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-// 2026-03-23 기준:
-// 이 엔티티는 현재 핵심 집계 범위(source/hourly) 밖이다.
-// 다만 기존 구현과 DB 흔적을 구분하기 위해 삭제하지 않고 남겨 둔다.
-public class WishTargetStats {
+// 카테고리 선택형 타겟 순위 aggregate.
+public class WishStatsTarget {
 
     @EmbeddedId
-    private WishTargetStatsId id;
+    private WishStatsTargetId id;
 
     @Column(name = "wish_count", nullable = false)
     private long wishCount;
@@ -39,7 +37,7 @@ public class WishTargetStats {
     private Instant updatedAt;
 
     @Builder
-    public WishTargetStats(WishTargetStatsId id, long wishCount) {
+    public WishStatsTarget(WishStatsTargetId id, long wishCount) {
         this.id = id;
         this.wishCount = wishCount;
     }

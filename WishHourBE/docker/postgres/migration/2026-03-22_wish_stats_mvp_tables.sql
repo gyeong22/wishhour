@@ -58,23 +58,22 @@ CREATE INDEX IF NOT EXISTS idx_wish_stats_hourly_event_country_bucket
 CREATE INDEX IF NOT EXISTS idx_wish_stats_hourly_event_country_category_bucket
     ON wish_stats_hourly (event_id, country_id, category_id, bucket_hour);
 
--- 2026-03-23 기준:
--- target 집계는 현재 핵심 통계 범위에서 제외됐다.
--- 다만 기존 projection 설계 흔적과 호환 영향 확인을 위해 DDL은 삭제하지 않고 남긴다.
--- 이후 target 통계를 완전히 버리기로 확정되면 이 테이블과 관련 조회 경로를 함께 정리한다.
-CREATE TABLE IF NOT EXISTS wish_target_stats (
+CREATE TABLE IF NOT EXISTS wish_stats_target (
     event_id BIGINT NOT NULL,
+    category_id BIGINT NOT NULL,
     target_id BIGINT NOT NULL,
     wish_count BIGINT NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NULL DEFAULT NOW(),
-    CONSTRAINT pk_wish_target_stats PRIMARY KEY (event_id, target_id),
-    CONSTRAINT chk_wish_target_stats_count_non_negative CHECK (wish_count >= 0)
+    CONSTRAINT pk_wish_stats_target PRIMARY KEY (event_id, category_id, target_id),
+    CONSTRAINT chk_wish_stats_target_count_non_negative CHECK (wish_count >= 0),
+    CONSTRAINT chk_wish_stats_target_category_positive CHECK (category_id > 0)
 );
 
--- 2026-03-23 기준 보류 인덱스:
--- target 랭킹 조회를 위한 보조 인덱스이며, 현재 축소 범위에서는 직접 사용하지 않는다.
-CREATE INDEX IF NOT EXISTS idx_wish_target_stats_event_count
-    ON wish_target_stats (event_id, wish_count DESC);
+CREATE INDEX IF NOT EXISTS idx_wish_stats_target_event_category_count
+    ON wish_stats_target (event_id, category_id, wish_count DESC, target_id);
+
+CREATE INDEX IF NOT EXISTS idx_wish_stats_target_event_count
+    ON wish_stats_target (event_id, wish_count DESC, target_id);
 
 COMMIT;

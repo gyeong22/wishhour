@@ -3,10 +3,9 @@ package com.star.wishhourbe.stats.service;
 import com.star.wishhourbe.stats.dto.StatsAxisCountResponse;
 import com.star.wishhourbe.stats.dto.StatsHourlyPointResponse;
 import com.star.wishhourbe.stats.dto.StatsTargetCountResponse;
-import com.star.wishhourbe.stats.entity.WishTargetStats;
 import com.star.wishhourbe.stats.repository.WishStatsHourlyRepository;
+import com.star.wishhourbe.stats.repository.WishStatsTargetRepository;
 import com.star.wishhourbe.stats.repository.WishStatsTotalRepository;
-import com.star.wishhourbe.stats.repository.WishTargetStatsRepository;
 import com.star.wishhourbe.wish.entity.RecipientType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -17,7 +16,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,7 +29,7 @@ public class StatsProjectionQueryService {
     private final WishStatsTotalRepository wishStatsTotalRepository;
     // 카테고리 선택 시 타겟 순위 조회 read model.
     // categoryId 미선택 호출도 기존 호환을 위해 함께 지원한다.
-    private final WishTargetStatsRepository wishTargetStatsRepository;
+    private final WishStatsTargetRepository wishStatsTargetRepository;
 
     public List<StatsHourlyPointResponse> getHourlyTrend(
             Long eventId,
@@ -97,20 +95,13 @@ public class StatsProjectionQueryService {
 
     public List<StatsTargetCountResponse> getTargetCounts(Long eventId, Long categoryId, int size) {
         int normalizedSize = Math.max(1, Math.min(size, 100));
-        List<WishTargetStats> rows = categoryId == null
-                ? wishTargetStatsRepository.findTopByEventId(eventId, PageRequest.of(0, normalizedSize))
-                : wishTargetStatsRepository.findTopByEventIdAndCategoryId(
+        return categoryId == null
+                ? wishStatsTargetRepository.findTopCountsByEventId(eventId, PageRequest.of(0, normalizedSize))
+                : wishStatsTargetRepository.findTopCountsByEventIdAndCategoryId(
                         eventId,
                         categoryId,
                         PageRequest.of(0, normalizedSize)
                 );
-        return rows.stream()
-                .map(toTargetCountResponse())
-                .toList();
-    }
-
-    private Function<WishTargetStats, StatsTargetCountResponse> toTargetCountResponse() {
-        return row -> new StatsTargetCountResponse(row.getId().getTargetId(), row.getWishCount());
     }
 
     private int normalizeCountryLimit(Long categoryId, Integer size) {

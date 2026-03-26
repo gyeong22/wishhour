@@ -12,7 +12,7 @@
 - `2026-03-20_country_audit_columns.sql`
   - `country` 테이블에 `created_at`, `updated_at`를 추가하고 기존 row를 backfill 한다.
 - `2026-03-22_wish_stats_mvp_tables.sql`
-  - `wish_stats_source`, `wish_stats_hourly`, `wish_target_stats` 기본 테이블을 만든다.
+  - `wish_stats_source`, `wish_stats_hourly`, `wish_stats_target` 기본 테이블을 만든다.
 - `2026-03-23_stats_projection_recipient_hourly.sql`
   - `wish_stats_hourly`에 `recipient_type` 축을 추가하고 source 기준으로 hourly를 다시 만든다.
 - `manual/wish_stats_source_backfill.sql`
