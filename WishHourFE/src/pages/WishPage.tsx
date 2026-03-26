@@ -307,6 +307,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const requestSeqRef = useRef(0);
 
     const skipSuggestOnceRef = useRef(false);
+    const hasPrefilledNicknameRef = useRef(false);
 
     useEffect(() => {
         if (!hasStoredAccessToken()) return;
@@ -333,9 +334,11 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     }, []);
 
     useEffect(() => {
-        if (!profileNickname || nickname) return;
-        setNickname(profileNickname);
-    }, [profileNickname, nickname]);
+        if (!profileNickname || hasPrefilledNicknameRef.current) return;
+
+        setNickname((prev) => prev || profileNickname);
+        hasPrefilledNicknameRef.current = true;
+    }, [profileNickname]);
 
     useEffect(() => {
         if (skipSuggestOnceRef.current) {
