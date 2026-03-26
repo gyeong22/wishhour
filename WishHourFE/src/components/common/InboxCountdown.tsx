@@ -98,7 +98,7 @@ export default function InboxCountdown({ onOpen }: InboxCountdownProps) {
       <p className={`m-0 mt-[6vw] md:mt-[4vw] lg:mt-[3vw] text-text-main ${TEXT_DATE}`}>
         3월 28일
       </p>
-      <p className={`m-0 text-text-main ${TEXT_TITLE_CD}`}>오후 9시 오픈</p>
+      <p className={`m-0 text-text-main ${TEXT_TITLE_CD}`}>오후 9시 30분 오픈</p>
       <div className={COUNTDOWN_ROW}>
         {TIME_UNITS.map(({ key, label }, index) => (
           <Fragment key={key}>
