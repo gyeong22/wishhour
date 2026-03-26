@@ -126,4 +126,25 @@ class StatsProjectionQueryServiceTest {
         assertThat(response.get(0).getTargetId()).isEqualTo(1001L);
         assertThat(response.get(0).getWishCount()).isEqualTo(8L);
     }
+
+    @Test
+    @DisplayName("targets는 categoryId가 있으면 해당 카테고리 타겟만 조회한다")
+    void getTargetCountsUsesCategoryFilterWhenPresent() {
+        when(wishTargetStatsRepository.findTopByEventIdAndCategoryId(eq(31L), eq(8L), any(Pageable.class)))
+                .thenReturn(List.of(
+                        WishTargetStats.builder()
+                                .id(new WishTargetStatsId(31L, 9001L))
+                                .wishCount(15L)
+                                .build()
+                ));
+
+        List<StatsTargetCountResponse> response = statsProjectionQueryService.getTargetCounts(31L, 8L, 10);
+
+        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
+        verify(wishTargetStatsRepository).findTopByEventIdAndCategoryId(eq(31L), eq(8L), pageableCaptor.capture());
+        assertThat(pageableCaptor.getValue().getPageSize()).isEqualTo(10);
+        assertThat(response).hasSize(1);
+        assertThat(response.get(0).getTargetId()).isEqualTo(9001L);
+        assertThat(response.get(0).getWishCount()).isEqualTo(15L);
+    }
 }

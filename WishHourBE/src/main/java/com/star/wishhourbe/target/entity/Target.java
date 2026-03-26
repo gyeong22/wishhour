@@ -21,7 +21,13 @@ import java.util.List;
  * - 예: "나무" = "tree" = "TREE" = "木" (모두 같은 Target)
  */
 @Entity
-@Table(name = "target")
+@Table(
+        name = "target",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_target_category_name",
+                columnNames = {"category_id", "name"}
+        )
+)
 @Getter
 @NoArgsConstructor
 @AttributeOverride(name = "id", column = @Column(name = "target_id"))

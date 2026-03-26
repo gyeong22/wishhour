@@ -6,6 +6,8 @@ import axios from 'axios';
 import type { ApiResponse } from '../features/auth/types';
 import { useEffect, useRef, useState } from 'react';
 import { createWish, fetchTargetSuggestions, type TargetSuggestion } from '../features/wishes/api';
+import { getMyProfileApi } from '../features/users/api';
+import { hasStoredAccessToken } from '../lib/axios';
 
 // ============================================
 // 카테고리 목록
@@ -50,6 +52,7 @@ type Step1Props = {
 
 type Step2Props = {
     nickname: string;
+    nicknamePlaceholder?: string;
     wish: string;
     onChangeNickname: (v: string) => void;
     onChangeWish: (v: string) => void;
@@ -204,7 +207,7 @@ function WishStep1({ target, category, onChangeTarget, onChangeCategory, errors,
                     value={target}
                     onChange={(e) => onChangeTarget(e.target.value)}
                     onKeyDown={onTargetKeyDown}
-                    maxLength={8}
+                    maxLength={20}
                     className={`${INPUT} wish-placeholder`}
                 />
                 {isSuggestOpen && (
@@ -245,7 +248,7 @@ function WishStep1({ target, category, onChangeTarget, onChangeCategory, errors,
 // ============================================
 // Step 2: 닉네임 + 소원 내용
 // ============================================
-function WishStep2({ nickname, wish, onChangeNickname, onChangeWish, errors }: Step2Props) {
+function WishStep2({ nickname, nicknamePlaceholder, wish, onChangeNickname, onChangeWish, errors }: Step2Props) {
     return (
         <>
             <h2 className="pb-[1.3vw] text-center text-[6vw] font-bold leading-tight text-[#2a2535] md:pb-[0.8vw] md:text-[3.8vw] lg:pb-[0.5vw] lg:text-[1.5vw]">
@@ -254,7 +257,7 @@ function WishStep2({ nickname, wish, onChangeNickname, onChangeWish, errors }: S
 
             <input
                 type="text"
-                placeholder="닉네임을 입력해줘"
+                placeholder={nicknamePlaceholder ?? '\uB2C9\uB124\uC784\uC744 \uC785\uB825\uD574\uC918'}
                 value={nickname}
                 onChange={(e) => onChangeNickname(e.target.value)}
                 onBlur={(e) => onChangeNickname(e.target.value.slice(0, 8))}
@@ -286,6 +289,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const [target, setTarget] = useState('');
     const [category, setCategory] = useState<CategoryCode | ''>('');
     const [nickname, setNickname] = useState('');
+    const [profileNickname, setProfileNickname] = useState('');
     const [wish, setWish] = useState('');
 
     const [step1Errors, setStep1Errors] = useState<{ target?: string; targetId?: string; category?: string }>({});
@@ -303,6 +307,38 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const requestSeqRef = useRef(0);
 
     const skipSuggestOnceRef = useRef(false);
+    const hasPrefilledNicknameRef = useRef(false);
+
+    useEffect(() => {
+        if (!hasStoredAccessToken()) return;
+
+        let isMounted = true;
+
+        const loadMyProfile = async () => {
+            try {
+                const result = await getMyProfileApi();
+                if (!isMounted || !result.success) return;
+
+                const nextNickname = result.data?.nickname?.trim() ?? '';
+                setProfileNickname(nextNickname);
+            } catch {
+                if (isMounted) setProfileNickname('');
+            }
+        };
+
+        void loadMyProfile();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!profileNickname || hasPrefilledNicknameRef.current) return;
+
+        setNickname((prev) => prev || profileNickname);
+        hasPrefilledNicknameRef.current = true;
+    }, [profileNickname]);
 
     useEffect(() => {
         if (skipSuggestOnceRef.current) {
@@ -343,7 +379,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const handleStep1Submit = () => {
         const errors: { target?: string; category?: string } = {};
         if (target.trim() === '') errors.target = '한 글자 이상 입력해야 해';
-        if (target.length > 8) errors.target = '최대 8자까지 입력할 수 있어';
+        if (target.length > 20) errors.target = '최대 20자까지 입력할 수 있어';
         if (category === '') errors.category = '카테고리를 선택해줘';
         if (Object.keys(errors).length > 0) { setStep1Errors(errors); return; }
         setStep1Errors({});
@@ -352,8 +388,9 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
 
     const handleStep2Submit = async () => {
         const errors: { nickname?: string; wish?: string } = {};
-        if (nickname.trim() === '') errors.nickname = '한 글자 이상 입력해야 해';
-        if (nickname.length > 8) errors.nickname = '최대 8자까지 입력할 수 있어';
+        const resolvedNickname = nickname.trim() || profileNickname;
+        if (resolvedNickname === '') errors.nickname = '한 글자 이상 입력해야 해';
+        if (resolvedNickname.length > 8) errors.nickname = '최대 8자까지 입력할 수 있어';
         if (wish.trim() === '') errors.wish = '소원을 입력해줘';
         if (wish.length > 300) errors.wish = '최대 300자까지 입력할 수 있어';
         if (Object.keys(errors).length > 0) { setStep2Errors(errors); return; }
@@ -363,7 +400,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
             const wishBody = {
                 recipientType: 'TARGET' as const,
                 content: wish.trim(),
-                nickname: nickname.trim(),
+                nickname: resolvedNickname,
                 recipientTarget: target.trim(),
                 eventId,
                 categoryId: CATEGORIES.find((c) => c.code === category)?.id ?? null,
@@ -374,7 +411,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                 return;
             }
             setIsSubmitted(true);
-        } catch (error: any) {
+        } catch (error: unknown) {
             if (axios.isAxiosError<ApiResponse<null>>(error)) {
                 const serverMessage = error.response?.data?.message;
                 setErrorToast(serverMessage ?? '소원을 전하지 못했어... 다시 시도해줘');
@@ -525,6 +562,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                             ) : (
                                 <WishStep2
                                     nickname={nickname}
+                                    nicknamePlaceholder={profileNickname || undefined}
                                     wish={wish}
                                     onChangeNickname={setNickname}
                                     onChangeWish={setWish}
