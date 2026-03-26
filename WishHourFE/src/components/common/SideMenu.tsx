@@ -1,9 +1,10 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+﻿import { memo, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { logoutApi } from '../../features/auth/api';
 import { clearAccessToken, hasStoredAccessToken } from '../../lib/axios';
 import { useUIStore } from '../../stores/uiStore';
 import navStarImage from '../../assets/images/nav_star.svg';
+import { fetchTargetSuggestions, type TargetSuggestion } from '../../features/wishes/api';
 
 // ============================================
 // 메뉴 항목 데이터
@@ -112,14 +113,15 @@ const SideMenu = memo(function SideMenu() {
 
   const [searchValue, setSearchValue] = useState('');
 
-  const handleSearchKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== 'Enter') return;
-    const trimmed = searchValue.trim();
-    if (trimmed === '') return;
-    setSearchValue('');
-    closeMenu();
-    navigate(`/search?q=${encodeURIComponent(trimmed)}`);
-  }, [searchValue, closeMenu, navigate]);
+  const [suggestions, setSuggestions] = useState<TargetSuggestion[]>([]);
+  const [isSuggestOpen, setIsSuggestOpen] = useState(false);
+  const [isSuggestLoading, setIsSuggestLoading] = useState(false);
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
+
+  const debounceRef = useRef<number | null>(null);
+  const requestSeqRef = useRef(0);
+  const skipSuggestOnceRef = useRef(false);
+  const suggestWrapRef = useRef<HTMLDivElement | null>(null);
 
   const menuItems = useMemo(
     () => isAuthenticated
@@ -127,6 +129,106 @@ const SideMenu = memo(function SideMenu() {
       : [...COMMON_MENU_ITEMS, ...GUEST_MENU_ITEMS],
     [isAuthenticated],
   );
+
+  useEffect(() => {
+    if (skipSuggestOnceRef.current) {
+      skipSuggestOnceRef.current = false;
+      return;
+    }
+
+    const keyword = searchValue.trim();
+    if (debounceRef.current) window.clearTimeout(debounceRef.current);
+
+    if (!keyword) {
+      setSuggestions([]);
+      setIsSuggestOpen(false);
+      setActiveSuggestionIndex(-1);
+      setIsSuggestLoading(false);
+      return;
+    }
+
+    debounceRef.current = window.setTimeout(async () => {
+      const seq = ++requestSeqRef.current;
+      setIsSuggestLoading(true);
+      try {
+        const list = await fetchTargetSuggestions(keyword, 3);
+        if (seq !== requestSeqRef.current) return;
+        setSuggestions(list);
+        setIsSuggestOpen(list.length > 0);
+        setActiveSuggestionIndex(list.length > 0 ? 0 : -1);
+      } finally {
+        if (seq === requestSeqRef.current) setIsSuggestLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      if (debounceRef.current) window.clearTimeout(debounceRef.current);
+    };
+  }, [searchValue]);
+
+  useEffect(() => {
+    const handleDocMouseDown = (e: MouseEvent) => {
+      if (!suggestWrapRef.current) return;
+      if (!suggestWrapRef.current.contains(e.target as Node)) {
+        setIsSuggestOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleDocMouseDown);
+    return () => document.removeEventListener('mousedown', handleDocMouseDown);
+  }, []);
+
+  const handleSearchSubmit = useCallback(() => {
+    const trimmed = searchValue.trim();
+    if (trimmed === '') return;
+    setSearchValue('');
+    setSuggestions([]);
+    setIsSuggestOpen(false);
+    setActiveSuggestionIndex(-1);
+    closeMenu();
+    navigate(`/search?q=${encodeURIComponent(trimmed)}`);
+  }, [searchValue, closeMenu, navigate]);
+
+  const handleSelectSuggestion = useCallback((item: TargetSuggestion) => {
+    skipSuggestOnceRef.current = true;
+    setSearchValue(item.name);
+    setIsSuggestOpen(false);
+    setActiveSuggestionIndex(-1);
+  }, []);
+
+  const handleSearchKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && suggestions.length > 0) {
+      e.preventDefault();
+      setIsSuggestOpen(true);
+      setActiveSuggestionIndex((prev) => {
+        if (prev < 0) return 0;
+        if (e.key === 'ArrowDown') return (prev + 1) % suggestions.length;
+        return prev <= 0 ? suggestions.length - 1 : prev - 1;
+      });
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      if (isSuggestOpen && activeSuggestionIndex >= 0 && suggestions[activeSuggestionIndex]) {
+        e.preventDefault();
+        const selected = suggestions[activeSuggestionIndex];
+        setSearchValue('');
+        setSuggestions([]);
+        setIsSuggestOpen(false);
+        setActiveSuggestionIndex(-1);
+        closeMenu();
+        navigate(`/search?q=${encodeURIComponent(selected.name)}`);
+        return;
+      }
+      e.preventDefault();
+      handleSearchSubmit();
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      setIsSuggestOpen(false);
+    }
+  }, [suggestions, isSuggestOpen, activeSuggestionIndex, handleSearchSubmit, closeMenu, navigate]);
 
   return (
     <>
@@ -144,7 +246,7 @@ const SideMenu = memo(function SideMenu() {
         <div className="absolute inset-0 opacity-95 pointer-events-none" style={{ background: 'var(--color-panel-bg)' }} />
 
         {/* 검색 영역 */}
-        <div className="relative flex items-center border border-white bg-white mt-[2.7vw] mb-[3vw] p-[1.5vw_2.25vw] gap-[1.5vw] md:mt-[1.58vw] md:mb-[1.75vw] md:p-[0.88vw_1.3vw] md:gap-[0.88vw] lg:mt-[0.9vw] lg:mb-[1vw] lg:p-[0.5vw_0.75vw] lg:gap-[0.5vw]">
+        <div ref={suggestWrapRef} className="relative flex items-center border border-white bg-white mt-[2.7vw] mb-[3vw] p-[1.5vw_2.25vw] gap-[1.5vw] md:mt-[1.58vw] md:mb-[1.75vw] md:p-[0.88vw_1.3vw] md:gap-[0.88vw] lg:mt-[0.9vw] lg:mb-[1vw] lg:p-[0.5vw_0.75vw] lg:gap-[0.5vw]">
           <svg
             className="shrink-0 text-[rgb(147,147,147)] w-[3vw] h-[3vw] md:w-[1.75vw] md:h-[1.75vw] lg:w-[1vw] lg:h-[1vw]"
             fill="none"
@@ -162,12 +264,40 @@ const SideMenu = memo(function SideMenu() {
 
           <input
             type="text"
-            placeholder="검색"
+            placeholder="검색어"
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             onKeyDown={handleSearchKeyDown}
+            onFocus={() => {
+              if (suggestions.length > 0) setIsSuggestOpen(true);
+            }}
             className="sidemenu-search-input w-full bg-transparent outline-none border-none text-[rgb(147,147,147)] text-[4vw] md:text-[2vw] lg:text-[0.9vw]"
           />
+          {isSuggestOpen && (isSuggestLoading || suggestions.length > 0) && (
+              <div className="absolute left-0 right-0 top-[calc(100%+0.4vw)] z-30 border border-white bg-white">                                             
+              {isSuggestLoading ? (
+                <div className="w-full text-left   px-[2.25vw] py-[1.5vw] text-[4vw] md:px-[1.3vw] md:py-[0.88vw] md:text-[2vw] lg:px-[0.75vw] lg:py-[0.28vw] lg:text-[0.9vw] text-[#2a2535]">
+                  불러오는 중...
+                </div>
+              ) : suggestions.length === 0 ? null : (
+                suggestions.map((item, idx) => (
+                  <button
+                    key={`${item.targetId}-${item.name}`}
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleSelectSuggestion(item);
+                    }}
+                    onMouseEnter={() => setActiveSuggestionIndex(idx)}
+                    className={`w-full text-left px-[2.25vw] py-[0.8vw] md:px-[1.3vw] md:py-[0.48vw] lg:px-[0.75vw] lg:py-[0.28vw] text-[4vw] md:text-[2vw] lg:text-[0.9vw] text-[#2a2535] ${
+    idx === activeSuggestionIndex ? 'bg-gray-200' : ''}`}
+                  >
+                    {item.name}
+                  </button>
+                ))
+              )}
+            </div>
+          )}
         </div>
 
         {/* 메뉴 항목 리스트 */}
