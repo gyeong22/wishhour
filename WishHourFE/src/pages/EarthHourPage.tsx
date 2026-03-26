@@ -10,6 +10,7 @@ import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import TimeBox from '../components/common/TimeBox';
+import GoldButton from '../components/ui/GoldButton';
 import { getTimeLeft } from '../utils/countdownUtils';
 import DotWorldMap from '../components/common/DotWorldMap';
 import KoalaBuilding from '../sections/home/KoalaCharacter';
@@ -68,6 +69,71 @@ const SCROLL_HINT_CSS = `
 const STATS_TRANSITION =
   'opacity 850ms cubic-bezier(0.22, 1, 0.36, 1), transform 850ms cubic-bezier(0.22, 1, 0.36, 1)';
 const EARTH_HOUR_BOX_RADIUS = 'rounded-[3.3vw] md:rounded-[2vw] lg:rounded-[1.3vw]';
+
+// ============================================
+// Typography Tokens — EarthHourPage
+// 모바일 / 태블릿 / 데스크톱 순서의 텍스트 크기입니다.
+// 페이지 전체 글자 크기 조정은 아래 상수만 수정하면 됩니다.
+// ============================================
+
+// 통계 플레이스홀더 섹션
+const EH_TYPO_STATS_LABEL = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw]';
+const EH_TYPO_STATS_HEADLINE = 'text-[6.4vw] md:text-[4.2vw] lg:text-[3.2vw]';
+const EH_TYPO_STATS_BODY = 'text-[3vw] md:text-[1.8vw] lg:text-[1vw]';
+const EH_TYPO_STATS_CARD_TITLE = 'text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]';
+const EH_TYPO_STATS_CARD_BODY = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
+const EH_TYPO_STATS_BUTTON = 'text-[3.2vw] md:text-[1.6vw] lg:text-[1.1vw]';
+
+// 진행 중 히어로 섹션
+const EH_TYPO_HERO_TITLE = 'text-[5.6vw] md:text-[3.6vw] lg:text-[2.8vw]';
+const EH_TYPO_HERO_SUBTITLE = 'text-[2.8vw] md:text-[1.8vw] lg:text-[1.4vw]';
+const EH_TYPO_HERO_DEADLINE = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw]';
+const EH_TYPO_HERO_SCROLL_HINT = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
+
+// 종료 화면
+const EH_TYPO_END_TITLE = 'text-[5.6vw] md:text-[3.6vw] lg:text-[2.8vw]';
+const EH_TYPO_END_SUMMARY = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.3vw]';
+const EH_TYPO_END_COUNT = 'text-[3.2vw] md:text-[2.1vw] lg:text-[1.6vw]';
+
+// ============================================
+// Line-Height Tokens — EarthHourPage
+// 텍스트 블록별 행간 조정은 아래 상수만 수정하면 됩니다.
+// ============================================
+
+// 통계 섹션 제목
+const EH_LEADING_STATS_HEADLINE = 'leading-[1.08]';
+// 일반 설명 문단
+const EH_LEADING_STATS_BODY = 'leading-[1.5]';
+// 카드 제목처럼 두 줄로 보이는 짧은 카피
+const EH_LEADING_STATS_CARD_TITLE = 'leading-[1.4]';
+// 히어로 중앙 소개 문구
+const EH_LEADING_HERO_SUBTITLE = 'leading-relaxed';
+
+// ============================================
+// Spacing Tokens — EarthHourPage
+// 이미지 간격과 크기 조정은 아래 상수만 수정하면 됩니다.
+// ============================================
+
+// 타이틀과 이미지 사이 간격
+const EARTH_HOUR_STORY_TITLE_TO_IMAGE_GAP = 'mt-[3vw] md:mt-[3vw] lg:mt-[2vw]';
+// 이미지 좌우 여백
+const EARTH_HOUR_STORY_IMAGE_MARGIN_X = 'px-[0vw] md:px-[0vw] lg:px-[0vw]';
+// 이미지 상하 여백
+const EARTH_HOUR_STORY_IMAGE_MARGIN_Y = 'pt-[0vw] pb-[5vw] md:pb-[4vw] lg:pb-[2.3vw]';
+// 이미지 최대 너비
+const EARTH_HOUR_STORY_IMAGE_MAX_WIDTH = 'max-w-[560px]';
+
+function EarthHourStorySky() {
+  return (
+    <div className={`${EARTH_HOUR_STORY_IMAGE_MARGIN_X} ${EARTH_HOUR_STORY_IMAGE_MARGIN_Y}`}>
+      <img
+        src="/EarthHourImage2.png"
+        alt="지구 일러스트"
+        className={`mx-auto w-full ${EARTH_HOUR_STORY_IMAGE_MAX_WIDTH} aspect-[16/9] rounded-[2.4vw] border-[0.05vw] border-white/12 object-cover shadow-[0_0.5vw_1.5vw_rgba(0,0,0,0.16)] ${EARTH_HOUR_BOX_RADIUS}`}
+      />
+    </div>
+  );
+}
 
 // ============================================
 // 타이핑 효과 훅
@@ -166,10 +232,14 @@ function StatsPlaceholderSection({
           className={`flex flex-col justify-between border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[5vw] shadow-[0_0.7vw_1.8vw_rgba(0,0,0,0.14)] md:p-[3vw] lg:min-h-[34vw] lg:p-[2.4vw] ${EARTH_HOUR_BOX_RADIUS}`}
         >
           <div>
-            <p className="m-0 text-[3.5vw] uppercase tracking-[0.28vw] text-white/60 md:text-[1.8vw] md:tracking-[0.18vw] lg:text-[1.1vw] lg:tracking-[0.14vw]">
+            <p
+              className={`m-0 uppercase tracking-[0.28vw] text-white/60 md:tracking-[0.18vw] lg:tracking-[0.14vw] ${EH_TYPO_STATS_LABEL}`}
+            >
               Next Section
             </p>
-            <h2 className="mt-[1.6vw] text-[6.4vw] font-bold leading-[1.08] text-white md:mt-[1vw] md:text-[4.2vw] lg:mt-[0.8vw] lg:text-[3.2vw]">
+            <h2
+              className={`mt-[1.6vw] font-bold text-white md:mt-[1vw] lg:mt-[0.8vw] ${EH_TYPO_STATS_HEADLINE} ${EH_LEADING_STATS_HEADLINE}`}
+            >
               {line1}
               {!isLine2Started && <span className="tw-cursor">|</span>}
               {isLine2Started && (
@@ -181,7 +251,10 @@ function StatsPlaceholderSection({
               )}
             </h2>
           </div>
-          <div className="text-[3.5vw] leading-[1.5] text-white/70 md:text-[1.8vw] lg:text-[1.2vw]">
+          <div
+            className={`text-white/70 ${EH_TYPO_STATS_BODY} ${EH_LEADING_STATS_BODY} ${EARTH_HOUR_STORY_TITLE_TO_IMAGE_GAP}`}
+          >
+            <EarthHourStorySky />
             <p className="m-0">어스아워는 매년 3월 마지막 , 1시간 동안 불을 끄며</p>
             <p className="m-0">지구 환경 보호의 의미를 되새기는 글로벌 캠페인입니다.</p>
             <p className="m-0 mt-[1vw]">하지만 그 1시간 동안,</p>
@@ -198,28 +271,28 @@ function StatsPlaceholderSection({
           <article
             className={`flex flex-col border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw] ${EARTH_HOUR_BOX_RADIUS}`}
           >
-            <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
+            <p className={`text-white/60 uppercase ${EH_TYPO_STATS_LABEL}`}>
               어스아워 전
             </p>
 
-            <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+            <p className={`mt-[0.8vw] font-bold text-white ${EH_TYPO_STATS_CARD_TITLE}`}>
               소원을 남겨보세요
             </p>
 
-            <p className="mt-[0.6vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw] leading-[1.5]">
+            <p className={`mt-[0.6vw] text-white/70 ${EH_TYPO_STATS_CARD_BODY} ${EH_TYPO_STATS_BODY}`}>
               대상에게 빈 소원은 실시간으로 반영됩니다
             </p>
 
-            <div className="mt-[0.8vw] space-y-[0.3vw] text-white/80 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]">
+            <div className={`mt-[0.8vw] space-y-[0.3vw] text-white/80 ${EH_TYPO_STATS_BODY}`}>
               <p>• 대상에게 보내는 소원</p>
               <p>• 나에게 전해질 소원</p>
             </div>
 
-            <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+            <p className={`mt-[1vw] font-semibold text-[#efc598] ${EH_TYPO_STATS_CARD_TITLE}`}>
               {participantCountText}
             </p>
 
-            {/* <p className="mt-[1vw] text-[#efc598] font-semibold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw]">
+            {/* <p className={`mt-[1vw] font-semibold text-[#efc598] ${EH_TYPO_STATS_CARD_TITLE}`}>
               1,245명 참여 중
             </p> */}
           </article>
@@ -228,38 +301,40 @@ function StatsPlaceholderSection({
           <article
             className={`flex flex-col border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw] ${EARTH_HOUR_BOX_RADIUS}`}
           >
-            <p className="text-white/60 text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw] uppercase">
+            <p className={`text-white/60 uppercase ${EH_TYPO_STATS_LABEL}`}>
               어스아워 후
             </p>
 
-            <p className="mt-[0.8vw] text-white font-bold text-[3.6vw] md:text-[1.9vw] lg:text-[1.3vw] leading-[1.4]">
+            <p className={`mt-[0.8vw] font-bold text-white ${EH_TYPO_STATS_CARD_TITLE} ${EH_LEADING_STATS_CARD_TITLE}`}>
               소원의 통계와
               <br />
               나에게 도착한 소원을 확인해보세요
             </p>
 
-            <p className="mt-[0.8vw] text-white/70 text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw] leading-[1.5]">
+            <p className={`mt-[0.8vw] text-white/70 ${EH_TYPO_STATS_BODY} ${EH_LEADING_STATS_BODY}`}>
               {isAuthenticated
                 ? `내가 받은 소원: ${inboxWishCountText}`
                 : '로그인하면 내가 받은 소원의 개수를 미리 확인할 수 있습니다'}
             </p>
 
             {isAuthenticated ? (
-              <button
-                type="button"
+              <GoldButton
                 onClick={onOpenMyPageClick}
-                className={`mt-[1.2vw] w-fit bg-[#efc598] px-[1.6vw] py-[0.8vw] text-[3.2vw] font-semibold text-black transition hover:scale-105 md:text-[1.6vw] lg:text-[1.1vw] ${EARTH_HOUR_BOX_RADIUS}`}
+                textColor="#000000"
+                className={`mt-[1.2vw] w-fit px-[1.6vw] py-[0.8vw] font-semibold hover:scale-105 ${EH_TYPO_STATS_BUTTON} ${EARTH_HOUR_BOX_RADIUS}`}
+                style={{ transition: 'background 0.15s ease, opacity 0.3s ease, transform 0.15s ease' }}
               >
                 마이페이지에서 확인하기
-              </button>
+              </GoldButton>
             ) : (
-              <button
-                type="button"
+              <GoldButton
                 onClick={onLoginClick}
-                className={`mt-[1.2vw] w-fit bg-[#efc598] px-[1.6vw] py-[0.8vw] text-[3.2vw] font-semibold text-black transition hover:scale-105 md:text-[1.6vw] lg:text-[1.1vw] ${EARTH_HOUR_BOX_RADIUS}`}
+                textColor="#000000"
+                className={`mt-[1.2vw] w-fit px-[1.6vw] py-[0.8vw] font-semibold hover:scale-105 ${EH_TYPO_STATS_BUTTON} ${EARTH_HOUR_BOX_RADIUS}`}
+                style={{ transition: 'background 0.15s ease, opacity 0.3s ease, transform 0.15s ease' }}
               >
                 로그인하고 확인하기
-              </button>
+              </GoldButton>
             )}
           </article>
         </div>
@@ -290,7 +365,7 @@ function DevToggleButton({
   return (
     <button
       onClick={onClick}
-      className="fixed bottom-[3vw] right-[3vw] z-10 cursor-pointer rounded-[0.6vw] border-[0.05vw] border-white/20 bg-white/10 px-[2vw] py-[1vw] text-[1.6vw] text-white/50 md:bottom-[2vw] md:right-[2vw] md:rounded-[0.4vw] md:px-[1.2vw] md:py-[0.5vw] md:text-[1vw] lg:bottom-[1.5vw] lg:right-[1.5vw] lg:rounded-[0.3vw] lg:px-[0.9vw] lg:py-[0.4vw] lg:text-[0.8vw]"
+      className={`fixed bottom-[3vw] right-[3vw] z-10 cursor-pointer rounded-[0.6vw] border-[0.05vw] border-white/20 bg-white/10 px-[2vw] py-[1vw] text-white/50 md:bottom-[2vw] md:right-[2vw] md:rounded-[0.4vw] md:px-[1.2vw] md:py-[0.5vw] lg:bottom-[1.5vw] lg:right-[1.5vw] lg:rounded-[0.3vw] lg:px-[0.9vw] lg:py-[0.4vw] ${EH_TYPO_DEV_BUTTON}`}
     >
       {label}
     </button>
@@ -612,13 +687,17 @@ export default function EarthHourPage() {
           {/* ============================================ */}
           <section className="relative min-h-screen">
             <div className="relative z-10 flex h-screen flex-col items-center justify-center gap-[2vw] text-center md:gap-[1.3vw] lg:gap-[1vw]">
-              <h1 className="absolute left-1/2 top-[15%] m-0 -translate-x-1/2 whitespace-nowrap text-[5.6vw] font-normal tracking-[0.6vw] text-white md:text-[3.6vw] md:tracking-[0.4vw] lg:text-[2.8vw] lg:tracking-[0.3vw]">
+              <h1
+                className={`absolute left-1/2 top-[15%] m-0 -translate-x-1/2 whitespace-nowrap font-normal tracking-[0.6vw] text-white md:tracking-[0.4vw] lg:tracking-[0.3vw] ${EH_TYPO_END_TITLE}`}
+              >
                 어스아워가 끝났어요
               </h1>
 
-              <p className="absolute left-1/2 top-[23%] m-0 flex -translate-x-1/2 items-baseline gap-[1.6vw] whitespace-nowrap text-[3.5vw] text-white md:gap-[1vw] md:text-[1.8vw] lg:gap-[0.8vw] lg:text-[1.3vw]">
+              <p
+                className={`absolute left-1/2 top-[23%] m-0 flex -translate-x-1/2 items-baseline gap-[1.6vw] whitespace-nowrap text-white md:gap-[1vw] lg:gap-[0.8vw] ${EH_TYPO_END_SUMMARY}`}
+              >
                 총 소원
-                <span className="text-[3.2vw] font-bold text-[#efc598] md:text-[2.1vw] lg:text-[1.6vw]">
+                <span className={`font-bold text-[#efc598] ${EH_TYPO_END_COUNT}`}>
                   {TOTAL_WISH_COUNT.toLocaleString()}
                 </span>
                 개
@@ -647,41 +726,37 @@ export default function EarthHourPage() {
           <section className="relative min-h-screen">
             <style>{SCROLL_HINT_CSS}</style>
             <div className="relative z-10 flex h-screen flex-col items-center justify-center text-center">
-              <h1 className="absolute left-1/2 top-[25%] m-0 -translate-x-1/2 whitespace-nowrap text-[5.6vw] font-normal tracking-[0.8vw] text-white md:text-[3.6vw] md:tracking-[0.5vw] lg:text-[2.8vw] lg:tracking-[0.4vw]">
+              <h1
+                className={`absolute left-1/2 top-[25%] m-0 -translate-x-1/2 whitespace-nowrap font-normal tracking-[0.8vw] text-white md:tracking-[0.5vw] lg:tracking-[0.4vw] ${EH_TYPO_HERO_TITLE}`}
+              >
                 지구를 위한 한 시간
               </h1>
 
-              <p className="absolute left-1/2 top-[35%] m-0 -translate-x-1/2 whitespace-nowrap text-center text-[2.8vw] leading-relaxed text-white/85 md:text-[1.8vw] lg:text-[1.4vw]">
+              <p
+                className={`absolute left-1/2 top-[35%] m-0 -translate-x-1/2 whitespace-nowrap text-center text-white/85 ${EH_TYPO_HERO_SUBTITLE} ${EH_LEADING_HERO_SUBTITLE}`}
+              >
                 불을 끄고
                 <br />
                 별에게 소원을 빌어봐
               </p>
 
-              <p className="absolute left-1/2 top-[48%] m-0 -translate-x-1/2 whitespace-nowrap text-[3.5vw] text-white/75 md:text-[1.8vw] lg:text-[1.1vw]">
+              <p
+                className={`absolute left-1/2 top-[48%] m-0 -translate-x-1/2 whitespace-nowrap text-white/75 ${EH_TYPO_HERO_DEADLINE}`}
+              >
                 3월 28일 오후 8:30까지
               </p>
 
               <div className="absolute left-1/2 top-[55%] flex -translate-x-1/2 items-start gap-[1.34vw] md:gap-[0.87vw] lg:gap-[0.67vw]">
-                <TimeBox value={timeLeft.days} label="day" boxClassName={EARTH_HOUR_BOX_RADIUS} />
-                <TimeBox
-                  value={timeLeft.hours}
-                  label="hours"
-                  boxClassName={EARTH_HOUR_BOX_RADIUS}
-                />
-                <TimeBox
-                  value={timeLeft.minutes}
-                  label="minutes"
-                  boxClassName={EARTH_HOUR_BOX_RADIUS}
-                />
-                <TimeBox
-                  value={timeLeft.seconds}
-                  label="seconds"
-                  boxClassName={EARTH_HOUR_BOX_RADIUS}
-                />
+                <TimeBox value={timeLeft.days} label="day" />
+                <TimeBox value={timeLeft.hours} label="hours" />
+                <TimeBox value={timeLeft.minutes} label="minutes" />
+                <TimeBox value={timeLeft.seconds} label="seconds" />
               </div>
 
               {/* 스크롤 유도 텍스트 */}
-              <p className="pointer-events-none absolute bottom-[20vh] left-1/2 z-[11] m-0 -translate-x-1/2 whitespace-nowrap text-[3.5vw] tracking-[0.2vw] text-white/40 md:text-[1.8vw] md:tracking-[0.14vw] lg:text-[1.2vw] lg:tracking-[0.1vw] [animation:scrollHintBlink_2s_ease-in-out_infinite]">
+              <p
+                className={`pointer-events-none absolute bottom-[20vh] left-1/2 z-[11] m-0 -translate-x-1/2 whitespace-nowrap tracking-[0.2vw] text-white/40 md:tracking-[0.14vw] lg:tracking-[0.1vw] [animation:scrollHintBlink_2s_ease-in-out_infinite] ${EH_TYPO_HERO_SCROLL_HINT}`}
+              >
                 아래로 스크롤해보세요
               </p>
 
