@@ -85,10 +85,10 @@ const EH_TYPO_STATS_CARD_BODY = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
 const EH_TYPO_STATS_BUTTON = 'text-[3.2vw] md:text-[1.6vw] lg:text-[1.1vw]';
 
 // 진행 중 히어로 섹션
-const EH_TYPO_HERO_TITLE = 'text-[5.6vw] md:text-[3.6vw] lg:text-[2.8vw]';
-const EH_TYPO_HERO_SUBTITLE = 'text-[2.8vw] md:text-[1.8vw] lg:text-[1.4vw]';
-const EH_TYPO_HERO_DEADLINE = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw]';
-const EH_TYPO_HERO_SCROLL_HINT = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
+const EH_TYPO_HERO_TITLE = 'text-[7vw] md:text-[5vw] lg:text-[3.2vw]';
+const EH_TYPO_HERO_SUBTITLE = 'text-[4.6vw] md:text-[3vw] lg:text-[1.8vw]';
+const EH_TYPO_HERO_DEADLINE = 'text-[3.5vw] md:text-[2.5vw] lg:text-[1.5vw]';
+const EH_TYPO_HERO_SCROLL_HINT = 'text-[3.5vw] md:text-[3vw] lg:text-[1.3vw]';
 
 // 종료 화면
 const EH_TYPO_END_TITLE = 'text-[5.6vw] md:text-[3.6vw] lg:text-[2.8vw]';
@@ -100,13 +100,13 @@ const EH_TYPO_END_COUNT = 'text-[3.2vw] md:text-[2.1vw] lg:text-[1.6vw]';
 // 텍스트 블록별 행간 조정은 아래 상수만 수정하면 됩니다.
 // ============================================
 
-// 통계 섹션 제목
+// 통계 섹션 제목 행간
 const EH_LEADING_STATS_HEADLINE = 'leading-[1.08]';
-// 일반 설명 문단
+// 일반 설명 문단 행간
 const EH_LEADING_STATS_BODY = 'leading-[1.5]';
-// 카드 제목처럼 두 줄로 보이는 짧은 카피
+// 카드 제목처럼 두 줄로 보이는 짧은 카피 행간
 const EH_LEADING_STATS_CARD_TITLE = 'leading-[1.4]';
-// 히어로 중앙 소개 문구
+// 히어로 중앙 소개 문구 행간
 const EH_LEADING_HERO_SUBTITLE = 'leading-relaxed';
 
 // ============================================
@@ -114,6 +114,10 @@ const EH_LEADING_HERO_SUBTITLE = 'leading-relaxed';
 // 이미지 간격과 크기 조정은 아래 상수만 수정하면 됩니다.
 // ============================================
 
+// 스토리 본문에서 문단 묶음이 바뀔 때 들어가는 상단 여백
+const EH_SPACE_STORY_PARAGRAPH_GAP = 'mt-[1vw] md:mt-[0.8vw] lg:mt-[0.6vw]';
+// 통계 카드에서 강조 수치가 위 설명과 떨어지는 간격
+const EH_SPACE_STATS_HIGHLIGHT_GAP = 'mt-[1vw] md:mt-[0.8vw] lg:mt-[0.6vw]';
 // 타이틀과 이미지 사이 간격
 const EARTH_HOUR_STORY_TITLE_TO_IMAGE_GAP = 'mt-[3vw] md:mt-[3vw] lg:mt-[2vw]';
 // 이미지 좌우 여백
@@ -257,11 +261,11 @@ function StatsPlaceholderSection({
             <EarthHourStorySky />
             <p className="m-0">어스아워는 매년 3월 마지막 , 1시간 동안 불을 끄며</p>
             <p className="m-0">지구 환경 보호의 의미를 되새기는 글로벌 캠페인입니다.</p>
-            <p className="m-0 mt-[1vw]">하지만 그 1시간 동안,</p>
+            <p className={`m-0 ${EH_SPACE_STORY_PARAGRAPH_GAP}`}>하지만 그 1시간 동안,</p>
             <p className="m-0">사람들의 마음은 어디에도 남지 않습니다.</p>
-            <p className="m-0 mt-[1vw]">우리 서비스는 그 순간을 기록하고,</p>
+            <p className={`m-0 ${EH_SPACE_STORY_PARAGRAPH_GAP}`}>우리 서비스는 그 순간을 기록하고,</p>
             <p className="m-0">서로의 소원을 연결하는 공간입니다.</p>
-            <p className="m-0 mt-[1vw]">지금, 누군가를 위해 소원을 남겨보세요.</p>
+            <p className={`m-0 ${EH_SPACE_STORY_PARAGRAPH_GAP}`}>지금, 누군가를 위해 소원을 남겨보세요.</p>
           </div>
         </article>
 
@@ -288,11 +292,11 @@ function StatsPlaceholderSection({
               <p>• 나에게 전해질 소원</p>
             </div>
 
-            <p className={`mt-[1vw] font-semibold text-[#efc598] ${EH_TYPO_STATS_CARD_TITLE}`}>
+            <p className={`${EH_SPACE_STATS_HIGHLIGHT_GAP} font-semibold text-[#efc598] ${EH_TYPO_STATS_CARD_TITLE}`}>
               {participantCountText}
             </p>
 
-            {/* <p className={`mt-[1vw] font-semibold text-[#efc598] ${EH_TYPO_STATS_CARD_TITLE}`}>
+            {/* <p className={`${EH_SPACE_STATS_HIGHLIGHT_GAP} font-semibold text-[#efc598] ${EH_TYPO_STATS_CARD_TITLE}`}>
               1,245명 참여 중
             </p> */}
           </article>
