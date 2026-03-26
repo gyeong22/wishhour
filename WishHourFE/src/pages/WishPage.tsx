@@ -47,6 +47,8 @@ type Step1Props = {
     isSuggestLoading: boolean;
     activeSuggestionIndex: number;
     onSelectSuggestion: (s: TargetSuggestion) => void;
+    onHighlightSuggestion: (idx: number) => void;
+    onTargetFocus: () => void;
     onTargetKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
 };
 
@@ -111,10 +113,10 @@ const SELECT =
 
 
 const SUGGEST_PANEL =
-    'absolute left-0 right-0 z-30 mt-[1vw] bg-[rgba(255,255,255,0.6)] border-[0.6vw] border-white/80 rounded-[1.2vw] text-[3.6vw] md:mt-[0.6vw] md:border-[0.4vw] md:rounded-[0.75vw] md:text-[2.3vw] lg:mt-[0.3vw] lg:border-[0.15vw] lg:rounded-[0.3vw] lg:text-[0.9vw] max-h-[36vw] md:max-h-[24vw] lg:max-h-[10vw] overflow-y-auto';
+    'absolute top-full left-0 right-0 z-30 mt-[1vw] bg-white border-[0.6vw] border-white/80 rounded-[1.2vw] text-[3.6vw] md:mt-[0.6vw] md:border-[0.4vw] md:rounded-[0.75vw] md:text-[2.3vw] lg:mt-[0.3vw] lg:border-[0.15vw] lg:rounded-[0.3vw] lg:text-[0.9vw] max-h-[36vw] md:max-h-[24vw] lg:max-h-[10vw] overflow-y-auto';
 
 const SUGGEST_ITEM =
-    'w-full text-left px-[5.2vw] py-[2.2vw] md:px-[3.3vw] md:py-[1.4vw] lg:px-[1.3vw] lg:py-[0.55vw] text-[#2a2535] hover:bg-white/50'
+    'w-full text-left px-[5.2vw] py-[2.2vw] md:px-[3.3vw] md:py-[1.4vw] lg:px-[1.3vw] lg:py-[0.55vw] text-[#2a2535]';
 
 
 
@@ -172,7 +174,7 @@ function SelectWrapper({ children }: { children: React.ReactNode }) {
 // ============================================
 // Step 1: 소원 대상 + 카테고리
 // ============================================
-function WishStep1({ target, category, onChangeTarget, onChangeCategory, errors, suggestions, isSuggestOpen, isSuggestLoading, activeSuggestionIndex, onSelectSuggestion, onTargetKeyDown }: Step1Props) {
+function WishStep1({ target, category, onChangeTarget, onChangeCategory, errors, suggestions, isSuggestOpen, isSuggestLoading, activeSuggestionIndex, onSelectSuggestion, onHighlightSuggestion, onTargetFocus, onTargetKeyDown }: Step1Props) {
     return (
         <>
             <h2 className="pb-[1.3vw] text-center text-[6vw] font-bold leading-tight text-[#2a2535] md:pb-[0.8vw] md:text-[3.8vw] lg:pb-[0.5vw] lg:text-[1.5vw]">
@@ -206,22 +208,22 @@ function WishStep1({ target, category, onChangeTarget, onChangeCategory, errors,
                     type="text"
                     value={target}
                     onChange={(e) => onChangeTarget(e.target.value)}
+                    onFocus={onTargetFocus}
                     onKeyDown={onTargetKeyDown}
                     maxLength={20}
                     className={`${INPUT} wish-placeholder`}
                 />
-                {isSuggestOpen && (
+                {isSuggestOpen && (isSuggestLoading || suggestions.length > 0) && (
                     <div className={SUGGEST_PANEL}>
                         {isSuggestLoading ? (
                             <div className={SUGGEST_ITEM}>검색 중...</div>
-                        ) : suggestions.length === 0 ? (
-                            <div className={SUGGEST_ITEM}>추천 결과 없음</div>
-                        ) : (
+                        ) : suggestions.length === 0 ? null : (
                             suggestions.map((s, idx) => (
                                 <button
                                     key={`${s.targetId}-${s.name}`}
                                     type="button"
-                                    className={`${SUGGEST_ITEM} ${idx === activeSuggestionIndex ? 'bg-white/60' : ''}`}
+                                    className={`${SUGGEST_ITEM} ${idx === activeSuggestionIndex ? 'bg-gray-200' : ''}`}
+                                    onMouseEnter={() => onHighlightSuggestion(idx)}
                                     onMouseDown={(e) => {
                                         e.preventDefault();
                                         onSelectSuggestion(s);
@@ -364,7 +366,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                 const list = await fetchTargetSuggestions(keyword, 3);
                 if (seq !== requestSeqRef.current) return;
                 setSuggestions(list);
-                setIsSuggestOpen(true);
+                setIsSuggestOpen(list.length > 0);
                 setActiveSuggestionIndex(list.length > 0 ? 0 : -1);
             } finally {
                 if (seq === requestSeqRef.current) setIsSuggestLoading(false);
@@ -438,6 +440,14 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
         setTarget(s.name);
         setIsSuggestOpen(false);
         setActiveSuggestionIndex(-1);
+    };
+
+    const handleTargetFocus = () => {
+        if (suggestions.length > 0) setIsSuggestOpen(true);
+    };
+
+    const handleHighlightSuggestion = (idx: number) => {
+        setActiveSuggestionIndex(idx);
     };
 
     const handleTargetKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -557,6 +567,8 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                                     isSuggestLoading={isSuggestLoading}
                                     activeSuggestionIndex={activeSuggestionIndex}
                                     onSelectSuggestion={handleSelectSuggestion}
+                                    onHighlightSuggestion={handleHighlightSuggestion}
+                                    onTargetFocus={handleTargetFocus}
                                     onTargetKeyDown={handleTargetKeyDown}
                                 />
                             ) : (

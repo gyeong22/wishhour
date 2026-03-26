@@ -15,6 +15,7 @@ import { extractWishErrorMessage } from '../features/wishes/utils/wishDetail';
 import { getWishDetailApi, type WishDetail } from '../features/users/api';
 import { searchWishes } from '../features/search/api';
 import type { SearchResponseData } from '../features/search/types';
+import { fetchTargetSuggestions, type TargetSuggestion } from '../features/wishes/api';
 
 // ============================================
 // 날짜 포맷 유틸
@@ -134,6 +135,10 @@ export default function SearchPage() {
   const query = searchParams.get('q') ?? '';
 
   const [inputValue, setInputValue] = useState(query);
+  const [suggestions, setSuggestions] = useState<TargetSuggestion[]>([]);
+  const [isSuggestOpen, setIsSuggestOpen] = useState(false);
+  const [isSuggestLoading, setIsSuggestLoading] = useState(false);
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
   const [searchData, setSearchData] = useState<SearchResponseData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [page, setPage] = useState(0);
@@ -144,6 +149,10 @@ export default function SearchPage() {
   const [detailMessage, setDetailMessage] = useState('');
 
   const sharePanelRef = useRef<HTMLDivElement | null>(null);
+  const suggestWrapRef = useRef<HTMLDivElement | null>(null);
+  const debounceRef = useRef<number | null>(null);
+  const requestSeqRef = useRef(0);
+  const skipSuggestOnceRef = useRef(false);
 
   const {
     isReportModalOpen,
@@ -227,6 +236,53 @@ export default function SearchPage() {
   }, [page, query]);
 
   useEffect(() => {
+    if (skipSuggestOnceRef.current) {
+      skipSuggestOnceRef.current = false;
+      return;
+    }
+
+    const keyword = inputValue.trim();
+    if (debounceRef.current) window.clearTimeout(debounceRef.current);
+
+    if (!keyword) {
+      setSuggestions([]);
+      setIsSuggestOpen(false);
+      setActiveSuggestionIndex(-1);
+      setIsSuggestLoading(false);
+      return;
+    }
+
+    debounceRef.current = window.setTimeout(async () => {
+      const seq = ++requestSeqRef.current;
+      setIsSuggestLoading(true);
+      try {
+        const list = await fetchTargetSuggestions(keyword, 3);
+        if (seq !== requestSeqRef.current) return;
+        setSuggestions(list);
+        setIsSuggestOpen(list.length > 0);
+        setActiveSuggestionIndex(list.length > 0 ? 0 : -1);
+      } finally {
+        if (seq === requestSeqRef.current) setIsSuggestLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      if (debounceRef.current) window.clearTimeout(debounceRef.current);
+    };
+  }, [inputValue]);
+
+  useEffect(() => {
+    const onDocMouseDown = (e: MouseEvent) => {
+      if (!suggestWrapRef.current) return;
+      if (!suggestWrapRef.current.contains(e.target as Node)) {
+        setIsSuggestOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocMouseDown);
+    return () => document.removeEventListener('mousedown', onDocMouseDown);
+  }, []);
+
+  useEffect(() => {
     if (selectedWishId === null) {
       setWishDetail(null);
       return;
@@ -293,8 +349,38 @@ export default function SearchPage() {
     navigate(`/search?q=${encodeURIComponent(trimmedValue)}`);
   }, [inputValue, navigate]);
 
+  const handleSelectSuggestion = useCallback((item: TargetSuggestion) => {
+    skipSuggestOnceRef.current = true;
+    setInputValue(item.name);
+    setIsSuggestOpen(false);
+    setActiveSuggestionIndex(-1);
+  }, []);
+
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') handleSearch();
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && suggestions.length > 0) {
+      event.preventDefault();
+      setIsSuggestOpen(true);
+      setActiveSuggestionIndex((prev) => {
+        if (prev < 0) return 0;
+        if (event.key === 'ArrowDown') return (prev + 1) % suggestions.length;
+        return prev <= 0 ? suggestions.length - 1 : prev - 1;
+      });
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      if (isSuggestOpen && activeSuggestionIndex >= 0 && suggestions[activeSuggestionIndex]) {
+        event.preventDefault();
+        const selected = suggestions[activeSuggestionIndex];
+        handleSelectSuggestion(selected);
+        navigate(`/search?q=${encodeURIComponent(selected.name)}`);
+        return;
+      }
+      handleSearch();
+      return;
+    }
+
+    if (event.key === 'Escape') setIsSuggestOpen(false);
   };
 
   const handlePageChange = (nextPage: number) => {
@@ -315,7 +401,7 @@ export default function SearchPage() {
 
       <div className={CLS.page}>
         <div className={CLS.searchRow}>
-          <div className={CLS.inputWrap}>
+          <div ref={suggestWrapRef} className={CLS.inputWrap}>
             <svg className={CLS.searchIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 strokeLinecap="round"
@@ -324,14 +410,43 @@ export default function SearchPage() {
                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
               />
             </svg>
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(event) => setInputValue(event.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="검색어를 입력해줘"
-              className={CLS.input}
-            />
+  <input                                                                                                                                      
+    type="text"                                                                                                                               
+    value={inputValue}                                                                                                                        
+    onChange={(event) => setInputValue(event.target.value)}                                                                                   
+    onKeyDown={handleKeyDown}                                                                                                                 
+    onFocus={() => {                                                                                                                          
+      if (suggestions.length > 0) setIsSuggestOpen(true);                                                                                     
+    }}                                                                                                                                        
+    placeholder="검색어를 입력해줘"                                                                                                           
+    className={CLS.input}                                                                                                                     
+  />
+            {isSuggestOpen && (isSuggestLoading || suggestions.length > 0) && (
+              <div className="absolute top-full left-0 right-0 z-30 mt-[1vw] bg-white border-[0.6vw] border-white/80 rounded-[1.2vw] text-[3.6vw] md:mt-[0.6vw] md:border-[0.4vw] md:rounded-[0.75vw] md:text-[2.3vw] lg:mt-[0.3vw] lg:border-[0.15vw] lg:rounded-[0.3vw] lg:text-[0.9vw] max-h-[36vw] md:max-h-[24vw] lg:max-h-[10vw] overflow-y-auto">
+                {isSuggestLoading ? (
+                  <div className="w-full text-left px-[2.25vw] py-[1.5vw] text-[4vw] md:px-[1.3vw] md:py-[0.88vw] md:text-[2vw] lg:px-[0.75vw] lg:py-[0.28vw] lg:text-[0.9vw] text-[#2a2535]">
+                    ???? ?...
+                  </div>
+                ) : suggestions.length === 0 ? null : (
+                  suggestions.map((item, idx) => (
+                    <button
+                      key={`${item.targetId}-${item.name}`}
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleSelectSuggestion(item);
+                      }}
+                      onMouseEnter={() => setActiveSuggestionIndex(idx)}
+                      className={`w-full text-left px-[5.2vw] py-[2.2vw] md:px-[3.3vw] md:py-[1.4vw] lg:px-[1.3vw] lg:py-[0.55vw] text-[#2a2535] ${
+                        idx === activeSuggestionIndex ? 'bg-gray-200' : ''
+                      }`}
+                    >
+                      {item.name}
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
           </div>
           <GoldButton
             onClick={handleSearch}
@@ -441,3 +556,4 @@ export default function SearchPage() {
     </CityBackground>
   );
 }
+
