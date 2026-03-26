@@ -29,9 +29,8 @@ public class StatsProjectionQueryService {
 
     private final WishStatsHourlyRepository wishStatsHourlyRepository;
     private final WishStatsTotalRepository wishStatsTotalRepository;
-    // 2026-03-23 기준:
-    // 타겟 집계는 현재 축소 범위에서 제외됐다.
-    // 삭제 대신 보류 상태로 남겨 두고, 관련 조회 경로가 어디인지 추적 가능하게 유지한다.
+    // 카테고리 선택 시 타겟 순위 조회 read model.
+    // categoryId 미선택 호출도 기존 호환을 위해 함께 지원한다.
     private final WishTargetStatsRepository wishTargetStatsRepository;
 
     public List<StatsHourlyPointResponse> getHourlyTrend(
@@ -93,10 +92,18 @@ public class StatsProjectionQueryService {
     }
 
     public List<StatsTargetCountResponse> getTargetCounts(Long eventId, int size) {
-        // 2026-03-23 기준 보류 경로:
-        // targets API는 핵심 범위 밖이지만 기존 응답 호환과 구현 추적을 위해 남겨 둔다.
+        return getTargetCounts(eventId, null, size);
+    }
+
+    public List<StatsTargetCountResponse> getTargetCounts(Long eventId, Long categoryId, int size) {
         int normalizedSize = Math.max(1, Math.min(size, 100));
-        List<WishTargetStats> rows = wishTargetStatsRepository.findTopByEventId(eventId, PageRequest.of(0, normalizedSize));
+        List<WishTargetStats> rows = categoryId == null
+                ? wishTargetStatsRepository.findTopByEventId(eventId, PageRequest.of(0, normalizedSize))
+                : wishTargetStatsRepository.findTopByEventIdAndCategoryId(
+                        eventId,
+                        categoryId,
+                        PageRequest.of(0, normalizedSize)
+                );
         return rows.stream()
                 .map(toTargetCountResponse())
                 .toList();

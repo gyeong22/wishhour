@@ -35,7 +35,7 @@ public interface WishStatsTotalRepository extends JpaRepository<WishStatsTotal, 
                 NOW(),
                 NOW()
             )
-            ON CONFLICT ON CONSTRAINT pk_wish_stats_total
+            ON CONFLICT (event_id, recipient_type, country_id, category_id)
             DO UPDATE
             SET wish_count = wish_stats_total.wish_count + EXCLUDED.wish_count,
                 updated_at = NOW()

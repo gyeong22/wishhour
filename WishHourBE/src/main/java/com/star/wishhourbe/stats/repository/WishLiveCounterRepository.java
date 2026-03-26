@@ -29,7 +29,7 @@ public interface WishLiveCounterRepository extends JpaRepository<WishLiveCounter
                 NOW(),
                 NOW()
             )
-            ON CONFLICT ON CONSTRAINT pk_wish_live_counter
+            ON CONFLICT (event_id, counter_key)
             DO UPDATE
             SET counter_value = wish_live_counter.counter_value + EXCLUDED.counter_value,
                 updated_at = NOW()
