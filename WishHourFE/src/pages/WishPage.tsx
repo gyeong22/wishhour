@@ -207,7 +207,7 @@ function WishStep1({ target, category, onChangeTarget, onChangeCategory, errors,
                     value={target}
                     onChange={(e) => onChangeTarget(e.target.value)}
                     onKeyDown={onTargetKeyDown}
-                    maxLength={8}
+                    maxLength={20}
                     className={`${INPUT} wish-placeholder`}
                 />
                 {isSuggestOpen && (
@@ -379,7 +379,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const handleStep1Submit = () => {
         const errors: { target?: string; category?: string } = {};
         if (target.trim() === '') errors.target = '한 글자 이상 입력해야 해';
-        if (target.length > 8) errors.target = '최대 8자까지 입력할 수 있어';
+        if (target.length > 20) errors.target = '최대 20자까지 입력할 수 있어';
         if (category === '') errors.category = '카테고리를 선택해줘';
         if (Object.keys(errors).length > 0) { setStep1Errors(errors); return; }
         setStep1Errors({});
