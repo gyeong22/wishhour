@@ -6,11 +6,11 @@
   type CSSProperties,
   type RefObject,
 } from 'react';
+import { useCallback } from 'react';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import TimeBox from '../components/common/TimeBox';
-import GoldButton from '../components/ui/GoldButton';
 import { getTimeLeft } from '../utils/countdownUtils';
 import DotWorldMap from '../components/common/DotWorldMap';
 import KoalaBuilding from '../sections/home/KoalaCharacter';
@@ -130,7 +130,8 @@ const SCROLL_HINT_CSS = `
 const STATS_TRANSITION =
   'opacity 850ms cubic-bezier(0.22, 1, 0.36, 1), transform 850ms cubic-bezier(0.22, 1, 0.36, 1)';
 const EARTH_HOUR_BOX_RADIUS = 'rounded-[3.3vw] md:rounded-[2vw] lg:rounded-[1.3vw]';
-const BUTTON_RADIUS = 'rounded-[2.3vw] md:rounded-[1.2vw] lg:rounded-[0.7vw]';
+const EH_CARD_BASE = 'flex flex-col border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.8)]';
+const EH_CARD_ELEVATED = `${EH_CARD_BASE} shadow-[0_0.7vw_1.8vw_rgba(0,0,0,0.14)]`;
 
 // ============================================
 // Typography Tokens — EarthHourPage
@@ -142,12 +143,8 @@ const BUTTON_RADIUS = 'rounded-[2.3vw] md:rounded-[1.2vw] lg:rounded-[0.7vw]';
 const EH_TYPO_STATS_LABEL = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw]';
 const EH_TYPO_STATS_HEADLINE = 'text-[6.4vw] md:text-[4.2vw] lg:text-[3.2vw]';
 const EH_TYPO_STATS_BODY = 'text-[3vw] md:text-[1.8vw] lg:text-[1vw]';
-const EH_TYPO_STATS_CARD_TITLE = 'text-[3.6vw] md:text-[2.4vw] lg:text-[1.3vw]';
+const EH_TYPO_STATS_CARD_TITLE = 'text-[5vw] md:text-[3vw] lg:text-[1.7vw]';
 const EH_TYPO_STATS_CARD_BODY = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
-const EH_TYPO_STATS_BUTTON = 'text-[3.2vw] md:text-[1.6vw] lg:text-[1.1vw]';
-
-const EH_SIZE_STATS_BUTTON = 'px-[1.6vw] py-[0.8vw] md:px-[1.6vw] md:py-[0.8vw] lg:px-[1.6vw] lg:py-[0.9vw]';
-const EH_SIZE_STATS_LOGIN_BUTTON = 'px-[3vw] py-[2.5vw] md:px-[1.6vw] md:py-[1.6vw] lg:px-[1.2vw] lg:py-[0.7vw]';
 
 // 진행 중 히어로 섹션
 const EH_TYPO_HERO_TITLE = 'text-[7vw] md:text-[5vw] lg:text-[3.2vw]';
@@ -211,8 +208,6 @@ const EH_COUNTDOWN_LABEL =
 // 스토리 본문에서 문단 묶음이 바뀔 때 들어가는 상단 여백
 const EH_SPACE_STORY_PARAGRAPH_GAP = 'mt-[3vw] md:mt-[2vw] lg:mt-[0.6vw]';
 const EH_SPACE_STORY_PARAGRAPH_MARGIN = 'm-0 md:m-0 lg:m-0' ;
-// 통계 카드에서 강조 수치가 위 설명과 떨어지는 간격
-const EH_SPACE_STATS_HIGHLIGHT_GAP = 'mt-[1vw] md:mt-[0.8vw] lg:mt-[0.6vw]';
 // 타이틀과 이미지 사이 간격
 const EARTH_HOUR_STORY_TITLE_TO_IMAGE_GAP = 'mt-[3vw] md:mt-[3vw] lg:mt-[2vw]';
 // 이미지 좌우 여백
@@ -245,7 +240,7 @@ function StatsStoryCard({
 }) {
   return (
     <article
-      className={`flex flex-col justify-between border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] shadow-[0_0.7vw_1.8vw_rgba(0,0,0,0.14)] ${EH_SIZE_STATS_HERO_CARD} ${EARTH_HOUR_BOX_RADIUS}`}
+      className={`${EH_CARD_ELEVATED} justify-between ${EH_SIZE_STATS_HERO_CARD} ${EARTH_HOUR_BOX_RADIUS}`}
     >
       <div>
         <p
@@ -267,7 +262,7 @@ function StatsStoryCard({
         </h2>
       </div>
       <div
-        className={`text-white/70 ${EH_TYPO_STATS_BODY} ${EH_LEADING_STATS_BODY} ${EARTH_HOUR_STORY_TITLE_TO_IMAGE_GAP}`}
+        className={`text-white/80 ${EH_TYPO_STATS_BODY} ${EH_LEADING_STATS_BODY} ${EARTH_HOUR_STORY_TITLE_TO_IMAGE_GAP}`}
       >
         <EarthHourStorySky />
         <p className={EH_SPACE_STORY_PARAGRAPH_MARGIN}>어스아워는 매년 3월 마지막, 1시간 동안 불을 끄며</p>
@@ -296,62 +291,41 @@ function StatsSummaryCards({
   return (
     <div className={`grid grid-rows-2 ${EH_SIZE_STATS_SUBCARD_GRID_GAP}`}>
       <article
-        className={`flex flex-col border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] ${EH_SIZE_STATS_SUBCARD} ${EARTH_HOUR_BOX_RADIUS}`}
+        className={`${EH_CARD_BASE} ${EH_SIZE_STATS_SUBCARD} ${EARTH_HOUR_BOX_RADIUS}`}
       >
-        <p className={`text-white/60 uppercase ${EH_TYPO_STATS_LABEL}`}>어스아워 전</p>
+        <p className={`text-white/60 uppercase ${EH_TYPO_STATS_LABEL}`}>Together With</p>
 
         <p className={`mt-[0.8vw] font-bold text-white ${EH_TYPO_STATS_CARD_TITLE}`}>
-          소원을 남겨보세요
+          함께하는 이들
         </p>
 
         <p className={`mt-[0.6vw] text-white/70 ${EH_TYPO_STATS_CARD_BODY} ${EH_TYPO_STATS_BODY}`}>
-          대상에게 빈 소원은 실시간으로 반영됩니다
+          <br/>2007년 호주 시드니에서 시작되어,<br/>전 세계 190여 개국, 7,000개 이상의 도시가<br/>EARTH HOUR 캠페인에 참여하고 있습니다.
+        </p>
+        <p className={`mt-[0.6vw] text-yellow-100/70 ${EH_TYPO_STATS_CARD_BODY} ${EH_TYPO_STATS_BODY}`}>
+          <br/>WISH HOUR와 함께<br/>지구를 위한, 사랑하는 이들을 위한<br/>커다란 변화를 만들어보세요.
         </p>
 
-        <div className={`mt-[0.8vw] space-y-[0.3vw] text-white/80 ${EH_TYPO_STATS_BODY}`}>
-          <p>• 대상에게 보내는 소원</p>
-          <p>• 나에게 전해질 소원</p>
-        </div>
-
-        <p className={`${EH_SPACE_STATS_HIGHLIGHT_GAP} font-semibold text-[#efc598] ${EH_TYPO_STATS_CARD_TITLE}`}>
-          {participantCountText}
-        </p>
       </article>
 
       <article
-        className={`flex flex-col border-[0.05vw] border-white/15 bg-[rgba(14,18,37,0.62)] ${EH_SIZE_STATS_SUBCARD} ${EARTH_HOUR_BOX_RADIUS}`}
+        className={`${EH_CARD_BASE} ${EH_SIZE_STATS_SUBCARD} ${EARTH_HOUR_BOX_RADIUS}`}
       >
-        <p className={`text-white/60 uppercase ${EH_TYPO_STATS_LABEL}`}>어스아워 후</p>
+        <p className={`text-white/60 uppercase ${EH_TYPO_STATS_LABEL}`}>HOW TO</p>
 
         <p className={`mt-[0.8vw] font-bold text-white ${EH_TYPO_STATS_CARD_TITLE} ${EH_LEADING_STATS_CARD_TITLE}`}>
-          나에게 도착한 소원을  <br />확인해보세요
+          참여방법
         </p>
 
-        <p className={`mt-[0.8vw] text-white/70 ${EH_TYPO_STATS_BODY} ${EH_LEADING_STATS_BODY}`}>
-          {isAuthenticated
-            ? `내가 받은 소원: ${inboxWishCountText}`
-            : '로그인하면 내가 받은 소원의 개수를 미리 확인할 수 있습니다'}
+        <p className={`mt-[0.6vw] text-white/70 ${EH_TYPO_STATS_CARD_BODY} ${EH_TYPO_STATS_BODY}`}>
+          <br/>3월 28일 저녁 8시 30분부터 1시간 동안,
+          <br/> 지구의 안녕을 바라며 불을 꺼주세요.<br/> <br/>
         </p>
-
-        {isAuthenticated ? (
-          <GoldButton
-            onClick={onOpenMyPageClick}
-            textColor="#000000"
-            className={`mt-[1.2vw] w-fit font-semibold ${EH_TYPO_STATS_BUTTON} ${EH_SIZE_STATS_BUTTON} ${EARTH_HOUR_BOX_RADIUS}`}
-            style={{ transition: 'background 0.15s ease, opacity 0.3s ease, transform 0.15s ease' }}
-          >
-            마이페이지에서 확인하기
-          </GoldButton>
-        ) : (
-          <GoldButton
-            onClick={onLoginClick}
-            textColor="#000000"
-            className={`mt-[1.2vw] w-fit font-semibold ${EH_TYPO_STATS_BUTTON} ${EH_SIZE_STATS_LOGIN_BUTTON} ${BUTTON_RADIUS}`}
-            style={{ transition: 'background 0.15s ease, opacity 0.3s ease, transform 0.15s ease' }}
-          >
-            로그인하고 확인하기
-          </GoldButton>
-        )}
+        <p className={`mt-[0.6vw] text-yellow-100/70 ${EH_TYPO_STATS_CARD_BODY} ${EH_TYPO_STATS_BODY}`}>
+          어스아워가 종료된 후,<br/>
+          소중한 이들이 남겨준 소원들이 <br/>
+          별을 타고 WishHour로 날아올 거예요 ⭒★₊ᐟᐟ
+        </p>
       </article>
     </div>
   );
