@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 
 const TARGET_DATE = new Date('2026-03-28T21:30:00+09:00');
 
@@ -11,10 +11,20 @@ const COUNTDOWN_PANEL =
   'flex h-full w-full flex-col items-center justify-center text-center ' +
   'gap-[1.8vw] md:gap-[1.05vw] lg:gap-[0.62vw]';
 
-const COUNTDOWN_GRID =
-  'grid grid-cols-4 w-full max-w-[60vw] mt-[3.9vw] gap-[2vw] ' +
+const COUNTDOWN_ROW =
+  'flex items-start justify-center w-full max-w-[60vw] mt-[3.9vw] gap-[2vw] ' +
   'md:max-w-[36vw] md:mt-[2.3vw] md:gap-[1.2vw] ' +
   'lg:max-w-[21vw] lg:mt-[1.3vw] lg:gap-[0.7vw]';
+
+const SEPARATOR_WRAP =
+  'flex min-h-[18vw] items-center ' +
+  'md:min-h-[10.8vw] ' +
+  'lg:min-h-[6.5vw]';
+
+const SEPARATOR =
+  '-mx-[0.66vw] text-[3.1vw] font-bold leading-none text-text-main ' +
+  'md:-mx-[0.46vw] md:text-[2.2vw] ' +
+  'lg:-mx-[0.32vw] lg:text-[1.6vw]';
 
 const COUNTDOWN_BOX =
   'flex items-center justify-center rounded-[2.22vw] bg-[rgba(255,255,255,0.92)] ' +
@@ -89,16 +99,23 @@ export default function InboxCountdown({ onOpen }: InboxCountdownProps) {
         3월 28일
       </p>
       <p className={`m-0 text-text-main ${TEXT_TITLE_CD}`}>오후 9시 오픈</p>
-      <div className={COUNTDOWN_GRID}>
-        {TIME_UNITS.map(({ key, label }) => (
-          <div key={key} className="flex flex-col items-center gap-[1.8vw] md:gap-[1.05vw] lg:gap-[0.62vw]">
-            <div className={COUNTDOWN_BOX}>
-              <span className={`text-text-main leading-none ${TEXT_COUNTDOWN}`}>
-                {pad(timeLeft[key])}
-              </span>
+      <div className={COUNTDOWN_ROW}>
+        {TIME_UNITS.map(({ key, label }, index) => (
+          <Fragment key={key}>
+            {index > 0 && (
+              <div className={SEPARATOR_WRAP}>
+                <span className={SEPARATOR} aria-hidden="true">:</span>
+              </div>
+            )}
+            <div className="flex flex-col items-center gap-[1.8vw] md:gap-[1.05vw] lg:gap-[0.62vw]">
+              <div className={COUNTDOWN_BOX}>
+                <span className={`text-text-main leading-none ${TEXT_COUNTDOWN}`}>
+                  {pad(timeLeft[key])}
+                </span>
+              </div>
+              <span className={`text-text-main leading-none opacity-80 ${TEXT_BASE}`}>{label}</span>
             </div>
-            <span className={`text-text-main leading-none opacity-80 ${TEXT_BASE}`}>{label}</span>
-          </div>
+          </Fragment>
         ))}
       </div>
     </div>
