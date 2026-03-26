@@ -128,14 +128,19 @@ export async function fetchStatsCategoryCounts(
 }
 
 /**
- * 예전 타겟 랭킹 API 호환용 함수.
+ * 타겟 랭킹 API 조회.
  *
- * 현재 문서 기준 핵심 범위에서는 빠져 있지만,
- * 기존 구현 흔적과 호환을 위해 FE helper는 일단 남겨둔다.
+ * categoryId가 있으면 해당 카테고리 target TOP,
+ * 없으면 이벤트 전체 target TOP을 조회한다.
  */
-export async function fetchStatsTargetCounts(eventId: number, size = 20): Promise<StatsTargetCount[]> {
+export async function fetchStatsTargetCounts(
+  eventId: number,
+  categoryId?: number,
+  size = 20
+): Promise<StatsTargetCount[]> {
+  const query = toSearchParams({ eventId, categoryId, size });
   const response = await apiClient.get<ApiStatsTargetCountResponse>(
-    `/api/stats/projection/targets?eventId=${eventId}&size=${size}`
+    `/api/stats/projection/targets?${query}`
   );
   return response.data.data;
 }
@@ -223,10 +228,13 @@ export async function fetchCategoryCountView(
  * target 랭킹 응답을 화면용 view model로 변환한다.
  *
  * targetId만으로는 의미가 약해서 각 target 상세명을 병렬로 읽어와 붙인다.
- * 현재 핵심 범위는 아니지만 나중에 타겟 집계가 다시 필요해질 수 있어 helper는 유지한다.
  */
-export async function fetchTargetCountView(eventId: number, size = 20): Promise<TargetCountView[]> {
-  const counts = await fetchStatsTargetCounts(eventId, size);
+export async function fetchTargetCountView(
+  eventId: number,
+  categoryId?: number,
+  size = 20
+): Promise<TargetCountView[]> {
+  const counts = await fetchStatsTargetCounts(eventId, categoryId, size);
 
   const targets = await Promise.all(
     counts.map(async (count) => ({
