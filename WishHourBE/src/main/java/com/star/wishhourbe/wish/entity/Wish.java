@@ -23,8 +23,8 @@ public class Wish extends BaseEntity {
     @Column(name = "country_id", nullable = true) // TODO nullable false
     private Long countryId;
 
-    @Column(name = "category_id", nullable = true)
-    private Long categoryId;
+//    @Column(name = "category_id", nullable = true)
+//    private Long categoryId;
 
     @Column(name = "nickname")
     private String nickname;
@@ -63,8 +63,8 @@ public class Wish extends BaseEntity {
             Long recipientUserId,
             RecipientType recipientType,
             Long shareLinkId,
-            Long eventId,
-            Long categoryId
+            Long eventId
+//            Long categoryId
     ) {
         this.writerUserId = writerUserId;
         this.countryId = countryId;
@@ -76,7 +76,7 @@ public class Wish extends BaseEntity {
         this.recipientType = recipientType;
         this.shareLinkId = shareLinkId;
         this.eventId = eventId;
-        this.categoryId = categoryId;
+//        this.categoryId = categoryId;
         validateRecipient();
     }
 
