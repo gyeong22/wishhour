@@ -67,6 +67,14 @@ function cancelAutoScrollAnimation(animationFrameRef: { current: number | null }
   animationFrameRef.current = null;
 }
 
+function getClosestAutoScrollTargetIndex(scrollY: number, targets: number[]): number {
+  return targets.reduce((closestIndex, target, index) => {
+    return Math.abs(target - scrollY) < Math.abs(targets[closestIndex] - scrollY)
+      ? index
+      : closestIndex;
+  }, 0);
+}
+
 function startAutoScrollAnimation({
   targetY,
   animationFrameRef,
@@ -139,20 +147,20 @@ const EH_CARD_ELEVATED = `${EH_CARD_BASE} shadow-[0_0.7vw_1.8vw_rgba(0,0,0,0.14)
 // 페이지 전체 글자 크기 조정은 아래 상수만 수정하면 됩니다.
 // ============================================
 
-// 통계 플레이스홀더 섹션
+// 통계 플레이스홀더 섹션 텍스트
 const EH_TYPO_STATS_LABEL = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.1vw]';
 const EH_TYPO_STATS_HEADLINE = 'text-[6.4vw] md:text-[4.2vw] lg:text-[3.2vw]';
 const EH_TYPO_STATS_BODY = 'text-[3vw] md:text-[1.8vw] lg:text-[1vw]';
 const EH_TYPO_STATS_CARD_TITLE = 'text-[5vw] md:text-[3vw] lg:text-[1.7vw]';
 const EH_TYPO_STATS_CARD_BODY = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
 
-// 진행 중 히어로 섹션
+// 진행 중 히어로 섹션 텍스트
 const EH_TYPO_HERO_TITLE = 'text-[7vw] md:text-[5vw] lg:text-[3.2vw]';
 const EH_TYPO_HERO_SUBTITLE = 'text-[4.6vw] md:text-[3vw] lg:text-[1.8vw]';
 const EH_TYPO_HERO_DEADLINE = 'text-[3.5vw] md:text-[2.5vw] lg:text-[1.5vw]';
 const EH_TYPO_HERO_SCROLL_HINT = 'text-[3.5vw] md:text-[3vw] lg:text-[1.3vw]';
 
-// 종료 화면
+// 종료 화면 텍스트
 const EH_TYPO_END_TITLE = 'text-[5.6vw] md:text-[3.6vw] lg:text-[2.8vw]';
 const EH_TYPO_END_SUMMARY = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.3vw]';
 const EH_TYPO_END_COUNT = 'text-[3.2vw] md:text-[2.1vw] lg:text-[1.6vw]';
@@ -178,8 +186,8 @@ const EH_LEADING_HERO_SUBTITLE = 'leading-relaxed';
 const EH_SIZE_STATS_LAYOUT = 'w-[90vw] md:w-[60vw] lg:w-[60vw]';
 const EH_SIZE_STATS_LAYOUT_GAP = 'gap-[3vw] md:gap-[2vw] lg:gap-[1.5vw]';
 const EH_SIZE_STATS_HERO_CARD = 'p-[5vw] md:p-[3vw] lg:min-h-[34vw] lg:p-[2.4vw]';
-const EH_SIZE_STATS_SUBCARD_GRID_GAP = 'gap-[3vw] md:gap-[1.6vw] lg:gap-[1.2vw]';
-const EH_SIZE_STATS_SUBCARD = 'p-[3.5vw] md:p-[2.3vw] lg:p-[1.8vw]';
+const EH_SIZE_STATS_SUBCARD_GRID_GAP = 'gap-[3vw] md:gap-[2vw] lg:gap-[1.2vw]';
+const EH_SIZE_STATS_SUBCARD = 'p-[6vw] md:p-[4vw] lg:p-[1.8vw]';
 const EH_LAYOUT_STATS_SECTION_PADDING = 'px-[5vw] py-[10vw] md:px-[5vw] md:py-[6vw] lg:px-[4vw] lg:py-[5vw]';
 
 // ============================================
@@ -288,6 +296,13 @@ function StatsSummaryCards({
   onLoginClick: () => void;
   onOpenMyPageClick: () => void;
 }) {
+  // 버튼 제거 이후 현재 UI에서는 숨겨져 있지만, 상위 데이터 흐름은 유지한다.
+  void participantCountText;
+  void isAuthenticated;
+  void inboxWishCountText;
+  void onLoginClick;
+  void onOpenMyPageClick;
+
   return (
     <div className={`grid grid-rows-2 ${EH_SIZE_STATS_SUBCARD_GRID_GAP}`}>
       <article
@@ -694,7 +709,7 @@ export default function EarthHourPage() {
         ? '연결 지연'
         : '집계 중...';
 
-  const getAutoScrollTargets = (): number[] => {
+  const getAutoScrollTargets = useCallback((): number[] => {
     const statsSection = statsSectionRef.current;
     if (!statsSection) return [0];
 
@@ -713,17 +728,9 @@ export default function EarthHourPage() {
         ].filter((target): target is number => typeof target === 'number'),
       ),
     ).sort((a, b) => a - b);
-  };
+  }, []);
 
-  const getClosestAutoScrollTargetIndex = (scrollY: number, targets: number[]): number => {
-    return targets.reduce((closestIndex, target, index) => {
-      return Math.abs(target - scrollY) < Math.abs(targets[closestIndex] - scrollY)
-        ? index
-        : closestIndex;
-    }, 0);
-  };
-
-  const clearAutoScrollState = () => {
+  const clearAutoScrollState = useCallback(() => {
     if (autoScrollTimerRef.current !== null) {
       window.clearTimeout(autoScrollTimerRef.current);
       autoScrollTimerRef.current = null;
@@ -732,46 +739,29 @@ export default function EarthHourPage() {
     cancelAutoScrollAnimation(autoScrollAnimationFrameRef);
     autoScrollDirectionRef.current = null;
     autoScrollTargetRef.current = null;
-  };
+  }, []);
 
-  const armAutoScrollReboundGuard = (completedDirection: 'down' | 'up' | null) => {
+  const armAutoScrollReboundGuard = useCallback((completedDirection: 'down' | 'up' | null) => {
     if (completedDirection === null) return;
 
     autoScrollIgnoreDirectionRef.current = completedDirection === 'down' ? 'up' : 'down';
     autoScrollIgnoreUntilRef.current = performance.now() + 260;
-  };
+  }, []);
 
-  const shouldIgnoreAutoScrollDirection = (direction: 'down' | 'up') => {
+  const shouldIgnoreAutoScrollDirection = useCallback((direction: 'down' | 'up') => {
     return (
       autoScrollIgnoreDirectionRef.current === direction &&
       performance.now() < autoScrollIgnoreUntilRef.current
     );
-  };
+  }, []);
 
-  const syncActiveAutoScrollSection = (scrollY: number) => {
+  const syncActiveAutoScrollSection = useCallback((scrollY: number) => {
     const targets = getAutoScrollTargets();
     activeAutoScrollSectionIndexRef.current = getClosestAutoScrollTargetIndex(scrollY, targets);
     hasArrivedAtStatsRef.current = activeAutoScrollSectionIndexRef.current > 0;
-  };
+  }, [getAutoScrollTargets]);
 
-  const moveToAutoScrollSection = (direction: 'down' | 'up') => {
-    const targets = getAutoScrollTargets();
-    syncActiveAutoScrollSection(window.scrollY);
-
-    const currentIndex = Math.min(
-      activeAutoScrollSectionIndexRef.current,
-      Math.max(targets.length - 1, 0),
-    );
-    const targetIndex =
-      direction === 'down'
-        ? Math.min(currentIndex + 1, targets.length - 1)
-        : Math.max(currentIndex - 1, 0);
-
-    if (targetIndex === currentIndex) return;
-    scrollToSection(targets[targetIndex] ?? 0);
-  };
-
-  const scrollToSection = (targetY: number) => {
+  const scrollToSection = useCallback((targetY: number) => {
     const targets = getAutoScrollTargets();
     clearAutoScrollState();
 
@@ -796,7 +786,24 @@ export default function EarthHourPage() {
     });
 
     if (animationDurationMs === 0) return;
-  };
+  }, [armAutoScrollReboundGuard, clearAutoScrollState, getAutoScrollTargets]);
+
+  const moveToAutoScrollSection = useCallback((direction: 'down' | 'up') => {
+    const targets = getAutoScrollTargets();
+    syncActiveAutoScrollSection(window.scrollY);
+
+    const currentIndex = Math.min(
+      activeAutoScrollSectionIndexRef.current,
+      Math.max(targets.length - 1, 0),
+    );
+    const targetIndex =
+      direction === 'down'
+        ? Math.min(currentIndex + 1, targets.length - 1)
+        : Math.max(currentIndex - 1, 0);
+
+    if (targetIndex === currentIndex) return;
+    scrollToSection(targets[targetIndex] ?? 0);
+  }, [getAutoScrollTargets, scrollToSection, syncActiveAutoScrollSection]);
 
   const handleScrollToHeroSection = () => {
     scrollToSection(0);
@@ -859,7 +866,13 @@ export default function EarthHourPage() {
       window.removeEventListener('scroll', handleAutoScrollSync);
       clearAutoScrollState();
     };
-  }, [isEnded]);
+  }, [
+    armAutoScrollReboundGuard,
+    clearAutoScrollState,
+    getAutoScrollTargets,
+    isEnded,
+    syncActiveAutoScrollSection,
+  ]);
 
   useEffect(() => {
     if (isEnded) return;
@@ -919,7 +932,7 @@ export default function EarthHourPage() {
       window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [isEnded]);
+  }, [isEnded, moveToAutoScrollSection, shouldIgnoreAutoScrollDirection]);
 
   return (
     <CityBackground fixedToViewport scrollable contentClassName="flex min-h-screen flex-col">
