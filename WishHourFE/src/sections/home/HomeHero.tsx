@@ -729,6 +729,31 @@ export function HomeHero() {
   return (
       <div className="relative h-full w-full">
         <style>{HERO_SCALE_CSS}</style>
+        <div
+                style={{
+                  position: 'fixed',
+                  top: 0,
+                  left: 0,
+                  width: '100vw',
+                  height: '100dvh',
+                  zIndex: -1,
+                  display: zoomed ? 'none' : 'block',
+                  transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s)) translateY(var(--scene-ty))',
+                  transformOrigin: '50% 100%',
+                  transition: zoomed ? SLIDE_TRANSITION : 'none',
+                  pointerEvents: 'none',
+                }}
+            >
+              {/* 빌딩 뒤 글로우 */}
+              <div
+                  className={`pointer-events-none fixed bottom-0 left-1/2 z-0 will-change-[opacity,transform] ${GLOW_SIZE}`}
+                  style={{
+                    transform: 'translateX(-50%)',
+                    background: GLOW_BG,
+                    animation: GLOW_ANIMATION,
+                  }}
+              />
+              </div>
 
         {/* 씬 컨테이너 — Portal로 body 바로 아래 렌더링 */}
         {createPortal(
@@ -755,16 +780,6 @@ export function HomeHero() {
                       style={{pointerEvents: 'auto'}}
                   />
               )}
-
-              {/* 빌딩 뒤 글로우 */}
-              <div
-                  className={`pointer-events-none fixed bottom-0 left-1/2 z-0 will-change-[opacity,transform] ${GLOW_SIZE}`}
-                  style={{
-                    transform: 'translateX(-50%)',
-                    background: GLOW_BG,
-                    animation: GLOW_ANIMATION,
-                  }}
-              />
 
               {/* 중앙 빌딩 — pointerEvents: auto로 창문 hover/클릭 활성화 */}
               <div

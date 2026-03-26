@@ -663,16 +663,25 @@ export default function EarthHourPage() {
 
               <div className="absolute left-1/2 top-[55%] flex -translate-x-1/2 items-start gap-[1.34vw] md:gap-[0.87vw] lg:gap-[0.67vw]">
                 <TimeBox value={timeLeft.days} label="day" boxClassName={EARTH_HOUR_BOX_RADIUS} />
+                <div className="flex h-[8.3vw] items-center md:h-[6.6vw] lg:h-[5.5vw]">
+                  <span className="-mx-[0.66vw] text-[3.1vw] font-bold leading-none text-white md:-mx-[0.46vw] md:text-[2.2vw] lg:-mx-[0.32vw] lg:text-[1.6vw]" aria-hidden="true">:</span>
+                </div>
                 <TimeBox
                   value={timeLeft.hours}
                   label="hours"
                   boxClassName={EARTH_HOUR_BOX_RADIUS}
                 />
+                <div className="flex h-[8.3vw] items-center md:h-[6.6vw] lg:h-[5.5vw]">
+                  <span className="-mx-[0.66vw] text-[3.1vw] font-bold leading-none text-white md:-mx-[0.46vw] md:text-[2.2vw] lg:-mx-[0.32vw] lg:text-[1.6vw]" aria-hidden="true">:</span>
+                </div>
                 <TimeBox
                   value={timeLeft.minutes}
                   label="minutes"
                   boxClassName={EARTH_HOUR_BOX_RADIUS}
                 />
+                <div className="flex h-[8.3vw] items-center md:h-[6.6vw] lg:h-[5.5vw]">
+                  <span className="-mx-[0.66vw] text-[3.1vw] font-bold leading-none text-white md:-mx-[0.46vw] md:text-[2.2vw] lg:-mx-[0.32vw] lg:text-[1.6vw]" aria-hidden="true">:</span>
+                </div>
                 <TimeBox
                   value={timeLeft.seconds}
                   label="seconds"
