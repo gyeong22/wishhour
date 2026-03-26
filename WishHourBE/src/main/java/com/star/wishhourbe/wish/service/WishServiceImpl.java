@@ -89,7 +89,7 @@ public class WishServiceImpl implements WishService {
                 .writerUserId(writerUserId) // UserPrincipal에서 꺼내서 넣기
                 .countryId(countryId) // TODO 엔티티 nullable 없애기
                 .nickname(request.getNickname())
-                .categoryId(request.getCategoryId())
+//                .categoryId(request.getCategoryId())
                 .content(request.getContent())
                 .status(WishStatus.ACTIVE)
                 .recipientTargetId(targetId)
