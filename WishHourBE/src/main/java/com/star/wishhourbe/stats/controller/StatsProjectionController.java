@@ -61,17 +61,16 @@ public class StatsProjectionController {
     }
 
     @GetMapping("/targets")
-    // 2026-03-23 기준:
-    // 타겟 집계는 현재 문서 범위에서 제외됐다.
-    // 다만 기존 구현 흔적과 호환 확인을 위해 API는 일단 삭제하지 않고 남긴다.
-    // 이후 실제 제거 여부가 확정되면 이 엔드포인트를 같이 정리한다.
+    // categoryId 선택 시 카테고리별 타겟 순위를 조회한다.
+    // categoryId 미선택 호출은 전체 타겟 TOP 조회 호환 경로로 유지한다.
     public ResponseEntity<ApiResponse<List<StatsTargetCountResponse>>> targets(
             @RequestParam Long eventId,
+            @RequestParam(required = false) Long categoryId,
             @RequestParam(defaultValue = "20") int size
     ) {
         return ResponseEntity.ok(ApiResponse.success(
                 "타겟별 집계 조회 성공",
-                statsProjectionQueryService.getTargetCounts(eventId, size)
+                statsProjectionQueryService.getTargetCounts(eventId, categoryId, size)
         ));
     }
 }

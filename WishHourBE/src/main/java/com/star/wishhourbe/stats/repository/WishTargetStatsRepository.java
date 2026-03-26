@@ -12,9 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-// 2026-03-23 기준:
-// target 통계는 현재 문서 범위에서 제외됐다.
-// repository는 보류 상태의 구현 경로를 식별하기 위해 유지한다.
+// 전체 타겟 TOP 및 카테고리별 타겟 TOP 조회용 aggregate repository.
 public interface WishTargetStatsRepository extends JpaRepository<WishTargetStats, WishTargetStatsId> {
 
     @Modifying
@@ -51,4 +49,19 @@ public interface WishTargetStatsRepository extends JpaRepository<WishTargetStats
             order by t.wishCount desc, t.id.targetId asc
             """)
     List<WishTargetStats> findTopByEventId(@Param("eventId") Long eventId, Pageable pageable);
+
+    @Query("""
+            select t
+            from WishTargetStats t
+            join Target target
+              on target.id = t.id.targetId
+            where t.id.eventId = :eventId
+              and target.categoryId = :categoryId
+            order by t.wishCount desc, t.id.targetId asc
+            """)
+    List<WishTargetStats> findTopByEventIdAndCategoryId(
+            @Param("eventId") Long eventId,
+            @Param("categoryId") Long categoryId,
+            Pageable pageable
+    );
 }
