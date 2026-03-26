@@ -70,17 +70,20 @@ function cancelAutoScrollAnimation(animationFrameRef: { current: number | null }
 function startAutoScrollAnimation({
   targetY,
   animationFrameRef,
+  onComplete,
 }: {
   targetY: number;
   animationFrameRef: { current: number | null };
-}) {
+  onComplete?: () => void;
+}): number {
   cancelAutoScrollAnimation(animationFrameRef);
 
   const startY = window.scrollY;
   const distance = targetY - startY;
   if (Math.abs(distance) < 1) {
     window.scrollTo({ top: targetY, behavior: 'auto' });
-    return;
+    onComplete?.();
+    return 0;
   }
 
   const durationMs = Math.min(1100, Math.max(600, 380 + Math.abs(distance) * 0.45));
@@ -101,10 +104,16 @@ function startAutoScrollAnimation({
       return;
     }
 
+    window.scrollTo({
+      top: targetY,
+      behavior: 'auto',
+    });
     animationFrameRef.current = null;
+    onComplete?.();
   };
 
   animationFrameRef.current = window.requestAnimationFrame(animate);
+  return durationMs;
 }
 
 // ============================================
@@ -242,20 +251,19 @@ function StatsStoryCard({
         <p
           className={`m-0 uppercase tracking-[0.28vw] text-white/60 md:tracking-[0.18vw] lg:tracking-[0.14vw] ${EH_TYPO_STATS_LABEL}`}
         >
-          Next Section
+          ABOUT WISH HOUR
         </p>
         <h2
           className={`mt-[1.6vw] font-bold text-white md:mt-[1vw] lg:mt-[0.8vw] ${EH_TYPO_STATS_HEADLINE} ${EH_LEADING_STATS_HEADLINE}`}
         >
-          {line1}
-          {!isLine2Started && <span className="tw-cursor">|</span>}
-          {isLine2Started && (
-            <>
-              <br />
-              {line2}
-              <span className="tw-cursor">|</span>
-            </>
-          )}
+          <span className="block">
+            {line1}
+            {!isLine2Started && <span className="tw-cursor">|</span>}
+          </span>
+          <span className={`block ${isLine2Started ? '' : 'invisible'}`}>
+            {isLine2Started ? line2 : TW_LINE2}
+            <span className="tw-cursor">|</span>
+          </span>
         </h2>
       </div>
       <div
@@ -264,11 +272,9 @@ function StatsStoryCard({
         <EarthHourStorySky />
         <p className={EH_SPACE_STORY_PARAGRAPH_MARGIN}>어스아워는 매년 3월 마지막, 1시간 동안 불을 끄며</p>
         <p className={EH_SPACE_STORY_PARAGRAPH_MARGIN}>지구 환경 보호의 의미를 되새기는 글로벌 캠페인입니다.</p>
-        <p className={`${EH_SPACE_STORY_PARAGRAPH_MARGIN} ${EH_SPACE_STORY_PARAGRAPH_GAP}`}>하지만 그 1시간 동안,</p>
-        <p className={EH_SPACE_STORY_PARAGRAPH_MARGIN}>사람들의 마음은 어디에도 남지 않습니다.</p>
-        <p className={`${EH_SPACE_STORY_PARAGRAPH_MARGIN} ${EH_SPACE_STORY_PARAGRAPH_GAP}`}>우리 서비스는 그 순간을 기록하고,</p>
-        <p className={EH_SPACE_STORY_PARAGRAPH_MARGIN}>서로의 소원을 연결하는 공간입니다.</p>
-        <p className={`${EH_SPACE_STORY_PARAGRAPH_MARGIN} ${EH_SPACE_STORY_PARAGRAPH_GAP}`}>지금, 누군가를 위해 소원을 남겨보세요.</p>
+        <p className={`${EH_SPACE_STORY_PARAGRAPH_MARGIN} ${EH_SPACE_STORY_PARAGRAPH_GAP}`}>그리고 우리 서비스는 지구를 위한 마음으로 이어진</p>
+        <p className={EH_SPACE_STORY_PARAGRAPH_MARGIN}>우리들의 소원을, 별에 담아 소중히 전달합니다.</p>
+        <p className={`${EH_SPACE_STORY_PARAGRAPH_MARGIN} ${EH_SPACE_STORY_PARAGRAPH_GAP}`}>지금, 사랑하는 누군가를 위해 소원을 남겨보세요.</p>
       </div>
     </article>
   );
@@ -761,6 +767,13 @@ export default function EarthHourPage() {
     autoScrollIgnoreUntilRef.current = performance.now() + 260;
   };
 
+  const shouldIgnoreAutoScrollDirection = (direction: 'down' | 'up') => {
+    return (
+      autoScrollIgnoreDirectionRef.current === direction &&
+      performance.now() < autoScrollIgnoreUntilRef.current
+    );
+  };
+
   const syncActiveAutoScrollSection = (scrollY: number) => {
     const targets = getAutoScrollTargets();
     activeAutoScrollSectionIndexRef.current = getClosestAutoScrollTargetIndex(scrollY, targets);
@@ -792,21 +805,23 @@ export default function EarthHourPage() {
     autoScrollTargetRef.current = targetY;
     hasArrivedAtStatsRef.current = targetY > 0;
 
-    startAutoScrollAnimation({
-      targetY,
-      animationFrameRef: autoScrollAnimationFrameRef,
-    });
-
-    autoScrollTimerRef.current = window.setTimeout(() => {
+    const completeAutoScroll = () => {
       const completedDirection = autoScrollDirectionRef.current;
       autoScrollTimerRef.current = null;
-      cancelAutoScrollAnimation(autoScrollAnimationFrameRef);
       armAutoScrollReboundGuard(completedDirection);
       autoScrollDirectionRef.current = null;
       autoScrollTargetRef.current = null;
       activeAutoScrollSectionIndexRef.current = getClosestAutoScrollTargetIndex(window.scrollY, targets);
       hasArrivedAtStatsRef.current = activeAutoScrollSectionIndexRef.current > 0;
-    }, 900);
+    };
+
+    const animationDurationMs = startAutoScrollAnimation({
+      targetY,
+      animationFrameRef: autoScrollAnimationFrameRef,
+      onComplete: completeAutoScroll,
+    });
+
+    if (animationDurationMs === 0) return;
   };
 
   const handleScrollToHeroSection = () => {
@@ -833,18 +848,9 @@ export default function EarthHourPage() {
   useEffect(() => {
     if (isEnded) return;
 
-    const handleAutoScrollAssist = () => {
-      if (window.innerWidth < 1024) return;
-
+    const handleAutoScrollSync = () => {
       const currentScrollY = window.scrollY;
-      const previousScrollY = lastScrollYRef.current;
       const alignmentThreshold = Math.max(10, window.innerWidth * 0.01);
-      const isScrollingDown = currentScrollY > previousScrollY;
-      const isScrollingUp = currentScrollY < previousScrollY;
-      const shouldIgnoreUpRebound =
-        autoScrollIgnoreDirectionRef.current === 'up' && performance.now() < autoScrollIgnoreUntilRef.current;
-      const shouldIgnoreDownRebound =
-        autoScrollIgnoreDirectionRef.current === 'down' && performance.now() < autoScrollIgnoreUntilRef.current;
       const snapTargets = getAutoScrollTargets();
       const activeTargetY = autoScrollTargetRef.current;
       const closestIndex = getClosestAutoScrollTargetIndex(currentScrollY, snapTargets);
@@ -868,39 +874,15 @@ export default function EarthHourPage() {
         return;
       }
 
-      if (activeTargetY !== null) {
-        lastScrollYRef.current = currentScrollY;
-        return;
-      }
-
-      const currentSectionIndex = Math.min(
-        activeAutoScrollSectionIndexRef.current,
-        Math.max(snapTargets.length - 1, 0),
-      );
-      const nextSectionTarget = snapTargets[currentSectionIndex + 1] ?? null;
-      const previousSectionTarget = currentSectionIndex > 0 ? snapTargets[currentSectionIndex - 1] : null;
-
-      if (isScrollingDown && !shouldIgnoreDownRebound && nextSectionTarget !== null) {
-        scrollToSection(nextSectionTarget);
-        lastScrollYRef.current = currentScrollY;
-        return;
-      }
-
-      if (isScrollingUp && !shouldIgnoreUpRebound && previousSectionTarget !== null) {
-        scrollToSection(previousSectionTarget);
-        lastScrollYRef.current = currentScrollY;
-        return;
-      }
-
       lastScrollYRef.current = currentScrollY;
     };
 
     lastScrollYRef.current = window.scrollY;
     syncActiveAutoScrollSection(window.scrollY);
-    window.addEventListener('scroll', handleAutoScrollAssist, { passive: true });
+    window.addEventListener('scroll', handleAutoScrollSync, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', handleAutoScrollAssist);
+      window.removeEventListener('scroll', handleAutoScrollSync);
       clearAutoScrollState();
     };
   }, [isEnded]);
@@ -912,13 +894,14 @@ export default function EarthHourPage() {
     let touchLastY: number | null = null;
 
     const handleWheel = (event: WheelEvent) => {
-      if (window.innerWidth >= 1024) return;
       if (Math.abs(event.deltaY) < 2) return;
 
       event.preventDefault();
 
+      const direction = event.deltaY > 0 ? 'down' : 'up';
+      if (shouldIgnoreAutoScrollDirection(direction)) return;
       if (autoScrollTargetRef.current !== null) return;
-      moveToAutoScrollSection(event.deltaY > 0 ? 'down' : 'up');
+      moveToAutoScrollSection(direction);
     };
 
     const handleTouchStart = (event: TouchEvent) => {
@@ -944,9 +927,11 @@ export default function EarthHourPage() {
       touchLastY = null;
 
       if (Math.abs(deltaY) < 8) return;
+      const direction = deltaY > 0 ? 'down' : 'up';
+      if (shouldIgnoreAutoScrollDirection(direction)) return;
       if (autoScrollTargetRef.current !== null) return;
 
-      moveToAutoScrollSection(deltaY > 0 ? 'down' : 'up');
+      moveToAutoScrollSection(direction);
     };
 
     window.addEventListener('wheel', handleWheel, { passive: false });
