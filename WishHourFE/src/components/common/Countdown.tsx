@@ -69,6 +69,11 @@ const BOX_HEIGHT = 'h-[25.5vw] md:h-[20.4vw] lg:h-[17vw]';
 const BOX_INNER = 'gap-[1.2vw] rounded-t-[0.6vw] px-[4.5vw] md:gap-[1vw] md:rounded-t-[0.48vw] md:px-[3.6vw] lg:gap-[0.8vw] lg:rounded-t-[0.4vw] lg:px-[3vw]';
 /** TimeBox 4개 사이 간격 */
 const TIMEBOX_GAP = 'gap-[1vw] md:gap-[0.8vw] lg:gap-[0.67vw]';
+const TIMEBOX_SEPARATOR_WRAP = 'flex h-[8.3vw] items-center md:h-[6.6vw] lg:h-[5.5vw]';
+const TIMEBOX_SEPARATOR =
+  '-mx-[0.66vw] text-[3.1vw] font-bold leading-none text-white ' +
+  'md:-mx-[0.46vw] md:text-[2.2vw] ' +
+  'lg:-mx-[0.32vw] lg:text-[1.6vw]';
 
 // ============================================
 // 네온 펄스 애니메이션 — keyframe에서 색상값 참조 필요
@@ -440,10 +445,19 @@ export default function Countdown({
           3월 28일 (토) 오후 8:30 까지
         </div>
 
-        <div className={`flex ${TIMEBOX_GAP}`}>
+        <div className={`flex items-start ${TIMEBOX_GAP}`}>
           <TimeBox value={timeLeft.days} label="day" />
+          <div className={TIMEBOX_SEPARATOR_WRAP}>
+            <span className={TIMEBOX_SEPARATOR} aria-hidden="true">:</span>
+          </div>
           <TimeBox value={timeLeft.hours} label="hours" />
+          <div className={TIMEBOX_SEPARATOR_WRAP}>
+            <span className={TIMEBOX_SEPARATOR} aria-hidden="true">:</span>
+          </div>
           <TimeBox value={timeLeft.minutes} label="minutes" />
+          <div className={TIMEBOX_SEPARATOR_WRAP}>
+            <span className={TIMEBOX_SEPARATOR} aria-hidden="true">:</span>
+          </div>
           <TimeBox value={timeLeft.seconds} label="seconds" />
         </div>
       </div>

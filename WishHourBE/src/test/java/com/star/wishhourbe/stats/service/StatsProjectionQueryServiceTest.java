@@ -3,11 +3,9 @@ package com.star.wishhourbe.stats.service;
 import com.star.wishhourbe.stats.dto.StatsAxisCountResponse;
 import com.star.wishhourbe.stats.dto.StatsHourlyPointResponse;
 import com.star.wishhourbe.stats.dto.StatsTargetCountResponse;
-import com.star.wishhourbe.stats.entity.WishTargetStats;
-import com.star.wishhourbe.stats.entity.WishTargetStatsId;
 import com.star.wishhourbe.stats.repository.WishStatsHourlyRepository;
+import com.star.wishhourbe.stats.repository.WishStatsTargetRepository;
 import com.star.wishhourbe.stats.repository.WishStatsTotalRepository;
-import com.star.wishhourbe.stats.repository.WishTargetStatsRepository;
 import com.star.wishhourbe.wish.entity.RecipientType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,7 +37,7 @@ class StatsProjectionQueryServiceTest {
     private WishStatsTotalRepository wishStatsTotalRepository;
 
     @Mock
-    private WishTargetStatsRepository wishTargetStatsRepository;
+    private WishStatsTargetRepository wishStatsTargetRepository;
 
     @InjectMocks
     private StatsProjectionQueryService statsProjectionQueryService;
@@ -109,21 +107,36 @@ class StatsProjectionQueryServiceTest {
     @Test
     @DisplayName("targets는 size를 clamp 하고 DTO로 변환한다")
     void getTargetCountsClampsSizeAndMapsRows() {
-        when(wishTargetStatsRepository.findTopByEventId(eq(30L), any(Pageable.class)))
+        when(wishStatsTargetRepository.findTopCountsByEventId(eq(30L), any(Pageable.class)))
                 .thenReturn(List.of(
-                        WishTargetStats.builder()
-                                .id(new WishTargetStatsId(30L, 1001L))
-                                .wishCount(8L)
-                                .build()
+                        new StatsTargetCountResponse(1001L, 8L)
                 ));
 
         List<StatsTargetCountResponse> response = statsProjectionQueryService.getTargetCounts(30L, 1000);
 
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
-        verify(wishTargetStatsRepository).findTopByEventId(eq(30L), pageableCaptor.capture());
+        verify(wishStatsTargetRepository).findTopCountsByEventId(eq(30L), pageableCaptor.capture());
         assertThat(pageableCaptor.getValue().getPageSize()).isEqualTo(100);
         assertThat(response).hasSize(1);
         assertThat(response.get(0).getTargetId()).isEqualTo(1001L);
         assertThat(response.get(0).getWishCount()).isEqualTo(8L);
+    }
+
+    @Test
+    @DisplayName("targets는 categoryId가 있으면 해당 카테고리 타겟만 조회한다")
+    void getTargetCountsUsesCategoryFilterWhenPresent() {
+        when(wishStatsTargetRepository.findTopCountsByEventIdAndCategoryId(eq(31L), eq(8L), any(Pageable.class)))
+                .thenReturn(List.of(
+                        new StatsTargetCountResponse(9001L, 15L)
+                ));
+
+        List<StatsTargetCountResponse> response = statsProjectionQueryService.getTargetCounts(31L, 8L, 10);
+
+        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
+        verify(wishStatsTargetRepository).findTopCountsByEventIdAndCategoryId(eq(31L), eq(8L), pageableCaptor.capture());
+        assertThat(pageableCaptor.getValue().getPageSize()).isEqualTo(10);
+        assertThat(response).hasSize(1);
+        assertThat(response.get(0).getTargetId()).isEqualTo(9001L);
+        assertThat(response.get(0).getWishCount()).isEqualTo(15L);
     }
 }

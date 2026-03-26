@@ -4,6 +4,7 @@ import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
 import com.star.wishhourbe.common.response.OffsetPageResponse;
 import com.star.wishhourbe.target.dto.*;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import com.star.wishhourbe.target.entity.Target;
 import com.star.wishhourbe.target.repository.TargetRepository;
@@ -103,16 +104,23 @@ public class TargetServiceImpl implements TargetService {
     @Transactional
     @Override
     public Long getOrCreateTargetId(String name, Long categoryId) {
-        return targetRepository.findByName(name)
+        return targetRepository.findByNameAndCategoryId(name, categoryId)
                 .map(Target::getId)
                 .orElseGet(() -> {
-                    Target newTarget = targetRepository.save(
-                            Target.builder()
-                                    .name(name)
-                                    .categoryId(categoryId)
-                                    .build()
-                    );
-                    return newTarget.getId();
+                    try {
+                        Target saved = targetRepository.save(
+                                Target.builder()
+                                        .name(name)
+                                        .categoryId(categoryId)
+                                        .build()
+                        );
+                        return saved.getId();
+                    } catch (DataIntegrityViolationException e) {
+                        // 동시 요청으로 이미 생성된 경우
+                        return targetRepository.findByNameAndCategoryId(name, categoryId)
+                                .map(Target::getId)
+                                .orElseThrow(() -> e);
+                    }
                 });
     }
 

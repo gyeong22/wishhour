@@ -20,7 +20,7 @@ public class WishCreateRequest {
     @Size(max = 8, message = "닉네임은 8자 이하여야 합니다.")
     private String nickname;
 
-    @Size(max = 8, message = "소원 대상은 8자 이하여야 합니다.")
+    @Size(max = 20, message = "소원 대상은 20자 이하여야 합니다.")
     private String recipientTarget;
 
     private Long eventId;

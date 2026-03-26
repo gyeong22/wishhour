@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -35,6 +36,7 @@ const TOP_BL_BUBBLE_INTERVAL_MS = 5000;
 /** 말풍선 퇴장 → 텍스트 교체까지 대기 (ms) */
 const BUBBLE_TOGGLE_DELAY_MS = SPEECH_BUBBLE_DURATION_MS + BUBBLE_PAUSE_MS;
 
+const HELP_MODAL_SEEN_KEY = 'wishhour_help_seen_v1';                                                                                             
 // ============================================
 // 색상 상수 (동적 스타일에서 참조)
 // ============================================
@@ -610,6 +612,18 @@ export function HomeHero() {
   const cycleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mobileHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  useEffect(() => {                                                                                                                                
+    const hasSeen = window.localStorage.getItem(HELP_MODAL_SEEN_KEY);                                                                              
+    if (!hasSeen) {                                                                                                                                
+      setIsHelpModalOpen(true);                                                                                                                    
+    }
+  }, []);
+
+  const handleCloseHelpModal = useCallback(() => {                                                                                                 
+    window.localStorage.setItem(HELP_MODAL_SEEN_KEY, '1');                                                                                         
+    setIsHelpModalOpen(false);                                                                                                                     
+  }, []);  
+  
   // 캐러셀 슬라이드 이동 or 캐러셀 닫기(zoomed=false) 시 실시간보기 자동 닫기
   useEffect(() => {
     setShowWishes(false);
@@ -729,6 +743,31 @@ export function HomeHero() {
   return (
       <div className="relative h-full w-full">
         <style>{HERO_SCALE_CSS}</style>
+        <div
+                style={{
+                  position: 'fixed',
+                  top: 0,
+                  left: 0,
+                  width: '100vw',
+                  height: '100dvh',
+                  zIndex: -1,
+                  display: zoomed ? 'none' : 'block',
+                  transform: zoomed ? 'scale(1)' : 'scale(var(--scene-s)) translateY(var(--scene-ty))',
+                  transformOrigin: '50% 100%',
+                  transition: zoomed ? SLIDE_TRANSITION : 'none',
+                  pointerEvents: 'none',
+                }}
+            >
+              {/* 빌딩 뒤 글로우 */}
+              <div
+                  className={`pointer-events-none fixed bottom-0 left-1/2 z-0 will-change-[opacity,transform] ${GLOW_SIZE}`}
+                  style={{
+                    transform: 'translateX(-50%)',
+                    background: GLOW_BG,
+                    animation: GLOW_ANIMATION,
+                  }}
+              />
+              </div>
 
         {/* 씬 컨테이너 — Portal로 body 바로 아래 렌더링 */}
         {createPortal(
@@ -755,16 +794,6 @@ export function HomeHero() {
                       style={{pointerEvents: 'auto'}}
                   />
               )}
-
-              {/* 빌딩 뒤 글로우 */}
-              <div
-                  className={`pointer-events-none fixed bottom-0 left-1/2 z-0 will-change-[opacity,transform] ${GLOW_SIZE}`}
-                  style={{
-                    transform: 'translateX(-50%)',
-                    background: GLOW_BG,
-                    animation: GLOW_ANIMATION,
-                  }}
-              />
 
               {/* 중앙 빌딩 — pointerEvents: auto로 창문 hover/클릭 활성화 */}
               <div
@@ -1091,7 +1120,7 @@ export function HomeHero() {
         </button>
 
         {/* ── 도움말 모달 ── */}
-        <HelpModal open={isHelpModalOpen} onClose={() => setIsHelpModalOpen(false)} />
+        <HelpModal open={isHelpModalOpen} onClose={handleCloseHelpModal} />
       </div>
   );
 }
