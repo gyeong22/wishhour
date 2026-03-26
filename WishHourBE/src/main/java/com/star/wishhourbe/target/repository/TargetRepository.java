@@ -1,5 +1,6 @@
 package com.star.wishhourbe.target.repository;
 
+import aj.org.objectweb.asm.commons.Remapper;
 import com.star.wishhourbe.target.dto.TargetSuggestionRow;
 import com.star.wishhourbe.target.entity.Target;
 import org.springframework.data.domain.Page;
@@ -48,4 +49,6 @@ public interface TargetRepository extends JpaRepository<Target, Long> {
       LIMIT :size
       """, nativeQuery = true)
     List<TargetSuggestionRow> suggest(@Param("q") String q, @Param("size") int size);
+
+    Optional<Target> findByNameAndCategoryId(String name, Long categoryId);
 }
