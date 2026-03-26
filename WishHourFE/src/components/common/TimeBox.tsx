@@ -22,15 +22,31 @@ const SHORT_LABELS: Record<string, string> = {
   seconds: 'sec',
 };
 
-export default function TimeBox({ value, label }: { value: number; label: string }) {
+type TimeBoxProps = {
+  value: number;
+  label: string;
+  wrapperClassName?: string;
+  boxClassName?: string;
+  labelClassName?: string;
+  innerGapClassName?: string;
+};
+
+export default function TimeBox({
+  value,
+  label,
+  wrapperClassName = '',
+  boxClassName = TIMEBOX_BOX,
+  labelClassName = TIMEBOX_LABEL,
+  innerGapClassName = TIMEBOX_INNER_GAP,
+}: TimeBoxProps) {
   const shortLabel = SHORT_LABELS[label] ?? label;
 
   return (
-    <div className={`flex flex-col items-center ${TIMEBOX_INNER_GAP}`}>
-      <div className={`flex items-center justify-center border-solid border-white/15 bg-white/90 font-bold text-[#3a334c] ${TIMEBOX_BOX}`}>
+    <div className={`flex flex-col items-center ${innerGapClassName} ${wrapperClassName}`.trim()}>
+      <div className={`flex items-center justify-center border-solid border-white/15 bg-white/90 font-bold text-[#3a334c] ${boxClassName}`}>
         {pad(value)}
       </div>
-      <span className={`text-white/80 ${TIMEBOX_LABEL}`}>
+      <span className={`text-white/80 ${labelClassName}`}>
         <span className="lg:hidden">{shortLabel}</span>
         <span className="hidden lg:inline">{label}</span>
       </span>
