@@ -38,7 +38,7 @@ const TOP_BL_BUBBLE_INTERVAL_MS = 5000;
 const BUBBLE_TOGGLE_DELAY_MS = SPEECH_BUBBLE_DURATION_MS + BUBBLE_PAUSE_MS;
 
 const HELP_MODAL_SEEN_KEY = 'wishhour_help_seen_v1';                                                                                             
-const LIGHTS_OFF_DIM_MS = 1200;
+const LIGHTS_OFF_DIM_MS = 500;
 const LIGHTS_OFF_DROP_DELAY_MS = 400;
 const LIGHTS_OFF_DROP_MS = 1000;
 const LIGHTS_OFF_MODAL_DELAY_MS = 250;
