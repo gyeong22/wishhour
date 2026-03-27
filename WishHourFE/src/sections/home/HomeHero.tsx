@@ -1074,7 +1074,7 @@ export function HomeHero() {
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Countdown mobileCarousel/>
+                    <Countdown mobileCarousel isLightsOff={isLightsOff} />
                   </div>
                 </div>
               </div>
@@ -1142,7 +1142,7 @@ export function HomeHero() {
               transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
             }}
           >
-            <Countdown layoutMode="flow" />
+            <Countdown layoutMode="flow" isLightsOff={isLightsOff} />
           </div>
         )}
 
