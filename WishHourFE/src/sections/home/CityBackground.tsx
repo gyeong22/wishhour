@@ -517,13 +517,6 @@ const CityBackground = memo(function CityBackground() {
       ))}
 
       {/* 불 끄기 다크 오버레이 — 배경 그라데이션 + 빌딩 본체 + 별 전부 어둡게 */}
-      <div
-        className="absolute inset-0 z-10 pointer-events-none bg-black"
-        style={{
-          opacity: isLightsOff ? 0.55 : 0,
-          transition: `opacity ${LIGHTS_OFF_DIM_MS}ms ease-out`,
-        }}
-      />
     </div>
   );
 });

@@ -829,9 +829,8 @@ export function HomeHero() {
                     transform: 'translateX(-50%)',
                     background: GLOW_BG,
                     animation: GLOW_ANIMATION,
-                    opacity: isLightsOff ? 0 : undefined,
                     translate: isDroppingScene ? '0 100vh' : undefined,
-                    transition: `opacity ${LIGHTS_OFF_DIM_MS}ms ease-out, translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+                    transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
                   }}
               />
               </div>
@@ -870,9 +869,8 @@ export function HomeHero() {
                     background: BUILDING_BG,
                     borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
                     pointerEvents: 'auto',
-                    filter: isLightsOff ? 'brightness(0.4)' : undefined,
                     translate: isDroppingScene ? '0 100vh' : undefined,
-                    transition: `filter ${LIGHTS_OFF_DIM_MS}ms ease-out, translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+                    transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
                   }}
               >
                 {/* 빌딩 상단 돌출 블록 */}
@@ -989,9 +987,8 @@ export function HomeHero() {
                         transform: 'translateX(-50%)',
                         background: GLOW_BG,
                         animation: GLOW_ANIMATION,
-                        opacity: isLightsOff ? 0 : undefined,
                         translate: isDroppingScene ? '0 100vh' : undefined,
-                        transition: `opacity ${LIGHTS_OFF_DIM_MS}ms ease-out, translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+                        transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
                       }}
                   />
 
@@ -1002,9 +999,8 @@ export function HomeHero() {
                         transform: 'translateX(-50%)',
                         background: BUILDING_BG,
                         borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
-                        filter: isLightsOff ? 'brightness(0.4)' : undefined,
                         translate: isDroppingScene ? '0 100vh' : undefined,
-                        transition: `filter ${LIGHTS_OFF_DIM_MS}ms ease-out, translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+                        transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
                       }}
                       onClick={(e) => e.stopPropagation()}
                   >
@@ -1097,9 +1093,8 @@ export function HomeHero() {
               position: 'fixed',
               bottom: 0,
               left: 0,
-              filter: isLightsOff ? 'brightness(0.4)' : undefined,
               translate: isDroppingScene ? '0 100vh' : undefined,
-              transition: `filter ${LIGHTS_OFF_DIM_MS}ms ease-out, translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+              transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
             }}>
               <KoalaBuilding
                   text={koalaBubbleText}
@@ -1118,9 +1113,8 @@ export function HomeHero() {
               position: 'fixed',
               right: 0,
               bottom: 0,
-              filter: isLightsOff ? 'brightness(0.4)' : undefined,
               translate: isDroppingScene ? '0 100vh' : undefined,
-              transition: `filter ${LIGHTS_OFF_DIM_MS}ms ease-out, translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+              transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
             }}
           >
             <Countdown layoutMode="flow" />
