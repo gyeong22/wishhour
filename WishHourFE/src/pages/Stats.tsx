@@ -23,6 +23,13 @@ const BAR_GAP = 'gap-[3.8vw] md:gap-[2.24vw] lg:gap-[1.34vw]';
 /** 카드 최소 높이 — MyPage PANEL(패딩) + INBOX_COUNTDOWN_PANEL(내부 min-h) 합산 */
 const CARD_MIN_H = 'min-h-[100.41vw] md:min-h-[65vw] lg:min-h-[36vw]';
 
+/** 페이지 본문 — 헤더 로고/타이틀과 탭이 겹치지 않도록 상단 여백 확보 */
+const PAGE_CONTENT =
+  'relative z-10 mx-auto flex w-full flex-1 flex-col items-center ' +
+  'px-[5.33vw] pt-[calc(5vh+17vw)] ' +
+  'md:px-[3.19vw] md:pt-[calc(5vh+10vw)] ' +
+  'lg:px-[1.875vw] lg:pt-[calc(5vh+6vw)]';
+
 /** 텍스트 — 섹션 제목 (20px 기준) */
 const TEXT_SECTION_TITLE = 'text-[4.44vw] md:text-[2.67vw] lg:text-[1.56vw]';
 /** 텍스트 — 큰 숫자 (32px 기준) */
@@ -338,13 +345,14 @@ export default function StatsPage() {
   return (
     <CityBackground
       fixedToViewport
-      contentClassName="flex min-h-dvh flex-col"
+      scrollable
+      contentClassName="flex min-h-dvh flex-col pb-[12.22vw]"
     >
       <Header />
       <SideMenu />
 
       {/* 메인 콘텐츠 */}
-      <div className="flex flex-1 items-center justify-center px-[5.33vw] md:px-[3.19vw] lg:px-[1.875vw] py-[3.33vw] md:py-[2vw] lg:py-[1.17vw]">
+      <main className={PAGE_CONTENT}>
         <div className={CARD_MAX_W}>
           <StatsTabNav activeTab={activeTab} onTabChange={setActiveTab} />
 
@@ -365,7 +373,7 @@ export default function StatsPage() {
             )}
           </div>
         </div>
-      </div>
+      </main>
     </CityBackground>
   );
 }
