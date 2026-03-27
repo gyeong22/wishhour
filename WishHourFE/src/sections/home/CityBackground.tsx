@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import StarField from './StarField';
+import { useUIStore } from '../../stores/uiStore';
 
 // ============================================
 // 타입 정의
@@ -460,26 +461,69 @@ const Building = memo(function Building({ data, bldId }: { data: BuildingData; b
   );
 });
 
-const SwayingLayer = memo(function SwayingLayer({ buildings, animation, layerIndex }: LayerConfig & { layerIndex: number }) {
+const LIGHTS_OFF_DIM_MS = 1200;
+const LIGHTS_OFF_DROP_MS = 1000;
+const BACKGROUND_DROP_TRANSLATE = '0 65vh';
+
+const SwayingLayer = memo(function SwayingLayer({
+  buildings,
+  animation,
+  layerIndex,
+  isLightsOff,
+  isDroppingScene,
+}: LayerConfig & { layerIndex: number; isLightsOff: boolean; isDroppingScene: boolean }) {
   return (
-    <div className="absolute inset-0 will-change-transform" style={{ animation }}>
+    <div
+      className="absolute inset-0 will-change-transform"
+      style={{
+        animation,
+        translate: isDroppingScene ? BACKGROUND_DROP_TRANSLATE : '0 0',
+        transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+      }}
+    >
       {buildings.map((building, index) => (
         <Building key={index} data={building} bldId={`bld-${layerIndex}-${index}`} />
       ))}
+      {isLightsOff && (
+        <style>{`
+          [data-bld^="bld-${layerIndex}"] .win-layer {
+            opacity: 0.15;
+            transition: opacity ${LIGHTS_OFF_DIM_MS}ms ease-out;
+          }
+        `}</style>
+      )}
     </div>
   );
 });
 
 const CityBackground = memo(function CityBackground() {
+  const { isLightsOff, isDroppingScene } = useUIStore();
+
   return (
     <div className="absolute inset-0 z-1 overflow-hidden">
       <style>{SCALE_CSS}</style>
       <style>{BUILDING_RESPONSIVE_CSS}</style>
+      <style>{`.win-layer { transition: opacity ${LIGHTS_OFF_DIM_MS}ms ease-out; }`}</style>
       <StarField />
 
       {LAYERS.map((layer, i) => (
-        <SwayingLayer key={i} {...layer} layerIndex={i} />
+        <SwayingLayer
+          key={i}
+          {...layer}
+          layerIndex={i}
+          isLightsOff={isLightsOff}
+          isDroppingScene={isDroppingScene}
+        />
       ))}
+
+      {/* 불 끄기 다크 오버레이 — 배경 그라데이션 + 빌딩 본체 + 별 전부 어둡게 */}
+      <div
+        className="absolute inset-0 z-10 pointer-events-none bg-black"
+        style={{
+          opacity: isLightsOff ? 0.55 : 0,
+          transition: `opacity ${LIGHTS_OFF_DIM_MS}ms ease-out`,
+        }}
+      />
     </div>
   );
 });

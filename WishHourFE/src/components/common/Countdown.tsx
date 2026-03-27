@@ -192,6 +192,7 @@ function resolveCountdownEventId(events: EventMeta[]): number | null {
 // ============================================
 type CountdownProps = {
   mobileCarousel?: boolean;
+  layoutMode?: 'fixed' | 'flow';
   /**
    * 부모에서 total을 이미 계산해 전달할 수 있게 열어둔 prop.
    * 값을 넘기면 Countdown 내부 overview polling은 생략한다.
@@ -206,6 +207,7 @@ type CountdownProps = {
 
 export default function Countdown({
   mobileCarousel = false,
+  layoutMode = 'fixed',
   totalWishCount,
   eventId = null,
 }: CountdownProps) {
@@ -221,6 +223,7 @@ export default function Countdown({
   const isDefaultBadgeSlide = activeBadgeSlide === 'default';
   const badgeContentPaddingClass = isDefaultBadgeSlide ? BADGE_PADDING : BADGE_ALT_PADDING;
   const badgeContentLayoutClass = isDefaultBadgeSlide ? '' : BADGE_ALT_LAYOUT;
+  const isFlowLayout = mobileCarousel || layoutMode === 'flow';
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -325,8 +328,8 @@ export default function Countdown({
 
     {/* 전체 컨테이너: 화면 우하단 고정 (캐러셀 모드: relative 위치) */}
     <div
-      className={`fixed bottom-0 right-0 z-10 flex flex-col items-end gap-0${!mobileCarousel ? ` ${SCALE_MOBILE} origin-bottom-right ${SCALE_DESKTOP}` : ''}`}
-      style={mobileCarousel ? { position: 'relative', bottom: 'auto', right: 'auto' } : {}}
+      className={`${isFlowLayout ? 'relative' : 'fixed bottom-0 right-0'} z-10 flex flex-col items-end gap-0${!mobileCarousel ? ` ${SCALE_MOBILE} origin-bottom-right ${SCALE_DESKTOP}` : ''}`}
+      style={isFlowLayout ? { bottom: 'auto', right: 'auto' } : {}}
     >
 
       {/* ========== EARTH HOUR 배지 박스 ========== */}

@@ -137,7 +137,15 @@ function mergeVisibleWishes(prev: Wish[], incoming: Wish[]) {
   );
 }
 
-export default function RealtimeWishes() {
+type RealtimeWishesProps = {
+  isDropping?: boolean;
+  dropDurationMs?: number;
+};
+
+export default function RealtimeWishes({
+  isDropping = false,
+  dropDurationMs = 1000,
+}: RealtimeWishesProps) {
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [, setPendingWishes] = useState<Wish[]>([]);
   const [statusMessage, setStatusMessage] = useState(
@@ -272,7 +280,12 @@ export default function RealtimeWishes() {
 
         <div
             className={WRAPPER_CLS}
-            style={{ maskImage: MASK_GRADIENT, WebkitMaskImage: MASK_GRADIENT }}
+            style={{
+              maskImage: MASK_GRADIENT,
+              WebkitMaskImage: MASK_GRADIENT,
+              translate: isDropping ? '0 100vh' : undefined,
+              transition: `translate ${dropDurationMs}ms ease-in`,
+            }}
         >
           <div
               ref={scrollRef}
@@ -304,7 +317,13 @@ export default function RealtimeWishes() {
         </div>
 
         {hasUnseenWishes ? (
-            <div className={NOTICE_WRAPPER_CLS}>
+            <div
+              className={NOTICE_WRAPPER_CLS}
+              style={{
+                translate: isDropping ? '0 100vh' : undefined,
+                transition: `translate ${dropDurationMs}ms ease-in`,
+              }}
+            >
               <button
                   type="button"
                   className={NOTICE_BUTTON_CLS}
