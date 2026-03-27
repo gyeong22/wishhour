@@ -468,7 +468,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center">
             {/* 우상단 닫기 버튼 */}
             <button
                 type="button"
