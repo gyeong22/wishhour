@@ -1,12 +1,14 @@
 package com.star.wishhourbatch.moderation.scheduler;
 
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.JobParameters;
 import org.springframework.batch.core.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -20,8 +22,15 @@ public class ModerationScheduler {
     @Qualifier("moderationJob")
     private final Job moderationJob;
 
-    // 한시간마다 실행
-    @Scheduled(cron = "${batch.moderation.cron:0 0 * * * *}", zone = "Asia/Seoul")
+    @Value("${batch.moderation.cron:*/30 * * * * *}")
+    private String moderationCron;
+
+    @PostConstruct
+    public void logScheduleConfig() {
+        log.info("Moderation scheduler cron loaded: {}", moderationCron);
+    }
+
+    @Scheduled(cron = "${batch.moderation.cron:*/30 * * * * *}", zone = "Asia/Seoul")
     public void runModerationJob() {
         try {
             JobParameters params = new JobParametersBuilder()
@@ -29,11 +38,11 @@ public class ModerationScheduler {
                     .toJobParameters();
 
             jobLauncher.run(moderationJob, params);
-            log.info("욕설 검사 작업 완료. jobName={}, runId={}",
+            log.info("Moderation job finished. jobName={}, runId={}",
                     moderationJob.getName(),
                     params.getLong("time"));
         } catch (Exception e) {
-            log.error("Failed to execute moderation batch job.", e);
+            log.error("욕설 검증 배치 실패 ...", e);
         }
     }
 }
