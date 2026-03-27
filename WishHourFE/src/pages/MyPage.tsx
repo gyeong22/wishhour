@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import shareLinkStarImage from '../../kaya/찌글별.svg';
+import shareLinkStarImage from '../assets/images/찌글별.svg';
 import CityBackground from '../components/common/CityBackground';
 import InboxCountdown from '../components/common/InboxCountdown';
 import PaginationNav from '../components/common/PaginationNav';
