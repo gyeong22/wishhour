@@ -608,8 +608,6 @@ export function HomeHero() {
     setLightsOff,
     isDroppingScene,
     setIsDroppingScene,
-    pendingWishSequence,
-    setPendingWishSequence,
   } = useUIStore();
   const showWishForm = isWishModalOpen;
 
@@ -637,6 +635,8 @@ export function HomeHero() {
   const [mobileHintVisible, setMobileHintVisible] = useState(false);
   const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
   const [isHelpButtonHovered, setIsHelpButtonHovered] = useState(false);
+  const { skipTransition, setSkipTransition } = useUIStore();
+  const dropMs = skipTransition ? 0 : LIGHTS_OFF_DROP_MS;
 
   const toggleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cycleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -705,24 +705,11 @@ export function HomeHero() {
     };
   }, []);
 
-  // 외부에서 pendingWishSequence=true 세팅 후 홈으로 진입한 경우 (별 플로팅 버튼 등)
-  // 마운트 시점에 예약이 걸려 있으면 불 끄기부터 전체 시퀀스를 처음부터 실행
+  // 별 버튼 진입: 배경은 이미 세팅된 상태 → 마운트 시 모달만 열기
   useEffect(() => {
-    if (!pendingWishSequence) return;
-    setPendingWishSequence(false);
-
-    // 불 끄기를 다음 프레임으로 넘겨서 CSS transition이 보이도록 함
-    requestAnimationFrame(() => {
-      setLightsOff(true);
-
-      dropStartTimerRef.current = setTimeout(() => {
-        setIsDroppingScene(true);
-      }, LIGHTS_OFF_DIM_MS + LIGHTS_OFF_DROP_DELAY_MS);
-
-      openModalTimerRef.current = setTimeout(() => {
-        openWishModal();
-      }, LIGHTS_OFF_DIM_MS + LIGHTS_OFF_DROP_DELAY_MS + LIGHTS_OFF_DROP_MS + LIGHTS_OFF_MODAL_DELAY_MS);
-    });
+    if (!skipTransition) return;
+    openWishModal();
+    setSkipTransition(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -855,7 +842,7 @@ export function HomeHero() {
                     animation: GLOW_ANIMATION,
                     translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
                     filter: isLightsOff ? 'brightness(0)' : 'brightness(1)',
-                    transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in, filter ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+                    transition: `translate ${dropMs}ms ease-in, filter ${dropMs}ms ease-in`,
                   }}
               />
               </div>
@@ -895,7 +882,7 @@ export function HomeHero() {
                     borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
                     pointerEvents: 'auto',
                     translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
-                    transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+                    transition: `translate ${dropMs}ms ease-in`,
                   }}
               >
                 {/* 빌딩 상단 돌출 블록 */}
@@ -989,7 +976,7 @@ export function HomeHero() {
                       transform: `scale(${CAROUSEL_KOALA_SCALE})`,
                       transformOrigin: 'bottom left',
                       translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
-                      transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+                      transition: `translate ${dropMs}ms ease-in`,
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -1013,7 +1000,7 @@ export function HomeHero() {
                         background: GLOW_BG,
                         animation: GLOW_ANIMATION,
                         translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
-                        transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+                        transition: `translate ${dropMs}ms ease-in`,
                       }}
                   />
 
@@ -1025,7 +1012,7 @@ export function HomeHero() {
                         background: BUILDING_BG,
                         borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
                         translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
-                        transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+                        transition: `translate ${dropMs}ms ease-in`,
                       }}
                       onClick={(e) => e.stopPropagation()}
                   >
@@ -1070,11 +1057,11 @@ export function HomeHero() {
                       transform: `scale(${CAROUSEL_COUNTDOWN_SCALE})`,
                       transformOrigin: 'bottom right',
                       translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
-                      transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+                      transition: `translate ${dropMs}ms ease-in`,
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Countdown mobileCarousel/>
+                    <Countdown mobileCarousel isLightsOff={isLightsOff} />
                   </div>
                 </div>
               </div>
@@ -1119,7 +1106,7 @@ export function HomeHero() {
               bottom: 0,
               left: 0,
               translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
-              transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+              transition: `translate ${dropMs}ms ease-in`,
             }}>
               <KoalaBuilding
                   text={koalaBubbleText}
@@ -1139,10 +1126,10 @@ export function HomeHero() {
               right: 0,
               bottom: 0,
               translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
-              transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+              transition: `translate ${dropMs}ms ease-in`,
             }}
           >
-            <Countdown layoutMode="flow" />
+            <Countdown layoutMode="flow" isLightsOff={isLightsOff} />
           </div>
         )}
 
@@ -1150,7 +1137,7 @@ export function HomeHero() {
         {showWishes && (
           <RealtimeWishes
             isDropping={isDroppingScene}
-            dropDurationMs={LIGHTS_OFF_DROP_MS}
+            dropDurationMs={dropMs}
             dropTranslate={FOREGROUND_DROP_TRANSLATE}
           />
         )}
