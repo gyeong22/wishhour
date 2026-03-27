@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
-import { fetchCountryCountView, fetchEventMeta, fetchStatsOverview } from '../features/stats/api';
+import { fetchCountryCountView, fetchEventMeta, fetchStatsOverview, fetchTargetCountView } from '../features/stats/api';
 import { STATIC_STATS_CATEGORIES } from '../features/stats/categoryMeta';
-import type { CountryCountView, StatsOverview } from '../features/stats/types';
+import type { CountryCountView, StatsOverview, TargetCountView } from '../features/stats/types';
 
 // ============================================
 // ✏️ 크기 조절 — 여기서 수정하세요
@@ -84,7 +84,7 @@ type StatsTabNavProps = {
 function StatsTabNav({ activeTab, onTabChange }: StatsTabNavProps) {
   return (
     <div
-      className="flex items-end gap-[0.44vw] px-[1.1vw] md:gap-[0.26vw] md:px-[0.65vw] lg:gap-[0.156vw] lg:px-[0.39vw]"
+      className="relative z-[50] flex items-end gap-[0.44vw] px-[1.1vw] md:gap-[0.26vw] md:px-[0.65vw] lg:gap-[0.156vw] lg:px-[0.39vw]"
       role="tablist"
       aria-label="통계 탭"
     >
@@ -242,9 +242,9 @@ function RankingSection({ eventId }: RankingSectionProps) {
 
     async function load() {
       try {
-        const data = await fetchCountryCountView(eventId!, undefined, categoryId, TOP_N);
+        const data = await fetchTargetCountView(eventId!, categoryId, TOP_N);
         if (!cancelled) {
-          setItems(data.map((c) => ({ name: c.countryName, count: c.wishCount })));
+          setItems(data.map((target: TargetCountView) => ({ name: target.targetName, count: target.wishCount })));
         }
       } catch {
         if (!cancelled) setItems([]);

@@ -66,3 +66,41 @@ input, textarea {
   0%, 100% { opacity: 1;    transform: translateX(-50%) scaleX(1);    }
   50%       { opacity: 0.6;  transform: translateX(-50%) scaleX(0.92); }
 }
+
+/**
+* 마우스 커서 트레일 애니메이션
+* - 마우스 위치에서 별이 떨어지는 효과
+*/
+.star-trail-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.trail-star {
+  position: fixed;
+  left: 0;
+  top: 0;
+  color: #ffd966;
+  text-shadow: 0 0 8px rgba(255, 217, 102, 0.8);
+  pointer-events: none;
+  user-select: none;
+  transform: translate(-50%, -50%);
+  animation: star-fall 0.9s ease-out forwards;
+}
+
+@keyframes star-fall {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform:
+      translate(calc(-50% + var(--drift-x)), calc(-50% + 80px))
+      scale(0.3)
+      rotate(var(--rotate));
+  }
+}

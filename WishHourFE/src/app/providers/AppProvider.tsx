@@ -3,6 +3,7 @@ import WishPage from '../../pages/WishPage';
 import { useUIStore } from '../../stores/uiStore';                                                                                                                            
 import { useClickableCursor } from '../../hooks/useClickableCursor';                                                                                                          
 import { refreshAccessToken } from '../../lib/axios';
+import StarTrail from '../../components/common/StarTrail';
 
 type AppProviderProps = {
   children: ReactNode;
@@ -35,6 +36,7 @@ export function AppProvider({ children }: AppProviderProps) {
   return (
     <>
       {children}
+      <StarTrail />
       {isWishModalOpen && <WishPage onClose={closeWishModal} eventId={wishEventId} />}
     </>
   );

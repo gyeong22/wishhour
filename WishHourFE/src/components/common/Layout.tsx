@@ -40,7 +40,7 @@ export default function Layout() {
         height: '100dvh',
         position: 'relative',
         overflow: 'hidden',
-        background: 'linear-gradient(to bottom, #453967 24%, #8A688D 100%)',
+        background: 'linear-gradient(to bottom, #453967 24%, #6b526e 100%)',
         color: '#fff',
       }}
     >
