@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import StarField from './StarField';
 import { useUIStore } from '../../stores/uiStore';
+import { BACKGROUND_DROP_TRANSLATE } from './homeMotion';
 
 // ============================================
 // 타입 정의
@@ -463,7 +464,6 @@ const Building = memo(function Building({ data, bldId }: { data: BuildingData; b
 
 const LIGHTS_OFF_DIM_MS = 1200;
 const LIGHTS_OFF_DROP_MS = 1000;
-const BACKGROUND_DROP_TRANSLATE = '0 65vh';
 
 const SwayingLayer = memo(function SwayingLayer({
   buildings,

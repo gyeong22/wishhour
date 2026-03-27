@@ -140,11 +140,13 @@ function mergeVisibleWishes(prev: Wish[], incoming: Wish[]) {
 type RealtimeWishesProps = {
   isDropping?: boolean;
   dropDurationMs?: number;
+  dropTranslate?: string;
 };
 
 export default function RealtimeWishes({
   isDropping = false,
   dropDurationMs = 1000,
+  dropTranslate = '0 100vh',
 }: RealtimeWishesProps) {
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [, setPendingWishes] = useState<Wish[]>([]);
@@ -283,7 +285,7 @@ export default function RealtimeWishes({
             style={{
               maskImage: MASK_GRADIENT,
               WebkitMaskImage: MASK_GRADIENT,
-              translate: isDropping ? '0 100vh' : undefined,
+              translate: isDropping ? dropTranslate : undefined,
               transition: `translate ${dropDurationMs}ms ease-in`,
             }}
         >
@@ -320,7 +322,7 @@ export default function RealtimeWishes({
             <div
               className={NOTICE_WRAPPER_CLS}
               style={{
-                translate: isDropping ? '0 100vh' : undefined,
+                translate: isDropping ? dropTranslate : undefined,
                 transition: `translate ${dropDurationMs}ms ease-in`,
               }}
             >

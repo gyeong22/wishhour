@@ -15,6 +15,7 @@ import { useUIStore } from '../../stores/uiStore';
 import Countdown from '../../components/common/Countdown';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../../components/common/ScrollArrow';
 import HelpModal from './HelpModal';
+import { FOREGROUND_DROP_TRANSLATE } from './homeMotion';
 
 // ============================================
 // 타이밍 상수
@@ -829,8 +830,9 @@ export function HomeHero() {
                     transform: 'translateX(-50%)',
                     background: GLOW_BG,
                     animation: GLOW_ANIMATION,
-                    translate: isDroppingScene ? '0 100vh' : undefined,
-                    transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+                    translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
+                    filter: isLightsOff ? 'brightness(0)' : 'brightness(1)',
+                    transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in, filter ${LIGHTS_OFF_DROP_MS}ms ease-in`,
                   }}
               />
               </div>
@@ -869,7 +871,7 @@ export function HomeHero() {
                     background: BUILDING_BG,
                     borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
                     pointerEvents: 'auto',
-                    translate: isDroppingScene ? '0 100vh' : undefined,
+                    translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
                     transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
                   }}
               >
@@ -963,7 +965,7 @@ export function HomeHero() {
                     style={{
                       transform: `scale(${CAROUSEL_KOALA_SCALE})`,
                       transformOrigin: 'bottom left',
-                      translate: isDroppingScene ? '0 100vh' : undefined,
+                      translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
                       transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
                     }}
                     onClick={(e) => e.stopPropagation()}
@@ -987,7 +989,7 @@ export function HomeHero() {
                         transform: 'translateX(-50%)',
                         background: GLOW_BG,
                         animation: GLOW_ANIMATION,
-                        translate: isDroppingScene ? '0 100vh' : undefined,
+                        translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
                         transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
                       }}
                   />
@@ -999,7 +1001,7 @@ export function HomeHero() {
                         transform: 'translateX(-50%)',
                         background: BUILDING_BG,
                         borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
-                        translate: isDroppingScene ? '0 100vh' : undefined,
+                        translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
                         transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
                       }}
                       onClick={(e) => e.stopPropagation()}
@@ -1044,7 +1046,7 @@ export function HomeHero() {
                     style={{
                       transform: `scale(${CAROUSEL_COUNTDOWN_SCALE})`,
                       transformOrigin: 'bottom right',
-                      translate: isDroppingScene ? '0 100vh' : undefined,
+                      translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
                       transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
                     }}
                     onClick={(e) => e.stopPropagation()}
@@ -1093,7 +1095,7 @@ export function HomeHero() {
               position: 'fixed',
               bottom: 0,
               left: 0,
-              translate: isDroppingScene ? '0 100vh' : undefined,
+              translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
               transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
             }}>
               <KoalaBuilding
@@ -1113,7 +1115,7 @@ export function HomeHero() {
               position: 'fixed',
               right: 0,
               bottom: 0,
-              translate: isDroppingScene ? '0 100vh' : undefined,
+              translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
               transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
             }}
           >
@@ -1126,6 +1128,7 @@ export function HomeHero() {
           <RealtimeWishes
             isDropping={isDroppingScene}
             dropDurationMs={LIGHTS_OFF_DROP_MS}
+            dropTranslate={FOREGROUND_DROP_TRANSLATE}
           />
         )}
 
