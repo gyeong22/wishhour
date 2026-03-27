@@ -13,13 +13,15 @@ import SpeechBubble from './SpeechBubble';
  */
 export default function WishFloatingButton() {
   const navigate = useNavigate();
-  const setPendingWishSequence = useUIStore((state) => state.setPendingWishSequence);
+  const { setSkipTransition, setLightsOff, setIsDroppingScene } = useUIStore();
 
-  // 홈으로 이동 + 소원 시퀀스 예약 → HomeHero 마운트 시 불 끄기부터 전체 시퀀스 실행
+  // 애니메이션 스킵 + 최종 상태 세팅 후 홈으로 이동 (모달은 HomeHero 마운트 시 열림)
   const handleClick = useCallback(() => {
-    setPendingWishSequence(true);
+    setSkipTransition(true);
+    setLightsOff(true);
+    setIsDroppingScene(true);
     navigate('/');
-  }, [navigate, setPendingWishSequence]);
+  }, [navigate, setSkipTransition, setLightsOff, setIsDroppingScene]);
 
   return (
     // 화면 우하단에 fixed 고정

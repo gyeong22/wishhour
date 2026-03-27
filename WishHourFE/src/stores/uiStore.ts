@@ -16,6 +16,9 @@ interface UIState {
   // 외부 진입(별 버튼 등)에서 홈 도착 후 소원 빌기 시퀀스를 예약
   pendingWishSequence: boolean;
   setPendingWishSequence: (v: boolean) => void;
+  // 별 버튼 진입 시 애니메이션 스킵 플래그
+  skipTransition: boolean;
+  setSkipTransition: (v: boolean) => void;
   // 모바일 홈 캐러셀 확대 상태 — 헤더 페이드아웃 제어용
   isHomeZoomed: boolean;
   setHomeZoomed: (v: boolean) => void;
@@ -35,6 +38,8 @@ export const useUIStore = create<UIState>((set) => ({
   setIsDroppingScene: (v) => set({ isDroppingScene: v }),
   pendingWishSequence: false,
   setPendingWishSequence: (v) => set({ pendingWishSequence: v }),
+  skipTransition: false,
+  setSkipTransition: (v) => set({ skipTransition: v }),
   isHomeZoomed: false,
   setHomeZoomed: (v) => set({ isHomeZoomed: v }),
 }));
