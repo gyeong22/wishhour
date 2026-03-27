@@ -84,7 +84,7 @@ type StatsTabNavProps = {
 function StatsTabNav({ activeTab, onTabChange }: StatsTabNavProps) {
   return (
     <div
-      className="flex items-end gap-[0.44vw] px-[1.1vw] md:gap-[0.26vw] md:px-[0.65vw] lg:gap-[0.156vw] lg:px-[0.39vw]"
+      className="relative z-[50] flex items-end gap-[0.44vw] px-[1.1vw] md:gap-[0.26vw] md:px-[0.65vw] lg:gap-[0.156vw] lg:px-[0.39vw]"
       role="tablist"
       aria-label="통계 탭"
     >
