@@ -608,6 +608,8 @@ export function HomeHero() {
     setLightsOff,
     isDroppingScene,
     setIsDroppingScene,
+    pendingWishSequence,
+    setPendingWishSequence,
   } = useUIStore();
   const showWishForm = isWishModalOpen;
 
@@ -701,6 +703,27 @@ export function HomeHero() {
       if (dropStartTimerRef.current !== null) clearTimeout(dropStartTimerRef.current);
       if (openModalTimerRef.current !== null) clearTimeout(openModalTimerRef.current);
     };
+  }, []);
+
+  // 외부에서 pendingWishSequence=true 세팅 후 홈으로 진입한 경우 (별 플로팅 버튼 등)
+  // 마운트 시점에 예약이 걸려 있으면 불 끄기부터 전체 시퀀스를 처음부터 실행
+  useEffect(() => {
+    if (!pendingWishSequence) return;
+    setPendingWishSequence(false);
+
+    // 불 끄기를 다음 프레임으로 넘겨서 CSS transition이 보이도록 함
+    requestAnimationFrame(() => {
+      setLightsOff(true);
+
+      dropStartTimerRef.current = setTimeout(() => {
+        setIsDroppingScene(true);
+      }, LIGHTS_OFF_DIM_MS + LIGHTS_OFF_DROP_DELAY_MS);
+
+      openModalTimerRef.current = setTimeout(() => {
+        openWishModal();
+      }, LIGHTS_OFF_DIM_MS + LIGHTS_OFF_DROP_DELAY_MS + LIGHTS_OFF_DROP_MS + LIGHTS_OFF_MODAL_DELAY_MS);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
