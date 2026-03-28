@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -35,7 +36,7 @@ public class EventJdbcRepository {
                         rs.getTimestamp("start_at").toInstant(),
                         rs.getTimestamp("ends_at").toInstant()
                 ),
-                now, now);
+                Timestamp.from(now), Timestamp.from(now));
     }
 
     /**
@@ -56,7 +57,7 @@ public class EventJdbcRepository {
                         rs.getTimestamp("start_at").toInstant(),
                         rs.getTimestamp("ends_at").toInstant()
                 ),
-                now);
+                Timestamp.from(now));
         return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
     }
 }
