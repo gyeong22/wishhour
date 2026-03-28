@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import cloud, { type Word } from 'd3-cloud';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import koalaIcon from '../assets/images/animals/koala.svg';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
+import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/ScrollArrow';
 import SideMenu from '../components/common/SideMenu';
+import { PIXEL_SCROLL_CLASS, PIXEL_SCROLL_CSS } from '../components/common/pixelScroll';
 import { fetchCountryCountView, fetchTargetCountView } from '../features/stats/api';
 import { CURRENT_EVENT_ID } from '../lib/event';
 import type { CountryCountView, TargetCountView } from '../features/stats/types';
@@ -17,11 +20,8 @@ type KeywordItem = {
   count: number;
 };
 
-type DonutSegment = {
-  label: string;
-  count: number;
-  color: string;
-};
+// d3-cloud Word 타입에 color, pct 필드 확장
+type CloudWord = Word & { color: string; pct: string };
 
 type RankItem = {
   name: string;
@@ -36,14 +36,10 @@ const MOCK_KEYWORDS: KeywordItem[] = [
   { keyword: '취업', count: 1251898 },
   { keyword: '행복', count: 813521 },
   { keyword: '건강', count: 593912 },
-];
-
-const MOCK_DONUT_SEGMENTS: DonutSegment[] = [
-  { label: '취업/성공', count: 1251898, color: '#9b8de0' },
-  { label: '행복',      count: 813521,  color: '#e8b44e' },
-  { label: '건강',      count: 593912,  color: '#5bbcad' },
-  { label: '사랑',      count: 423100,  color: '#e87d7d' },
-  { label: '기타',      count: 310000,  color: '#7dd67b' },
+  { keyword: '사랑', count: 423100 },
+  { keyword: '합격', count: 380000 },
+  { keyword: '평화', count: 310000 },
+  { keyword: '성공', count: 290000 },
 ];
 
 // ============================================
@@ -100,15 +96,12 @@ const SEARCH_BTN =
 /** 섹션 아이콘 래퍼 */
 const ICON_WRAP = 'flex-shrink-0 w-[8.89vw] md:w-[5.33vw] lg:w-[3.125vw]';
 
-/** 도넛 차트 내부 카드 (어두운 배경) */
-const DONUT_INNER =
+/** 워드클라우드 내부 카드 (어두운 배경) */
+const WORD_CLOUD_CARD =
   'w-full rounded-[1.78vw] bg-[#1e1a2e] ' +
   'p-[3.11vw] mt-[2.67vw] ' +
   'md:rounded-[1.07vw] md:p-[1.87vw] md:mt-[1.6vw] ' +
   'lg:rounded-[0.625vw] lg:p-[1.1vw] lg:mt-[0.94vw]';
-
-/** 도넛 범례 색상 점 */
-const LEGEND_DOT = 'flex-shrink-0 rounded-full w-[1.78vw] h-[1.78vw] md:w-[1.07vw] md:h-[1.07vw] lg:w-[0.625vw] lg:h-[0.625vw]';
 
 // ============================================
 // 색상 토큰 (Tailwind 클래스용)
@@ -125,77 +118,170 @@ const RANK_MEDAL_COLORS = [
   'text-[#c08055]',
 ] as const;
 
+/** 워드클라우드 단어 색상 팔레트 */
+const WORD_COLORS = [
+  '#9b8de0', '#e8b44e', '#5bbcad',
+  '#e87d7d', '#7dd67b', '#e8a44e', '#7b9de0',
+] as const;
+
 // ============================================
-// SVG 도넛 차트 유틸
+// ✏️ 워드클라우드 크기 — 여기서 수정하세요
+// d3-cloud 내부 좌표 공간 (SVG viewBox 기준)
 // ============================================
 
-function polarToCartesian(cx: number, cy: number, r: number, deg: number) {
-  const rad = ((deg - 90) * Math.PI) / 180;
-  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+/** 워드클라우드 SVG 내부 너비 */
+const CLOUD_W = 400;
+/** 워드클라우드 SVG 내부 높이 */
+const CLOUD_H = 220;
+/** 가장 많이 등장한 키워드의 폰트 크기 */
+const FONT_MAX = 58;
+/** 가장 적게 등장한 키워드의 폰트 크기 */
+const FONT_MIN = 22;
+
+// ============================================
+// 워드클라우드 유틸
+// ============================================
+
+/**
+ * 시드 기반 의사난수 생성기 (mulberry32)
+ * d3-cloud의 .random()에 주입해 배치를 항상 동일하게 고정한다.
+ */
+function seededRandom(seed: number): () => number {
+  let s = seed;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-/** 도넛 세그먼트 arc path 문자열 계산 */
-function buildArcPath(cx: number, cy: number, r: number, start: number, end: number): string {
-  // 360도에 가까우면 클램프 — start=end이면 arc가 사라지므로
-  const safeEnd = end - start >= 360 ? start + 359.99 : end;
-  const s = polarToCartesian(cx, cy, r, start);
-  const e = polarToCartesian(cx, cy, r, safeEnd);
-  const largeArc = safeEnd - start > 180 ? 1 : 0;
-  return `M ${s.x.toFixed(3)} ${s.y.toFixed(3)} A ${r} ${r} 0 ${largeArc} 1 ${e.x.toFixed(3)} ${e.y.toFixed(3)}`;
-}
-
 // ============================================
-// 도넛 차트 컴포넌트
+// 워드클라우드 컴포넌트
 // ============================================
 
-type DonutChartProps = { segments: DonutSegment[] };
+type WordCloudProps = { keywords: KeywordItem[] };
 
-function DonutChart({ segments }: DonutChartProps) {
-  const CX = 50, CY = 50, R = 35, STROKE_W = 11;
-  const total = segments.reduce((sum, seg) => sum + seg.count, 0);
+function WordCloud({ keywords }: WordCloudProps) {
+  const [placedWords, setPlacedWords] = useState<CloudWord[]>([]);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  // 각 세그먼트의 시작/끝 각도 계산
-  let currentAngle = 0;
-  const arcs = segments.map((seg) => {
-    const start = currentAngle;
-    const sweep = total > 0 ? (seg.count / total) * 360 : 0;
-    currentAngle += sweep;
-    return { ...seg, start, end: currentAngle };
-  });
+  useEffect(() => {
+    if (keywords.length === 0) return;
+
+    const maxCount = Math.max(...keywords.map((k) => k.count));
+    const minCount = Math.min(...keywords.map((k) => k.count));
+    const range = maxCount - minCount || 1;
+
+    const total = keywords.reduce((sum, k) => sum + k.count, 0);
+
+    // count 비율에 따라 폰트 크기 선형 보간, 퍼센트 계산
+    const input: CloudWord[] = keywords.map((k, i) => ({
+      text: k.keyword,
+      size: FONT_MIN + ((k.count - minCount) / range) * (FONT_MAX - FONT_MIN),
+      color: WORD_COLORS[i % WORD_COLORS.length],
+      pct: total > 0 ? `${((k.count / total) * 100).toFixed(1)}%` : '',
+    }));
+
+    cloud<CloudWord>()
+      .size([CLOUD_W, CLOUD_H])
+      .words(input)
+      .padding(5)
+      .rotate(() => 0)
+      .random(seededRandom(2)) // 시드 고정 → 항상 동일한 배치
+      .font('DungGeunMo')
+      .fontSize((d) => d.size ?? FONT_MIN)
+      .on('end', (computed) => {
+        // d3-cloud가 배치 후 돌려주는 words에는 x, y, rotate가 채워져 있음
+        // color는 input에서 넣었으므로 그대로 전달됨
+        setPlacedWords(computed as CloudWord[]);
+      })
+      .start();
+  }, [keywords]);
 
   return (
-    <div className={DONUT_INNER}>
-      {/* 도넛 SVG */}
-      <svg viewBox="0 0 100 100" className="w-full">
-        {/* 배경 트랙 */}
-        <circle cx={CX} cy={CY} r={R} fill="none" stroke="#2d2848" strokeWidth={STROKE_W} />
-        {/* 세그먼트 */}
-        {arcs.map((arc, i) => (
-          <path
-            key={i}
-            d={buildArcPath(CX, CY, R, arc.start, arc.end)}
-            fill="none"
-            stroke={arc.color}
-            strokeWidth={STROKE_W}
-            strokeLinecap="butt"
-          />
-        ))}
-      </svg>
+    <div className={WORD_CLOUD_CARD}>
+      <svg
+        viewBox={`0 0 ${CLOUD_W} ${CLOUD_H}`}
+        className="block w-full"
+        aria-label="소원 키워드 워드클라우드"
+      >
+        {/* d3-cloud는 중앙(0,0) 기준으로 배치하므로 g를 중앙으로 이동 */}
+        <g transform={`translate(${CLOUD_W / 2},${CLOUD_H / 2})`}>
+          {/* 1차 패스: 단어만 렌더링 */}
+          {placedWords.map((w, i) => (
+            <text
+              key={i}
+              textAnchor="middle"
+              transform={`translate(${w.x ?? 0},${w.y ?? 0})`}
+              style={{
+                fontSize: w.size ?? FONT_MIN,
+                fontFamily: 'DungGeunMo',
+                fontWeight: 'bold',
+                fill: w.color,
+                cursor: 'pointer',
+              }}
+              onMouseEnter={() => setHoveredIndex(i)}
+              onMouseLeave={() => setHoveredIndex(null)}
+              onClick={() => setHoveredIndex(hoveredIndex === i ? null : i)}
+            >
+              {w.text}
+            </text>
+          ))}
 
-      {/* 범례 */}
-      <div className="flex flex-col gap-[1.56vw] mt-[2.22vw] md:gap-[0.94vw] md:mt-[1.33vw] lg:gap-[0.55vw] lg:mt-[0.78vw]">
-        {segments.map((seg, i) => (
-          <div key={i} className="flex items-center justify-between">
-            <div className="flex items-center gap-[1.33vw] md:gap-[0.8vw] lg:gap-[0.47vw]">
-              <span className={LEGEND_DOT} style={{ backgroundColor: seg.color }} />
-              <span className={`${TEXT_XS} text-white/80`}>{seg.label}</span>
-            </div>
-            <span className={`${TEXT_XS} font-semibold text-white/50`}>
-              {seg.count.toLocaleString()}
-            </span>
-          </div>
-        ))}
-      </div>
+          {/* 2차 패스: 활성 말풍선 — 항상 모든 단어 위에 렌더링 */}
+          {hoveredIndex !== null && (() => {
+            const w = placedWords[hoveredIndex];
+            if (!w) return null;
+            const sz = w.size ?? FONT_MIN;
+            // 말풍선 치수
+            const pctFontSize = 14;           // ✏️ 말풍선 글자 크기 고정값
+            const bw = Math.max(sz * 1.1, pctFontSize * 3.8); // 박스 너비 (글자 기준 최소폭 보장)
+            const bh = pctFontSize * 1.6;     // 박스 높이 (글자 크기 기준 고정)
+            const tailTipY = -(sz * 0.82);    // 꼬리 끝 (단어 상단)
+            const tailW    = pctFontSize * 0.4; // 꼬리 반폭
+            const tailH    = 5;               // 꼬리 높이
+            const boxY     = tailTipY - tailH - bh;  // 박스 상단 y
+            const textY    = boxY + bh * 0.70;       // 텍스트 baseline
+            return (
+              <g
+                key="bubble"
+                transform={`translate(${w.x ?? 0},${w.y ?? 0})`}
+                style={{ pointerEvents: 'none' }}
+              >
+                {/* 박스 */}
+                <rect
+                  x={-bw / 2}
+                  y={boxY}
+                  width={bw}
+                  height={bh}
+                  rx={bh * 0.3}
+                  fill="rgba(255,255,255,0.95)"
+                />
+                {/* 꼬리 삼각형 */}
+                <polygon
+                  points={`0,${tailTipY} ${-tailW},${tailTipY - tailH} ${tailW},${tailTipY - tailH}`}
+                  fill="rgba(255,255,255,0.95)"
+                />
+                {/* 퍼센트 텍스트 */}
+                <text
+                  x={0}
+                  y={textY}
+                  textAnchor="middle"
+                  style={{
+                    fontSize: pctFontSize,
+                    fontFamily: 'DungGeunMo',
+                    fontWeight: 'bold',
+                    fill: '#3e3959',
+                  }}
+                >
+                  {w.pct}
+                </text>
+              </g>
+            );
+          })()}
+        </g>
+      </svg>
     </div>
   );
 }
@@ -303,10 +389,18 @@ function LocationIcon() {
 // ============================================
 
 export default function AnalysisPage() {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollDown, setCanScrollDown] = useState(true);
   const [countries, setCountries] = useState<RankItem[]>([]);
   const [persons, setPersons] = useState<RankItem[]>([]);
   const [animals, setAnimals] = useState<RankItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setCanScrollDown(el.scrollTop + el.clientHeight < el.scrollHeight - 5);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -336,74 +430,97 @@ export default function AnalysisPage() {
   }, []);
 
   return (
-    // scrollable — 4개 섹션이 뷰포트를 초과하므로 문서 스크롤 허용
-    // fixedToViewport — 별/빌딩 배경은 스크롤해도 viewport에 고정
-    <CityBackground scrollable fixedToViewport contentClassName="flex flex-col items-center">
-      <Header />
-      <SideMenu />
+    <>
+      {/* ScrollArrow 애니메이션 + 픽셀 스크롤바 */}
+      <style>{SCROLL_ARROW_KEYFRAMES + PIXEL_SCROLL_CSS}</style>
 
-      <div
-        className={`${CARD_MAX_W} flex flex-col pt-[20vw] pb-[34vw] md:pt-[14vw] md:pb-[26vw] lg:pt-[10vw] lg:pb-[16vw]`}
-      >
-        {/* 검색바 — UI만 구현, 기능은 추후 연결 */}
-        <div className="flex gap-[2.22vw] mb-[2.67vw] md:gap-[1.33vw] md:mb-[1.6vw] lg:gap-[0.78vw] lg:mb-[0.94vw]">
-          <input
-            type="text"
-            placeholder="통계 결과 검색어"
-            className={SEARCH_INPUT}
-          />
-          <button type="button" className={SEARCH_BTN}>
-            검색
-          </button>
-        </div>
+      {/* fixedToViewport — 배경/빌딩이 뷰포트에 고정, h-dvh로 브라우저 스크롤 없음 */}
+      <CityBackground fixedToViewport contentClassName="flex flex-col items-center h-full">
+        <Header />
+        <SideMenu />
 
-        {/* 메인 카드 */}
-        <div className={CARD}>
-          {/* 섹션 1: 내가 받은 소원 키워드 (로그인 사용자 개인 통계 — API 연결 전 mock) */}
-          <Section title="내가 받은 소원 키워드" icon={<PersonIcon />}>
-            <RankList
-              items={MOCK_KEYWORDS.map((k) => ({ name: k.keyword, count: k.count }))}
+        {/* 뷰포트 전체 높이를 활용하는 flex 컬럼 */}
+        <div
+          className={`${CARD_MAX_W} flex flex-col h-full pt-[18vw] pb-[8vw] md:pt-[12vw] md:pb-[5vw] lg:pt-[7vw] lg:pb-[3vw]`}
+        >
+          {/* 검색바 — UI만 구현, 기능은 추후 연결 */}
+          <div className="shrink-0 flex gap-[2.22vw] mb-[2.67vw] md:gap-[1.33vw] md:mb-[1.6vw] lg:gap-[0.78vw] lg:mb-[0.94vw]">
+            <input
+              type="text"
+              placeholder="통계 결과 검색어"
+              className={SEARCH_INPUT}
             />
-            <DonutChart segments={MOCK_DONUT_SEGMENTS} />
-          </Section>
+            <button type="button" className={SEARCH_BTN}>
+              검색
+            </button>
+          </div>
 
-          <div className={SECTION_DIVIDER} />
+          {/* 카드 영역 — relative: ScrollArrow 위치 기준, flex-1 + min-h-0: 남은 높이 차지 */}
+          <div className="relative flex-1 min-h-0">
+            {/* 메인 카드 — 내부 스크롤 */}
+            <div
+              ref={scrollRef}
+              onScroll={handleScroll}
+              className={`${PIXEL_SCROLL_CLASS} ${CARD} h-full overflow-y-auto`}
+            >
+              {/* 섹션 1: 내가 받은 소원 키워드 (로그인 사용자 개인 통계 — API 연결 전 mock) */}
+              <Section title="내가 받은 소원 키워드" icon={<PersonIcon />}>
+                <RankList
+                  items={MOCK_KEYWORDS.slice(0, 3).map((k) => ({ name: k.keyword, count: k.count }))}
+                />
+                <WordCloud keywords={MOCK_KEYWORDS} />
+              </Section>
 
-          {/* 섹션 2: 나라별 소원수 */}
-          <Section title="나라별 소원수" icon={<LocationIcon />}>
-            {isLoading ? (
-              <p className={`${TEXT_XS} ${COLOR_MUTED}`}>불러오는 중...</p>
-            ) : (
-              <RankList items={countries} />
+              <div className={SECTION_DIVIDER} />
+
+              {/* 섹션 2: 나라별 소원수 */}
+              <Section title="나라별 소원수" icon={<LocationIcon />}>
+                {isLoading ? (
+                  <p className={`${TEXT_XS} ${COLOR_MUTED}`}>불러오는 중...</p>
+                ) : (
+                  <RankList items={countries} />
+                )}
+              </Section>
+
+              <div className={SECTION_DIVIDER} />
+
+              {/* 섹션 3: 사람별 소원수 (categoryId=1) */}
+              <Section title="사람별 소원수" icon={<PersonIcon />}>
+                {isLoading ? (
+                  <p className={`${TEXT_XS} ${COLOR_MUTED}`}>불러오는 중...</p>
+                ) : (
+                  <RankList items={persons} />
+                )}
+              </Section>
+
+              <div className={SECTION_DIVIDER} />
+
+              {/* 섹션 4: 동물별 소원수 (categoryId=2) */}
+              <Section
+                title="동물별 소원수"
+                icon={<img src={koalaIcon} alt="동물 아이콘" className="w-full" />}
+              >
+                {isLoading ? (
+                  <p className={`${TEXT_XS} ${COLOR_MUTED}`}>불러오는 중...</p>
+                ) : (
+                  <RankList items={animals} />
+                )}
+              </Section>
+            </div>
+
+            {/* 아래로 스크롤 유도 화살표 — 하단에 도달하면 사라짐 */}
+            {canScrollDown && (
+              <ScrollArrow
+                direction="down"
+                className="absolute bottom-[2vw] left-1/2 -translate-x-1/2 z-11 md:bottom-[1.2vw] lg:bottom-[0.8vw]"
+                onClick={() =>
+                  scrollRef.current?.scrollBy({ top: 200, behavior: 'smooth' })
+                }
+              />
             )}
-          </Section>
-
-          <div className={SECTION_DIVIDER} />
-
-          {/* 섹션 3: 사람별 소원수 (categoryId=1) */}
-          <Section title="사람별 소원수" icon={<PersonIcon />}>
-            {isLoading ? (
-              <p className={`${TEXT_XS} ${COLOR_MUTED}`}>불러오는 중...</p>
-            ) : (
-              <RankList items={persons} />
-            )}
-          </Section>
-
-          <div className={SECTION_DIVIDER} />
-
-          {/* 섹션 4: 동물별 소원수 (categoryId=2) */}
-          <Section
-            title="동물별 소원수"
-            icon={<img src={koalaIcon} alt="동물 아이콘" className="w-full" />}
-          >
-            {isLoading ? (
-              <p className={`${TEXT_XS} ${COLOR_MUTED}`}>불러오는 중...</p>
-            ) : (
-              <RankList items={animals} />
-            )}
-          </Section>
+          </div>
         </div>
-      </div>
-    </CityBackground>
+      </CityBackground>
+    </>
   );
 }
