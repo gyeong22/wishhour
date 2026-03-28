@@ -1,7 +1,6 @@
 import cloud, { type Word } from 'd3-cloud';
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import koalaIcon from '../assets/images/animals/koala.svg';
+import type { CSSProperties, ReactNode } from 'react';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/ScrollArrow';
@@ -43,75 +42,181 @@ const MOCK_KEYWORDS: KeywordItem[] = [
 ];
 
 // ============================================
+// 텍스트 / 레이블
+// ============================================
+
+const SEARCH_PLACEHOLDER = '통계 결과 검색어';
+const SEARCH_BUTTON_LABEL = '검색';
+const WORD_CLOUD_ARIA_LABEL = '소원 키워드 워드클라우드';
+const EMPTY_DATA_LABEL = '데이터가 없습니다.';
+const LOADING_LABEL = '불러오는 중...';
+
+const KEYWORD_SECTION_TITLE = '내가 받은 소원 키워드';
+const COUNTRY_SECTION_TITLE = '나라별 소원수';
+const PERSON_SECTION_TITLE = '사람별 소원수';
+const ANIMAL_SECTION_TITLE = '동물별 소원수';
+const ANIMAL_ICON_ALT = '동물 아이콘';
+
+// ============================================
 // ✏️ 크기 조절 — 여기서 수정하세요
 // 비율 기준: 데스크톱(lg) → 태블릿(md ×1.7) → 모바일(×2.84)
 // ============================================
 
-/** 카드 최대 너비 — Stats.tsx와 동일 */
+/** 카드 최대 너비 (lg: 31.25vw ≈ 450px@1440) */
 const CARD_MAX_W = 'w-full max-w-[89vw] md:max-w-[53vw] lg:max-w-[31.25vw]';
 
-/** 메인 카드 스타일 */
+/** 카드 고정 높이 — 뷰포트 내부 스크롤 영역 크기 (lg: 36vw ≈ 518px@1440) */
+const CARD_FRAME_H = 'h-[100.41vw] md:h-[65vw] lg:h-[36vw]';
+const CARD_FRAME = `relative ${CARD_FRAME_H}`;
+
+/** 메인 카드 — 테두리·배경·패딩 (MyPage PANEL과 동일 규격) */
 const CARD =
-  'w-full flex flex-col ' +
+  'flex h-full w-full flex-col font-ui ' +
   'border-[0.5vw] border-[#4a435d] rounded-[2.22vw] ' +
   'bg-[rgba(243,242,245,0.96)] shadow-[0_8px_18px_rgba(34,27,54,0.12)] ' +
-  'px-[4.33vw] pt-[3.97vw] pb-[4.44vw] ' +
+  'px-[5.33vw] pt-[3.97vw] pb-[4.44vw] ' +            // ✏️ 카드 내부 여백
   'md:border-[0.3vw] md:rounded-[1.3vw] md:px-[3.19vw] md:pt-[2.38vw] md:pb-[2.65vw] ' +
   'lg:border-[0.156vw] lg:rounded-[0.625vw] lg:px-[1.875vw] lg:pt-[1.4vw] lg:pb-[1.56vw]';
 
-/** 섹션 간 구분선 */
-const SECTION_DIVIDER = 'border-t border-[#e0dce8] my-[3.56vw] md:my-[2.14vw] lg:my-[1.25vw]';
+/** 섹션 간 구분선 — my 값으로 섹션 사이 간격 조절 */
+const SECTION_DIVIDER =
+  'my-[6vw] border-t border-dashed border-[rgba(73,68,97,0.45)] ' +
+  'md:my-[3.5vw] lg:my-[1.7vw]';
 
-/** 섹션 제목 (20px 기준) */
-const TEXT_SECTION_TITLE = 'text-[4.44vw] md:text-[2.67vw] lg:text-[1.56vw]';
+// ✏️ 텍스트 크기 — lg 기준 pixel: XS≈13px, INPUT≈13px(모바일16px), BASE≈14px, SM≈17px, TITLE≈22px
+const TEXT_XS           = 'text-[3.08vw] md:text-[1.6vw] lg:text-[0.9vw]';   // 기본 소형 (13px)
+const TEXT_INPUT        = 'text-[4.1vw] md:text-[1.6vw] lg:text-[0.9vw]';    // 입력 필드 — iOS 줌 방지용 모바일 16px
+const TEXT_BASE         = 'text-[3.3vw] md:text-[2.2vw] lg:text-[1.1vw]';     // 중형 (14px)
+const TEXT_SECTION_TITLE = 'text-[4.44vw] md:text-[2.8vw] lg:text-[1.56vw]'; // 섹션 제목 (22px)
 
-/** 1위 이름 텍스트 (14px 기준) */
-const TEXT_RANK_1 = 'text-[3.56vw] md:text-[2.14vw] lg:text-[1.25vw]';
+/** 순위 텍스트 — 1위 */
+const TEXT_RANK_1  = TEXT_SECTION_TITLE;
+/** 순위 텍스트 — 2~3위 */
+const TEXT_RANK_23 = TEXT_BASE;
+/** 카운트 숫자 */
+const TEXT_COUNT   = TEXT_BASE;
 
-/** 2~3위 이름 텍스트 (12px 기준) */
-const TEXT_RANK_23 = 'text-[2.84vw] md:text-[1.7vw] lg:text-[1vw]';
-
-/** 카운트 숫자 텍스트 (13px 기준) */
-const TEXT_COUNT = 'text-[3.11vw] md:text-[1.87vw] lg:text-[1.1vw]';
-
-/** 소형 텍스트 (10px 기준) */
-const TEXT_XS = 'text-[2.44vw] md:text-[1.47vw] lg:text-[0.86vw]';
-
-/** 검색 입력 필드 */
+/** 검색 입력 필드 — h 값으로 높이 조절 */
 const SEARCH_INPUT =
-  'flex-1 bg-white/20 border border-white/30 text-white placeholder-white/60 outline-none ' +
-  'px-[2.67vw] py-[1.33vw] rounded-[1.11vw] ' +
-  'md:px-[1.6vw] md:py-[0.8vw] md:rounded-[0.67vw] ' +
-  'lg:px-[0.94vw] lg:py-[0.47vw] lg:rounded-[0.39vw] ' +
-  TEXT_XS;
+  'h-[8.2vw] flex-1 rounded-[2vw] border-[0.5vw] border-white/80 bg-white/45 px-[2.67vw] ' +
+  'font-ui text-text-main outline-none placeholder:text-[#6f6988] focus:border-[#f0d09e] ' +
+  'md:h-[4.9vw] md:rounded-[1.15vw] md:border-[0.3vw] md:px-[1.6vw] ' +
+  `lg:h-[2.9vw] lg:rounded-[0.55vw] lg:border-[0.156vw] lg:px-[0.94vw] ${TEXT_INPUT}`;
 
-/** 검색 버튼 */
+/** 검색 버튼 — h/px 값으로 크기 조절 */
 const SEARCH_BTN =
-  'flex-shrink-0 bg-white/20 border border-white/30 text-white font-bold ' +
-  'px-[3.56vw] py-[1.33vw] rounded-[1.11vw] ' +
-  'md:px-[2.14vw] md:py-[0.8vw] md:rounded-[0.67vw] ' +
-  'lg:px-[1.25vw] lg:py-[0.47vw] lg:rounded-[0.39vw] ' +
-  TEXT_XS;
+  'h-[8.2vw] flex-shrink-0 rounded-[2vw] bg-[var(--color-accept-button)] px-[2.67vw] ' +
+  'font-ui leading-none text-white ' +
+  'md:h-[4.9vw] md:rounded-[1.15vw] md:px-[1.6vw] ' +
+  `lg:h-[2.9vw] lg:rounded-[0.55vw] lg:px-[0.94vw] ${TEXT_XS}`;
 
-/** 섹션 아이콘 래퍼 */
+/** 섹션 아이콘 크기 (lg: 3.125vw ≈ 45px@1440) */
 const ICON_WRAP = 'flex-shrink-0 w-[8.89vw] md:w-[5.33vw] lg:w-[3.125vw]';
 
-/** 워드클라우드 내부 카드 (어두운 배경) */
+const FULL_WIDTH    = 'w-full';
+const WORD_CLOUD_SVG = 'block w-full';
+
+/** 워드클라우드 배경 박스 — p 값으로 내부 여백 조절 */
 const WORD_CLOUD_CARD =
-  'w-full rounded-[1.78vw] bg-[#1e1a2e] ' +
-  'p-[3.11vw] mt-[2.67vw] ' +
-  'md:rounded-[1.07vw] md:p-[1.87vw] md:mt-[1.6vw] ' +
-  'lg:rounded-[0.625vw] lg:p-[1.1vw] lg:mt-[0.94vw]';
+  'w-full rounded-[2vw] bg-[rgba(30,26,46,0)] p-[3.55vw] ' +
+  'md:rounded-[1.15vw] md:p-[2.13vw] ' +
+  'lg:rounded-[0.55vw] lg:p-[1.25vw]';
+
+/** 키워드 섹션 내부 gap (순위 목록 ↔ 워드클라우드 사이 간격) */
+const KEYWORD_SECTION_CONTENT =
+  'flex flex-col gap-[0vw] md:gap-[0vw] lg:gap-[0vw]';
+
+const CONTENT_FLEX = 'flex-1';
+
+/** 순위 목록 행간 간격 */
+const RANK_LIST = 'flex flex-col gap-[2.22vw] md:gap-[1.3vw] lg:gap-[0.78vw]';
+/** 순위 행 내부 요소 간격 */
+const RANK_ROW   = 'flex items-center gap-[2.22vw] md:gap-[1.3vw] lg:gap-[0.78vw]';
+/** 순위 번호 너비 (w 값으로 숫자 열 너비 조절) */
+const RANK_NUMBER_BASE = `${TEXT_XS} w-[3.55vw] shrink-0 text-center font-bold md:w-[2.13vw] lg:w-[1.25vw]`;
+
+/** 섹션 래퍼 gap (섹션 제목 ↔ 본문 사이 간격) */
+const SECTION_WRAP    = 'flex flex-col gap-[2.67vw] md:gap-[1.6vw] lg:gap-[0.94vw]';
+/** 섹션 아이콘 ↔ 콘텐츠 사이 간격 */
+const SECTION_CONTENT = 'flex items-start gap-[2.67vw] md:gap-[1.6vw] lg:gap-[0.94vw]';
+
+/** 검색바 하단 여백 + 내부 간격 */
+const SEARCH_BAR =
+  'mb-[2.67vw] flex shrink-0 items-center gap-[2.67vw] ' +
+  'md:mb-[1.6vw] md:gap-[1.6vw] ' +
+  'lg:mb-[0.94vw] lg:gap-[0.94vw]';
+
+/** 페이지 루트 — pb 값으로 하단 플로팅 버튼 여백 조절 */
+const PAGE_ROOT = 'flex min-h-dvh flex-col pb-[12.22vw]';
+
+/** 콘텐츠 시작 위치 — pt의 17vw/10vw/6vw 부분이 헤더 아래 오프셋 */
+const PAGE_CONTENT =
+  'relative z-10 mx-auto flex w-full flex-1 flex-col items-center ' +
+  'px-[4.7vw] pt-[calc(5vh+17vw)] ' +
+  'md:px-[2.8vw] md:pt-[calc(5vh+10vw)] ' +
+  'lg:px-[1.67vw] lg:pt-[calc(5vh+6vw)]';
+
+const PAGE_CARD = `relative flex w-full flex-col ${CARD_MAX_W}`;
+const CARD_SCROLL = `${PIXEL_SCROLL_CLASS} ${CARD} overflow-y-auto`;
+
+/** ScrollArrow 위치 — bottom 값으로 화살표 높이 조절 */
+const SCROLL_ARROW_CLASS =
+  'absolute bottom-[2vw] left-1/2 z-[11] -translate-x-1/2 ' +
+  'md:bottom-[1.2vw] lg:bottom-[0.8vw]';
+
+// ============================================
+// SVG / 워드클라우드 스타일 토큰
+// ============================================
+
+const WORD_CLOUD_FONT_FAMILY = 'DungGeunMo';
+const WORD_CLOUD_FONT_WEIGHT: CSSProperties['fontWeight'] = 'bold';
+const WORD_CLOUD_POINTER_CURSOR: CSSProperties['cursor'] = 'pointer';
+const WORD_CLOUD_BUBBLE_FILL = 'rgba(255,255,255,0.95)';
+const WORD_CLOUD_BUBBLE_TEXT_FILL = '#3e3959';
+const WORD_CLOUD_BUBBLE_RADIUS_RATIO = 0.3;
+const WORD_CLOUD_BUBBLE_MIN_WIDTH_RATIO = 3.8;
+const WORD_CLOUD_BUBBLE_WIDTH_RATIO = 1.1;
+const WORD_CLOUD_BUBBLE_HEIGHT_RATIO = 1.6;
+const WORD_CLOUD_BUBBLE_TAIL_Y_RATIO = 0.82;
+const WORD_CLOUD_BUBBLE_TAIL_WIDTH_RATIO = 0.4;
+const WORD_CLOUD_BUBBLE_TAIL_H = 5;           // ✏️ 말풍선 꼬리 높이 (px, SVG 좌표)
+const WORD_CLOUD_BUBBLE_TEXT_Y_RATIO = 0.7;   // 말풍선 텍스트 baseline 위치 (박스 높이의 비율)
+/** 말풍선 글자 크기 (px, SVG 좌표 기준) — ✏️ 이 값만 바꾸면 말풍선 전체 크기가 비례 변경됨 */
+const WORD_CLOUD_TOOLTIP_FONT_SIZE = 15;
+
+const WORD_CLOUD_TEXT_STYLE = {
+  fontFamily: WORD_CLOUD_FONT_FAMILY,
+  fontWeight: WORD_CLOUD_FONT_WEIGHT,
+  cursor: WORD_CLOUD_POINTER_CURSOR,
+} satisfies CSSProperties;
+
+const WORD_CLOUD_BUBBLE_GROUP_STYLE = {
+  pointerEvents: 'none',
+} satisfies CSSProperties;
+
+const WORD_CLOUD_TOOLTIP_TEXT_STYLE = {
+  fontFamily: WORD_CLOUD_FONT_FAMILY,
+  fontWeight: WORD_CLOUD_FONT_WEIGHT,
+  fill: WORD_CLOUD_BUBBLE_TEXT_FILL,
+} satisfies CSSProperties;
+
+/** 스크롤 끝 판정 여유값 (px) — 값을 높이면 더 일찍 화살표가 사라짐 */
+const SCROLL_THRESHOLD = 5;
+/** ScrollArrow 클릭 1회당 스크롤 거리 (px) */
+const SCROLL_STEP = 200;
 
 // ============================================
 // 색상 토큰 (Tailwind 클래스용)
 // ============================================
 
-const COLOR_PRIMARY = 'text-[#3e3959]';
-const COLOR_ACCENT   = 'text-[#6b5ba9]';
-const COLOR_MUTED    = 'text-[#999]';
+const COLOR_PRIMARY = 'text-text-main';
+const COLOR_ACCENT = 'text-[#4c4473]';
+const COLOR_MUTED = 'text-[#6f6988]';
+const CARD_LOADING_TEXT = `${TEXT_XS} ${COLOR_MUTED}`;
+const SECTION_TITLE_CLASS = `${TEXT_SECTION_TITLE} ${COLOR_PRIMARY} font-semibold`;
+const RANK_NAME_BASE = `${COLOR_PRIMARY} ${CONTENT_FLEX}`;
 
-/** 순위별 메달 색상 (1위=금, 2위=은, 3위=동) */
+/** 순위별 메달 색상 (1위=금, 2위=은, 3위=동)/ */
 const RANK_MEDAL_COLORS = [
   'text-[#d4a843]',
   'text-[#9e9eb5]',
@@ -132,7 +237,7 @@ const WORD_COLORS = [
 /** 워드클라우드 SVG 내부 너비 */
 const CLOUD_W = 400;
 /** 워드클라우드 SVG 내부 높이 */
-const CLOUD_H = 220;
+const CLOUD_H = 190;
 /** 가장 많이 등장한 키워드의 폰트 크기 */
 const FONT_MAX = 58;
 /** 가장 적게 등장한 키워드의 폰트 크기 */
@@ -153,6 +258,21 @@ function seededRandom(seed: number): () => number {
     let t = Math.imul(s ^ (s >>> 15), 1 | s);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function getWordCloudTextStyle(word: CloudWord): CSSProperties {
+  return {
+    ...WORD_CLOUD_TEXT_STYLE,
+    fontSize: word.size ?? FONT_MIN,
+    fill: word.color,
+  };
+}
+
+function getWordCloudTooltipTextStyle(fontSize: number): CSSProperties {
+  return {
+    ...WORD_CLOUD_TOOLTIP_TEXT_STYLE,
+    fontSize,
   };
 }
 
@@ -189,7 +309,7 @@ function WordCloud({ keywords }: WordCloudProps) {
       .padding(5)
       .rotate(() => 0)
       .random(seededRandom(2)) // 시드 고정 → 항상 동일한 배치
-      .font('DungGeunMo')
+      .font(WORD_CLOUD_FONT_FAMILY)
       .fontSize((d) => d.size ?? FONT_MIN)
       .on('end', (computed) => {
         // d3-cloud가 배치 후 돌려주는 words에는 x, y, rotate가 채워져 있음
@@ -203,8 +323,8 @@ function WordCloud({ keywords }: WordCloudProps) {
     <div className={WORD_CLOUD_CARD}>
       <svg
         viewBox={`0 0 ${CLOUD_W} ${CLOUD_H}`}
-        className="block w-full"
-        aria-label="소원 키워드 워드클라우드"
+        className={WORD_CLOUD_SVG}
+        aria-label={WORD_CLOUD_ARIA_LABEL}
       >
         {/* d3-cloud는 중앙(0,0) 기준으로 배치하므로 g를 중앙으로 이동 */}
         <g transform={`translate(${CLOUD_W / 2},${CLOUD_H / 2})`}>
@@ -214,13 +334,7 @@ function WordCloud({ keywords }: WordCloudProps) {
               key={i}
               textAnchor="middle"
               transform={`translate(${w.x ?? 0},${w.y ?? 0})`}
-              style={{
-                fontSize: w.size ?? FONT_MIN,
-                fontFamily: 'DungGeunMo',
-                fontWeight: 'bold',
-                fill: w.color,
-                cursor: 'pointer',
-              }}
+              style={getWordCloudTextStyle(w)}
               onMouseEnter={() => setHoveredIndex(i)}
               onMouseLeave={() => setHoveredIndex(null)}
               onClick={() => setHoveredIndex(hoveredIndex === i ? null : i)}
@@ -235,19 +349,22 @@ function WordCloud({ keywords }: WordCloudProps) {
             if (!w) return null;
             const sz = w.size ?? FONT_MIN;
             // 말풍선 치수
-            const pctFontSize = 14;           // ✏️ 말풍선 글자 크기 고정값
-            const bw = Math.max(sz * 1.1, pctFontSize * 3.8); // 박스 너비 (글자 기준 최소폭 보장)
-            const bh = pctFontSize * 1.6;     // 박스 높이 (글자 크기 기준 고정)
-            const tailTipY = -(sz * 0.82);    // 꼬리 끝 (단어 상단)
-            const tailW    = pctFontSize * 0.4; // 꼬리 반폭
-            const tailH    = 5;               // 꼬리 높이
-            const boxY     = tailTipY - tailH - bh;  // 박스 상단 y
-            const textY    = boxY + bh * 0.70;       // 텍스트 baseline
+            const pctFontSize = WORD_CLOUD_TOOLTIP_FONT_SIZE;
+            const bw = Math.max(
+              sz * WORD_CLOUD_BUBBLE_WIDTH_RATIO,
+              pctFontSize * WORD_CLOUD_BUBBLE_MIN_WIDTH_RATIO
+            );
+            const bh = pctFontSize * WORD_CLOUD_BUBBLE_HEIGHT_RATIO;
+            const tailTipY = -(sz * WORD_CLOUD_BUBBLE_TAIL_Y_RATIO);
+            const tailW = pctFontSize * WORD_CLOUD_BUBBLE_TAIL_WIDTH_RATIO;
+            const tailH = WORD_CLOUD_BUBBLE_TAIL_H;
+            const boxY = tailTipY - tailH - bh;
+            const textY = boxY + bh * WORD_CLOUD_BUBBLE_TEXT_Y_RATIO;
             return (
               <g
                 key="bubble"
                 transform={`translate(${w.x ?? 0},${w.y ?? 0})`}
-                style={{ pointerEvents: 'none' }}
+                style={WORD_CLOUD_BUBBLE_GROUP_STYLE}
               >
                 {/* 박스 */}
                 <rect
@@ -255,25 +372,20 @@ function WordCloud({ keywords }: WordCloudProps) {
                   y={boxY}
                   width={bw}
                   height={bh}
-                  rx={bh * 0.3}
-                  fill="rgba(255,255,255,0.95)"
+                  rx={bh * WORD_CLOUD_BUBBLE_RADIUS_RATIO}
+                  fill={WORD_CLOUD_BUBBLE_FILL}
                 />
                 {/* 꼬리 삼각형 */}
                 <polygon
                   points={`0,${tailTipY} ${-tailW},${tailTipY - tailH} ${tailW},${tailTipY - tailH}`}
-                  fill="rgba(255,255,255,0.95)"
+                  fill={WORD_CLOUD_BUBBLE_FILL}
                 />
                 {/* 퍼센트 텍스트 */}
                 <text
                   x={0}
                   y={textY}
                   textAnchor="middle"
-                  style={{
-                    fontSize: pctFontSize,
-                    fontFamily: 'DungGeunMo',
-                    fontWeight: 'bold',
-                    fill: '#3e3959',
-                  }}
+                  style={getWordCloudTooltipTextStyle(pctFontSize)}
                 >
                   {w.pct}
                 </text>
@@ -294,34 +406,34 @@ type RankListProps = { items: RankItem[] };
 
 function RankList({ items }: RankListProps) {
   if (items.length === 0) {
-    return <p className={`${TEXT_XS} ${COLOR_MUTED}`}>데이터가 없습니다.</p>;
+    return <p className={CARD_LOADING_TEXT}>{EMPTY_DATA_LABEL}</p>;
   }
 
   return (
-    <div className="flex flex-col gap-[1.78vw] md:gap-[1.07vw] lg:gap-[0.63vw]">
+    <div className={RANK_LIST}>
       {items.slice(0, 3).map((item, i) => {
         const isFirst = i === 0;
         return (
           <div
             key={i}
-            className="flex items-center gap-[1.33vw] md:gap-[0.8vw] lg:gap-[0.47vw]"
+            className={RANK_ROW}
           >
             {/* 순위 번호 */}
             <span
-              className={`${TEXT_XS} font-bold w-[2.67vw] text-center shrink-0 md:w-[1.6vw] lg:w-[0.94vw] ${RANK_MEDAL_COLORS[i]}`}
+              className={`${RANK_NUMBER_BASE} ${RANK_MEDAL_COLORS[i]}`}
             >
               {i + 1}
             </span>
 
             {/* 이름 */}
             <span
-              className={`${isFirst ? TEXT_RANK_1 : TEXT_RANK_23} ${isFirst ? 'font-bold' : 'font-medium'} flex-1 ${COLOR_PRIMARY}`}
+              className={`${isFirst ? TEXT_RANK_1 : TEXT_RANK_23} ${isFirst ? 'font-semibold' : 'font-normal'} ${RANK_NAME_BASE}`}
             >
               {item.name}
             </span>
 
             {/* 카운트 */}
-            <span className={`${TEXT_COUNT} font-semibold shrink-0 ${COLOR_ACCENT}`}>
+            <span className={`${TEXT_COUNT} ${COLOR_ACCENT} shrink-0 font-semibold`}>
               {item.count.toLocaleString()}
             </span>
           </div>
@@ -337,22 +449,22 @@ function RankList({ items }: RankListProps) {
 
 type SectionProps = {
   title: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   children: ReactNode;
 };
 
 function Section({ title, icon, children }: SectionProps) {
   return (
-    <div className="flex flex-col gap-[2.67vw] md:gap-[1.6vw] lg:gap-[0.94vw]">
-      {/* 섹션 제목 — 가운데 정렬 */}
-      <h2 className={`${TEXT_SECTION_TITLE} font-bold text-center ${COLOR_PRIMARY}`}>
+    <div className={SECTION_WRAP}>
+      {/* 섹션 제목 */}
+      <h2 className={SECTION_TITLE_CLASS}>
         {title}
       </h2>
 
       {/* 아이콘 + 콘텐츠 */}
-      <div className="flex items-start gap-[2.67vw] md:gap-[1.6vw] lg:gap-[0.94vw]">
-        <div className={ICON_WRAP}>{icon}</div>
-        <div className="flex-1">{children}</div>
+      <div className={SECTION_CONTENT}>
+        {icon && <div className={ICON_WRAP}>{icon}</div>}
+        <div className={CONTENT_FLEX}>{children}</div>
       </div>
     </div>
   );
@@ -362,27 +474,7 @@ function Section({ title, icon, children }: SectionProps) {
 // 아이콘 SVG 컴포넌트
 // ============================================
 
-/** 사람 아이콘 — 키워드/사람별 섹션 공용 */
-function PersonIcon() {
-  return (
-    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
-      <circle cx="16" cy="9" r="5" fill="#7b9de0" />
-      <rect x="9" y="16" width="14" height="12" rx="3" fill="#e8a44e" />
-    </svg>
-  );
-}
 
-/** 위치핀 아이콘 — 나라별 섹션 */
-function LocationIcon() {
-  return (
-    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
-      <path
-        d="M16 2C11.03 2 7 6.03 7 11C7 17.25 16 30 16 30C16 30 25 17.25 25 11C25 6.03 20.97 2 16 2ZM16 14C14.34 14 13 12.66 13 11C13 9.34 14.34 8 16 8C17.66 8 19 9.34 19 11C19 12.66 17.66 14 16 14Z"
-        fill="#7b6fd4"
-      />
-    </svg>
-  );
-}
 
 // ============================================
 // 페이지 컴포넌트
@@ -399,7 +491,7 @@ export default function AnalysisPage() {
   const handleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
-    setCanScrollDown(el.scrollTop + el.clientHeight < el.scrollHeight - 5);
+    setCanScrollDown(el.scrollTop + el.clientHeight < el.scrollHeight - SCROLL_THRESHOLD);
   };
 
   useEffect(() => {
@@ -434,90 +526,92 @@ export default function AnalysisPage() {
       {/* ScrollArrow 애니메이션 + 픽셀 스크롤바 */}
       <style>{SCROLL_ARROW_KEYFRAMES + PIXEL_SCROLL_CSS}</style>
 
-      {/* fixedToViewport — 배경/빌딩이 뷰포트에 고정, h-dvh로 브라우저 스크롤 없음 */}
-      <CityBackground fixedToViewport contentClassName="flex flex-col items-center h-full">
+      {/* fixedToViewport — 배경/빌딩이 뷰포트에 고정, MyPage와 같은 상단 여백 구조 사용 */}
+      <CityBackground fixedToViewport contentClassName={PAGE_ROOT}>
         <Header />
         <SideMenu />
 
-        {/* 뷰포트 전체 높이를 활용하는 flex 컬럼 */}
-        <div
-          className={`${CARD_MAX_W} flex flex-col h-full pt-[18vw] pb-[8vw] md:pt-[12vw] md:pb-[5vw] lg:pt-[7vw] lg:pb-[3vw]`}
-        >
-          {/* 검색바 — UI만 구현, 기능은 추후 연결 */}
-          <div className="shrink-0 flex gap-[2.22vw] mb-[2.67vw] md:gap-[1.33vw] md:mb-[1.6vw] lg:gap-[0.78vw] lg:mb-[0.94vw]">
-            <input
-              type="text"
-              placeholder="통계 결과 검색어"
-              className={SEARCH_INPUT}
-            />
-            <button type="button" className={SEARCH_BTN}>
-              검색
-            </button>
-          </div>
-
-          {/* 카드 영역 — relative: ScrollArrow 위치 기준, flex-1 + min-h-0: 남은 높이 차지 */}
-          <div className="relative flex-1 min-h-0">
-            {/* 메인 카드 — 내부 스크롤 */}
-            <div
-              ref={scrollRef}
-              onScroll={handleScroll}
-              className={`${PIXEL_SCROLL_CLASS} ${CARD} h-full overflow-y-auto`}
-            >
-              {/* 섹션 1: 내가 받은 소원 키워드 (로그인 사용자 개인 통계 — API 연결 전 mock) */}
-              <Section title="내가 받은 소원 키워드" icon={<PersonIcon />}>
-                <RankList
-                  items={MOCK_KEYWORDS.slice(0, 3).map((k) => ({ name: k.keyword, count: k.count }))}
-                />
-                <WordCloud keywords={MOCK_KEYWORDS} />
-              </Section>
-
-              <div className={SECTION_DIVIDER} />
-
-              {/* 섹션 2: 나라별 소원수 */}
-              <Section title="나라별 소원수" icon={<LocationIcon />}>
-                {isLoading ? (
-                  <p className={`${TEXT_XS} ${COLOR_MUTED}`}>불러오는 중...</p>
-                ) : (
-                  <RankList items={countries} />
-                )}
-              </Section>
-
-              <div className={SECTION_DIVIDER} />
-
-              {/* 섹션 3: 사람별 소원수 (categoryId=1) */}
-              <Section title="사람별 소원수" icon={<PersonIcon />}>
-                {isLoading ? (
-                  <p className={`${TEXT_XS} ${COLOR_MUTED}`}>불러오는 중...</p>
-                ) : (
-                  <RankList items={persons} />
-                )}
-              </Section>
-
-              <div className={SECTION_DIVIDER} />
-
-              {/* 섹션 4: 동물별 소원수 (categoryId=2) */}
-              <Section
-                title="동물별 소원수"
-                icon={<img src={koalaIcon} alt="동물 아이콘" className="w-full" />}
-              >
-                {isLoading ? (
-                  <p className={`${TEXT_XS} ${COLOR_MUTED}`}>불러오는 중...</p>
-                ) : (
-                  <RankList items={animals} />
-                )}
-              </Section>
+        <div className={PAGE_CONTENT}>
+          {/* MyPage와 같은 카드 폭/상단 여백 비율 */}
+          <div className={PAGE_CARD} aria-label="분석 페이지">
+            {/* 검색바 — MyPage 인풋/버튼 비율 기준 */}
+            <div className={SEARCH_BAR}>
+              <input
+                type="text"
+                placeholder={SEARCH_PLACEHOLDER}
+                className={SEARCH_INPUT}
+              />
+              <button type="button" className={SEARCH_BTN}>
+                {SEARCH_BUTTON_LABEL}
+              </button>
             </div>
 
-            {/* 아래로 스크롤 유도 화살표 — 하단에 도달하면 사라짐 */}
-            {canScrollDown && (
-              <ScrollArrow
-                direction="down"
-                className="absolute bottom-[2vw] left-1/2 -translate-x-1/2 z-11 md:bottom-[1.2vw] lg:bottom-[0.8vw]"
-                onClick={() =>
-                  scrollRef.current?.scrollBy({ top: 200, behavior: 'smooth' })
-                }
-              />
-            )}
+            {/* 카드 영역 — MyPage처럼 고정 높이, 내부 카드만 스크롤 */}
+            <div className={CARD_FRAME}>
+              {/* 메인 카드 — 내부 스크롤 */}
+              <div
+                ref={scrollRef}
+                onScroll={handleScroll}
+                className={CARD_SCROLL}
+              >
+                {/* 섹션 1: 내가 받은 소원 키워드 (로그인 사용자 개인 통계 — API 연결 전 mock) */}
+                <Section title={KEYWORD_SECTION_TITLE}>
+                  <div className={KEYWORD_SECTION_CONTENT}>
+                    <WordCloud keywords={MOCK_KEYWORDS} />
+                    <RankList
+                      items={MOCK_KEYWORDS.slice(0, 3).map((k) => ({ name: k.keyword, count: k.count }))}
+                    />
+                  </div>
+                </Section>
+
+                <div className={SECTION_DIVIDER} />
+
+                {/* 섹션 2: 나라별 소원수 */}
+                <Section title={COUNTRY_SECTION_TITLE} icon={<img src="/location_icon.svg" alt="위치 아이콘" className="w-3/4 mx-auto" />}>
+                  {isLoading ? (
+                    <p className={CARD_LOADING_TEXT}>{LOADING_LABEL}</p>
+                  ) : (
+                    <RankList items={countries} />
+                  )}
+                </Section>
+
+                <div className={SECTION_DIVIDER} />
+
+                {/* 섹션 3: 사람별 소원수 (categoryId=1) */}
+                <Section title={PERSON_SECTION_TITLE} icon={<img src="/popular_person_icon.svg" alt="사람 아이콘" className={FULL_WIDTH} />}>
+                  {isLoading ? (
+                    <p className={CARD_LOADING_TEXT}>{LOADING_LABEL}</p>
+                  ) : (
+                    <RankList items={persons} />
+                  )}
+                </Section>
+
+                <div className={SECTION_DIVIDER} />
+
+                {/* 섹션 4: 동물별 소원수 (categoryId=2) */}
+                <Section
+                  title={ANIMAL_SECTION_TITLE}
+                  icon={<img src="/doggy_icon.svg" alt={ANIMAL_ICON_ALT} className="w-3/4 mx-auto" />}
+                >
+                  {isLoading ? (
+                    <p className={CARD_LOADING_TEXT}>{LOADING_LABEL}</p>
+                  ) : (
+                    <RankList items={animals} />
+                  )}
+                </Section>
+              </div>
+
+              {/* 아래로 스크롤 유도 화살표 — 하단에 도달하면 사라짐 */}
+              {canScrollDown && (
+                <ScrollArrow
+                  direction="down"
+                  className={SCROLL_ARROW_CLASS}
+                  onClick={() =>
+                    scrollRef.current?.scrollBy({ top: SCROLL_STEP, behavior: 'smooth' })
+                  }
+                />
+              )}
+            </div>
           </div>
         </div>
       </CityBackground>
