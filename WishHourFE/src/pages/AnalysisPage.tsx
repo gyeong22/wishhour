@@ -46,7 +46,7 @@ const MOCK_KEYWORDS: KeywordItem[] = [
 // 텍스트 / 레이블
 // ============================================
 
-const SEARCH_PLACEHOLDER = '통계 결과 검색어';
+const SEARCH_PLACEHOLDER = '무언가에 대한 통계를 보고 싶다면 검색해';
 const SEARCH_BUTTON_LABEL = '검색';
 const WORD_CLOUD_ARIA_LABEL = '소원 키워드 워드클라우드';
 const EMPTY_DATA_LABEL = '데이터가 없습니다.';
