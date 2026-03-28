@@ -9,7 +9,7 @@ import SearchBar from '../components/common/SearchBar';
 import SideMenu from '../components/common/SideMenu';
 import { WishActionButton, WISH_ACTION_BUTTON_CSS } from '../components/common/WishActionButton';
 import { PIXEL_SCROLL_CLASS, PIXEL_SCROLL_CSS } from '../components/common/pixelScroll';
-import { fetchCountryCountView, fetchTargetCountView, fetchUserKeywordStats } from '../features/stats/api';
+import { fetchCountryCountView, fetchTargetCountView, fetchUserKeywordStats, fetchTargetByName, fetchTargetKeywordStats } from '../features/stats/api';
 import { CURRENT_EVENT_ID } from '../lib/event';
 import type { CountryCountView, TargetCountView } from '../features/stats/types';
 import { getMyProfileApi } from '../features/users/api';
@@ -62,16 +62,6 @@ const MOCK_ANIMALS: RankItem[] = [
   { name: '판다', count: 380000 },
   { name: '토끼', count: 210000 },
 ];
-
-/** 검색 결과 뷰 — 타겟별 소원 키워드 목데이터 */
-const MOCK_TARGET_KEYWORDS: RankItem[] = [
-  { name: '취업', count: 1251890 },
-  { name: '행복', count: 813521 },
-  { name: '건강', count: 593912 },
-  { name: '사랑', count: 4737 },
-  { name: '행운', count: 81 },
-];
-
 
 /** 비로그인 상태일 때 키워드 섹션에 표시하는 플레이스홀더 */
 const PLACEHOLDER_KEYWORDS: KeywordItem[] = [
@@ -639,10 +629,49 @@ export default function AnalysisPage() {
   const [persons, setPersons] = useState<RankItem[]>(MOCK_PERSONS);
   const [animals, setAnimals] = useState<RankItem[]>(MOCK_ANIMALS);
   const [isLoading, setIsLoading] = useState(true);
+  const [searchResult, setSearchResult] = useState<RankItem[] | null>(null);
+  const [isSearchLoading, setIsSearchLoading] = useState(false);
+  const [searchNotFound, setSearchNotFound] = useState(false);
   const shouldHideScrollbar = keywordSectionState === 'loggedOut';
 
   const handleLoginClick = () => {
     navigate(`/login?redirect=${encodeURIComponent(ANALYSIS_LOGIN_REDIRECT)}`);
+  };
+
+  const handleSearch = async (query: string) => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setAppliedQuery('');
+      setSearchResult(null);
+      setSearchNotFound(false);
+      return;
+    }
+    setAppliedQuery(trimmed);
+    setSearchResult(null);
+    setSearchNotFound(false);
+    setIsSearchLoading(true);
+    try {
+      const target = await fetchTargetByName(trimmed);
+      if (!target) {
+        setSearchNotFound(true);
+        return;
+      }
+      const items = await fetchTargetKeywordStats(target.targetId, 20);
+      if (items.length === 0) {
+        setSearchNotFound(true);
+        return;
+      }
+      setSearchResult(
+        items.map((item) => ({
+          name: item.keyword ?? `키워드 ${item.keywordId}`,
+          count: item.totalCount,
+        }))
+      );
+    } catch {
+      setSearchNotFound(true);
+    } finally {
+      setIsSearchLoading(false);
+    }
   };
 
   const handleScroll = () => {
@@ -738,7 +767,7 @@ export default function AnalysisPage() {
             <SearchBar
               value={searchValue}
               onChange={setSearchValue}
-              onSearch={() => setAppliedQuery(searchValue)}
+              onSearch={() => void handleSearch(searchValue)}
               placeholder={SEARCH_PLACEHOLDER}
               buttonLabel={SEARCH_BUTTON_LABEL}
               className={SEARCH_BAR}
@@ -753,11 +782,14 @@ export default function AnalysisPage() {
                 className={`${CARD_SCROLL} ${shouldHideScrollbar ? HIDDEN_SCROLLBAR_CLASS : ''}`.trim()}
               >
                 {appliedQuery.trim() ? (
-                  /* 검색 결과 뷰 — 타겟별 소원 키워드 + 도넛 차트 */
-                  <TargetSearchResult
-                    query={appliedQuery}
-                    keywords={MOCK_TARGET_KEYWORDS}
-                  />
+                  /* 검색 결과 뷰 */
+                  isSearchLoading ? (
+                    <p className={CARD_LOADING_TEXT}>{LOADING_LABEL}</p>
+                  ) : searchNotFound ? (
+                    <p className={CARD_LOADING_TEXT}>'{appliedQuery}'에 대한 결과가 없습니다.</p>
+                  ) : searchResult ? (
+                    <TargetSearchResult query={appliedQuery} keywords={searchResult} />
+                  ) : null
                 ) : (
                   <>
                     {/* 섹션 1: 내가 받은 소원 키워드 */}
