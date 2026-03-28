@@ -13,13 +13,15 @@ import SpeechBubble from './SpeechBubble';
  */
 export default function WishFloatingButton() {
   const navigate = useNavigate();
-  const openWishModal = useUIStore((state) => state.openWishModal);
+  const { setSkipTransition, setLightsOff, setIsDroppingScene } = useUIStore();
 
-  // 홈으로 이동 후 소원빌기 모달 오픈 — 사이드 메뉴 "소원 빌기"와 동일한 동작
+  // 애니메이션 스킵 + 최종 상태 세팅 후 홈으로 이동 (모달은 HomeHero 마운트 시 열림)
   const handleClick = useCallback(() => {
+    setSkipTransition(true);
+    setLightsOff(true);
+    setIsDroppingScene(true);
     navigate('/');
-    openWishModal();
-  }, [navigate, openWishModal]);
+  }, [navigate, setSkipTransition, setLightsOff, setIsDroppingScene]);
 
   return (
     // 화면 우하단에 fixed 고정

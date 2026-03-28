@@ -15,6 +15,7 @@ import { useUIStore } from '../../stores/uiStore';
 import Countdown from '../../components/common/Countdown';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../../components/common/ScrollArrow';
 import HelpModal from './HelpModal';
+import { FOREGROUND_DROP_TRANSLATE } from './homeMotion';
 
 // ============================================
 // 타이밍 상수
@@ -37,6 +38,10 @@ const TOP_BL_BUBBLE_INTERVAL_MS = 5000;
 const BUBBLE_TOGGLE_DELAY_MS = SPEECH_BUBBLE_DURATION_MS + BUBBLE_PAUSE_MS;
 
 const HELP_MODAL_SEEN_KEY = 'wishhour_help_seen_v1';                                                                                             
+const LIGHTS_OFF_DIM_MS = 500;
+const LIGHTS_OFF_DROP_DELAY_MS = 400;
+const LIGHTS_OFF_DROP_MS = 1000;
+const LIGHTS_OFF_MODAL_DELAY_MS = 250;
 // ============================================
 // 색상 상수 (동적 스타일에서 참조)
 // ============================================
@@ -265,6 +270,7 @@ type WindowBoxProps = {
   customRail?: string;
   /** hover 시 불이 꺼졌다 켜지는 애니메이션 */
   flickerOnHover?: boolean;
+  isDimmed?: boolean;
 };
 
 type WindowConfig = {
@@ -327,13 +333,13 @@ function RailPanel({ id, railColor }: { id: string; railColor: string }) {
     <div className="relative flex-1">
       <div
         className="absolute top-0 right-0 left-0"
-        style={{ height: s(RAIL_THICK), background: railColor }}
+        style={{ height: s(RAIL_THICK), background: railColor, transition: `background ${LIGHTS_OFF_DIM_MS}ms ease-out` }}
       />
       <div className="flex h-full w-full justify-evenly">
         {[1, 2, 3].map((i) => (
           <div
             key={`${id}-${i}`}
-            style={{ width: s(RAIL_THICK), height: '100%', background: railColor }}
+            style={{ width: s(RAIL_THICK), height: '100%', background: railColor, transition: `background ${LIGHTS_OFF_DIM_MS}ms ease-out` }}
           />
         ))}
       </div>
@@ -368,14 +374,15 @@ function PersonSilhouette() {
 // ============================================
 // WindowBox — 창문 1칸
 // ============================================
-function WindowBox({ isLit = false, customBg, customFrame, customRail, flickerOnHover = false }: WindowBoxProps) {
+function WindowBox({ isLit = false, customBg, customFrame, customRail, flickerOnHover = false, isDimmed = false }: WindowBoxProps) {
   const [hovering, setHovering] = useState(false);
   const [off, setOff] = useState(false);
 
   // off 상태에서만 꺼진 색상 적용 (깜빡임 중에는 원래 색상 유지)
-  const glassColor = off ? C.windowBox : (customBg ?? (isLit ? C.windowLitPanel : C.windowBox));
-  const railColor = off ? C.darkBg : (customRail ?? (isLit ? C.windowLit : C.darkBg));
-  const frameColor = off ? C.darkBg : (customFrame ?? (isLit ? C.windowLit : C.darkBg));
+  const dimmedOrOff = isDimmed || off;
+  const glassColor = dimmedOrOff ? C.windowBox : (customBg ?? (isLit ? C.windowLitPanel : C.windowBox));
+  const railColor = dimmedOrOff ? C.darkBg : (customRail ?? (isLit ? C.windowLit : C.darkBg));
+  const frameColor = dimmedOrOff ? C.darkBg : (customFrame ?? (isLit ? C.windowLit : C.darkBg));
 
   // 모바일/태블릿: 탭 → 깜빡이며 꺼짐, 다시 탭 → 켜짐
   const handleClick = () => {
@@ -396,8 +403,9 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail, flickerOn
       style={{
         background: frameColor,
         paddingTop: s(BUILDING_RADIUS),
-        ...(isLit && !off && { boxShadow: SHADOW_LIT }),
+        ...(isLit && !dimmedOrOff && { boxShadow: SHADOW_LIT }),
         ...(flickerOnHover && { pointerEvents: 'auto', cursor: 'pointer' }),
+        transition: `background ${LIGHTS_OFF_DIM_MS}ms ease-out, box-shadow ${LIGHTS_OFF_DIM_MS}ms ease-out`,
       }}
       onMouseEnter={() => { if (flickerOnHover) setHovering(true); }}
       onMouseLeave={() => { if (flickerOnHover) { setHovering(false); setOff(false); } }}
@@ -408,8 +416,8 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail, flickerOn
         className="absolute inset-0 flex"
         style={{ top: s(BUILDING_RADIUS), gap: s(WIN_GLASS_GAP) }}
       >
-        <div className="flex-1" style={{ background: glassColor, borderRadius: s(WIN_GLASS_RADIUS) }} />
-        <div className="flex-1" style={{ background: glassColor, borderRadius: s(WIN_GLASS_RADIUS) }} />
+        <div className="flex-1" style={{ background: glassColor, borderRadius: s(WIN_GLASS_RADIUS), transition: `background ${LIGHTS_OFF_DIM_MS}ms ease-out` }} />
+        <div className="flex-1" style={{ background: glassColor, borderRadius: s(WIN_GLASS_RADIUS), transition: `background ${LIGHTS_OFF_DIM_MS}ms ease-out` }} />
       </div>
 
       {/* 켜진 창문 사람 실루엣 */}
@@ -425,7 +433,7 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail, flickerOn
       </div>
 
       {/* 부드러운 깜빡임 오버레이 → 애니메이션 종료 후 실제 꺼진 색상으로 전환 */}
-      {flickerOnHover && hovering && !off && (
+      {flickerOnHover && hovering && !dimmedOrOff && (
         <div
           className="pointer-events-none absolute inset-0 z-[3] [animation:windowFlicker_1.2s_ease-in-out_forwards]"
           style={{ background: C.darkBg }}
@@ -439,7 +447,19 @@ function WindowBox({ isLit = false, customBg, customFrame, customRail, flickerOn
 // ============================================
 // WindowGrid — 창문 그리드 (2열 × 2행)
 // ============================================
-function WindowGrid({ windows, showWishForm, showBubbleOnMobile = false, bubbleScale = 1 }: { windows: WindowConfig[]; showWishForm: boolean; showBubbleOnMobile?: boolean; bubbleScale?: number }) {
+function WindowGrid({
+  windows,
+  showWishForm,
+  showBubbleOnMobile = false,
+  bubbleScale = 1,
+  isDimmed = false,
+}: {
+  windows: WindowConfig[];
+  showWishForm: boolean;
+  showBubbleOnMobile?: boolean;
+  bubbleScale?: number;
+  isDimmed?: boolean;
+}) {
   return (
     <div
       className="grid"
@@ -455,7 +475,7 @@ function WindowGrid({ windows, showWishForm, showBubbleOnMobile = false, bubbleS
           className="relative"
           style={{ width: s(WIN_W), height: s(WIN_H) }}
         >
-          <WindowBox {...(windowBoxProps ?? {})} />
+          <WindowBox {...(windowBoxProps ?? {})} isDimmed={isDimmed} />
 
           {bubble && (
             <div
@@ -580,7 +600,15 @@ export function WishButton({ onClick, preview = false }: { onClick: () => void; 
 export function HomeHero() {
   const [showWishes, setShowWishes] = useState(false);
   const [koalaBubbleVisible, setKoalaBubbleVisible] = useState(true);
-  const {isWishModalOpen, openWishModal, setHomeZoomed} = useUIStore();
+  const {
+    isWishModalOpen,
+    openWishModal,
+    setHomeZoomed,
+    isLightsOff,
+    setLightsOff,
+    isDroppingScene,
+    setIsDroppingScene,
+  } = useUIStore();
   const showWishForm = isWishModalOpen;
 
   /**
@@ -607,10 +635,14 @@ export function HomeHero() {
   const [mobileHintVisible, setMobileHintVisible] = useState(false);
   const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
   const [isHelpButtonHovered, setIsHelpButtonHovered] = useState(false);
+  const { skipTransition, setSkipTransition } = useUIStore();
+  const dropMs = skipTransition ? 0 : LIGHTS_OFF_DROP_MS;
 
   const toggleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cycleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mobileHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dropStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openModalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {                                                                                                                                
     const hasSeen = window.localStorage.getItem(HELP_MODAL_SEEN_KEY);                                                                              
@@ -668,8 +700,31 @@ export function HomeHero() {
       if (toggleTimerRef.current !== null) clearTimeout(toggleTimerRef.current);
       if (cycleTimerRef.current !== null) clearTimeout(cycleTimerRef.current);
       if (mobileHintTimerRef.current !== null) clearTimeout(mobileHintTimerRef.current);
+      if (dropStartTimerRef.current !== null) clearTimeout(dropStartTimerRef.current);
+      if (openModalTimerRef.current !== null) clearTimeout(openModalTimerRef.current);
     };
   }, []);
+
+  // 별 버튼 진입: 배경은 이미 세팅된 상태 → 마운트 시 모달만 열기
+  useEffect(() => {
+    if (!skipTransition) return;
+    openWishModal();
+    setSkipTransition(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!isLightsOff) {
+      if (dropStartTimerRef.current !== null) {
+        clearTimeout(dropStartTimerRef.current);
+        dropStartTimerRef.current = null;
+      }
+      if (openModalTimerRef.current !== null) {
+        clearTimeout(openModalTimerRef.current);
+        openModalTimerRef.current = null;
+      }
+    }
+  }, [isLightsOff]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -700,6 +755,26 @@ export function HomeHero() {
       setKoalaBubbleVisible(true);
     }, KOALA_BUBBLE_TOGGLE_DELAY_MS);
   };
+
+  const handleWishClick = useCallback(() => {
+    if (isLightsOff || isWishModalOpen) return;
+
+    setLightsOff(true);
+
+    dropStartTimerRef.current = setTimeout(() => {
+      setIsDroppingScene(true);
+    }, LIGHTS_OFF_DIM_MS + LIGHTS_OFF_DROP_DELAY_MS);
+
+    openModalTimerRef.current = setTimeout(() => {
+      openWishModal();
+    }, LIGHTS_OFF_DIM_MS + LIGHTS_OFF_DROP_DELAY_MS + LIGHTS_OFF_DROP_MS + LIGHTS_OFF_MODAL_DELAY_MS);
+  }, [
+    isLightsOff,
+    isWishModalOpen,
+    openWishModal,
+    setIsDroppingScene,
+    setLightsOff,
+  ]);
 
   /**
    * 원경 클릭 위치에 따라 해당 슬라이드로 이동
@@ -758,13 +833,16 @@ export function HomeHero() {
                   pointerEvents: 'none',
                 }}
             >
-              {/* 빌딩 뒤 글로우 */}
+              {/* 빌딩 뒤 글로우 — 불 끄면 페이드아웃 */}
               <div
                   className={`pointer-events-none fixed bottom-0 left-1/2 z-0 will-change-[opacity,transform] ${GLOW_SIZE}`}
                   style={{
                     transform: 'translateX(-50%)',
                     background: GLOW_BG,
                     animation: GLOW_ANIMATION,
+                    translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
+                    filter: isLightsOff ? 'brightness(0)' : 'brightness(1)',
+                    transition: `translate ${dropMs}ms ease-in, filter ${dropMs}ms ease-in`,
                   }}
               />
               </div>
@@ -803,6 +881,8 @@ export function HomeHero() {
                     background: BUILDING_BG,
                     borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
                     pointerEvents: 'auto',
+                    translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
+                    transition: `translate ${dropMs}ms ease-in`,
                   }}
               >
                 {/* 빌딩 상단 돌출 블록 */}
@@ -823,10 +903,11 @@ export function HomeHero() {
                     showWishForm={showWishForm}
                     showBubbleOnMobile={false}
                     bubbleScale={sceneBubbleScale}
+                    isDimmed={isLightsOff}
                   />
 
                   {/* 소원빌기 버튼 */}
-                  <WishButton onClick={() => openWishModal()} />
+                  <WishButton onClick={handleWishClick} />
 
                   {/* 하단 창문 그리드 */}
                   <WindowGrid
@@ -834,6 +915,7 @@ export function HomeHero() {
                     showWishForm={showWishForm}
                     showBubbleOnMobile={false}
                     bubbleScale={sceneBubbleScale}
+                    isDimmed={isLightsOff}
                   />
                 </div>
               </div>
@@ -890,7 +972,12 @@ export function HomeHero() {
                 <div className="relative w-full h-full flex-shrink-0 flex items-end justify-start">
                   {/* stopPropagation: 코알라 클릭이 캐러셀 컨테이너(zoom-out)로 버블링되지 않도록 */}
                   <div
-                    style={{transform: `scale(${CAROUSEL_KOALA_SCALE})`, transformOrigin: 'bottom left'}}
+                    style={{
+                      transform: `scale(${CAROUSEL_KOALA_SCALE})`,
+                      transformOrigin: 'bottom left',
+                      translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
+                      transition: `translate ${dropMs}ms ease-in`,
+                    }}
                     onClick={(e) => e.stopPropagation()}
                   >
                     <KoalaBuilding
@@ -905,13 +992,15 @@ export function HomeHero() {
 
                 {/* 슬라이드 1: 빌딩 */}
                 <div className="relative w-full h-full flex-shrink-0 flex items-end justify-center">
-                  {/* 빌딩 글로우 */}
+                  {/* 빌딩 글로우 — 불 끄면 페이드아웃 */}
                   <div
                       className={`pointer-events-none absolute bottom-0 left-1/2 z-0 ${GLOW_SIZE}`}
                       style={{
                         transform: 'translateX(-50%)',
                         background: GLOW_BG,
                         animation: GLOW_ANIMATION,
+                        translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
+                        transition: `translate ${dropMs}ms ease-in`,
                       }}
                   />
 
@@ -922,6 +1011,8 @@ export function HomeHero() {
                         transform: 'translateX(-50%)',
                         background: BUILDING_BG,
                         borderRadius: `${s(BUILDING_RADIUS)} ${s(BUILDING_RADIUS)} 0 0`,
+                        translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
+                        transition: `translate ${dropMs}ms ease-in`,
                       }}
                       onClick={(e) => e.stopPropagation()}
                   >
@@ -940,10 +1031,11 @@ export function HomeHero() {
                         showWishForm={showWishForm}
                         showBubbleOnMobile={true}
                         bubbleScale={CAROUSEL_BUILDING_BUBBLE_MOBILE}
+                        isDimmed={isLightsOff}
                       />
 
                       {/* 소원빌기 버튼 */}
-                      <WishButton onClick={() => openWishModal()} />
+                      <WishButton onClick={handleWishClick} />
 
                       {/* 하단 창문 — 모바일 확대 시 말풍선 크기 */}
                       <WindowGrid
@@ -951,6 +1043,7 @@ export function HomeHero() {
                         showWishForm={showWishForm}
                         showBubbleOnMobile={true}
                         bubbleScale={CAROUSEL_BUILDING_BUBBLE_MOBILE}
+                        isDimmed={isLightsOff}
                       />
                     </div>
                   </div>
@@ -960,10 +1053,15 @@ export function HomeHero() {
                 <div className="relative w-full h-full flex-shrink-0 flex items-end justify-end">
                   {/* stopPropagation: 카운트다운 클릭이 zoom-out으로 버블링되지 않도록 */}
                   <div
-                    style={{transform: `scale(${CAROUSEL_COUNTDOWN_SCALE})`, transformOrigin: 'bottom right'}}
+                    style={{
+                      transform: `scale(${CAROUSEL_COUNTDOWN_SCALE})`,
+                      transformOrigin: 'bottom right',
+                      translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
+                      transition: `translate ${dropMs}ms ease-in`,
+                    }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Countdown mobileCarousel/>
+                    <Countdown mobileCarousel isLightsOff={isLightsOff} />
                   </div>
                 </div>
               </div>
@@ -1006,7 +1104,9 @@ export function HomeHero() {
               transformOrigin: 'bottom left',
               position: 'fixed',
               bottom: 0,
-              left: 0
+              left: 0,
+              translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
+              transition: `translate ${dropMs}ms ease-in`,
             }}>
               <KoalaBuilding
                   text={koalaBubbleText}
@@ -1019,10 +1119,28 @@ export function HomeHero() {
         )}
 
         {/* 카운트다운 — 씬 외부, 우하단 고정 (캐러셀 중 숨김) */}
-        {!zoomed && <Countdown/>}
+        {!zoomed && (
+          <div
+            style={{
+              position: 'fixed',
+              right: 0,
+              bottom: 0,
+              translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
+              transition: `translate ${dropMs}ms ease-in`,
+            }}
+          >
+            <Countdown layoutMode="flow" isLightsOff={isLightsOff} />
+          </div>
+        )}
 
         {/* 실시간 소원 패널 */}
-        {showWishes && <RealtimeWishes/>}
+        {showWishes && (
+          <RealtimeWishes
+            isDropping={isDroppingScene}
+            dropDurationMs={dropMs}
+            dropTranslate={FOREGROUND_DROP_TRANSLATE}
+          />
+        )}
 
         {/* 도움말 버튼 — 픽셀아트 원, 화면 우상단 고정 */}
         <button

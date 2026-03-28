@@ -1,6 +1,7 @@
 ﻿import FormCard from '../components/ui/FormCard';
 import SubmitButton from '../components/ui/SubmitButton';
 import wishCompleteStarImage from '../assets/images/wish_complete_star.svg';
+import arrowDownImage from '../assets/images/arrow_down.png';
 import { useErrorToast } from '../hooks/useErrorToast';
 import axios from 'axios';
 import type { ApiResponse } from '../features/auth/types';
@@ -66,20 +67,11 @@ type Step2Props = {
 // ============================================
 const CARD_WIDTH = 'w-[83vw] md:w-[50vw] lg:w-[23vw]';
 const CARD_INNER = 'flex flex-col items-center gap-[2.8vw] px-[8vw] py-[10vw] md:gap-[1.8vw] md:px-[5vw] md:py-[6.3vw] lg:gap-[0.7vw] lg:px-[2vw] lg:py-[2.5vw]';
-const CLOSE_X_SIZE = 'top-[12vw] right-[6vw] h-[11vw] w-[11vw] p-[3.2vw] md:top-[7.5vw] md:right-[7.5vw] md:h-[8vw] md:w-[8vw] md:p-[2vw] lg:top-[3vw] lg:right-[3vw] lg:h-[4vw] lg:w-[4vw] lg:p-[0.8vw]';
+const CLOSE_X_SIZE = 'top-[4.5vw] right-[4.5vw] h-[19vw] w-[19vw] p-[1.2vw] md:top-[2.6vw] md:right-[2.6vw] md:h-[12vw] md:w-[12vw] md:p-[0.7vw] lg:top-[1.5vw] lg:right-[1.5vw] lg:h-[6.8vw] lg:w-[6.8vw] lg:p-[0.2vw]';
 
 // ============================================
 // inline style 전용 상수 (Tailwind 표현 불가한 것만)
 // ============================================
-const CLOSE_BTN = {
-    bgDefault: '#5a437c',
-    bgHover: '#7a5fa0',
-    bgActive: '#3e2f5a',
-    shadowDefault: '2px 2px 0 rgba(0,0,0,0.5), inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.2)',
-    shadowActive: 'inset 2px 2px 0 rgba(0,0,0,0.5)',
-} as const;
-
-
 // ============================================
 // 공통 Tailwind 필드 클래스
 // 비율: 모바일(×4) → md(×2.5) → lg(×1, 기준)
@@ -285,9 +277,6 @@ function WishStep2({ nickname, nicknamePlaceholder, wish, onChangeNickname, onCh
 export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const [step, setStep] = useState<1 | 2>(1);
     const [isSubmitted, setIsSubmitted] = useState(false);
-    const [isCloseHovered, setIsCloseHovered] = useState(false);
-    const [isCloseActive, setIsCloseActive] = useState(false);
-
     const [target, setTarget] = useState('');
     const [category, setCategory] = useState<CategoryCode | ''>('');
     const [nickname, setNickname] = useState('');
@@ -297,7 +286,6 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     const [step1Errors, setStep1Errors] = useState<{ target?: string; targetId?: string; category?: string }>({});
     const [step2Errors, setStep2Errors] = useState<{ nickname?: string; wish?: string }>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isCloseButtonHovered, setIsCloseButtonHovered] = useState(false);
     const { errorToast, showErrorToast: setErrorToast } = useErrorToast();
 
     const [suggestions, setSuggestions] = useState<TargetSuggestion[]>([]);
@@ -430,11 +418,6 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
         await handleStep2Submit();
     };
 
-    const handleSecondaryButtonClick = () => {
-        if (step === 2) { setStep(1); return; }
-        onClose();
-    };
-
     const handleSelectSuggestion = (s: TargetSuggestion) => {
         skipSuggestOnceRef.current = true;
         setTarget(s.name);
@@ -468,38 +451,24 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45">
-            {/* 우상단 닫기 버튼 */}
+        <div className="fixed inset-0 z-[100] flex items-center justify-center">
+            {/* 우하단 화살표 버튼 */}
             <button
                 type="button"
                 onClick={onClose}
                 aria-label="닫기"
                 className={`fixed z-[101] flex cursor-pointer items-center justify-center text-white transition-colors ${CLOSE_X_SIZE}`}
                 style={{
-                    background: isCloseActive ? CLOSE_BTN.bgActive : isCloseHovered ? CLOSE_BTN.bgHover : CLOSE_BTN.bgDefault,
-                    border: '2px solid #ffffff',
-                    boxShadow: isCloseActive ? CLOSE_BTN.shadowActive : CLOSE_BTN.shadowDefault,
+                    position:'fixed',
+                    top:'85vh'
                 }}
-                onMouseEnter={() => setIsCloseHovered(true)}
-                onMouseLeave={() => { setIsCloseHovered(false); setIsCloseActive(false); }}
-                onMouseDown={() => setIsCloseActive(true)}
-                onMouseUp={() => setIsCloseActive(false)}
             >
-                <svg width="100%" height="100%" viewBox="0 0 20 20" fill="none">
-                    <rect x="3" y="3" width="2" height="2" fill="currentColor" />
-                    <rect x="5" y="5" width="2" height="2" fill="currentColor" />
-                    <rect x="7" y="7" width="2" height="2" fill="currentColor" />
-                    <rect x="9" y="9" width="2" height="2" fill="currentColor" />
-                    <rect x="11" y="11" width="2" height="2" fill="currentColor" />
-                    <rect x="13" y="13" width="2" height="2" fill="currentColor" />
-                    <rect x="15" y="15" width="2" height="2" fill="currentColor" />
-                    <rect x="15" y="3" width="2" height="2" fill="currentColor" />
-                    <rect x="13" y="5" width="2" height="2" fill="currentColor" />
-                    <rect x="11" y="7" width="2" height="2" fill="currentColor" />
-                    <rect x="7" y="11" width="2" height="2" fill="currentColor" />
-                    <rect x="5" y="13" width="2" height="2" fill="currentColor" />
-                    <rect x="3" y="15" width="2" height="2" fill="currentColor" />
-                </svg>
+                <img
+                    src={arrowDownImage}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-full w-full object-contain"
+                />
             </button>
 
             {/* 폼 카드 */}
@@ -589,19 +558,7 @@ export default function WishPage({ onClose, eventId = null }: WishPageProps) {
                                 label={step === 1 ? '정했다!' : '위하여!'}
                             />
 
-                            <button
-                                type="button"
-                                onClick={handleSecondaryButtonClick}
-                                onMouseEnter={() => setIsCloseButtonHovered(true)}
-                                onMouseLeave={() => setIsCloseButtonHovered(false)}
-                                className="cursor-pointer rounded-[1.2vw] px-[2.4vw] py-[1.6vw] text-[3.6vw] text-[rgba(42,37,53,0.7)] transition-colors md:rounded-[0.75vw] md:px-[1.5vw] md:py-[1vw] md:text-[2.3vw] lg:rounded-[0.3vw] lg:px-[0.6vw] lg:py-[0.4vw] lg:text-[0.9vw]"
-                                style={{
-                                    background: isCloseButtonHovered ? 'rgb(58,46,90)' : 'none',
-                                    color: isCloseButtonHovered ? '#ffffff' : undefined
-                                }}
-                            >
-                                {step === 2 ? '이전으로' : '돌아가기'}
-                            </button>
+
                         </div>
                     )}
                 </FormCard>
