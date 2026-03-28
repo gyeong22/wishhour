@@ -7,9 +7,10 @@ import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/Scroll
 import SearchBar from '../components/common/SearchBar';
 import SideMenu from '../components/common/SideMenu';
 import { PIXEL_SCROLL_CLASS, PIXEL_SCROLL_CSS } from '../components/common/pixelScroll';
-import { fetchCountryCountView, fetchTargetCountView } from '../features/stats/api';
+import { fetchCountryCountView, fetchTargetCountView, fetchUserKeywordStats } from '../features/stats/api';
 import { CURRENT_EVENT_ID } from '../lib/event';
 import type { CountryCountView, TargetCountView } from '../features/stats/types';
+import { getMyProfileApi } from '../features/users/api';
 
 // ============================================
 // 타입
@@ -28,25 +29,66 @@ type RankItem = {
   count: number;
 };
 
+
 // ============================================
 // Mock 데이터 — 키워드 API 연결 전 임시값
 // ============================================
 
-const MOCK_KEYWORDS: KeywordItem[] = [
-  { keyword: '취업', count: 1251898 },
-  { keyword: '행복', count: 813521 },
-  { keyword: '건강', count: 593912 },
-  { keyword: '사랑', count: 423100 },
-  { keyword: '합격', count: 380000 },
-  { keyword: '평화', count: 310000 },
-  { keyword: '성공', count: 290000 },
+const MOCK_COUNTRIES: RankItem[] = [
+  { name: '대한민국', count: 1251898 },
+  { name: '일본', count: 813521 },
+  { name: '중국', count: 593912 },
+  { name: '미국', count: 482300 },
+  { name: '브라질', count: 310000 },
+];
+
+const MOCK_PERSONS: RankItem[] = [
+  { name: '장원영', count: 1251898 },
+  { name: '아이유', count: 813521 },
+  { name: '오해원', count: 593912 },
+  { name: '뷔', count: 420000 },
+  { name: '정해인', count: 295000 },
+];
+
+const MOCK_ANIMALS: RankItem[] = [
+  { name: '강아지', count: 1251898 },
+  { name: '고양이', count: 813521 },
+  { name: '코알라', count: 593912 },
+  { name: '판다', count: 380000 },
+  { name: '토끼', count: 210000 },
+];
+
+/** 검색 결과 뷰 — 타겟별 소원 키워드 목데이터 */
+const MOCK_TARGET_KEYWORDS: RankItem[] = [
+  { name: '취업', count: 1251890 },
+  { name: '행복', count: 813521 },
+  { name: '건강', count: 593912 },
+  { name: '사랑', count: 4737 },
+  { name: '행운', count: 81 },
+];
+
+
+/** 비로그인 상태일 때 키워드 섹션에 표시하는 플레이스홀더 */
+const PLACEHOLDER_KEYWORDS: KeywordItem[] = [
+  { keyword: '???', count: 100 },
+  { keyword: '???', count: 88 },
+  { keyword: '???', count: 74 },
+  { keyword: '???', count: 63 },
+  { keyword: '???', count: 55 },
+  { keyword: '???', count: 46 },
+  { keyword: '???', count: 38 },
+  { keyword: '???', count: 30 },
+  { keyword: '???', count: 22 },
+  { keyword: '???', count: 15 },
+  { keyword: '???', count: 10 },
+  { keyword: '???', count: 6 },
 ];
 
 // ============================================
 // 텍스트 / 레이블
 // ============================================
 
-const SEARCH_PLACEHOLDER = '무언가에 대한 통계를 보고 싶다면 검색해';
+const SEARCH_PLACEHOLDER = '타겟 이름으로 검색해보세요';
 const SEARCH_BUTTON_LABEL = '검색';
 const WORD_CLOUD_ARIA_LABEL = '소원 키워드 워드클라우드';
 const EMPTY_DATA_LABEL = '데이터가 없습니다.';
@@ -149,6 +191,14 @@ const CARD_SCROLL = `${PIXEL_SCROLL_CLASS} ${CARD} overflow-y-auto`;
 const SCROLL_ARROW_CLASS =
   'absolute bottom-[2vw] left-1/2 z-[11] -translate-x-1/2 ' +
   'md:bottom-[1.2vw] lg:bottom-[0.8vw]';
+
+// ============================================
+// 검색 결과 뷰 스타일 토큰
+// ============================================
+
+const SEARCH_RESULT_TITLE =
+  `${TEXT_SECTION_TITLE} text-text-main font-semibold text-center ` +
+  'mb-[4.44vw] md:mb-[2.67vw] lg:mb-[1.56vw]';
 
 // ============================================
 // SVG / 워드클라우드 스타일 토큰
@@ -388,16 +438,16 @@ function WordCloud({ keywords }: WordCloudProps) {
 // 순위 목록 컴포넌트
 // ============================================
 
-type RankListProps = { items: RankItem[] };
+type RankListProps = { items: RankItem[]; masked?: boolean };
 
-function RankList({ items }: RankListProps) {
+function RankList({ items, masked = false }: RankListProps) {
   if (items.length === 0) {
     return <p className={CARD_LOADING_TEXT}>{EMPTY_DATA_LABEL}</p>;
   }
 
   return (
     <div className={RANK_LIST}>
-      {items.slice(0, 3).map((item, i) => {
+      {items.map((item, i) => {
         const isFirst = i === 0;
         return (
           <div
@@ -420,7 +470,7 @@ function RankList({ items }: RankListProps) {
 
             {/* 카운트 */}
             <span className={`${TEXT_COUNT} ${COLOR_ACCENT} shrink-0 font-semibold`}>
-              {item.count.toLocaleString()}
+              {masked ? '???' : item.count.toLocaleString()}
             </span>
           </div>
         );
@@ -457,10 +507,26 @@ function Section({ title, icon, children }: SectionProps) {
 }
 
 // ============================================
-// 아이콘 SVG 컴포넌트
+// 검색 결과 컴포넌트
 // ============================================
 
+type TargetSearchResultProps = {
+  query: string;
+  keywords: RankItem[];
+};
 
+function TargetSearchResult({ query, keywords }: TargetSearchResultProps) {
+  const wordCloudItems = keywords.map((k) => ({ keyword: k.name, count: k.count }));
+  return (
+    <div>
+      <p className={SEARCH_RESULT_TITLE}>'{query}'를 위한 소원</p>
+      <div className={KEYWORD_SECTION_CONTENT}>
+        <WordCloud keywords={wordCloudItems} />
+        <RankList items={keywords.slice(0, 3)} />
+      </div>
+    </div>
+  );
+}
 
 // ============================================
 // 페이지 컴포넌트
@@ -470,9 +536,12 @@ export default function AnalysisPage() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollDown, setCanScrollDown] = useState(true);
   const [searchValue, setSearchValue] = useState('');
-  const [countries, setCountries] = useState<RankItem[]>([]);
-  const [persons, setPersons] = useState<RankItem[]>([]);
-  const [animals, setAnimals] = useState<RankItem[]>([]);
+  const [appliedQuery, setAppliedQuery] = useState('');
+  const [keywordItems, setKeywordItems] = useState<KeywordItem[]>(PLACEHOLDER_KEYWORDS);
+  const [isKeywordPlaceholder, setIsKeywordPlaceholder] = useState(true);
+  const [countries, setCountries] = useState<RankItem[]>(MOCK_COUNTRIES);
+  const [persons, setPersons] = useState<RankItem[]>(MOCK_PERSONS);
+  const [animals, setAnimals] = useState<RankItem[]>(MOCK_ANIMALS);
   const [isLoading, setIsLoading] = useState(true);
 
   const handleScroll = () => {
@@ -486,17 +555,29 @@ export default function AnalysisPage() {
 
     async function loadAll() {
       try {
-        const [countryData, personData, animalData] = await Promise.all([
-          fetchCountryCountView(CURRENT_EVENT_ID, undefined, undefined, 3),
-          fetchTargetCountView(CURRENT_EVENT_ID, 1, 3), // categoryId=1: 사람
-          fetchTargetCountView(CURRENT_EVENT_ID, 2, 3), // categoryId=2: 동물
+        // 공개 통계 + 프로필을 병렬 조회 (비로그인이면 프로필만 null로 처리)
+        const [countryData, personData, animalData, profileResult] = await Promise.all([
+          fetchCountryCountView(CURRENT_EVENT_ID, undefined, undefined, 20),
+          fetchTargetCountView(CURRENT_EVENT_ID, 1, 10), // categoryId=1: 사람
+          fetchTargetCountView(CURRENT_EVENT_ID, 2, 10), // categoryId=2: 동물
+          getMyProfileApi().catch(() => null),            // 비로그인 시 null
         ]);
+
         if (cancelled) return;
         setCountries(countryData.map((d: CountryCountView) => ({ name: d.countryName, count: d.wishCount })));
         setPersons(personData.map((d: TargetCountView) => ({ name: d.targetName, count: d.wishCount })));
         setAnimals(animalData.map((d: TargetCountView) => ({ name: d.targetName, count: d.wishCount })));
+
+        const userId = profileResult?.data?.userId;
+        if (userId != null) {
+          const keywordData = await fetchUserKeywordStats(userId, CURRENT_EVENT_ID, 10);
+          if (!cancelled && keywordData.length > 0) {
+            setKeywordItems(keywordData.map((d) => ({ keyword: d.representationName, count: d.count })));
+            setIsKeywordPlaceholder(false);
+          }
+        }
       } catch {
-        // 로드 실패 시 빈 배열 유지 (RankList에서 "데이터가 없습니다" 표시)
+        // 공개 통계 로드 실패 시 빈 배열 유지
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -525,7 +606,7 @@ export default function AnalysisPage() {
             <SearchBar
               value={searchValue}
               onChange={setSearchValue}
-              onSearch={() => {}}
+              onSearch={() => setAppliedQuery(searchValue)}
               placeholder={SEARCH_PLACEHOLDER}
               buttonLabel={SEARCH_BUTTON_LABEL}
               className={SEARCH_BAR}
@@ -539,51 +620,62 @@ export default function AnalysisPage() {
                 onScroll={handleScroll}
                 className={CARD_SCROLL}
               >
-                {/* 섹션 1: 내가 받은 소원 키워드 (로그인 사용자 개인 통계 — API 연결 전 mock) */}
-                <Section title={KEYWORD_SECTION_TITLE}>
-                  <div className={KEYWORD_SECTION_CONTENT}>
-                    <WordCloud keywords={MOCK_KEYWORDS} />
-                    <RankList
-                      items={MOCK_KEYWORDS.slice(0, 3).map((k) => ({ name: k.keyword, count: k.count }))}
-                    />
-                  </div>
-                </Section>
+                {appliedQuery.trim() ? (
+                  /* 검색 결과 뷰 — 타겟별 소원 키워드 + 도넛 차트 */
+                  <TargetSearchResult
+                    query={appliedQuery}
+                    keywords={MOCK_TARGET_KEYWORDS}
+                  />
+                ) : (
+                  <>
+                    {/* 섹션 1: 내가 받은 소원 키워드 */}
+                    <Section title={KEYWORD_SECTION_TITLE}>
+                      <div className={KEYWORD_SECTION_CONTENT}>
+                        <WordCloud keywords={keywordItems} />
+                        <RankList
+                          items={keywordItems.slice(0, 3).map((k) => ({ name: k.keyword, count: k.count }))}
+                          masked={isKeywordPlaceholder}
+                        />
+                      </div>
+                    </Section>
 
-                <div className={SECTION_DIVIDER} />
+                    <div className={SECTION_DIVIDER} />
 
-                {/* 섹션 2: 나라별 소원수 */}
-                <Section title={COUNTRY_SECTION_TITLE} icon={<img src="/location_icon.svg" alt="위치 아이콘" className="w-3/4 mx-auto" />}>
-                  {isLoading ? (
-                    <p className={CARD_LOADING_TEXT}>{LOADING_LABEL}</p>
-                  ) : (
-                    <RankList items={countries} />
-                  )}
-                </Section>
+                    {/* 섹션 2: 나라별 소원수 */}
+                    <Section title={COUNTRY_SECTION_TITLE} icon={<img src="/location_icon.svg" alt="위치 아이콘" className="w-3/4 mx-auto" />}>
+                      {isLoading ? (
+                        <p className={CARD_LOADING_TEXT}>{LOADING_LABEL}</p>
+                      ) : (
+                        <RankList items={countries.slice(0, 3)} />
+                      )}
+                    </Section>
 
-                <div className={SECTION_DIVIDER} />
+                    <div className={SECTION_DIVIDER} />
 
-                {/* 섹션 3: 사람별 소원수 (categoryId=1) */}
-                <Section title={PERSON_SECTION_TITLE} icon={<img src="/popular_person_icon.svg" alt="사람 아이콘" className={FULL_WIDTH} />}>
-                  {isLoading ? (
-                    <p className={CARD_LOADING_TEXT}>{LOADING_LABEL}</p>
-                  ) : (
-                    <RankList items={persons} />
-                  )}
-                </Section>
+                    {/* 섹션 3: 사람별 소원수 */}
+                    <Section title={PERSON_SECTION_TITLE} icon={<img src="/popular_person_icon.svg" alt="사람 아이콘" className={FULL_WIDTH} />}>
+                      {isLoading ? (
+                        <p className={CARD_LOADING_TEXT}>{LOADING_LABEL}</p>
+                      ) : (
+                        <RankList items={persons.slice(0, 3)} />
+                      )}
+                    </Section>
 
-                <div className={SECTION_DIVIDER} />
+                    <div className={SECTION_DIVIDER} />
 
-                {/* 섹션 4: 동물별 소원수 (categoryId=2) */}
-                <Section
-                  title={ANIMAL_SECTION_TITLE}
-                  icon={<img src="/doggy_icon.svg" alt={ANIMAL_ICON_ALT} className="w-3/4 mx-auto" />}
-                >
-                  {isLoading ? (
-                    <p className={CARD_LOADING_TEXT}>{LOADING_LABEL}</p>
-                  ) : (
-                    <RankList items={animals} />
-                  )}
-                </Section>
+                    {/* 섹션 4: 동물별 소원수 */}
+                    <Section
+                      title={ANIMAL_SECTION_TITLE}
+                      icon={<img src="/doggy_icon.svg" alt={ANIMAL_ICON_ALT} className="w-3/4 mx-auto" />}
+                    >
+                      {isLoading ? (
+                        <p className={CARD_LOADING_TEXT}>{LOADING_LABEL}</p>
+                      ) : (
+                        <RankList items={animals.slice(0, 3)} />
+                      )}
+                    </Section>
+                  </>
+                )}
               </div>
 
               {/* 아래로 스크롤 유도 화살표 — 하단에 도달하면 사라짐 */}

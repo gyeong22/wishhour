@@ -1,4 +1,5 @@
 import { Outlet, useLocation } from 'react-router-dom';
+import { isStandalonePath } from '../../app/router/isStandalonePath';
 import Header from './Header';
 import SideMenu from './SideMenu';
 import CityBackground from '../../sections/home/CityBackground';
@@ -6,22 +7,7 @@ import WishFloatingButton from './WishFloatingButton';
 
 export default function Layout() {
   const { pathname } = useLocation();
-  const isStandalonePage =
-    pathname === '/login' ||
-    pathname === '/auth/kakao/callback' ||
-    pathname === '/auth/google/callback' ||
-    pathname === '/auth/naver/callback' ||
-    pathname === '/password-reset' ||
-    pathname === '/signup' ||
-    pathname === '/mypage' ||
-    pathname === '/earthhour' ||
-    pathname === '/feedback' ||
-    pathname === '/search' ||
-    pathname === '/stats' ||
-    pathname === '/analysis' ||
-    pathname.startsWith('/__preview/') ||
-    pathname.startsWith('/wish/') ||
-    pathname.startsWith('/w/');
+  const isStandalonePage = isStandalonePath(pathname);
 
   if (isStandalonePage) {
     return (
