@@ -5,6 +5,7 @@ import { clearAccessToken, hasStoredAccessToken } from '../../lib/axios';
 import { useUIStore } from '../../stores/uiStore';
 import navStarImage from '../../assets/images/nav_star.svg';
 import { fetchTargetSuggestions, type TargetSuggestion } from '../../features/wishes/api';
+import { isEarthHourActive } from '../../utils/countdownUtils';
 
 // ============================================
 // 메뉴 항목 데이터
@@ -123,12 +124,15 @@ const SideMenu = memo(function SideMenu() {
   const skipSuggestOnceRef = useRef(false);
   const suggestWrapRef = useRef<HTMLDivElement | null>(null);
 
-  const menuItems = useMemo(
-    () => isAuthenticated
+  const menuItems = useMemo(() => {
+    // 8:30 이후 — 어스아워 항목만 표시
+    if (isEarthHourActive()) {
+      return COMMON_MENU_ITEMS.filter((item) => item.to === '/earthhour');
+    }
+    return isAuthenticated
       ? [...COMMON_MENU_ITEMS, ...AUTH_MENU_ITEMS]
-      : [...COMMON_MENU_ITEMS, ...GUEST_MENU_ITEMS],
-    [isAuthenticated],
-  );
+      : [...COMMON_MENU_ITEMS, ...GUEST_MENU_ITEMS];
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (skipSuggestOnceRef.current) {
