@@ -48,6 +48,8 @@ type CityBackgroundProps = {
   contentClassName?: string;
   fixedToViewport?: boolean;
   scrollable?: boolean;
+  // true이면 어스아워 진행 중 — 불 꺼짐 오버레이를 서서히 띄움
+  lightsOff?: boolean;
 };
 
 const backBuildings: BuildingSpec[] = [
@@ -361,6 +363,7 @@ export default function CityBackground({
   contentClassName = '',
   fixedToViewport = false,
   scrollable = false,
+  lightsOff = false,
 }: CityBackgroundProps) {
   const backgroundLayerClass = fixedToViewport
     ? 'pointer-events-none fixed inset-0'
@@ -383,6 +386,12 @@ export default function CityBackground({
       <div className={backgroundLayerClass}>
         <StarField />
       </div>
+
+      {/* 어스아워 진행 중 어두운 오버레이 — 서서히 전환 */}
+      <div
+        className={`pointer-events-none ${fixedToViewport ? 'fixed' : 'absolute'} inset-0 z-[5] bg-[rgba(0,4,18,0.68)] transition-opacity duration-[3000ms]`}
+        style={{ opacity: lightsOff ? 1 : 0 }}
+      />
 
       {children ? <div className={`relative z-10 ${contentClassName}`}>{children}</div> : null}
 

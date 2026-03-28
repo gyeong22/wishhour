@@ -519,7 +519,7 @@ function TargetSearchResult({ query, keywords }: TargetSearchResultProps) {
   const wordCloudItems = keywords.map((k) => ({ keyword: k.name, count: k.count }));
   return (
     <div>
-      <p className={SEARCH_RESULT_TITLE}>'{query}'를 위한 소원</p>
+      <p className={SEARCH_RESULT_TITLE}>'{query}'를 위한 소원 키워드</p>
       <div className={KEYWORD_SECTION_CONTENT}>
         <WordCloud keywords={wordCloudItems} />
         <RankList items={keywords.slice(0, 3)} />
