@@ -161,7 +161,6 @@ const EH_DURING_TITLE = '지구의 불이 꺼졌어요';
 const EH_DURING_SUBTITLE_LINE1 = '지금 이 순간,';
 const EH_DURING_SUBTITLE_LINE2 = '별들이 소원을 전달하고 있어요';
 const EH_DURING_DEADLINE = '오후 9:30 에 다시 만나요!';
-const EH_DURING_BUBBLE_TEXT = '소원이 이루어질거야!';
 
 
 // 진행 중 히어로 섹션 텍스트
