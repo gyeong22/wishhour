@@ -189,25 +189,6 @@ public class WishServiceImpl implements WishService {
         Wish savedWish = wishRepository.save(wish);
         wishRepository.flush();
 
-        log.info("-------------------------저장 완료");
-        // 소원 내용 validate
-        // 1. 욕설 포함 여부
-        // 모델 검증 결과 테이블에 저장
-        // 점수 임계치 이상인 경우 바로 hidden
-        String content = request.getContent();
-        Long wishId = savedWish.getId();
-
-        // 임계치 이상이면 숨기기
-        boolean isValid = validateWishContent(content, wishId);
-        log.info("-------------------------욕설 검사 결과: " + isValid);
-        if(!isValid) {
-            patchModerationResult(savedWish, WishStatus.HIDDEN);
-        }
-
-        if(!isValid) return savedWish.getId();
-
-
-
         // kjs: 링크 생성 소원도 동일하게 stats projection/after-commit 집계 대상으로 반영한다.
         wishStatsProjectionService.recordWishActivated(savedWish, request.getCategoryId());
 //        enqueueWishCreatedEvent(savedWish.getId(), "KR", request.getNickname(), request.getContent());
