@@ -1,21 +1,17 @@
+import { lazy, Suspense, type ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import Layout from '../../components/common/Layout';
-import HomePage from '../../pages/HomePage';
-import LoginPage from '../../pages/LoginPage';
-import MyPage from '../../pages/MyPage';
 import NotFoundPage from '../../pages/NotFoundPage';
-import PasswordResetPage from '../../pages/PasswordResetPage';
-import SearchPage from '../../pages/SearchPage';
-import SignupPage from '../../pages/SignupPage';
-import WishDetailPage from '../../pages/WishDetailPage';
-import EarthHourPage from '../../pages/EarthHourPage';
-import FeedbackPage from '../../pages/FeedbackPage';
-import KakaoLoginCallbackPage from '../../pages/KakaoLoginCallbackPage';
-import NaverLoginCallbackPage from '../../pages/NaverLoginCallbackPage';
-import GoogleLoginCallbackPage from '../../pages/GoogleLoginCallbackPage';
-import StatsPreviewPage from '../../pages/StatsPreviewPage';
-import ShareWishPage from '../../pages/ShareWishPage';
-import StatsPage from '../../pages/Stats';
+
+function lazyPage(load: () => Promise<{ default: ComponentType<any> }>) {
+  const Component = lazy(load);
+
+  return (
+    <Suspense fallback={null}>
+      <Component />
+    </Suspense>
+  );
+}
 
 const isStatsPreviewEnabled =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_STATS_PREVIEW === 'true';
@@ -43,7 +39,7 @@ const previewRoutes = isStatsPreviewEnabled
   ? [
       {
         path: '__preview/stats',
-        element: <StatsPreviewPage />,
+        element: lazyPage(() => import('../../pages/StatsPreviewPage')),
       },
     ]
   : [];
@@ -56,60 +52,64 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <HomePage />,
+        element: lazyPage(() => import('../../pages/HomePage')),
       },
       {
         path: 'search',
-        element: <SearchPage />,
+        element: lazyPage(() => import('../../pages/SearchPage')),
       },
       {
         path: 'mypage',
-        element: <MyPage />,
+        element: lazyPage(() => import('../../pages/MyPage')),
       },
       {
         path: 'stats',
-        element: <StatsPage />,
+        element: lazyPage(() => import('../../pages/Stats')),
+      },
+      {
+        path: 'analysis',
+        element: lazyPage(() => import('../../pages/AnalysisPage')),
       },
       {
         path: 'login',
-        element: <LoginPage />,
+        element: lazyPage(() => import('../../pages/LoginPage')),
       },
       {
         path: 'auth/kakao/callback',
-        element: <KakaoLoginCallbackPage />,
+        element: lazyPage(() => import('../../pages/KakaoLoginCallbackPage')),
       },
       {
         path: 'password-reset',
-        element: <PasswordResetPage />,
+        element: lazyPage(() => import('../../pages/PasswordResetPage')),
       },
       {
         path: 'signup',
-        element: <SignupPage />,
+        element: lazyPage(() => import('../../pages/SignupPage')),
       },
       {
         path: 'wish/:wishId',
-        element: <WishDetailPage />,
+        element: lazyPage(() => import('../../pages/WishDetailPage')),
       },
       {
         path: 'earthhour',
-        element: <EarthHourPage />,
+        element: lazyPage(() => import('../../pages/EarthHourPage')),
       },
       {
         path: 'feedback',
-        element: <FeedbackPage />,
+        element: lazyPage(() => import('../../pages/FeedbackPage')),
       },
       {
         path: 'auth/naver/callback',
-        element: <NaverLoginCallbackPage />,
+        element: lazyPage(() => import('../../pages/NaverLoginCallbackPage')),
       },
       {
         path: 'auth/google/callback',
-        element: <GoogleLoginCallbackPage />,
+        element: lazyPage(() => import('../../pages/GoogleLoginCallbackPage')),
       },
       ...previewRoutes,
       {
         path: 'w/:token',
-        element: <ShareWishPage />,
+        element: lazyPage(() => import('../../pages/ShareWishPage')),
       },
       ...previewRoutes,
     ],

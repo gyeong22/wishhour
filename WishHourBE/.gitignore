@@ -40,3 +40,6 @@ build/
 
 # Local boot verification logs
 boot-check.*.log
+
+# 개인 작업폴더
+kaya.*

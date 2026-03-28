@@ -4,7 +4,7 @@ import { WishButton } from './HomeHero';
 import { SHARE_LINK_BUTTON, SHARE_LINK_STAR_IMAGE } from '../../pages/MyPage';
 import wishCompleteStar from '../../assets/images/wish_complete_star.svg';
 import koalaImage from '../../assets/images/animals/koala.svg';
-import shareLinkStarImage from '../../../kaya/찌글별.svg';
+import shareLinkStarImage from '../../assets/images/찌글별.svg';
 
 // 도움말 모달 페이지 이동 버튼 (← / →)
 const NAV_BTN =

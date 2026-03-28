@@ -15,7 +15,7 @@ const MASK_GRADIENT = `linear-gradient(to bottom, transparent 2%, black ${MASK_F
 // ============================================
 // ✏️ 실시간 소원 패널 높이 — 여기서 수정하세요
 // ============================================
-const SCROLL_H_MOBILE  = 'h-[70vh]';   // 모바일
+const SCROLL_H_MOBILE  = 'h-[75vh]';   // 모바일
 const SCROLL_H_TABLET  = 'md:h-[70vh]'; // 태블릿
 const SCROLL_H_DESKTOP = 'lg:h-[55vh]'; // 데스크톱
 
@@ -33,15 +33,6 @@ const SCROLL_AREA_CLS =
     'md:px-[4vw] ' +
     'lg:px-[2.5vw]';
 
-// 콘텐츠 — mt-auto로 바닥 정렬 (소원 적을 때), 넘치면 자연 스크롤
-const CONTENT_CLS = 'flex flex-col mt-auto gap-[0.8vh] pb-[2vh]';
-
-const NOTICE_WRAPPER_CLS =
-    'fixed z-[56] pointer-events-none flex justify-center ' +
-    'left-[3vw] bottom-[14vh] w-[70vw] ' +
-    'md:left-[4.5vw] md:bottom-[11vh] md:w-[35vw] ' +
-    'lg:left-[2.8vw] lg:bottom-[1vh] lg:w-[22vw]';
-
 const NOTICE_BUTTON_CLS =
     'pointer-events-auto border-none bg-white/95 text-[#5d456f] shadow-[0_0.4vw_1.6vw_rgba(0,0,0,0.22)] ' +
     'cursor-pointer rounded-full font-semibold leading-none transition-opacity hover:bg-white ' +
@@ -49,13 +40,33 @@ const NOTICE_BUTTON_CLS =
     'md:px-[1.8vw] md:py-[1vw] md:text-[1.3vw] ' +
     'lg:px-[1vw] lg:py-[0.1vw] lg:text-[0.72vw]';
 
+// 모바일은 가로폭이 넓어질수록 글자가 과하게 커지지 않도록 vw/vh에 상한을 건다.
+const REALTIME_TEXT_MOBILE = 'text-[clamp(19px,min(3.9vw,2.2vh),16px)]';
+// 모바일/태블릿은 코알라가 vw 기준으로 커지므로, 하단 여백도 같은 축(vw)으로 따라가게 둔다.
+// 4vh  : 화면이 좁아도 최소한 확보할 하단 안전 여백
+// 24vw : 화면 가로폭이 넓어질수록 추가로 위로 끌어올릴 기준값
+const REALTIME_BOTTOM_SAFE_MOBILE = 'pb-[max(0vh,24vw)]';
+// 알림 버튼은 콘텐츠 시작점보다 조금 더 위에 배치
+const REALTIME_NOTICE_BOTTOM_MOBILE = 'bottom-[max(10vh,28vw)]';
+
+// 콘텐츠 — mt-auto로 바닥 정렬 (소원 적을 때), 넘치면 자연 스크롤
+const CONTENT_CLS =
+    'flex flex-col mt-auto gap-[0.8vh] ' +
+    `${REALTIME_BOTTOM_SAFE_MOBILE} lg:pb-[2vh]`;
+
+const NOTICE_WRAPPER_CLS =
+    'fixed z-[56] pointer-events-none flex justify-center ' +
+    `left-[3vw] w-[70vw] ${REALTIME_NOTICE_BOTTOM_MOBILE} ` +
+    'md:left-[4.5vw] md:w-[35vw] ' +
+    'lg:left-[2.8vw] lg:bottom-[1vh] lg:w-[22vw]';
+
 const WISH_TEXT_CLS =
     'flex-shrink-0 pt-[1.3vh] leading-[1.2] text-white/85 ' +
-    'text-[4.1vw] md:text-[2.1vw] lg:text-[1.0vw]';
+    `${REALTIME_TEXT_MOBILE} md:text-[2.1vw] lg:text-[1.0vw]`;
 
 const EMPTY_CLS =
     'leading-[1.5] text-white/65 ' +
-    'text-[4.1vw] md:text-[2.1vw] lg:text-[1.0vw]';
+    `${REALTIME_TEXT_MOBILE} md:text-[2.1vw] lg:text-[1.0vw]`;
 
 const NICKNAME_CLS = 'font-bold text-[#f7d9a7]';
 
