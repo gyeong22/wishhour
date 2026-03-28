@@ -16,13 +16,17 @@ public class EventJdbcRepository {
     private final JdbcTemplate jdbcTemplate;
 
     /**
-     * 현재 진행 중인 이벤트 목록 조회 (startAt <= now <= endsAt)
+     * 현재 어스아워가 진행 중인 이벤트 목록 조회
+     *
+     * 어스아워 = endsAt - 1시간 ~ endsAt (소원을 빌 수 없는 1시간)
+     * - event.startAt ~ endsAt: 소원이 이 이벤트로 집계되는 기간 (긴 기간일 수 있음)
+     * - 배치는 어스아워 구간에만 실행되어야 하므로 endsAt 기준 1시간 전부터 감지
      */
     public List<EventRow> findOngoingEvents(Instant now) {
         String sql = """
                 SELECT event_id, name, start_at, ends_at
                 FROM event
-                WHERE start_at <= ? AND ends_at >= ?
+                WHERE ends_at - INTERVAL '1 hour' <= ? AND ends_at >= ?
                 """;
         return jdbcTemplate.query(sql,
                 (rs, rowNum) -> new EventRow(
