@@ -6,6 +6,8 @@ import { fetchCountryCountView, fetchEventMeta, fetchStatsOverview, fetchTargetC
 import { STATIC_STATS_CATEGORIES } from '../features/stats/categoryMeta';
 import type { CountryCountView, StatsOverview, TargetCountView } from '../features/stats/types';
 
+const STATS_REFRESH_MS = 60000;
+
 // ============================================
 // ✏️ 크기 조절 — 여기서 수정하세요
 // 비율 기준: 데스크톱(lg) → 태블릿(md ×1.7) → 모바일(×2.84)
@@ -238,11 +240,12 @@ function RankingSection({ eventId }: RankingSectionProps) {
 
   useEffect(() => {
     if (eventId === null) return;
+    const resolvedEventId = eventId;
     let cancelled = false;
 
     async function load() {
       try {
-        const data = await fetchTargetCountView(eventId!, categoryId, TOP_N);
+        const data = await fetchTargetCountView(resolvedEventId, categoryId, TOP_N);
         if (!cancelled) {
           setItems(data.map((target: TargetCountView) => ({ name: target.targetName, count: target.wishCount })));
         }
@@ -252,7 +255,14 @@ function RankingSection({ eventId }: RankingSectionProps) {
     }
 
     void load();
-    return () => { cancelled = true; };
+    const intervalId = window.setInterval(() => {
+      void load();
+    }, STATS_REFRESH_MS);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
   }, [eventId, categoryId]);
 
   const maxCount = Math.max(...items.map((d) => d.count), 1);
@@ -330,7 +340,14 @@ export default function StatsPage() {
     }
 
     void load();
-    return () => { cancelled = true; };
+    const intervalId = window.setInterval(() => {
+      void load();
+    }, STATS_REFRESH_MS);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
   }, []);
 
   const countryTop5 = countries.map((c) => ({ name: c.countryName, count: c.wishCount }));
