@@ -5,7 +5,7 @@ import CityBackground from '../components/common/CityBackground';
 import PaginationNav from '../components/common/PaginationNav';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
-import GoldButton from '../components/ui/GoldButton';
+import SearchBar from '../components/common/SearchBar';
 import WishConfirmModal from '../features/wishes/components/WishConfirmModal';
 import WishDetailModal from '../features/wishes/components/WishDetailModal';
 import WishReportModal from '../features/wishes/components/WishReportModal';
@@ -34,12 +34,6 @@ function formatDate(isoString: string): string {
 // ============================================
 // 색상값
 // ============================================
-const C = {
-  btnBg: '#2a2142',
-  btnBgHover: '#3a2e5a',
-  btnText: '#ffffff',
-} as const;
-
 // ============================================
 // Tailwind 클래스 상수
 // ============================================
@@ -48,36 +42,6 @@ const CLS = {
     'relative z-10 flex flex-col items-center',
     'text-text-white',
     'pt-[calc(5vh+20vw)] md:pt-[calc(5vh+12vw)] lg:pt-[calc(5vh+6vw)]',
-  ].join(' '),
-  searchRow: [
-    'mb-[3vw] flex gap-[2vw]',
-    'w-full max-w-[89vw] md:max-w-[53vw] lg:max-w-[31.25vw]',
-    'md:mb-[1.75vw] md:gap-[1.2vw]',
-    'lg:mb-[1vw] lg:gap-[0.7vw]',
-  ].join(' '),
-  inputWrap: [
-    'relative flex flex-1 items-center backdrop-blur-sm',
-    'rounded-[1.7vw] border border-white/25 bg-white/10',
-    'md:rounded-[1vw] lg:rounded-[0.6vw]',
-  ].join(' '),
-  searchIcon: [
-    'shrink-0 text-search-gold-icon',
-    'ml-[2.5vw] h-[3.5vw] w-[3.5vw]',
-    'md:ml-[1.5vw] md:h-[2vw] md:w-[2vw]',
-    'lg:ml-[0.9vw] lg:h-[1.2vw] lg:w-[1.2vw]',
-  ].join(' '),
-  input: [
-    'w-full bg-transparent outline-none',
-    'text-text-white placeholder:text-search-gold-placeholder',
-    'h-[10vw] px-[2vw] text-[3.5vw]',
-    'md:h-[5.5vw] md:px-[1.2vw] md:text-[2vw]',
-    'lg:h-[2.8vw] lg:px-[0.7vw] lg:text-[1vw]',
-  ].join(' '),
-  searchBtn: [
-    'shrink-0',
-    'h-[10vw] w-[20vw] rounded-[1.7vw] text-[3.5vw]',
-    'md:h-[5.5vw] md:w-[12vw] md:rounded-[1vw] md:text-[2vw]',
-    'lg:h-[2.8vw] lg:w-[7vw] lg:rounded-[0.6vw] lg:text-[1vw]',
   ].join(' '),
   statusText: [
     'text-text-white/70',
@@ -400,64 +364,37 @@ export default function SearchPage() {
       <SideMenu />
 
       <div className={CLS.page}>
-        <div className={CLS.searchRow}>
-          <div ref={suggestWrapRef} className={CLS.inputWrap}>
-            <svg className={CLS.searchIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-  <input                                                                                                                                      
-    type="text"                                                                                                                               
-    value={inputValue}                                                                                                                        
-    onChange={(event) => setInputValue(event.target.value)}                                                                                   
-    onKeyDown={handleKeyDown}                                                                                                                 
-    onFocus={() => {                                                                                                                          
-      if (suggestions.length > 0) setIsSuggestOpen(true);                                                                                     
-    }}                                                                                                                                        
-    placeholder="검색어를 입력해줘"                                                                                                           
-    className={CLS.input}                                                                                                                     
-  />
-            {isSuggestOpen && (isSuggestLoading || suggestions.length > 0) && (
+        <SearchBar
+          value={inputValue}
+          onChange={setInputValue}
+          onSearch={handleSearch}
+          onKeyDown={handleKeyDown}
+          onFocus={() => { if (suggestions.length > 0) setIsSuggestOpen(true); }}
+          inputWrapRef={suggestWrapRef}
+          suggestDropdown={
+            isSuggestOpen && (isSuggestLoading || suggestions.length > 0) ? (
               <div className="absolute top-full left-0 right-0 z-30 mt-[1vw] bg-white border-[0.6vw] border-white/80 rounded-[1.2vw] text-[3.6vw] md:mt-[0.6vw] md:border-[0.4vw] md:rounded-[0.75vw] md:text-[2.3vw] lg:mt-[0.3vw] lg:border-[0.15vw] lg:rounded-[0.3vw] lg:text-[0.9vw] max-h-[36vw] md:max-h-[24vw] lg:max-h-[10vw] overflow-y-auto">
                 {isSuggestLoading ? (
                   <div className="w-full text-left px-[2.25vw] py-[1.5vw] text-[4vw] md:px-[1.3vw] md:py-[0.88vw] md:text-[2vw] lg:px-[0.75vw] lg:py-[0.28vw] lg:text-[0.9vw] text-[#2a2535]">
                     ???? ?...
                   </div>
-                ) : suggestions.length === 0 ? null : (
+                ) : (
                   suggestions.map((item, idx) => (
                     <button
                       key={`${item.targetId}-${item.name}`}
                       type="button"
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        handleSelectSuggestion(item);
-                      }}
+                      onMouseDown={(e) => { e.preventDefault(); handleSelectSuggestion(item); }}
                       onMouseEnter={() => setActiveSuggestionIndex(idx)}
-                      className={`w-full text-left px-[5.2vw] py-[2.2vw] md:px-[3.3vw] md:py-[1.4vw] lg:px-[1.3vw] lg:py-[0.55vw] text-[#2a2535] ${
-                        idx === activeSuggestionIndex ? 'bg-gray-200' : ''
-                      }`}
+                      className={`w-full text-left px-[5.2vw] py-[2.2vw] md:px-[3.3vw] md:py-[1.4vw] lg:px-[1.3vw] lg:py-[0.55vw] text-[#2a2535] ${idx === activeSuggestionIndex ? 'bg-gray-200' : ''}`}
                     >
                       {item.name}
                     </button>
                   ))
                 )}
               </div>
-            )}
-          </div>
-          <GoldButton
-            onClick={handleSearch}
-            className={CLS.searchBtn}
-            color={C.btnBg}
-            hoverColor={C.btnBgHover}
-            textColor={C.btnText}
-          >
-            검색
-          </GoldButton>
-        </div>
+            ) : undefined
+          }
+        />
 
         {query !== '' && (
           <div className={BOARD_MAX_W}>

@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/ScrollArrow';
+import SearchBar from '../components/common/SearchBar';
 import SideMenu from '../components/common/SideMenu';
 import { PIXEL_SCROLL_CLASS, PIXEL_SCROLL_CSS } from '../components/common/pixelScroll';
 import { fetchCountryCountView, fetchTargetCountView } from '../features/stats/api';
@@ -85,7 +86,6 @@ const SECTION_DIVIDER =
 
 // ✏️ 텍스트 크기 — lg 기준 pixel: XS≈13px, INPUT≈13px(모바일16px), BASE≈14px, SM≈17px, TITLE≈22px
 const TEXT_XS           = 'text-[3.08vw] md:text-[1.6vw] lg:text-[0.9vw]';   // 기본 소형 (13px)
-const TEXT_INPUT        = 'text-[4.1vw] md:text-[1.6vw] lg:text-[0.9vw]';    // 입력 필드 — iOS 줌 방지용 모바일 16px
 const TEXT_BASE         = 'text-[3.3vw] md:text-[2.2vw] lg:text-[1.1vw]';     // 중형 (14px)
 const TEXT_SECTION_TITLE = 'text-[4.44vw] md:text-[2.8vw] lg:text-[1.56vw]'; // 섹션 제목 (22px)
 
@@ -95,20 +95,6 @@ const TEXT_RANK_1  = TEXT_SECTION_TITLE;
 const TEXT_RANK_23 = TEXT_BASE;
 /** 카운트 숫자 */
 const TEXT_COUNT   = TEXT_BASE;
-
-/** 검색 입력 필드 — h 값으로 높이 조절 */
-const SEARCH_INPUT =
-  'h-[8.2vw] flex-1 rounded-[2vw] border-[0.5vw] border-white/80 bg-white/45 px-[2.67vw] ' +
-  'font-ui text-text-main outline-none placeholder:text-[#6f6988] focus:border-[#f0d09e] ' +
-  'md:h-[4.9vw] md:rounded-[1.15vw] md:border-[0.3vw] md:px-[1.6vw] ' +
-  `lg:h-[2.9vw] lg:rounded-[0.55vw] lg:border-[0.156vw] lg:px-[0.94vw] ${TEXT_INPUT}`;
-
-/** 검색 버튼 — h/px 값으로 크기 조절 */
-const SEARCH_BTN =
-  'h-[8.2vw] flex-shrink-0 rounded-[2vw] bg-[var(--color-accept-button)] px-[2.67vw] ' +
-  'font-ui leading-none text-white ' +
-  'md:h-[4.9vw] md:rounded-[1.15vw] md:px-[1.6vw] ' +
-  `lg:h-[2.9vw] lg:rounded-[0.55vw] lg:px-[0.94vw] ${TEXT_XS}`;
 
 /** 섹션 아이콘 크기 (lg: 3.125vw ≈ 45px@1440) */
 const ICON_WRAP = 'flex-shrink-0 w-[8.89vw] md:w-[5.33vw] lg:w-[3.125vw]';
@@ -483,6 +469,7 @@ function Section({ title, icon, children }: SectionProps) {
 export default function AnalysisPage() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollDown, setCanScrollDown] = useState(true);
+  const [searchValue, setSearchValue] = useState('');
   const [countries, setCountries] = useState<RankItem[]>([]);
   const [persons, setPersons] = useState<RankItem[]>([]);
   const [animals, setAnimals] = useState<RankItem[]>([]);
@@ -534,17 +521,15 @@ export default function AnalysisPage() {
         <div className={PAGE_CONTENT}>
           {/* MyPage와 같은 카드 폭/상단 여백 비율 */}
           <div className={PAGE_CARD} aria-label="분석 페이지">
-            {/* 검색바 — MyPage 인풋/버튼 비율 기준 */}
-            <div className={SEARCH_BAR}>
-              <input
-                type="text"
-                placeholder={SEARCH_PLACEHOLDER}
-                className={SEARCH_INPUT}
-              />
-              <button type="button" className={SEARCH_BTN}>
-                {SEARCH_BUTTON_LABEL}
-              </button>
-            </div>
+            {/* 검색바 — 기능은 추후 연결 */}
+            <SearchBar
+              value={searchValue}
+              onChange={setSearchValue}
+              onSearch={() => {}}
+              placeholder={SEARCH_PLACEHOLDER}
+              buttonLabel={SEARCH_BUTTON_LABEL}
+              className={SEARCH_BAR}
+            />
 
             {/* 카드 영역 — MyPage처럼 고정 높이, 내부 카드만 스크롤 */}
             <div className={CARD_FRAME}>
