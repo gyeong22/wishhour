@@ -13,8 +13,8 @@ public class RestClientConfig {
     @Bean(name = "moderationRestTemplate")
     public RestTemplate moderationRestTemplate(RestTemplateBuilder builder) {
         return builder
-                .setConnectTimeout(Duration.ofSeconds(3))
-                .setReadTimeout(Duration.ofSeconds(10))
+                .connectTimeout(Duration.ofSeconds(3))
+                .readTimeout(Duration.ofSeconds(10))
                 .build();
     }
 }

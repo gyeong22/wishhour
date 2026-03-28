@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import RealtimeWishes from './RealtimeWishes';
 import KoalaBuilding from './KoalaCharacter';
 import SpeechBubble, { SPEECH_BUBBLE_DURATION_MS } from '../../components/common/SpeechBubble';
@@ -598,6 +599,7 @@ export function WishButton({ onClick, preview = false }: { onClick: () => void; 
 // HomeHero
 // ============================================
 export function HomeHero() {
+  const navigate = useNavigate();
   const [showWishes, setShowWishes] = useState(false);
   const [koalaBubbleVisible, setKoalaBubbleVisible] = useState(true);
   const {
@@ -780,6 +782,22 @@ export function HomeHero() {
    * 원경 클릭 위치에 따라 해당 슬라이드로 이동
    * 좌측 1/3 → 코알라 (0), 중앙 1/3 → 빌딩 (1), 우측 1/3 → 카운트다운 (2)
    */
+  const goToEarthHour = useCallback(() => {
+    navigate('/earthhour');
+  }, [navigate]);
+
+  const handleEarthHourCarouselClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    goToEarthHour();
+  }, [goToEarthHour]);
+
+  const handleEarthHourBoardClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+
+    if (window.innerWidth < 768) return;
+    goToEarthHour();
+  }, [goToEarthHour]);
+
   const handleSceneClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const clickX = (e.clientX / window.innerWidth) * 100;
     let newIndex = 1;
@@ -1059,7 +1077,7 @@ export function HomeHero() {
                       translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
                       transition: `translate ${dropMs}ms ease-in`,
                     }}
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={handleEarthHourCarouselClick}
                   >
                     <Countdown mobileCarousel isLightsOff={isLightsOff} />
                   </div>
@@ -1121,6 +1139,7 @@ export function HomeHero() {
         {/* 카운트다운 — 씬 외부, 우하단 고정 (캐러셀 중 숨김) */}
         {!zoomed && (
           <div
+            className="cursor-pointer"
             style={{
               position: 'fixed',
               right: 0,
@@ -1128,6 +1147,7 @@ export function HomeHero() {
               translate: isDroppingScene ? FOREGROUND_DROP_TRANSLATE : undefined,
               transition: `translate ${dropMs}ms ease-in`,
             }}
+            onClick={handleEarthHourBoardClick}
           >
             <Countdown layoutMode="flow" isLightsOff={isLightsOff} />
           </div>

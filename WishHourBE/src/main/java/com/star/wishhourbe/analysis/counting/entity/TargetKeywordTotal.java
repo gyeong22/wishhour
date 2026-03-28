@@ -16,8 +16,8 @@ import lombok.NoArgsConstructor;
         name = "target_keyword_total",
         uniqueConstraints = {
                 @UniqueConstraint(
-                        name = "uk_target_keyword_total_target_keyword",
-                        columnNames = {"target_id", "keyword_id"}
+                        name = "uk_target_keyword_total_target_keyword_event",
+                        columnNames = {"target_id", "keyword_id", "event_id"}
                 )
         }
 )
@@ -32,13 +32,17 @@ public class TargetKeywordTotal extends BaseEntity {
     @Column(name = "keyword_id", nullable = false)
     private Long keywordId;
 
+    @Column(name = "event_id", nullable = false)
+    private Long eventId;
+
     @Column(name = "total_count", nullable = false)
     private long totalCount;
 
     @Builder
-    public TargetKeywordTotal(Long targetId, Long keywordId, long totalCount) {
+    public TargetKeywordTotal(Long targetId, Long keywordId, Long eventId, long totalCount) {
         this.targetId = targetId;
         this.keywordId = keywordId;
+        this.eventId = eventId;
         this.totalCount = totalCount;
     }
 

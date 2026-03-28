@@ -18,6 +18,7 @@ export default function Layout() {
     pathname === '/feedback' ||
     pathname === '/search' ||
     pathname === '/stats' ||
+    pathname === '/analysis' ||
     pathname.startsWith('/__preview/') ||
     pathname.startsWith('/wish/') ||
     pathname.startsWith('/w/');
