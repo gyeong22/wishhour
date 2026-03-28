@@ -218,7 +218,7 @@ const MIN_NICKNAME_LENGTH = 2;
 const MAX_NICKNAME_LENGTH = 8;
 const NICKNAME_RULE_MESSAGE = '닉네임은 2자 이상 8자 이하로 입력해주세요.';
 const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
-const FORCE_OPEN_INBOX = false; // 받은 소원 목록 공개 강제 온오프 (false: 카운트다운 사용)
+const FORCE_OPEN_INBOX = true; // 받은 소원 목록 공개 강제 온오프 (false: 카운트다운 사용)
 
 function extractErrorMessage(error: unknown, fallbackMessage: string) {
   if (axios.isAxiosError<ApiResponse<null>>(error)) {
