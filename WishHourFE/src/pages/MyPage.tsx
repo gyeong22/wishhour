@@ -218,7 +218,9 @@ const MIN_NICKNAME_LENGTH = 2;
 const MAX_NICKNAME_LENGTH = 8;
 const NICKNAME_RULE_MESSAGE = '닉네임은 2자 이상 8자 이하로 입력해주세요.';
 const RECEIVED_WISHES_OPEN_DATE = new Date('2026-03-28T21:30:00+09:00');
+const SHARE_LINK_CLOSE_DATE = new Date('2026-03-28T21:30:00+09:00');
 const FORCE_OPEN_INBOX = false; // 받은 소원 목록 공개 강제 온오프 (false: 카운트다운 사용)
+const SHARE_LINK_CLOSED_MESSAGE = '지금은 소원 공유하기 링크 기능을 사용할 수 없습니다.';
 
 function extractErrorMessage(error: unknown, fallbackMessage: string) {
   if (axios.isAxiosError<ApiResponse<null>>(error)) {
@@ -625,6 +627,11 @@ export default function MyPage() {
   };
 
   const handleCreateWishLink = async () => {
+    if (Date.now() >= SHARE_LINK_CLOSE_DATE.getTime()) {
+      setShareLinkMessage(SHARE_LINK_CLOSED_MESSAGE);
+      return;
+    }
+
     if (!wishEventId) {
       setShareLinkMessage('이벤트 정보를 불러올 수 없습니다.');
       return;
