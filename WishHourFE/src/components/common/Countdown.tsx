@@ -193,6 +193,7 @@ function resolveCountdownEventId(events: EventMeta[]): number | null {
 type CountdownProps = {
   mobileCarousel?: boolean;
   layoutMode?: 'fixed' | 'flow';
+  isLightsOff?: boolean;
   /**
    * 부모에서 total을 이미 계산해 전달할 수 있게 열어둔 prop.
    * 값을 넘기면 Countdown 내부 overview polling은 생략한다.
@@ -208,6 +209,7 @@ type CountdownProps = {
 export default function Countdown({
   mobileCarousel = false,
   layoutMode = 'fixed',
+  isLightsOff = false,
   totalWishCount,
   eventId = null,
 }: CountdownProps) {
@@ -224,6 +226,18 @@ export default function Countdown({
   const badgeContentPaddingClass = isDefaultBadgeSlide ? BADGE_PADDING : BADGE_ALT_PADDING;
   const badgeContentLayoutClass = isDefaultBadgeSlide ? '' : BADGE_ALT_LAYOUT;
   const isFlowLayout = mobileCarousel || layoutMode === 'flow';
+  const badgeBoardStyle: CSSProperties = {
+    ...styles.badgeBoardAnimation,
+    filter: isLightsOff ? 'brightness(0.28)' : 'brightness(1)',
+    boxShadow: isLightsOff ? 'none' : undefined,
+    transition: 'filter 1200ms ease-out, box-shadow 1200ms ease-out',
+  };
+  const badgeTextStyle: CSSProperties = isLightsOff
+    ? { animation: 'none', opacity: 0.32, textShadow: 'none', transition: 'opacity 1200ms ease-out, text-shadow 1200ms ease-out' }
+    : {};
+  const badgeImageStyle: CSSProperties = isLightsOff
+    ? { animation: 'none', opacity: 0.28, filter: 'none', transition: 'opacity 1200ms ease-out, filter 1200ms ease-out' }
+    : {};
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -338,7 +352,7 @@ export default function Countdown({
         {/* EARTH HOUR 배지 (네온 테두리) */}
         <div
           className={`display-board-texture relative overflow-hidden border-r-0 border-solid border-[#5B23FF] ${BADGE_MIN_WIDTH} ${BADGE_BORDER}`}
-          style={styles.badgeBoardAnimation}
+          style={badgeBoardStyle}
         >
           {/* 원본 EARTH HOUR 레이아웃을 invisible로 유지해 전광판 크기를 고정한다. */}
           <div
@@ -347,7 +361,7 @@ export default function Countdown({
           >
             <span
               className={`display-board-title font-bold ${BADGE_TITLE_TEXT}`}
-              style={styles.badgeTitleAnimation}
+              style={{ ...styles.badgeTitleAnimation, ...badgeTextStyle }}
             >
               EARTH  HOUR
             </span>
@@ -356,19 +370,19 @@ export default function Countdown({
               <img
                 src={earthVectorImage}
                 className="h-[2em] w-[2em]"
-                style={styles.badgeImageAnimation}
+                style={{ ...styles.badgeImageAnimation, ...badgeImageStyle }}
                 alt="earth"
               />
               <div className={`flex flex-col items-center ${BADGE_INNER_GAP}`}>
                 <span
                   className={`block whitespace-nowrap text-[#FF22FB] ${BADGE_DATE_TEXT}`}
-                  style={styles.badgePinkTextAnimation}
+                  style={{ ...styles.badgePinkTextAnimation, ...badgeTextStyle }}
                 >
                   26.03.28
                 </span>
                 <span
                   className={`block whitespace-nowrap font-bold text-[#008BFF] ${BADGE_TIME_TEXT}`}
-                  style={styles.badgeBlueTextAnimation}
+                  style={{ ...styles.badgeBlueTextAnimation, ...badgeTextStyle }}
                 >
                   8:30pm
                 </span>
@@ -376,7 +390,7 @@ export default function Countdown({
               <img
                 src={sandglassVectorImage}
                 className="h-[2em] w-[2em]"
-                style={styles.badgeImageAnimation}
+                style={{ ...styles.badgeImageAnimation, ...badgeImageStyle }}
                 alt="sandglass"
               />
             </div>
@@ -387,7 +401,7 @@ export default function Countdown({
           >
             <span
               className={`display-board-title whitespace-nowrap font-bold ${isDefaultBadgeSlide ? BADGE_TITLE_TEXT : BADGE_ALT_TITLE_TEXT}`}
-              style={styles.badgeTitleAnimation}
+              style={{ ...styles.badgeTitleAnimation, ...badgeTextStyle }}
             >
               {isDefaultBadgeSlide ? 'EARTH  HOUR' : '오늘까지 빈 소원'}
             </span>
@@ -396,7 +410,7 @@ export default function Countdown({
               <img
                 src={earthVectorImage}
                 className="h-[2em] w-[2em]"
-                style={styles.badgeImageAnimation}
+                style={{ ...styles.badgeImageAnimation, ...badgeImageStyle }}
                 alt="earth"
               />
               <div className={`flex flex-col items-center ${BADGE_INNER_GAP}`}>
@@ -404,13 +418,13 @@ export default function Countdown({
                   <>
                     <span
                       className={`block whitespace-nowrap text-[#FF22FB] ${BADGE_DATE_TEXT}`}
-                      style={styles.badgePinkTextAnimation}
+                      style={{ ...styles.badgePinkTextAnimation, ...badgeTextStyle }}
                     >
                       26.03.28
                     </span>
                     <span
                       className={`block whitespace-nowrap font-bold text-[#008BFF] ${BADGE_TIME_TEXT}`}
-                      style={styles.badgeBlueTextAnimation}
+                      style={{ ...styles.badgeBlueTextAnimation, ...badgeTextStyle }}
                     >
                       8:30pm
                     </span>
@@ -418,7 +432,7 @@ export default function Countdown({
                 ) : (
                   <span
                     className={`block whitespace-nowrap font-bold tabular-nums text-[#FF22FB] ${BADGE_COUNT_VALUE_TEXT}`}
-                    style={styles.badgePinkTextAnimation}
+                    style={{ ...styles.badgePinkTextAnimation, ...badgeTextStyle }}
                   >
                     {displayedWishCount.toLocaleString()}
                     <span className="text-white"> 개</span>
@@ -428,7 +442,7 @@ export default function Countdown({
               <img
                 src={sandglassVectorImage}
                 className="h-[2em] w-[2em]"
-                style={styles.badgeImageAnimation}
+                style={{ ...styles.badgeImageAnimation, ...badgeImageStyle }}
                 alt="sandglass"
               />
             </div>

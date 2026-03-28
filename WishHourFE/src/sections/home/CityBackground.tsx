@@ -471,14 +471,16 @@ const SwayingLayer = memo(function SwayingLayer({
   layerIndex,
   isLightsOff,
   isDroppingScene,
-}: LayerConfig & { layerIndex: number; isLightsOff: boolean; isDroppingScene: boolean }) {
+  skipTransition,
+}: LayerConfig & { layerIndex: number; isLightsOff: boolean; isDroppingScene: boolean; skipTransition: boolean }) {
+  const dropMs = skipTransition ? 0 : LIGHTS_OFF_DROP_MS;
   return (
     <div
       className="absolute inset-0 will-change-transform"
       style={{
         animation,
         translate: isDroppingScene ? BACKGROUND_DROP_TRANSLATE : '0 0',
-        transition: `translate ${LIGHTS_OFF_DROP_MS}ms ease-in`,
+        transition: `translate ${dropMs}ms ease-in`,
       }}
     >
       {buildings.map((building, index) => (
@@ -497,7 +499,7 @@ const SwayingLayer = memo(function SwayingLayer({
 });
 
 const CityBackground = memo(function CityBackground() {
-  const { isLightsOff, isDroppingScene } = useUIStore();
+  const { isLightsOff, isDroppingScene, skipTransition } = useUIStore();
 
   return (
     <div className="absolute inset-0 z-1 overflow-hidden">
@@ -513,6 +515,7 @@ const CityBackground = memo(function CityBackground() {
           layerIndex={i}
           isLightsOff={isLightsOff}
           isDroppingScene={isDroppingScene}
+          skipTransition={skipTransition}
         />
       ))}
 

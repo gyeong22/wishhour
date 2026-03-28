@@ -1,2 +1,2 @@
-export const FOREGROUND_DROP_TRANSLATE = '0 80vh';
-export const BACKGROUND_DROP_TRANSLATE = '0 80vh';
+export const FOREGROUND_DROP_TRANSLATE = '0 70vh';
+export const BACKGROUND_DROP_TRANSLATE = '0 60vh';
