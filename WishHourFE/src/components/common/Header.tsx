@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUIStore } from '../../stores/uiStore';
-import { isEarthHourActive } from '../../utils/countdownUtils';
+import { getPhase } from '../../utils/countdownUtils';
 
 type HeaderProps = {
   showTitle?: boolean;
@@ -44,7 +44,7 @@ const Header = memo(function Header({
       <button
         type="button"
         id="project-title"
-        onClick={() => navigate(isEarthHourActive() ? '/earthhour' : '/')}
+        onClick={() => navigate(getPhase() === 'during' ? '/earthhour' : '/')}
         className="fixed top-[2.5vh] left-1/2 -translate-x-1/2 z-[45] cursor-pointer border-none bg-transparent p-0 whitespace-nowrap text-[12vw] tracking-[0.2vw] font-[300] md:text-[8vw] lg:text-[6vw] transition-opacity duration-300 md:opacity-[--title-opacity]"
         style={{
           color: 'inherit',
