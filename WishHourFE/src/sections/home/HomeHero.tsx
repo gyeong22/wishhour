@@ -15,6 +15,7 @@ import SpeechBubble, { SPEECH_BUBBLE_DURATION_MS } from '../../components/common
 import { useUIStore } from '../../stores/uiStore';
 import Countdown from '../../components/common/Countdown';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../../components/common/ScrollArrow';
+import { WishActionButton, WISH_ACTION_BUTTON_CSS } from '../../components/common/WishActionButton';
 import HelpModal from './HelpModal';
 import { FOREGROUND_DROP_TRANSLATE } from './homeMotion';
 
@@ -60,9 +61,6 @@ const C = {
   glowInner: 'rgba(255,235,156,0.3)',
   glowOuter: 'rgba(255,237,212,0.2)',
 } as const;
-
-const SHADOW_WHITE =
-  '-0.07vw -0.07vw 0 #fff, 0.07vw -0.07vw 0 #fff, -0.07vw 0.07vw 0 #fff, 0.07vw 0.07vw 0 #fff';
 
 const SHADOW_LIT =
   '0 0 0.4vw 0.15vw rgba(236,196,151,0.5), 0 0 2vw 0.7vw rgba(236,196,151,0.2)';
@@ -110,27 +108,6 @@ const HERO_SCALE_CSS = `
     0%, 100% { text-shadow: 0 0 0.6vw rgba(255,255,255,0.95), 0 0 1.8vw rgba(239,197,152,0.75), 0 0 3vw rgba(239,197,152,0.45); }
     50% { text-shadow: 0 0 0.8vw rgba(255,255,255,1), 0 0 2.2vw rgba(239,197,152,0.9), 0 0 3.6vw rgba(239,197,152,0.55); }
   }
-  @keyframes wishButtonFireworkPulse {
-    0%, 100% {
-      opacity: 0.38;
-      transform: scale(0.98);
-      filter: blur(0.42vw);
-    }
-    50% {
-      opacity: 0.62;
-      transform: scale(1.02);
-      filter: blur(0.24vw);
-    }
-  }
-  @keyframes wishButtonSparkleDriftA {
-    0%, 100% { opacity: 0.22; transform: translateY(0) scale(0.98); filter: blur(0.06vw); }
-    50% { opacity: 0.62; transform: translateY(-0.18vw) scale(1.08); filter: blur(0.04vw); }
-  }
-  @keyframes wishButtonSparkleDriftB {
-    0%, 100% { opacity: 0.16; transform: translateY(0.08vw) scale(0.96); filter: blur(0.07vw); }
-    45% { opacity: 0.52; transform: translateY(-0.12vw) scale(1.1); filter: blur(0.025vw); }
-    70% { opacity: 0.24; transform: translateY(-0.04vw) scale(1); filter: blur(0.05vw); }
-  }
   ${SCROLL_ARROW_KEYFRAMES}
 `;
 
@@ -147,30 +124,6 @@ const BUILDING_BG = `linear-gradient(to bottom, ${C.purpleDark}, ${C.purpleLight
 const GLOW_BG = `radial-gradient(ellipse 60% 100% at 50% 100%, ${C.glowInner} 20%, ${C.glowOuter} 35%, transparent 100%)`;
 /** 글로우 애니메이션 */
 const GLOW_ANIMATION = 'buildingGlowPulse 3s ease-in-out infinite';
-
-/** 소원 빌기 버튼 배경 그라디언트 */
-const WISH_BTN_BG = 'linear-gradient(90deg, #7e68df, #b8faae, #ff7c7c, #fff2a1)';
-/** 소원 빌기 버튼 텍스트 자간 */
-const WISH_BTN_LETTER_SPACING = '-0.05vw';
-const WISH_BTN_FIREWORK_GLOW =
-  'radial-gradient(ellipse 54% 100% at 50% 50%, transparent 0 20%, rgba(255,244,170,0.16) 42%, rgba(255,244,170,0.07) 58%, rgba(255,244,170,0.025) 72%, transparent 94%)';
-const WISH_BTN_FIREWORK_OUTER_SHADOW =
-  '0 0 0.9vw rgba(255,236,171,0.18), 0 0 2vw rgba(255,153,125,0.12), 0 0 4.2vw rgba(126,104,223,0.08), 0 0 8vw rgba(255,236,171,0.05)';
-const WISH_BTN_SPARKLE_LAYER_A =
-  'radial-gradient(circle, rgba(255,255,255,0.96) 0 34%, transparent 42%) 8% 46% / 0.48vw 0.48vw no-repeat, ' +
-  'radial-gradient(circle, rgba(255,245,176,0.92) 0 32%, transparent 40%) 18% 22% / 0.39vw 0.39vw no-repeat, ' +
-  'radial-gradient(circle, rgba(255,178,144,0.92) 0 32%, transparent 40%) 29% 74% / 0.43vw 0.43vw no-repeat, ' +
-  'radial-gradient(circle, rgba(255,255,255,0.92) 0 32%, transparent 40%) 51% 18% / 0.35vw 0.35vw no-repeat, ' +
-  'radial-gradient(circle, rgba(255,240,160,0.96) 0 40%, transparent 46%) 72% 28% / 0.5vw 0.5vw no-repeat, ' +
-  'radial-gradient(circle, rgba(255,166,126,0.99) 0 32%, transparent 40%) 82% 70% / 0.41vw 0.41vw no-repeat, ' +
-  'radial-gradient(circle, rgba(255,255,255,0.96) 0 34%, transparent 42%) 92% 42% / 0.48vw 0.48vw no-repeat';
-const WISH_BTN_SPARKLE_LAYER_B =
-  'radial-gradient(circle, rgba(255,248,190,0.9) 0 30%, transparent 40%) 12% 55% / 0.37vw 0.37vw no-repeat, ' +
-  'radial-gradient(circle, rgba(255,255,255,0.96) 0 30%, transparent 40%) 24% 64% / 0.46vw 0.46vw no-repeat, ' +
-  'radial-gradient(circle, rgba(255,170,135,0.88) 0 30%, transparent 40%) 39% 24% / 0.39vw 0.39vw no-repeat, ' +
-  'radial-gradient(circle, rgba(255,255,255,0.94) 0 30%, transparent 40%) 63% 78% / 0.35vw 0.35vw no-repeat, ' +
-  'radial-gradient(circle, rgba(255,240,168,0.9) 0 30%, transparent 40%) 76% 16% / 0.41vw 0.41vw no-repeat, ' +
-  'radial-gradient(circle, rgba(255,180,148,0.88) 0 30%, transparent 40%) 88% 58% / 0.39vw 0.39vw no-repeat';
 
 /** 슬라이드·씬 전환 애니메이션 */
 const SLIDE_TRANSITION = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
@@ -219,24 +172,6 @@ const PERSON_SHOULDER = '0.9vw';
 const PERSON_BODY = '2.5vw';
 /** 머리-몸통 겹침 (음수) */
 const PERSON_OVERLAP = '-0.8vw';
-
-// --- 소원 빌기 버튼 ---
-/** 버튼 영역 높이 (창문 그리드 사이) */
-const WISH_BTN_AREA_H = '4.7vw';
-/** 버튼 영역 상하 패딩 */
-const WISH_BTN_AREA_PAD = '0.9vw';
-/** 버튼 내부 좌우 패딩 */
-const WISH_BTN_PAD_X = '1vw';
-/** 버튼 내부 상하 패딩 */
-const WISH_BTN_PAD_Y = '0.5vw';
-/** 버튼 아이콘·텍스트 사이 간격 */
-const WISH_BTN_GAP = '0.8vw';
-/** 버튼 border-radius */
-const WISH_BTN_RADIUS = '0.3vw';
-/** 버튼 테두리 두께 */
-const WISH_BTN_BORDER = '0.2vw';
-/** 버튼 글자·아이콘 크기 */
-const WISH_BTN_FONT = '1.4vw';
 
 // --- 캐러셀 슬라이드 ---
 /** 캐러셀 슬라이드 0 — 코알라 확대 배율 */
@@ -499,100 +434,7 @@ function WindowGrid({
 // WishButton — "불 끄고 소원 빌기" 버튼
 // ============================================
 export function WishButton({ onClick, preview = false }: { onClick: () => void; preview?: boolean }) {
-  const [btnState, setBtnState] = useState<'idle' | 'hover'>('idle');
-
-  return (
-    <div
-      className="flex w-full items-center justify-center box-content"
-      style={{ height: s(WISH_BTN_AREA_H), padding: `${s(WISH_BTN_AREA_PAD)} 0` }}
-    >
-      {/* rough-border SVG 필터 */}
-      <svg className="absolute h-0 w-0">
-        <defs>
-          <filter id="rough-border">
-            <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="3" seed="5" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-      </svg>
-
-      <button
-        type="button"
-        onClick={onClick}
-        onMouseEnter={() => !preview && setBtnState('hover')}
-        onMouseLeave={() => !preview && setBtnState('idle')}
-        className="relative flex w-full cursor-pointer items-center justify-center border-none transition-[filter] duration-200"
-        style={{
-          padding: `${s(WISH_BTN_PAD_Y)} ${s(WISH_BTN_PAD_X)}`,
-          gap: s(WISH_BTN_GAP),
-          background: WISH_BTN_BG,
-          borderRadius: s(WISH_BTN_RADIUS),
-          filter: btnState === 'hover' ? 'brightness(1.15)' : undefined,
-          pointerEvents: 'auto',
-        }}
-      >
-        {/* 스파클 효과 — preview 모드에서 숨김 */}
-        {!preview && (
-          <>
-            <div
-              className="pointer-events-none absolute"
-              style={{
-                top: '-54%', right: '-18%', bottom: '-54%', left: '-18%',
-                background: WISH_BTN_FIREWORK_GLOW,
-                opacity: btnState === 'hover' ? 0.62 : 0.38,
-                animation: 'wishButtonFireworkPulse 4.2s ease-in-out infinite',
-                mixBlendMode: 'screen',
-                borderRadius: '999px',
-                filter: 'blur(0.58vw)',
-              }}
-            />
-            <div
-              className="pointer-events-none absolute inset-[-20%]"
-              style={{
-                background: WISH_BTN_SPARKLE_LAYER_A,
-                animation: 'wishButtonSparkleDriftA 2.2s ease-in-out infinite',
-                opacity: btnState === 'hover' ? 0.78 : 0.58,
-                mixBlendMode: 'screen',
-              }}
-            />
-            <div
-              className="pointer-events-none absolute inset-[-26%]"
-              style={{
-                background: WISH_BTN_SPARKLE_LAYER_B,
-                animation: 'wishButtonSparkleDriftB 2.9s ease-in-out infinite',
-                opacity: btnState === 'hover' ? 0.62 : 0.42,
-                mixBlendMode: 'screen',
-              }}
-            />
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                borderRadius: s(WISH_BTN_RADIUS),
-                boxShadow: WISH_BTN_FIREWORK_OUTER_SHADOW,
-                opacity: btnState === 'hover' ? 0.72 : 0.48,
-              }}
-            />
-          </>
-        )}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            border: `${s(WISH_BTN_BORDER)} solid #fff`,
-            borderRadius: s(WISH_BTN_RADIUS),
-            filter: 'url(#rough-border)',
-          }}
-        />
-        <span style={{ fontSize: s(WISH_BTN_FONT), textShadow: SHADOW_WHITE }}>⭐</span>
-        <span
-          className="whitespace-nowrap font-bold text-black"
-          style={{ fontSize: s(WISH_BTN_FONT), letterSpacing: WISH_BTN_LETTER_SPACING, textShadow: SHADOW_WHITE }}
-        >
-          불 끄고 소원 빌기
-        </span>
-        <span style={{ fontSize: s(WISH_BTN_FONT), textShadow: SHADOW_WHITE }}>⭐</span>
-      </button>
-    </div>
-  );
+  return <WishActionButton label="불 끄고 소원 빌기" onClick={onClick} preview={preview} />;
 }
 
 // ============================================
@@ -835,7 +677,7 @@ export function HomeHero() {
 
   return (
       <div className="relative h-full w-full">
-        <style>{HERO_SCALE_CSS}</style>
+        <style>{HERO_SCALE_CSS + WISH_ACTION_BUTTON_CSS}</style>
         <div
                 style={{
                   position: 'fixed',
