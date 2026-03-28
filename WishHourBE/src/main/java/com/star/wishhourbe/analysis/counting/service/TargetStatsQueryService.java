@@ -39,7 +39,7 @@ public class TargetStatsQueryService {
         if (statsType == null || statsType.isBlank()) {
             throw new IllegalArgumentException("stats_type is required");
         }
-        return statsType.trim().toLowerCase();
+        return statsType.trim().toUpperCase();
     }
 
     private TargetStatsItemResponse toResponse(TargetStats row) {
