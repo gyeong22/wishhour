@@ -167,6 +167,18 @@ export type UserStatsItem = {
 };
 
 /**
+ * 유저별 키워드 누적 집계 응답 (UserKeywordTotalResponse).
+ *
+ * keyword: BE에서 keyword 텍스트 포함해서 내려줌.
+ */
+export type UserKeywordTotalItem = {
+  userId: number;
+  keywordId: number;
+  keyword: string | null;
+  totalCount: number;
+};
+
+/**
  * 타겟 검색 응답 (OffsetPageResponse<TargetDetailResponse>).
  */
 export type TargetDetailResponse = {
@@ -211,4 +223,5 @@ export type ApiStatsTargetCountResponse = ApiResponse<StatsTargetCount[]>;
 export type ApiUserStatsResponse = ApiResponse<UserStatsItem[]>;
 export type ApiTargetSearchResponse = ApiResponse<OffsetPageResponse<TargetDetailResponse>>;
 export type ApiTargetKeywordTotalResponse = ApiResponse<TargetKeywordTotalItem[]>;
+export type ApiUserKeywordTotalResponse = ApiResponse<UserKeywordTotalItem[]>;
 
