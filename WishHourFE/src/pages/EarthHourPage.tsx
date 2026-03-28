@@ -1058,11 +1058,8 @@ export default function EarthHourPage() {
       )}
 
       {/* 어스아워 진행 중 / 종료 시 동물 캐릭터 + 말풍선 */}
-      {(isDuring || isEnded) && (
-        <KoalaBuilding
-          text={isDuring ? EH_DURING_BUBBLE_TEXT : '우리가 해냈어...!'}
-          isBubbleVisible
-        />
+      {isEnded && (
+        <KoalaBuilding text="우리가 해냈어...!" isBubbleVisible />
       )}
 
 

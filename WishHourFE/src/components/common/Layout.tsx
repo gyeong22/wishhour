@@ -30,8 +30,8 @@ export default function Layout() {
     return (
       <>
         <Outlet />
-        {/* 홈 외 모든 페이지에 표시되는 소원빌기 플로팅 버튼 */}
-        <WishFloatingButton />
+        {/* 어스아워 기간(8:30 이후)에는 별 버튼 숨김 */}
+        {!isEarthHourActive() && <WishFloatingButton />}
       </>
     );
   }
