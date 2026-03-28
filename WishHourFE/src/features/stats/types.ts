@@ -152,6 +152,21 @@ export type StatsHourlyRequest = {
 };
 
 /**
+ * 사용자별 키워드 그룹 통계 (user_stats 테이블).
+ *
+ * groupId = keyword_group.group_id.
+ * 현재 BE 응답에 representationName이 없어서 groupId만 제공된다.
+ * 키워드 이름 표시를 위해서는 BE가 representationName 필드를 포함시켜야 한다.
+ */
+export type UserStatsItem = {
+  groupId: number;
+  representationName: string;
+  count: number;
+  rank: number;
+  eventId: number;
+};
+
+/**
  * 백엔드 공통 ApiResponse 래퍼를 stats 도메인별로 풀어쓴 타입들.
  *
  * FE helper에서는 보통 `response.data.data`까지만 꺼내서 반환하므로,
@@ -164,4 +179,5 @@ export type ApiStatsTimelineResponse = ApiResponse<StatsTimeline>;
 export type ApiStatsHourlyResponse = ApiResponse<StatsHourlyPoint[]>;
 export type ApiStatsAxisCountResponse = ApiResponse<StatsAxisCount[]>;
 export type ApiStatsTargetCountResponse = ApiResponse<StatsTargetCount[]>;
+export type ApiUserStatsResponse = ApiResponse<UserStatsItem[]>;
 

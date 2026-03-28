@@ -7,6 +7,7 @@ import type {
   ApiStatsTargetCountResponse,
   ApiStatsTimelineResponse,
   ApiTargetDetailResponse,
+  ApiUserStatsResponse,
   CategoryCountView,
   CountryCountView,
   CountryMeta,
@@ -19,6 +20,7 @@ import type {
   StatsTargetCount,
   TargetCountView,
   TargetMeta,
+  UserStatsItem,
 } from './types';
 import { getStaticCategoryName } from './categoryMeta';
 
@@ -248,5 +250,25 @@ export async function fetchTargetCountView(
     targetName: target.name,
     wishCount: count.wishCount,
   }));
+}
+
+/**
+ * 사용자별 소원 키워드 그룹 Top N 조회.
+ *
+ * GET /api/v1/stats/users/{userId}/top
+ *
+ * ⚠️ 현재 응답에 groupId만 있고 representationName(키워드명)은 없음.
+ *    키워드 이름 표시를 위해서는 BE 응답에 representationName 추가 필요.
+ */
+export async function fetchUserKeywordStats(
+  userId: number,
+  eventId: number,
+  limit = 10
+): Promise<UserStatsItem[]> {
+  const query = toSearchParams({ eventId, limit });
+  const response = await apiClient.get<ApiUserStatsResponse>(
+    `/api/v1/stats/users/${userId}/top?${query}`
+  );
+  return response.data.data;
 }
 

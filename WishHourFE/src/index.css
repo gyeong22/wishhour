@@ -99,3 +99,41 @@ body.earth-hour-scroll-hidden::-webkit-scrollbar {
 #project-title{
   font-family: 'STARGAZE', sans-serif;
 }
+
+.route-loading__dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.route-loading__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #ecc497;
+  box-shadow: 0 0 18px rgba(236, 196, 151, 0.35);
+  animation: route-loading-bounce 1.1s infinite ease-in-out;
+}
+
+.route-loading__dot:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.route-loading__dot:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+@keyframes route-loading-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0) scale(0.9);
+    opacity: 0.5;
+  }
+
+  40% {
+    transform: translateY(-6px) scale(1);
+    opacity: 1;
+  }
+}
