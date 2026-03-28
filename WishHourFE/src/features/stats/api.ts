@@ -7,6 +7,8 @@ import type {
   ApiStatsTargetCountResponse,
   ApiStatsTimelineResponse,
   ApiTargetDetailResponse,
+  ApiTargetKeywordTotalResponse,
+  ApiTargetSearchResponse,
   ApiUserStatsResponse,
   CategoryCountView,
   CountryCountView,
@@ -19,6 +21,8 @@ import type {
   StatsTimelinePoint,
   StatsTargetCount,
   TargetCountView,
+  TargetDetailResponse,
+  TargetKeywordTotalItem,
   TargetMeta,
   UserStatsItem,
 } from './types';
@@ -268,6 +272,36 @@ export async function fetchUserKeywordStats(
   const query = toSearchParams({ eventId, limit });
   const response = await apiClient.get<ApiUserStatsResponse>(
     `/api/v1/stats/users/${userId}/top?${query}`
+  );
+  return response.data.data;
+}
+
+/**
+ * 타겟 이름으로 검색해서 첫 번째 일치 타겟을 반환한다.
+ *
+ * 정확히 일치하는 타겟이 없으면 null을 반환한다.
+ */
+export async function fetchTargetByName(name: string): Promise<TargetDetailResponse | null> {
+  const query = toSearchParams({ name, page: 0, size: 1 });
+  const response = await apiClient.get<ApiTargetSearchResponse>(
+    `/api/v1/wishes/targets?${query}`
+  );
+  const content = response.data.data.content;
+  return content.length > 0 ? content[0] : null;
+}
+
+/**
+ * 타겟별 소원 키워드 누적 집계 Top N 조회.
+ *
+ * GET /api/v1/stats/target-keyword-totals?targetId={targetId}&limit={limit}
+ */
+export async function fetchTargetKeywordStats(
+  targetId: number,
+  limit = 20
+): Promise<TargetKeywordTotalItem[]> {
+  const query = toSearchParams({ targetId, limit });
+  const response = await apiClient.get<ApiTargetKeywordTotalResponse>(
+    `/api/v1/stats/target-keyword-totals?${query}`
   );
   return response.data.data;
 }

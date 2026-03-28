@@ -18,8 +18,7 @@ import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/Scroll
 import { useNavigate } from 'react-router-dom';
 import { getInboxWishesApi } from '../features/users/api';
 import { hasStoredAccessToken } from '../lib/axios';
-
-const TOTAL_WISH_COUNT = 9478578941730;
+import { fetchEventMeta, fetchStatsOverview } from '../features/stats/api';
 const PARTICIPANT_STREAM_URL = '/api/v1/wishes/stream';
 const PARTICIPANT_CLIENT_ID_KEY = 'wishhour:participant-client-id';
 
@@ -176,6 +175,7 @@ const EH_TYPO_HERO_SCROLL_HINT = 'text-[3.5vw] md:text-[3vw] lg:text-[1.3vw]';
 const EH_TYPO_END_TITLE = 'text-[5.6vw] md:text-[3.6vw] lg:text-[2.8vw]';
 const EH_TYPO_END_SUMMARY = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.3vw]';
 const EH_TYPO_END_COUNT = 'text-[3.2vw] md:text-[2.1vw] lg:text-[1.6vw]';
+const EH_TYPO_END_BUTTON = 'text-[3.8vw] md:text-[2.2vw] lg:text-[1.3vw]';
 
 // ============================================
 // 행간조절
@@ -543,6 +543,8 @@ export default function EarthHourPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => hasStoredAccessToken());
   const [inboxWishCount, setInboxWishCount] = useState<number | null>(null);
   const [inboxCountStatus, setInboxCountStatus] = useState<InboxCountStatus>('idle');
+  const [totalWishCount, setTotalWishCount] = useState<number | null>(null);
+  const [totalWishCountStatus, setTotalWishCountStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const statsSectionRef = useRef<HTMLDivElement | null>(null);
   const statsStorySectionRef = useRef<HTMLElement | null>(null);
   const statsSummarySectionRef = useRef<HTMLElement | null>(null);
@@ -645,6 +647,35 @@ export default function EarthHourPage() {
       cancelled = true;
     };
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadTotalWishCount = async () => {
+      setTotalWishCountStatus('loading');
+      try {
+        const events = await fetchEventMeta();
+        const activeEvent = events.find((e) => e.active) ?? events[0];
+        if (!activeEvent || cancelled) return;
+
+        const overview = await fetchStatsOverview(activeEvent.eventId);
+        if (!cancelled) {
+          setTotalWishCount(overview.total);
+          setTotalWishCountStatus('ready');
+        }
+      } catch {
+        if (!cancelled) {
+          setTotalWishCountStatus('error');
+        }
+      }
+    };
+
+    void loadTotalWishCount();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const statsSection = statsSectionRef.current;
@@ -967,13 +998,27 @@ export default function EarthHourPage() {
               >
                 총 소원
                 <span className={`font-bold text-[#efc598] ${EH_TYPO_END_COUNT}`}>
-                  {TOTAL_WISH_COUNT.toLocaleString()}
+                  {totalWishCountStatus === 'loading'
+                    ? '집계 중...'
+                    : totalWishCountStatus === 'error'
+                      ? '-'
+                      : (totalWishCount ?? 0).toLocaleString()}
                 </span>
                 개
               </p>
 
-              <div className="absolute left-1/2 top-[30%] w-[75%] -translate-x-1/2 md:w-[55%] lg:w-[40%]">
+              <div className="absolute left-1/2 top-[30%] flex w-[75%] -translate-x-1/2 flex-col items-center gap-[3vw] md:w-[55%] md:gap-[2vw] lg:w-[40%] lg:gap-[1.5vw]">
                 <DotWorldMap />
+                <button
+                  type="button"
+                  onClick={() => navigate('/analysis')}
+                  className={`whitespace-nowrap border-none bg-transparent cursor-pointer tracking-[0.35vw] text-[#efc598] transition-all duration-300 md:tracking-[0.22vw] lg:tracking-[0.16vw] hover:brightness-150 ${EH_TYPO_END_BUTTON}`}
+                  style={{
+                    textShadow: '0 0 1.5vw rgba(239,197,152,0.75), 0 0 3.5vw rgba(239,197,152,0.38)',
+                  }}
+                >
+                  어스아워 결과 보러가기 →
+                </button>
               </div>
             </div>
           </section>

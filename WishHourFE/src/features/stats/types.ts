@@ -167,6 +167,35 @@ export type UserStatsItem = {
 };
 
 /**
+ * 타겟 검색 응답 (OffsetPageResponse<TargetDetailResponse>).
+ */
+export type TargetDetailResponse = {
+  targetId: number;
+  name: string;
+};
+
+export type OffsetPageResponse<T> = {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  hasNext: boolean;
+};
+
+/**
+ * 타겟별 키워드 누적 집계 응답 (TargetKeywordTotalResponse).
+ *
+ * keyword: BE에서 keyword 텍스트 포함해서 내려줌.
+ */
+export type TargetKeywordTotalItem = {
+  targetId: number;
+  keywordId: number;
+  keyword: string | null;
+  totalCount: number;
+};
+
+/**
  * 백엔드 공통 ApiResponse 래퍼를 stats 도메인별로 풀어쓴 타입들.
  *
  * FE helper에서는 보통 `response.data.data`까지만 꺼내서 반환하므로,
@@ -180,4 +209,6 @@ export type ApiStatsHourlyResponse = ApiResponse<StatsHourlyPoint[]>;
 export type ApiStatsAxisCountResponse = ApiResponse<StatsAxisCount[]>;
 export type ApiStatsTargetCountResponse = ApiResponse<StatsTargetCount[]>;
 export type ApiUserStatsResponse = ApiResponse<UserStatsItem[]>;
+export type ApiTargetSearchResponse = ApiResponse<OffsetPageResponse<TargetDetailResponse>>;
+export type ApiTargetKeywordTotalResponse = ApiResponse<TargetKeywordTotalItem[]>;
 
