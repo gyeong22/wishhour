@@ -9,6 +9,7 @@ import type {
   ApiTargetDetailResponse,
   ApiTargetKeywordTotalResponse,
   ApiTargetSearchResponse,
+  ApiUserKeywordTotalResponse,
   ApiUserStatsResponse,
   CategoryCountView,
   CountryCountView,
@@ -24,6 +25,7 @@ import type {
   TargetDetailResponse,
   TargetKeywordTotalItem,
   TargetMeta,
+  UserKeywordTotalItem,
   UserStatsItem,
 } from './types';
 import { getStaticCategoryName } from './categoryMeta';
@@ -272,6 +274,24 @@ export async function fetchUserKeywordStats(
   const query = toSearchParams({ eventId, limit });
   const response = await apiClient.get<ApiUserStatsResponse>(
     `/api/v1/stats/users/${userId}/top?${query}`
+  );
+  return response.data.data;
+}
+
+/**
+ * 유저별 소원 키워드 누적 집계 Top N 조회.
+ *
+ * GET /api/v1/stats/user-keyword-totals?userId={userId}&limit={limit}
+ *
+ * user_keyword_total 테이블 기반 개별 키워드(keyword 텍스트 포함).
+ */
+export async function fetchUserKeywordTotals(
+  userId: number,
+  limit = 10
+): Promise<UserKeywordTotalItem[]> {
+  const query = toSearchParams({ userId, limit });
+  const response = await apiClient.get<ApiUserKeywordTotalResponse>(
+    `/api/v1/stats/user-keyword-totals?${query}`
   );
   return response.data.data;
 }

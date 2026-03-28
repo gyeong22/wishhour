@@ -7,12 +7,17 @@ import com.star.wishhourbe.analysis.counting.entity.UserKeywordTotal;
 import com.star.wishhourbe.analysis.counting.repository.UserKeywordTotalRepository;
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
+import com.star.wishhourbe.keyword.entity.Keyword;
+import com.star.wishhourbe.keyword.repository.KeywordRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +25,7 @@ import java.util.List;
 public class UserKeywordTotalService {
 
     private final UserKeywordTotalRepository userKeywordTotalRepository;
+    private final KeywordRepository keywordRepository;
 
     @Transactional
     public UserKeywordTotalResponse create(UserKeywordTotalCreateRequest request) {
@@ -41,11 +47,22 @@ public class UserKeywordTotalService {
 
     public List<UserKeywordTotalResponse> listByUser(Long userId, Integer limit) {
         int normalizedLimit = limit == null ? 20 : Math.max(1, Math.min(limit, 100));
+        List<UserKeywordTotal> rows = userKeywordTotalRepository
+                .findByUserIdOrderByTotalCountDescKeywordIdAsc(userId, PageRequest.of(0, normalizedLimit));
 
-        return userKeywordTotalRepository
-                .findByUserIdOrderByTotalCountDescKeywordIdAsc(userId, PageRequest.of(0, normalizedLimit))
+        Set<Long> keywordIds = rows.stream()
+                .map(UserKeywordTotal::getKeywordId)
+                .collect(Collectors.toSet());
+
+        Map<Long, String> keywordNameMap = keywordRepository.findAllById(keywordIds)
                 .stream()
-                .map(UserKeywordTotalResponse::from)
+                .collect(Collectors.toMap(Keyword::getId, Keyword::getKeyword));
+
+        return rows.stream()
+                .map(row -> UserKeywordTotalResponse.from(
+                        row,
+                        keywordNameMap.getOrDefault(row.getKeywordId(), "키워드 " + row.getKeywordId())
+                ))
                 .toList();
     }
 

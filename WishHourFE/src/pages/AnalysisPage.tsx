@@ -9,7 +9,7 @@ import SearchBar from '../components/common/SearchBar';
 import SideMenu from '../components/common/SideMenu';
 import { WishActionButton, WISH_ACTION_BUTTON_CSS } from '../components/common/WishActionButton';
 import { PIXEL_SCROLL_CLASS, PIXEL_SCROLL_CSS } from '../components/common/pixelScroll';
-import { fetchCountryCountView, fetchTargetCountView, fetchUserKeywordStats, fetchTargetByName, fetchTargetKeywordStats } from '../features/stats/api';
+import { fetchCountryCountView, fetchTargetCountView, fetchUserKeywordTotals, fetchTargetByName, fetchTargetKeywordStats } from '../features/stats/api';
 import { CURRENT_EVENT_ID } from '../lib/event';
 import type { CountryCountView, TargetCountView } from '../features/stats/types';
 import { getMyProfileApi } from '../features/users/api';
@@ -722,13 +722,13 @@ export default function AnalysisPage() {
           return;
         }
 
-        const keywordData = await fetchUserKeywordStats(userId, CURRENT_EVENT_ID, 10);
+        const keywordData = await fetchUserKeywordTotals(userId, 10);
         if (cancelled) return;
 
         if (keywordData.length > 0) {
-          setKeywordItems(keywordData.map((keyword) => ({
-            keyword: keyword.representationName || `키워드 ${keyword.groupId}`,
-            count: keyword.count,
+          setKeywordItems(keywordData.map((item) => ({
+            keyword: item.keyword ?? `키워드 ${item.keywordId}`,
+            count: item.totalCount,
           })));
           setKeywordSectionState('filled');
           return;
