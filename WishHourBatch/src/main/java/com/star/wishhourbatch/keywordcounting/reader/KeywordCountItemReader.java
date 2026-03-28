@@ -6,6 +6,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.item.ItemReader;
 
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Iterator;
 import java.util.List;
 
@@ -16,6 +18,13 @@ import java.util.List;
  */
 @Slf4j
 public class KeywordCountItemReader implements ItemReader<KeywordCountRow> {
+
+    private static final DateTimeFormatter KST_FMT =
+            DateTimeFormatter.ofPattern("MM-dd HH:mm:ss").withZone(ZoneId.of("Asia/Seoul"));
+
+    private static String fmt(Instant instant) {
+        return instant + " (" + KST_FMT.format(instant) + " KST)";
+    }
 
     private final KeywordCountJdbcRepository repository;
     private final Instant from;
@@ -33,7 +42,7 @@ public class KeywordCountItemReader implements ItemReader<KeywordCountRow> {
     public KeywordCountRow read() {
         if (iterator == null) {
             List<KeywordCountRow> rows = repository.findCountsInRange(from, cutoff);
-            log.info("카운팅 대상 조회 완료: {}건 (from={}, cutoff={})", rows.size(), from, cutoff);
+            log.info("카운팅 대상 조회 완료: {}건 (from={} ~ {})", rows.size(), fmt(from), fmt(cutoff));
             iterator = rows.iterator();
         }
         return iterator.hasNext() ? iterator.next() : null;

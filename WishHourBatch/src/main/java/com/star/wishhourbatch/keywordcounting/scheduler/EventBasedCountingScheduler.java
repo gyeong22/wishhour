@@ -8,7 +8,9 @@ import com.star.wishhourbatch.common.repository.BatchCutoffStatusRepository;
 import com.star.wishhourbatch.common.repository.EventJdbcRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.Job;
+import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.JobParameters;
 import org.springframework.batch.core.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobLauncher;
@@ -17,7 +19,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -40,6 +45,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Component
 @RequiredArgsConstructor
 public class EventBasedCountingScheduler {
+
+    private static final DateTimeFormatter KST_FMT =
+            DateTimeFormatter.ofPattern("MM-dd HH:mm:ss").withZone(ZoneId.of("Asia/Seoul"));
+
+    private static String fmt(Instant instant) {
+        return instant + " (" + KST_FMT.format(instant) + " KST)";
+    }
 
     private static final int MAX_RUN_COUNT = 2;
     private static final int SECOND_RUN_DELAY_MINUTES = 15;
@@ -112,8 +124,18 @@ public class EventBasedCountingScheduler {
                     .toJobParameters();
 
             int runNumber = status.getRunCount() + 1;
-            log.info("이벤트 배치 {}회차 시작: eventId={}, from={}, cutoff={}", runNumber, event.eventId(), from, cutoff);
-            jobLauncher.run(keywordCountingJob, countingParams);
+            Instant startedAt = Instant.now();
+            log.info("[이벤트 배치 {}회차] 실행 시작: {} (eventId={})",
+                    runNumber, fmt(startedAt), event.eventId());
+            log.info("[이벤트 배치 {}회차] 집계 대상 소원 구간: {} ~ {}",
+                    runNumber, fmt(from), fmt(cutoff));
+            JobExecution execution = jobLauncher.run(keywordCountingJob, countingParams);
+
+            if (execution.getStatus() != BatchStatus.COMPLETED) {
+                log.error("[이벤트 배치 {}회차] 실패 상태로 종료: {} — cutoff 미저장, 재처리 가능 (eventId={})",
+                        runNumber, execution.getStatus(), event.eventId());
+                return;
+            }
 
             // 성공 후 cutoff를 DB에 저장 (다음 배치의 from 기준)
             saveCutoff(cutoff);
@@ -129,7 +151,9 @@ public class EventBasedCountingScheduler {
             }
 
             statusRepository.save(status);
-            log.info("이벤트 배치 {}회차 완료: eventId={}", runNumber, event.eventId());
+            log.info("[이벤트 배치 {}회차] 실행 완료: {} (소요: {}초, eventId={})",
+                    runNumber, fmt(Instant.now()),
+                    Duration.between(startedAt, Instant.now()).getSeconds(), event.eventId());
 
         } catch (Exception e) {
             log.error("이벤트 배치 실패: eventId={}", event.eventId(), e);

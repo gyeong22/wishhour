@@ -65,7 +65,8 @@ Outbox는 "DB 저장과 Kafka 발행을 안전하게 연결하는 중간 버퍼"
 
 ## 이미 구현됨 (WishHourBatch)
 
-- ✅ `KeywordCountingJobConfig` — Job (2 Step) 정의
+- ✅ `KeywordCountingJobConfig` — keywordCountingJob (1 Step: 카운팅) 정의
+- ✅ `StatsMaterializationJobConfig` — statsMaterializationJob (1 Step: Stats 재계산) 정의
 - ✅ `KeywordCountingScheduler` — 새벽 2시 정기 배치
 - ✅ `EventBasedCountingScheduler` — 어스아워 중 최대 2회 실행
 - ✅ `KeywordCountItemReader` — wish_keyword 집계 조회
@@ -73,6 +74,7 @@ Outbox는 "DB 저장과 Kafka 발행을 안전하게 연결하는 중간 버퍼"
 - ✅ `KeywordCountItemWriter` — UserKeywordTotal, TargetKeywordTotal UPSERT
 - ✅ `StatsMaterializationTasklet` — UserStats, TargetStats 재계산
 - ✅ `BatchCountingStatus` 엔티티 + JPA Repository — 이벤트별 배치 상태 관리
+- ✅ `BatchCutoffStatus` 엔티티 + JPA Repository — 마지막 cutoff 영속 (from 기준)
 - ✅ `KeywordCountJdbcRepository` — 집계 조회 + 벌크 UPSERT
 - ✅ `StatsJdbcRepository` — UserStats, TargetStats 재계산 SQL
 - ✅ `EventJdbcRepository` — 진행 중 이벤트 조회
@@ -81,15 +83,17 @@ Outbox는 "DB 저장과 Kafka 발행을 안전하게 연결하는 중간 버퍼"
 ## 아직 해야 함
 
 ### BE 측 선행 작업
-- [ ] `batch_counting_status` 테이블 migration SQL 작성
+- [ ] `batch_counting_status`, `batch_cutoff_status` 테이블 migration SQL 작성
   - (JPA ddl-auto=update 로 자동 생성되지만 배포 시 명시적 migration 권장)
-- [ ] `UserKeywordTotal` unique constraint (user_id, keyword_id) 확인
-- [ ] `TargetKeywordTotal` unique constraint (target_id, keyword_id) 확인
+- ✅ `UserKeywordTotal` unique constraint (user_id, keyword_id, event_id) 추가 완료
+- ✅ `TargetKeywordTotal` unique constraint (target_id, keyword_id, event_id) 추가 완료
 
 ### 배치 측 추가 작업
 - [ ] 배치 실패 알림 — `BatchJobExecutionListener` 구현 (현재 TODO)
 - [ ] `ModerationScheduler`에도 `AtomicBoolean` 적용 필요 여부 검토
-- [ ] 통합 테스트 — wish + wish_keyword 데이터로 카운팅 검증
+- ✅ 통합 테스트 — Testcontainers 기반 keywordCountingJob (8개) + statsMaterializationJob (5개)
+- ✅ 배치 실패 시 cutoff 미저장 — `JobExecution` 상태 체크 후 COMPLETED일 때만 saveCutoff()
+- ✅ `/internal/batch` 수동 트리거 엔드포인트 — `BatchTriggerController` (local/dev 전용)
 
 ### AI 팀 완료 후
 - [ ] `UserStats`, `TargetStats` 재계산 결과 검증
@@ -102,19 +106,20 @@ Outbox는 "DB 저장과 Kafka 발행을 안전하게 연결하는 중간 버퍼"
 
 ```
 어스아워 이전 (평소)
-└─ 새벽 2:00 AM: 정기 카운팅 배치 실행
+└─ 새벽 2:00 AM: 정기 카운팅 배치 실행 (keywordCountingJob만)
    └─ 시간 cutoff 이전 소원의 wish_keyword 집계
    └─ UserKeywordTotal, TargetKeywordTotal 누적 업데이트
-   └─ UserStats, TargetStats 재계산 (group_id 있는 키워드만)
+   └─ ⚠ UserStats, TargetStats 재계산 안 함 (이벤트 2회차 후에만)
 
-어스아워 시작 (예: 20:30 KST)
+어스아워 (예: endsAt 기준 -1시간 ~ endsAt, 소원 수집 중단 시간)
 ├─ API 닫음: 소원 수집 중단
-├─ 1회차: 즉시 카운팅 배치 실행
-└─ 2회차: 15분 후 카운팅 배치 실행
+├─ 1회차: 즉시 keywordCountingJob 실행
+└─ 2회차: 15분 후 keywordCountingJob 실행
    └─ 파이프라인 지연으로 누락된 키워드까지 처리
    └─ batch_counting_status.ready_for_public = true
+   └─ statsMaterializationJob 실행 (UserStats, TargetStats 재계산)
 
-어스아워 종료 (예: 21:30 KST)
+어스아워 종료 (endsAt)
 └─ BE가 ready_for_public 확인 → 통계 공개
 ```
 
@@ -123,4 +128,4 @@ Outbox는 "DB 저장과 Kafka 발행을 안전하게 연결하는 중간 버퍼"
 ## 나중에 추가할 배치
 
 - Outbox `SENT` 정리 배치
-- 필요 시 수동 실행용 admin/internal endpoint
+- ✅ 수동 실행용 `/internal/batch` 엔드포인트 (local/dev 전용, `@Profile` 보호)

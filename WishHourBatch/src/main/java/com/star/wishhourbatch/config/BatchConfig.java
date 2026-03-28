@@ -1,13 +1,11 @@
 package com.star.wishhourbatch.config;
 
-import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @Configuration
-@EnableBatchProcessing
 public class BatchConfig {
 
     /**
