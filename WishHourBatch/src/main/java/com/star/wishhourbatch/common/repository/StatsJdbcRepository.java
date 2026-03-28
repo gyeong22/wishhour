@@ -20,8 +20,9 @@ public class StatsJdbcRepository {
         jdbcTemplate.update("DELETE FROM user_stats WHERE event_id = ?", eventId);
 
         String insertSql = """
-                INSERT INTO user_stats (user_id, group_id, count, rank, event_id)
+                INSERT INTO user_stats (user_stats_id, user_id, group_id, count, rank, event_id, created_at, updated_at)
                 SELECT
+                    nextval('basic_id_sequence'),
                     w.recipient_user_id                                                     AS user_id,
                     k.group_id,
                     COUNT(*)                                                                AS count,
@@ -29,7 +30,9 @@ public class StatsJdbcRepository {
                         PARTITION BY w.recipient_user_id
                         ORDER BY COUNT(*) DESC
                     )                                                                       AS rank,
-                    w.event_id
+                    w.event_id,
+                    now(),
+                    now()
                 FROM wish w
                 INNER JOIN wish_keyword wk ON w.wish_id = wk.wish_id
                 INNER JOIN keyword k ON wk.keyword_id = k.keyword_id
@@ -52,13 +55,16 @@ public class StatsJdbcRepository {
         jdbcTemplate.update("DELETE FROM target_stats WHERE event_id = ?", eventId);
 
         String insertSql = """
-                INSERT INTO target_stats (stats_type, entity_value, count, rank, event_id)
+                INSERT INTO target_stats (target_stats_id, stats_type, entity_value, count, rank, event_id, created_at, updated_at)
                 SELECT
+                    nextval('basic_id_sequence'),
                     'KEYWORD_GROUP'                                             AS stats_type,
                     CAST(k.group_id AS TEXT)                                   AS entity_value,
                     COUNT(*)                                                    AS count,
                     RANK() OVER (ORDER BY COUNT(*) DESC)                        AS rank,
-                    w.event_id
+                    w.event_id,
+                    now(),
+                    now()
                 FROM wish w
                 INNER JOIN wish_keyword wk ON w.wish_id = wk.wish_id
                 INNER JOIN keyword k ON wk.keyword_id = k.keyword_id

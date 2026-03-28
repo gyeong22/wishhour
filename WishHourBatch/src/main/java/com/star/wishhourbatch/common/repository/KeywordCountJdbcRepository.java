@@ -54,10 +54,11 @@ public class KeywordCountJdbcRepository {
      */
     public void upsertUserKeywordTotal(Long userId, Long keywordId, Long eventId, long count) {
         String sql = """
-                INSERT INTO user_keyword_total (user_id, keyword_id, event_id, total_count)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO user_keyword_total (user_keyword_total_id, user_id, keyword_id, event_id, total_count, created_at, updated_at)
+                VALUES (nextval('basic_id_sequence'), ?, ?, ?, ?, now(), now())
                 ON CONFLICT (user_id, keyword_id, event_id)
-                DO UPDATE SET total_count = user_keyword_total.total_count + EXCLUDED.total_count
+                DO UPDATE SET total_count = user_keyword_total.total_count + EXCLUDED.total_count,
+                              updated_at = now()
                 """;
         jdbcTemplate.update(sql, userId, keywordId, eventId, count);
     }
@@ -67,10 +68,11 @@ public class KeywordCountJdbcRepository {
      */
     public void upsertTargetKeywordTotal(Long targetId, Long keywordId, Long eventId, long count) {
         String sql = """
-                INSERT INTO target_keyword_total (target_id, keyword_id, event_id, total_count)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO target_keyword_total (target_keyword_total_id, target_id, keyword_id, event_id, total_count, created_at, updated_at)
+                VALUES (nextval('basic_id_sequence'), ?, ?, ?, ?, now(), now())
                 ON CONFLICT (target_id, keyword_id, event_id)
-                DO UPDATE SET total_count = target_keyword_total.total_count + EXCLUDED.total_count
+                DO UPDATE SET total_count = target_keyword_total.total_count + EXCLUDED.total_count,
+                              updated_at = now()
                 """;
         jdbcTemplate.update(sql, targetId, keywordId, eventId, count);
     }
@@ -80,10 +82,11 @@ public class KeywordCountJdbcRepository {
      */
     public void batchUpsertUserKeywordTotal(List<KeywordCountRow> rows) {
         String sql = """
-                INSERT INTO user_keyword_total (user_id, keyword_id, event_id, total_count)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO user_keyword_total (user_keyword_total_id, user_id, keyword_id, event_id, total_count, created_at, updated_at)
+                VALUES (nextval('basic_id_sequence'), ?, ?, ?, ?, now(), now())
                 ON CONFLICT (user_id, keyword_id, event_id)
-                DO UPDATE SET total_count = user_keyword_total.total_count + EXCLUDED.total_count
+                DO UPDATE SET total_count = user_keyword_total.total_count + EXCLUDED.total_count,
+                              updated_at = now()
                 """;
         jdbcTemplate.batchUpdate(sql, rows, rows.size(), (ps, row) -> {
             ps.setLong(1, row.recipientUserId());
@@ -98,10 +101,11 @@ public class KeywordCountJdbcRepository {
      */
     public void batchUpsertTargetKeywordTotal(List<KeywordCountRow> rows) {
         String sql = """
-                INSERT INTO target_keyword_total (target_id, keyword_id, event_id, total_count)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO target_keyword_total (target_keyword_total_id, target_id, keyword_id, event_id, total_count, created_at, updated_at)
+                VALUES (nextval('basic_id_sequence'), ?, ?, ?, ?, now(), now())
                 ON CONFLICT (target_id, keyword_id, event_id)
-                DO UPDATE SET total_count = target_keyword_total.total_count + EXCLUDED.total_count
+                DO UPDATE SET total_count = target_keyword_total.total_count + EXCLUDED.total_count,
+                              updated_at = now()
                 """;
         jdbcTemplate.batchUpdate(sql, rows, rows.size(), (ps, row) -> {
             ps.setLong(1, row.recipientTargetId());
