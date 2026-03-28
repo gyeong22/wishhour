@@ -1,16 +1,19 @@
 import cloud, { type Word } from 'd3-cloud';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/ScrollArrow';
 import SearchBar from '../components/common/SearchBar';
 import SideMenu from '../components/common/SideMenu';
+import { WishActionButton, WISH_ACTION_BUTTON_CSS } from '../components/common/WishActionButton';
 import { PIXEL_SCROLL_CLASS, PIXEL_SCROLL_CSS } from '../components/common/pixelScroll';
 import { fetchCountryCountView, fetchTargetCountView, fetchUserKeywordStats } from '../features/stats/api';
 import { CURRENT_EVENT_ID } from '../lib/event';
 import type { CountryCountView, TargetCountView } from '../features/stats/types';
 import { getMyProfileApi } from '../features/users/api';
+import { hasStoredAccessToken } from '../lib/axios';
 
 // ============================================
 // 타입
@@ -28,6 +31,8 @@ type RankItem = {
   name: string;
   count: number;
 };
+
+type KeywordSectionState = 'loading' | 'loggedOut' | 'empty' | 'filled';
 
 
 // ============================================
@@ -95,6 +100,10 @@ const EMPTY_DATA_LABEL = '데이터가 없습니다.';
 const LOADING_LABEL = '불러오는 중...';
 
 const KEYWORD_SECTION_TITLE = '내가 받은 소원 키워드';
+const KEYWORD_EMPTY_MESSAGE = '받은 소원이 없어요 다음 Earth Hour를 기대해주세요.';
+const KEYWORD_LOGIN_MESSAGE = '로그인해야 내가 받은 소원을 볼 수 있습니다.';
+const LOGIN_BUTTON_LABEL = '로그인하기';
+const ANALYSIS_LOGIN_REDIRECT = '/analysis';
 const COUNTRY_SECTION_TITLE = '나라별 소원수';
 const PERSON_SECTION_TITLE = '사람별 소원수';
 const ANIMAL_SECTION_TITLE = '동물별 소원수';
@@ -167,6 +176,7 @@ const RANK_NUMBER_BASE = `${TEXT_XS} w-[3.55vw] shrink-0 text-center font-bold m
 const SECTION_WRAP    = 'flex flex-col gap-[2.67vw] md:gap-[1.6vw] lg:gap-[0.94vw]';
 /** 섹션 아이콘 ↔ 콘텐츠 사이 간격 */
 const SECTION_CONTENT = 'flex items-start gap-[2.67vw] md:gap-[1.6vw] lg:gap-[0.94vw]';
+const KEYWORD_SECTION_STACK = 'flex flex-col gap-[2.22vw] md:gap-[1.3vw] lg:gap-[0.78vw]';
 
 /** 검색바 하단 여백 + 내부 간격 */
 const SEARCH_BAR =
@@ -185,12 +195,13 @@ const PAGE_CONTENT =
   'lg:px-[1.67vw] lg:pt-[calc(5vh+6vw)]';
 
 const PAGE_CARD = `relative flex w-full flex-col ${CARD_MAX_W}`;
-const CARD_SCROLL = `${PIXEL_SCROLL_CLASS} ${CARD} overflow-y-auto`;
+const CARD_SCROLL = `${PIXEL_SCROLL_CLASS} ${CARD} overflow-x-hidden overflow-y-auto`;
 
 /** ScrollArrow 위치 — bottom 값으로 화살표 높이 조절 */
 const SCROLL_ARROW_CLASS =
   'absolute bottom-[2vw] left-1/2 z-[11] -translate-x-1/2 ' +
   'md:bottom-[1.2vw] lg:bottom-[0.8vw]';
+const HIDDEN_SCROLLBAR_CLASS = 'analysis-hidden-scrollbar';
 
 // ============================================
 // 검색 결과 뷰 스타일 토큰
@@ -200,13 +211,33 @@ const SEARCH_RESULT_TITLE =
   `${TEXT_SECTION_TITLE} text-text-main font-semibold text-center ` +
   'mb-[4.44vw] md:mb-[2.67vw] lg:mb-[1.56vw]';
 
+const ANALYSIS_SCROLLBAR_CSS = `
+  .${HIDDEN_SCROLLBAR_CLASS} {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .${HIDDEN_SCROLLBAR_CLASS}::-webkit-scrollbar,
+  .${HIDDEN_SCROLLBAR_CLASS}.pixel-scroll::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none !important;
+  }
+  .${HIDDEN_SCROLLBAR_CLASS}::-webkit-scrollbar-track,
+  .${HIDDEN_SCROLLBAR_CLASS}::-webkit-scrollbar-thumb,
+  .${HIDDEN_SCROLLBAR_CLASS}::-webkit-scrollbar-button {
+    display: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+`;
+
 // ============================================
 // SVG / 워드클라우드 스타일 토큰
 // ============================================
 
 const WORD_CLOUD_FONT_FAMILY = 'DungGeunMo';
 const WORD_CLOUD_FONT_WEIGHT: CSSProperties['fontWeight'] = 'bold';
-const WORD_CLOUD_POINTER_CURSOR: CSSProperties['cursor'] = 'pointer';
 const WORD_CLOUD_BUBBLE_FILL = 'rgba(255,255,255,0.95)';
 const WORD_CLOUD_BUBBLE_TEXT_FILL = '#3e3959';
 const WORD_CLOUD_BUBBLE_RADIUS_RATIO = 0.3;
@@ -223,7 +254,6 @@ const WORD_CLOUD_TOOLTIP_FONT_SIZE = 15;
 const WORD_CLOUD_TEXT_STYLE = {
   fontFamily: WORD_CLOUD_FONT_FAMILY,
   fontWeight: WORD_CLOUD_FONT_WEIGHT,
-  cursor: WORD_CLOUD_POINTER_CURSOR,
 } satisfies CSSProperties;
 
 const WORD_CLOUD_BUBBLE_GROUP_STYLE = {
@@ -248,6 +278,7 @@ const SCROLL_STEP = 200;
 const COLOR_PRIMARY = 'text-text-main';
 const COLOR_ACCENT = 'text-[#4c4473]';
 const COLOR_MUTED = 'text-[#6f6988]';
+const KEYWORD_EMPTY_MESSAGE_CLASS = `${TEXT_XS} ${COLOR_MUTED}`;
 const CARD_LOADING_TEXT = `${TEXT_XS} ${COLOR_MUTED}`;
 const SECTION_TITLE_CLASS = `${TEXT_SECTION_TITLE} ${COLOR_PRIMARY} font-semibold`;
 const RANK_NAME_BASE = `${COLOR_PRIMARY} ${CONTENT_FLEX}`;
@@ -273,7 +304,8 @@ const WORD_COLORS = [
 /** 워드클라우드 SVG 내부 너비 */
 const CLOUD_W = 400;
 /** 워드클라우드 SVG 내부 높이 */
-const CLOUD_H = 190;
+const CLOUD_H = 290;
+const CLOUD_CENTER_Y = 158;
 /** 가장 많이 등장한 키워드의 폰트 크기 */
 const FONT_MAX = 58;
 /** 가장 적게 등장한 키워드의 폰트 크기 */
@@ -297,11 +329,12 @@ function seededRandom(seed: number): () => number {
   };
 }
 
-function getWordCloudTextStyle(word: CloudWord): CSSProperties {
+function getWordCloudTextStyle(word: CloudWord, interactive: boolean): CSSProperties {
   return {
     ...WORD_CLOUD_TEXT_STYLE,
     fontSize: word.size ?? FONT_MIN,
     fill: word.color,
+    cursor: interactive ? 'pointer' : 'default',
   };
 }
 
@@ -316,14 +349,25 @@ function getWordCloudTooltipTextStyle(fontSize: number): CSSProperties {
 // 워드클라우드 컴포넌트
 // ============================================
 
-type WordCloudProps = { keywords: KeywordItem[] };
+type WordCloudProps = {
+  keywords: KeywordItem[];
+  interactive?: boolean;
+};
 
-function WordCloud({ keywords }: WordCloudProps) {
+function WordCloud({ keywords, interactive = true }: WordCloudProps) {
   const [placedWords, setPlacedWords] = useState<CloudWord[]>([]);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    if (keywords.length === 0) return;
+    if (keywords.length === 0) {
+      setPlacedWords([]);
+      setHoveredIndex(null);
+      return;
+    }
+
+    if (!interactive) {
+      setHoveredIndex(null);
+    }
 
     const maxCount = Math.max(...keywords.map((k) => k.count));
     const minCount = Math.min(...keywords.map((k) => k.count));
@@ -363,24 +407,24 @@ function WordCloud({ keywords }: WordCloudProps) {
         aria-label={WORD_CLOUD_ARIA_LABEL}
       >
         {/* d3-cloud는 중앙(0,0) 기준으로 배치하므로 g를 중앙으로 이동 */}
-        <g transform={`translate(${CLOUD_W / 2},${CLOUD_H / 2})`}>
+        <g transform={`translate(${CLOUD_W / 2},${CLOUD_CENTER_Y})`}>
           {/* 1차 패스: 단어만 렌더링 */}
           {placedWords.map((w, i) => (
             <text
               key={i}
               textAnchor="middle"
               transform={`translate(${w.x ?? 0},${w.y ?? 0})`}
-              style={getWordCloudTextStyle(w)}
-              onMouseEnter={() => setHoveredIndex(i)}
-              onMouseLeave={() => setHoveredIndex(null)}
-              onClick={() => setHoveredIndex(hoveredIndex === i ? null : i)}
+              style={getWordCloudTextStyle(w, interactive)}
+              onMouseEnter={interactive ? () => setHoveredIndex(i) : undefined}
+              onMouseLeave={interactive ? () => setHoveredIndex(null) : undefined}
+              onClick={interactive ? () => setHoveredIndex(hoveredIndex === i ? null : i) : undefined}
             >
               {w.text}
             </text>
           ))}
 
           {/* 2차 패스: 활성 말풍선 — 항상 모든 단어 위에 렌더링 */}
-          {hoveredIndex !== null && (() => {
+          {interactive && hoveredIndex !== null && (() => {
             const w = placedWords[hoveredIndex];
             if (!w) return null;
             const sz = w.size ?? FONT_MIN;
@@ -432,6 +476,10 @@ function WordCloud({ keywords }: WordCloudProps) {
       </svg>
     </div>
   );
+}
+
+function toKeywordRankItems(keywords: KeywordItem[]): RankItem[] {
+  return keywords.slice(0, 3).map((keyword) => ({ name: keyword.keyword, count: keyword.count }));
 }
 
 // ============================================
@@ -528,21 +576,74 @@ function TargetSearchResult({ query, keywords }: TargetSearchResultProps) {
   );
 }
 
+type KeywordSectionContentProps = {
+  keywordItems: KeywordItem[];
+  keywordSectionState: KeywordSectionState;
+  onLoginClick: () => void;
+};
+
+function KeywordSectionContent({
+  keywordItems,
+  keywordSectionState,
+  onLoginClick,
+}: KeywordSectionContentProps) {
+  if (keywordSectionState === 'loggedOut') {
+    return (
+      <div className={KEYWORD_SECTION_STACK}>
+        <p className={KEYWORD_EMPTY_MESSAGE_CLASS}>{KEYWORD_LOGIN_MESSAGE}</p>
+        <WishActionButton label={LOGIN_BUTTON_LABEL} onClick={onLoginClick} className="overflow-hidden" />
+      </div>
+    );
+  }
+
+  const shouldMaskKeywordData = keywordSectionState !== 'filled';
+  const rankItems = toKeywordRankItems(keywordItems);
+  const wordCloud = <WordCloud keywords={keywordItems} interactive={!shouldMaskKeywordData} />;
+  const rankList = <RankList items={rankItems} masked={shouldMaskKeywordData} />;
+
+  if (keywordSectionState === 'empty') {
+    return (
+      <div className={KEYWORD_SECTION_STACK}>
+        <p className={KEYWORD_EMPTY_MESSAGE_CLASS}>{KEYWORD_EMPTY_MESSAGE}</p>
+        <div className={KEYWORD_SECTION_CONTENT}>
+          {wordCloud}
+          {rankList}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={KEYWORD_SECTION_CONTENT}>
+      {wordCloud}
+      {rankList}
+    </div>
+  );
+}
+
 // ============================================
 // 페이지 컴포넌트
 // ============================================
 
 export default function AnalysisPage() {
+  const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollDown, setCanScrollDown] = useState(true);
   const [searchValue, setSearchValue] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
   const [keywordItems, setKeywordItems] = useState<KeywordItem[]>(PLACEHOLDER_KEYWORDS);
-  const [isKeywordPlaceholder, setIsKeywordPlaceholder] = useState(true);
+  const [keywordSectionState, setKeywordSectionState] = useState<KeywordSectionState>(() =>
+    hasStoredAccessToken() ? 'loading' : 'loggedOut'
+  );
   const [countries, setCountries] = useState<RankItem[]>(MOCK_COUNTRIES);
   const [persons, setPersons] = useState<RankItem[]>(MOCK_PERSONS);
   const [animals, setAnimals] = useState<RankItem[]>(MOCK_ANIMALS);
   const [isLoading, setIsLoading] = useState(true);
+  const shouldHideScrollbar = keywordSectionState === 'loggedOut';
+
+  const handleLoginClick = () => {
+    navigate(`/login?redirect=${encodeURIComponent(ANALYSIS_LOGIN_REDIRECT)}`);
+  };
 
   const handleScroll = () => {
     const el = scrollRef.current;
@@ -552,34 +653,65 @@ export default function AnalysisPage() {
 
   useEffect(() => {
     let cancelled = false;
+    const hasToken = hasStoredAccessToken();
 
     async function loadAll() {
       try {
-        // 공개 통계 + 프로필을 병렬 조회 (비로그인이면 프로필만 null로 처리)
-        const [countryData, personData, animalData, profileResult] = await Promise.all([
+        const [countryData, personData, animalData] = await Promise.all([
           fetchCountryCountView(CURRENT_EVENT_ID, undefined, undefined, 20),
           fetchTargetCountView(CURRENT_EVENT_ID, 1, 10), // categoryId=1: 사람
           fetchTargetCountView(CURRENT_EVENT_ID, 2, 10), // categoryId=2: 동물
-          getMyProfileApi().catch(() => null),            // 비로그인 시 null
         ]);
 
         if (cancelled) return;
         setCountries(countryData.map((d: CountryCountView) => ({ name: d.countryName, count: d.wishCount })));
         setPersons(personData.map((d: TargetCountView) => ({ name: d.targetName, count: d.wishCount })));
         setAnimals(animalData.map((d: TargetCountView) => ({ name: d.targetName, count: d.wishCount })));
-
-        const userId = profileResult?.data?.userId;
-        if (userId != null) {
-          const keywordData = await fetchUserKeywordStats(userId, CURRENT_EVENT_ID, 10);
-          if (!cancelled && keywordData.length > 0) {
-            setKeywordItems(keywordData.map((d) => ({ keyword: d.representationName, count: d.count })));
-            setIsKeywordPlaceholder(false);
-          }
-        }
       } catch {
         // 공개 통계 로드 실패 시 빈 배열 유지
       } finally {
         if (!cancelled) setIsLoading(false);
+      }
+
+      if (!hasToken) {
+        if (!cancelled) {
+          setKeywordItems(PLACEHOLDER_KEYWORDS);
+          setKeywordSectionState('loggedOut');
+        }
+        return;
+      }
+
+      try {
+        const profileResult = await getMyProfileApi().catch(() => null);
+
+        if (cancelled) return;
+
+        const userId = profileResult?.data?.userId;
+        if (userId == null) {
+          setKeywordItems(PLACEHOLDER_KEYWORDS);
+          setKeywordSectionState('loggedOut');
+          return;
+        }
+
+        const keywordData = await fetchUserKeywordStats(userId, CURRENT_EVENT_ID, 10);
+        if (cancelled) return;
+
+        if (keywordData.length > 0) {
+          setKeywordItems(keywordData.map((keyword) => ({
+            keyword: keyword.representationName || `키워드 ${keyword.groupId}`,
+            count: keyword.count,
+          })));
+          setKeywordSectionState('filled');
+          return;
+        }
+
+        setKeywordItems(PLACEHOLDER_KEYWORDS);
+        setKeywordSectionState('empty');
+      } catch {
+        if (!cancelled) {
+          setKeywordItems(PLACEHOLDER_KEYWORDS);
+          setKeywordSectionState('empty');
+        }
       }
     }
 
@@ -592,7 +724,7 @@ export default function AnalysisPage() {
   return (
     <>
       {/* ScrollArrow 애니메이션 + 픽셀 스크롤바 */}
-      <style>{SCROLL_ARROW_KEYFRAMES + PIXEL_SCROLL_CSS}</style>
+      <style>{SCROLL_ARROW_KEYFRAMES + PIXEL_SCROLL_CSS + WISH_ACTION_BUTTON_CSS + ANALYSIS_SCROLLBAR_CSS}</style>
 
       {/* fixedToViewport — 배경/빌딩이 뷰포트에 고정, MyPage와 같은 상단 여백 구조 사용 */}
       <CityBackground fixedToViewport contentClassName={PAGE_ROOT}>
@@ -618,7 +750,7 @@ export default function AnalysisPage() {
               <div
                 ref={scrollRef}
                 onScroll={handleScroll}
-                className={CARD_SCROLL}
+                className={`${CARD_SCROLL} ${shouldHideScrollbar ? HIDDEN_SCROLLBAR_CLASS : ''}`.trim()}
               >
                 {appliedQuery.trim() ? (
                   /* 검색 결과 뷰 — 타겟별 소원 키워드 + 도넛 차트 */
@@ -630,13 +762,11 @@ export default function AnalysisPage() {
                   <>
                     {/* 섹션 1: 내가 받은 소원 키워드 */}
                     <Section title={KEYWORD_SECTION_TITLE}>
-                      <div className={KEYWORD_SECTION_CONTENT}>
-                        <WordCloud keywords={keywordItems} />
-                        <RankList
-                          items={keywordItems.slice(0, 3).map((k) => ({ name: k.keyword, count: k.count }))}
-                          masked={isKeywordPlaceholder}
-                        />
-                      </div>
+                      <KeywordSectionContent
+                        keywordItems={keywordItems}
+                        keywordSectionState={keywordSectionState}
+                        onLoginClick={handleLoginClick}
+                      />
                     </Section>
 
                     <div className={SECTION_DIVIDER} />
