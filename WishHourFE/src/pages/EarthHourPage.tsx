@@ -11,7 +11,7 @@ import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import TimeBox from '../components/common/TimeBox';
-import { getTimeLeft } from '../utils/countdownUtils';
+import { getTimeLeft, getTimeLeftToEnd, getPhase, type EarthHourPhase } from '../utils/countdownUtils';
 import DotWorldMap from '../components/common/DotWorldMap';
 import KoalaBuilding from '../sections/home/KoalaCharacter';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/ScrollArrow';
@@ -153,6 +153,16 @@ const EH_TYPO_STATS_HEADLINE = 'text-[6.4vw] md:text-[4.2vw] lg:text-[3.2vw]';
 const EH_TYPO_STATS_BODY = 'text-[3vw] md:text-[1.8vw] lg:text-[1vw]';
 const EH_TYPO_STATS_CARD_TITLE = 'text-[5vw] md:text-[3vw] lg:text-[1.7vw]';
 const EH_TYPO_STATS_CARD_BODY = 'text-[3.5vw] md:text-[1.8vw] lg:text-[1.2vw]';
+
+// ============================================
+// 어스아워 진행 중 (8:30~9:30) 히어로 텍스트 내용
+// ============================================
+const EH_DURING_TITLE = '지구의 불이 꺼졌어요';
+const EH_DURING_SUBTITLE_LINE1 = '지금 이 순간,';
+const EH_DURING_SUBTITLE_LINE2 = '별들이 소원을 전달하고 있어요';
+const EH_DURING_DEADLINE = '오후 9:30 에 다시 만나요!';
+const EH_DURING_BUBBLE_TEXT = '소원이 이루어질거야!';
+
 
 // 진행 중 히어로 섹션 텍스트
 const EH_TYPO_HERO_TITLE = 'text-[7vw] md:text-[5vw] lg:text-[3.2vw]';
@@ -499,27 +509,6 @@ function StatsPlaceholderSection({
 // 스크롤 화살표
 // ============================================
 
-// ============================================
-// 개발용 토글 버튼
-// ============================================
-/*
-function DevToggleButton({
-  label,
-  onClick,
-}: {
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`fixed bottom-[3vw] right-[3vw] z-10 cursor-pointer rounded-[0.6vw] border-[0.05vw] border-white/20 bg-white/10 px-[2vw] py-[1vw] text-white/50 md:bottom-[2vw] md:right-[2vw] md:rounded-[0.4vw] md:px-[1.2vw] md:py-[0.5vw] lg:bottom-[1.5vw] lg:right-[1.5vw] lg:rounded-[0.3vw] lg:px-[0.9vw] lg:py-[0.4vw] ${EH_TYPO_DEV_BUTTON}`}
-    >
-      {label}
-    </button>
-  );
-}
-*/
 
 // ============================================
 // 메인 페이지
@@ -527,7 +516,9 @@ function DevToggleButton({
 export default function EarthHourPage() {
   const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(getTimeLeft);
-  // const [debugEnded, setDebugEnded] = useState(false);
+  const [timeLeftToEnd, setTimeLeftToEnd] = useState<TimeLeft>(getTimeLeftToEnd);
+  const [phase, setPhase] = useState<EarthHourPhase>(getPhase);
+  const effectivePhase = phase;
   const [isStatsVisible, setIsStatsVisible] = useState(false);
   const [participantCount, setParticipantCount] = useState<number | null>(null);
   const [participantStatus, setParticipantStatus] = useState<ParticipantStatus>('connecting');
@@ -580,6 +571,8 @@ export default function EarthHourPage() {
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft(getTimeLeft());
+      setTimeLeftToEnd(getTimeLeftToEnd());
+      setPhase(getPhase());
     }, 1000);
 
     return () => clearInterval(timer);
@@ -697,11 +690,10 @@ export default function EarthHourPage() {
     };
   }, []);
 
-  const isEnded =
-    timeLeft.days === 0 &&
-    timeLeft.hours === 0 &&
-    timeLeft.minutes === 0 &&
-    timeLeft.seconds === 0;
+  const isEnded = effectivePhase === 'ended';
+  const isDuring = effectivePhase === 'during';
+  // during 단계엔 9:30 카운트다운, 그 외엔 8:30 카운트다운 표시
+  const activeTimeLeft = isDuring ? timeLeftToEnd : timeLeft;
   const participantCountText =
     participantCount !== null
       ? `${participantCount.toLocaleString()}명 참여 중`
@@ -935,7 +927,7 @@ export default function EarthHourPage() {
   }, [isEnded, moveToAutoScrollSection, shouldIgnoreAutoScrollDirection]);
 
   return (
-    <CityBackground fixedToViewport scrollable contentClassName="flex min-h-screen flex-col">
+    <CityBackground fixedToViewport scrollable lightsOff={isDuring} contentClassName="flex min-h-screen flex-col">
       <Header />
       <SideMenu />
 
@@ -968,14 +960,6 @@ export default function EarthHourPage() {
             </div>
           </section>
 
-          <KoalaBuilding text="우리가 해냈어...!" isBubbleVisible />
-
-          {/*
-          <DevToggleButton
-            label="[DEV] 카운트다운 보기"
-            onClick={() => setDebugEnded(false)}
-          />
-          */}
         </>
       ) : (
         <div className="min-h-[200vh]">
@@ -988,47 +972,49 @@ export default function EarthHourPage() {
               <h1
                 className={`absolute left-1/2 top-[25%] m-0 -translate-x-1/2 whitespace-nowrap font-normal tracking-[0.8vw] text-white md:tracking-[0.5vw] lg:tracking-[0.4vw] ${EH_TYPO_HERO_TITLE}`}
               >
-                지구를 위한 한 시간
+                {isDuring ? EH_DURING_TITLE : '지구를 위한 한 시간'}
               </h1>
 
               <p
                 className={`absolute left-1/2 top-[35%] m-0 -translate-x-1/2 whitespace-nowrap text-center text-white/85 ${EH_TYPO_HERO_SUBTITLE} ${EH_LEADING_HERO_SUBTITLE}`}
               >
-                불을 끄고
-                <br />
-                별에게 소원을 빌어봐
+                {isDuring ? (
+                  <>{EH_DURING_SUBTITLE_LINE1}<br />{EH_DURING_SUBTITLE_LINE2}</>
+                ) : (
+                  <>불을 끄고<br />별에게 소원을 빌어봐</>
+                )}
               </p>
 
               <p
                 className={`absolute left-1/2 top-[48%] m-0 -translate-x-1/2 whitespace-nowrap text-white/75 ${EH_TYPO_HERO_DEADLINE}`}
               >
-                3월 28일 오후 8:30까지
+                {isDuring ? EH_DURING_DEADLINE : '3월 28일 오후 8:30까지'}
               </p>
 
               <div className={`absolute left-1/2 top-[55%] flex -translate-x-1/2 items-start ${EH_COUNTDOWN_GROUP_GAP}`}>
                 <TimeBox
-                  value={timeLeft.days}
+                  value={activeTimeLeft.days}
                   label="day"
                   boxClassName={EH_COUNTDOWN_BOX}
                   labelClassName={EH_COUNTDOWN_LABEL}
                   innerGapClassName={EH_COUNTDOWN_INNER_GAP}
                 />
                 <TimeBox
-                  value={timeLeft.hours}
+                  value={activeTimeLeft.hours}
                   label="hours"
                   boxClassName={EH_COUNTDOWN_BOX}
                   labelClassName={EH_COUNTDOWN_LABEL}
                   innerGapClassName={EH_COUNTDOWN_INNER_GAP}
                 />
                 <TimeBox
-                  value={timeLeft.minutes}
+                  value={activeTimeLeft.minutes}
                   label="minutes"
                   boxClassName={EH_COUNTDOWN_BOX}
                   labelClassName={EH_COUNTDOWN_LABEL}
                   innerGapClassName={EH_COUNTDOWN_INNER_GAP}
                 />
                 <TimeBox
-                  value={timeLeft.seconds}
+                  value={activeTimeLeft.seconds}
                   label="seconds"
                   boxClassName={EH_COUNTDOWN_BOX}
                   labelClassName={EH_COUNTDOWN_LABEL}
@@ -1068,14 +1054,18 @@ export default function EarthHourPage() {
             onOpenMyPageClick={handleGoToMyPage}
           />
 
-          {/*
-          <DevToggleButton
-            label="[DEV] 종료 화면 보기"
-            onClick={() => setDebugEnded(true)}
-          />
-          */}
         </div>
       )}
+
+      {/* 어스아워 진행 중 / 종료 시 동물 캐릭터 + 말풍선 */}
+      {(isDuring || isEnded) && (
+        <KoalaBuilding
+          text={isDuring ? EH_DURING_BUBBLE_TEXT : '우리가 해냈어...!'}
+          isBubbleVisible
+        />
+      )}
+
+
     </CityBackground>
   );
 }

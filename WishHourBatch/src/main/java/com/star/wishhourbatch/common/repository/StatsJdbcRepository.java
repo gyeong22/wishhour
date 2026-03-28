@@ -59,7 +59,7 @@ public class StatsJdbcRepository {
                 SELECT
                     nextval('basic_id_sequence'),
                     'KEYWORD_GROUP'                                             AS stats_type,
-                    CAST(k.group_id AS TEXT)                                   AS entity_value,
+                    kg.representation_name                                      AS entity_value,
                     COUNT(*)                                                    AS count,
                     RANK() OVER (ORDER BY COUNT(*) DESC)                        AS rank,
                     w.event_id,
@@ -68,11 +68,12 @@ public class StatsJdbcRepository {
                 FROM wish w
                 INNER JOIN wish_keyword wk ON w.wish_id = wk.wish_id
                 INNER JOIN keyword k ON wk.keyword_id = k.keyword_id
+                INNER JOIN keyword_group kg ON k.group_id = kg.group_id
                 WHERE w.event_id = ?
                   AND w.status = 'ACTIVE'
                   AND w.recipient_type = 'TARGET'
                   AND k.group_id IS NOT NULL
-                GROUP BY k.group_id, w.event_id
+                GROUP BY kg.representation_name, w.event_id
                 """;
         jdbcTemplate.update(insertSql, eventId);
     }
