@@ -1,11 +1,13 @@
 import DotWorldMap from '../components/common/DotWorldMap';
 import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { fetchEventMeta, fetchStatsOverview } from '../features/stats/api';
 
 type TotalWishCountStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 type EarthHourEndingProps = {
-  totalWishCount: number | null;
-  totalWishCountStatus: TotalWishCountStatus;
+  totalWishCount?: number | null;
+  totalWishCountStatus?: TotalWishCountStatus;
 };
 
 const EH_TYPO_END_TITLE = 'text-[5.6vw] md:text-[3.6vw] lg:text-[2.8vw]';
@@ -18,6 +20,40 @@ export default function EarthHourEnding({
   totalWishCountStatus,
 }: EarthHourEndingProps) {
   const navigate = useNavigate();
+  const [localTotalWishCount, setLocalTotalWishCount] = useState<number | null>(null);
+  const [localTotalWishCountStatus, setLocalTotalWishCountStatus] = useState<TotalWishCountStatus>('idle');
+
+  useEffect(() => {
+    if (totalWishCount !== undefined && totalWishCountStatus !== undefined) return;
+
+    let cancelled = false;
+
+    const loadTotalWishCount = async () => {
+      setLocalTotalWishCountStatus('loading');
+      try {
+        const events = await fetchEventMeta();
+        const activeEvent = events.find((event) => event.active) ?? events[0];
+        if (!activeEvent || cancelled) return;
+
+        const overview = await fetchStatsOverview(activeEvent.eventId);
+        if (!cancelled) {
+          setLocalTotalWishCount(overview.total);
+          setLocalTotalWishCountStatus('ready');
+        }
+      } catch {
+        if (!cancelled) setLocalTotalWishCountStatus('error');
+      }
+    };
+
+    void loadTotalWishCount();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [totalWishCount, totalWishCountStatus]);
+
+  const resolvedTotalWishCount = totalWishCount ?? localTotalWishCount;
+  const resolvedTotalWishCountStatus = totalWishCountStatus ?? localTotalWishCountStatus;
 
   return (
     <section className="static min-h-screen">
@@ -33,11 +69,11 @@ export default function EarthHourEnding({
         >
           총 소원
           <span className={`font-bold text-[#efc598] ${EH_TYPO_END_COUNT}`}>
-            {totalWishCountStatus === 'loading'
+            {resolvedTotalWishCountStatus === 'loading'
               ? '집계 중...'
-              : totalWishCountStatus === 'error'
+              : resolvedTotalWishCountStatus === 'error'
                 ? '-'
-                : (totalWishCount ?? 0).toLocaleString()}
+                : (resolvedTotalWishCount ?? 0).toLocaleString()}
           </span>
           개
         </p>
