@@ -322,6 +322,7 @@ export default function StatsPage() {
   const [overview, setOverview] = useState<StatsOverview | null>(null);
   const [countries, setCountries] = useState<CountryCountView[]>([]);
 
+
   useEffect(() => {
     let cancelled = false;
 
@@ -362,13 +363,13 @@ export default function StatsPage() {
   return (
     <CityBackground
       fixedToViewport
-      scrollable
       contentClassName="flex min-h-dvh flex-col pb-[12.22vw]"
     >
+      {/* 브라우저 스크롤 차단 — JSX 렌더와 동시에 적용 */}
+      <style>{`html, body { overflow: hidden !important; }`}</style>
       <Header />
       <SideMenu />
 
-      {/* 메인 콘텐츠 */}
       <main className={PAGE_CONTENT}>
         <div className={CARD_MAX_W}>
           <StatsTabNav activeTab={activeTab} onTabChange={setActiveTab} />
