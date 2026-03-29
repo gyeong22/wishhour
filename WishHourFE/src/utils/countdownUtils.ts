@@ -1,5 +1,5 @@
 // 어스아워 시작 (8:30 PM KST = UTC+9) — +09:00 명시로 해외 접속자도 한국 시간 기준 적용
-const EARTH_HOUR_START = new Date('2026-03-28T20:30:00+09:00');
+const EARTH_HOUR_START = new Date('2026-03-31T20:30:00+09:00');
 // 어스아워 종료 (9:30 PM KST = UTC+9)
 const EARTH_HOUR_END = new Date('2026-03-28T21:30:00+09:00');
 
