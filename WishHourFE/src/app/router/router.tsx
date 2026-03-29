@@ -66,7 +66,11 @@ export const router = createBrowserRouter([
       {
         path: 'stats',
         element: lazyPage(() => import('../../pages/Stats')),
-      },
+      },  
+      {                                                                                                                                               
+        path: 'earthhour-ending',                                                                                                                     
+        element: lazyPage(() => import('../../pages/EarthHourEnding')),                                                                               
+      },  
       {
         path: 'analysis',
         element: lazyPage(() => import('../../pages/AnalysisPage')),
