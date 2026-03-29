@@ -20,16 +20,16 @@ export default function EarthHourEnding({
   const navigate = useNavigate();
 
   return (
-    <section className="relative min-h-screen">
-      <div className="relative z-10 flex h-screen flex-col items-center justify-center gap-[2vw] text-center md:gap-[1.3vw] lg:gap-[1vw]">
+    <section className="static min-h-screen">
+      <div className="static z-10 flex h-screen flex-col items-center justify-center gap-[2vw] text-center md:gap-[1.3vw] lg:gap-[1vw]">
         <h1
-          className={`absolute left-1/2 top-[15%] m-0 -translate-x-1/2 whitespace-nowrap font-normal tracking-[0.6vw] text-white md:tracking-[0.4vw] lg:tracking-[0.3vw] ${EH_TYPO_END_TITLE}`}
+          className={`absolute left-1/2 top-[11%] m-0 -translate-x-1/2 whitespace-nowrap font-normal tracking-[0.6vw] text-white md:tracking-[0.4vw] lg:tracking-[0.3vw] ${EH_TYPO_END_TITLE}`}
         >
           어스아워가 끝났어요
         </h1>
 
         <p
-          className={`absolute left-1/2 top-[23%] m-0 flex -translate-x-1/2 items-baseline gap-[1.6vw] whitespace-nowrap text-white md:gap-[1vw] lg:gap-[0.8vw] ${EH_TYPO_END_SUMMARY}`}
+          className={`absolute left-1/2 top-[19%] m-0 flex -translate-x-1/2 items-baseline gap-[1.6vw] whitespace-nowrap text-white md:gap-[1vw] lg:gap-[0.8vw] ${EH_TYPO_END_SUMMARY}`}
         >
           총 소원
           <span className={`font-bold text-[#efc598] ${EH_TYPO_END_COUNT}`}>
@@ -42,7 +42,7 @@ export default function EarthHourEnding({
           개
         </p>
 
-        <div className="absolute left-1/2 top-[30%] flex w-[75%] -translate-x-1/2 flex-col items-center gap-[3vw] md:w-[55%] md:gap-[2vw] lg:w-[40%] lg:gap-[1.5vw]">
+        <div className="absolute left-1/2 top-[25%] flex w-[75%] -translate-x-1/2 flex-col items-center gap-[3vw] md:w-[55%] md:gap-[2vw] lg:w-[40%] lg:gap-[1.5vw]">
           <DotWorldMap />
           <button
             type="button"

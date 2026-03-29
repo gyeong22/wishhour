@@ -11,7 +11,7 @@ import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
 import TimeBox from '../components/common/TimeBox';
-import { getTimeLeft, getTimeLeftToEnd, getPhase, type EarthHourPhase } from '../utils/countdownUtils';
+import { getTimeLeft, getTimeLeftToEnd, type EarthHourPhase } from '../utils/countdownUtils';
 import KoalaBuilding from '../sections/home/KoalaCharacter';
 import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/ScrollArrow';
 import { useNavigate } from 'react-router-dom';
@@ -527,11 +527,11 @@ export default function EarthHourPage() {
   const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(getTimeLeft);
   const [timeLeftToEnd, setTimeLeftToEnd] = useState<TimeLeft>(getTimeLeftToEnd);
-  const [phase, setPhase] = useState<EarthHourPhase>(getPhase);
+  // const [phase, setPhase] = useState<EarthHourPhase>(getPhase);
   // DEV: null이면 실제 phase, 'ended'로 설정 시 종료 화면 미리보기
   const [debugPhase, setDebugPhase] = useState<EarthHourPhase | null>(null);
   // const effectivePhase = debugPhase ?? phase;
-  const effectivePhase = 'before'; // 시연을 위해 before로 고정
+  const effectivePhase = ('before' as EarthHourPhase); // 시연을 위해 before로 고정                                                                         
   const [isStatsVisible, setIsStatsVisible] = useState(false);
   const [participantCount, setParticipantCount] = useState<number | null>(null);
   const [participantStatus, setParticipantStatus] = useState<ParticipantStatus>('connecting');
@@ -587,7 +587,7 @@ export default function EarthHourPage() {
     const timer = setInterval(() => {
       setTimeLeft(getTimeLeft());
       setTimeLeftToEnd(getTimeLeftToEnd());
-      setPhase(getPhase());
+      // setPhase(getPhase());
     }, 1000);
 
     return () => clearInterval(timer);
