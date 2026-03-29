@@ -80,7 +80,7 @@ export function WishActionButton({
 
   return (
     <div
-      className={`wish-action-button-scale relative flex w-full items-center justify-center overflow-x-hidden box-content ${className}`.trim()}
+      className={`wish-action-button-scale relative flex w-full items-center justify-center box-content ${className}`.trim()}
       style={{ height: s(WISH_BTN_AREA_H), padding: `${s(WISH_BTN_AREA_PAD)} 0` }}
     >
       <svg className="absolute h-0 w-0">
