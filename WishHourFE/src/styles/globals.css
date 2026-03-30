@@ -1,0 +1,106 @@
+:root {
+
+
+/* ======================
+TEXT
+====================== */
+
+--color-text-main: #362F4F;
+--color-text-accent: #ECC497;
+
+/* ======================
+BUILDINGS
+====================== */
+
+--color-building-back: #5F4E7A;
+--color-building-mid: #3D3B62;
+--color-building-front: #332F3B;
+
+/* ======================
+WINDOWS
+====================== */
+
+--color-window-back: #826C8F;
+--color-window-mid: #897987;
+--color-window-center: #ECC497;
+
+}
+
+* {
+  user-select: none;
+  cursor: var(--app-cursor, auto) !important;
+}
+
+/* input, textarea는 텍스트 선택/편집이 필요하므로 예외 처리 */
+input, textarea {
+  user-select: text;
+}
+
+/* SideMenu 검색창 placeholder 색상 — SideMenu 컴포넌트에서 style 태그로 주입하지 않도록 여기서 정의 */
+.sidemenu-search-input::placeholder {
+  color: rgb(147, 147, 147);
+}
+
+@keyframes swayBack {
+  0%, 100% { transform: translateX(0); }
+  50%       { transform: translateX(-7px); }
+}
+
+@keyframes swayMid {
+  0%, 100% { transform: translateX(0); }
+  50%       { transform: translateX(-14px); }
+}
+
+@keyframes swayFront {
+  0%, 100% { transform: translateX(0); }
+  50%       { transform: translateX(10px); }
+}
+
+/* 별 반짝임 — 레이어마다 duration·delay가 달라서 각자 다른 타이밍에 빛났다 꺼짐 */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.08; }
+  50%       { opacity: 0.85; }
+}
+
+@keyframes buildingGlowPulse {
+  0%, 100% { opacity: 1;    transform: translateX(-50%) scaleX(1);    }
+  50%       { opacity: 0.6;  transform: translateX(-50%) scaleX(0.92); }
+}
+
+/**
+* 마우스 커서 트레일 애니메이션
+* - 마우스 위치에서 별이 떨어지는 효과
+*/
+.star-trail-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.trail-star {
+  position: fixed;
+  left: 0;
+  top: 0;
+  color: #ffd966;
+  text-shadow: 0 0 8px rgba(255, 217, 102, 0.8);
+  pointer-events: none;
+  user-select: none;
+  transform: translate(-50%, -50%);
+  animation: star-fall 0.9s ease-out forwards;
+}
+
+@keyframes star-fall {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform:
+      translate(calc(-50% + var(--drift-x)), calc(-50% + 80px))
+      scale(0.3)
+      rotate(var(--rotate));
+  }
+}

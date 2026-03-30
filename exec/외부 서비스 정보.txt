@@ -1,0 +1,14 @@
+소셜 로그인
+카카오
+네이버
+구글
+
+위의 모든 외부 서비스는 각 콘솔에 가셔서 기본 설정을 진행하셔야 합니다
+카카오: https://developers.kakao.com/
+네이버: https://developers.naver.com/main/
+구글: https://console.cloud.google.com/
+
+메일 (SMTP)
+구글
+
+SMTP 사용 설정은 구글 메일에서 진행이 가능합니다.

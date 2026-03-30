@@ -1,10 +1,4 @@
 services:
-  postgres:
-    container_name: star-postgres-prod
-    restart: always
-    networks:
-      - star-network
-
   redis:
     container_name: star-redis
     restart: always
@@ -12,9 +6,65 @@ services:
       - star-network
 
   kafka:
-    container_name: star-kafka-prod
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: star-kafka
     restart: always
+    ports:
+      - "9092:9092"
     environment:
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      KAFKA_LISTENERS: BROKER://0.0.0.0:29092,PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+#      KAFKA_ADVERTISED_LISTENERS: BROKER://star-kafka:29092,PLAINTEXT://172.26.15.52:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://172.26.15.52:9092,PLAINTEXT_INTERNAL://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+
+
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      CLUSTER_ID: q1Sh-9_ISia_zwGINzRvyQ
+
+    volumes:
+      - kafka_data:/var/lib/kafka/data
     networks:
       - star-network
+    healthcheck:
+      test: [ "CMD-SHELL", "cub kafka-ready -b star-kafka:29092 1 20" ]
+      interval: 15s
+      timeout: 30s
+      retries: 10
+      start_period: 40s
+
+  flask-ai:
+    build:
+      context: ./flask-ai
+    container_name: star-flask-ai
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_ENV: production
+      TZ: Asia/Seoul
+    networks:
+      - star-network
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+volumes:
+  kafka_data:
+
+networks:
+  star-network:
+
+
+

@@ -31,3 +31,15 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local env
+.env
+
+# Local Maven cache created when HOME/USERPROFILE is pointed into repo for testing
+.m2/
+
+# Local boot verification logs
+boot-check.*.log
+
+# 개인 작업폴더
+kaya.*

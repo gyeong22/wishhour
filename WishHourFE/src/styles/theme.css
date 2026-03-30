@@ -1,0 +1,11 @@
+:root {
+  --color-bg-top: #4a3f78;
+  --color-bg-bottom: #6b5b8d;
+  --color-building-1: #4c436d;
+  --color-building-2: #5a507a;
+  --color-building-3: #736995;
+  --color-text-primary: #ffffff;
+  --color-accent-yellow: #f3d77d;
+  --color-accent-purple: #8d2dff;
+  --color-panel-bg: rgba(25, 18, 45, 0.88);
+}

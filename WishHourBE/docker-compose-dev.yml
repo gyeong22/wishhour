@@ -1,10 +1,22 @@
 services:
   postgres:
+    image: pgvector/pgvector:pg16
     container_name: star-postgres-dev
+    entrypoint: ["/bin/bash", "/usr/local/bin/start-postgres-with-repeatable-seed.sh"]
+    command: ["postgres"]
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Seoul
     ports:
       - "5432:5432"
     volumes:
-      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d
+      - ./docker/postgres/manual:/docker-postgres/manual:ro
+      - ./docker/postgres/migration:/docker-postgres/migration:ro
+      - ./docker/postgres/start-postgres-with-repeatable-seed.sh:/usr/local/bin/start-postgres-with-repeatable-seed.sh:ro
     networks:
       - star-network
 
@@ -20,6 +32,9 @@ services:
     ports:
       - "9092:9092"
     environment:
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka:29092
     networks:
       - star-network
+
+volumes:
+  postgres_data:
