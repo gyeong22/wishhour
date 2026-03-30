@@ -2,6 +2,7 @@ package com.star.wishhourbatch.internal;
 
 import com.star.wishhourbatch.keywordcounting.scheduler.EventBasedCountingScheduler;
 import com.star.wishhourbatch.keywordcounting.scheduler.KeywordCountingScheduler;
+import com.star.wishhourbatch.keywordextraction.scheduler.KeywordExtractionScheduler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.Job;
@@ -30,6 +31,7 @@ public class BatchTriggerController {
 
     private final KeywordCountingScheduler keywordCountingScheduler;
     private final EventBasedCountingScheduler eventBasedCountingScheduler;
+    private final KeywordExtractionScheduler keywordExtractionScheduler;
     private final JobLauncher jobLauncher;
 
     @Qualifier("statsMaterializationJob")
@@ -62,6 +64,16 @@ public class BatchTriggerController {
      *
      * user_stats, target_stats 테이블을 지정한 eventId 기준으로 재계산한다.
      */
+    /**
+     * 키워드 추출 배치 즉시 실행
+     * GET /internal/batch/run-keyword-extraction
+     */
+    @GetMapping("/run-keyword-extraction")
+    public String runKeywordExtraction() {
+        keywordExtractionScheduler.runKeywordExtractionJob();
+        return "triggered: runKeywordExtractionJob";
+    }
+
     @GetMapping("/run-stats")
     public String runStats(@RequestParam Long eventId) {
         try {
