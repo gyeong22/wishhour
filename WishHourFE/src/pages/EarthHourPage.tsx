@@ -161,8 +161,6 @@ const EH_DURING_SUBTITLE_LINE1 = '지금 이 순간,';
 const EH_DURING_SUBTITLE_LINE2 = '별들이 소원을 전달하고 있어요';
 const EH_DURING_DEADLINE = '오후 9:30 에 다시 만나요!';
 
-// 개발 전용 토글 버튼 글자 크기
-const EH_TYPO_DEV_BUTTON = 'text-[2.5vw] md:text-[1.5vw] lg:text-[0.75vw]';
 
 
 // 진행 중 히어로 섹션 텍스트
