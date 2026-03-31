@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 
-const TARGET_DATE = new Date('2026-03-28T21:30:00+09:00');
+const TARGET_DATE = new Date('2027-03-27T21:30:00+09:00');
 
 const TEXT_DATE = 'text-[7.2vw] md:text-[4.3vw] lg:text-[2.45vw]';
 const TEXT_TITLE_CD = 'text-[6.4vw] md:text-[3.85vw] lg:text-[2.2vw]';
@@ -96,7 +96,7 @@ export default function InboxCountdown({ onOpen }: InboxCountdownProps) {
   return (
     <div className={COUNTDOWN_PANEL} aria-live="polite">
       <p className={`m-0 mt-[6vw] md:mt-[4vw] lg:mt-[3vw] text-text-main ${TEXT_DATE}`}>
-        3월 28일
+        3월 27일
       </p>
       <p className={`m-0 text-text-main ${TEXT_TITLE_CD}`}>오후 9시 30분 오픈</p>
       <div className={COUNTDOWN_ROW}>
