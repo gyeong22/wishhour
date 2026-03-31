@@ -2,6 +2,7 @@ package com.star.wishhourbe.wishingest.service;
 
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
+import com.star.wishhourbe.redis.service.RedisService;
 import com.star.wishhourbe.wish.dto.WishCreateRequest;
 import com.star.wishhourbe.wish.entity.RecipientType;
 import com.star.wishhourbe.wish.service.WishService;
@@ -34,6 +35,9 @@ class WishIngestServiceTest {
     @Mock
     private WishService wishService;
 
+    @Mock
+    private RedisService redisService;
+
     @InjectMocks
     private WishIngestService wishIngestService;
 
@@ -48,11 +52,12 @@ class WishIngestServiceTest {
         request.setEventId(5L);
         request.setCategoryId(7L);
 
+        when(redisService.saveIfAbsent(any(), any(), any())).thenReturn(true);
         when(wishRawRepository.findByIdempotencyKey("idem-1")).thenReturn(Optional.empty());
         when(wishRawRepository.save(any(WishRaw.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(wishService.createWish(any(WishCreateRequest.class), any())).thenReturn(300L);
 
-        Long result = wishIngestService.ingest("idem-1", request, 41L);
+        Long result = wishIngestService.ingest("idem-1", request, 41L, "127.0.0.1");
 
         assertThat(result).isEqualTo(300L);
         verify(wishRawRepository).save(any(WishRaw.class));
@@ -81,9 +86,10 @@ class WishIngestServiceTest {
                 .build();
         existing.markProcessed(777L);
 
+        when(redisService.saveIfAbsent(any(), any(), any())).thenReturn(true);
         when(wishRawRepository.findByIdempotencyKey("idem-1")).thenReturn(Optional.of(existing));
 
-        Long result = wishIngestService.ingest("idem-1", request, 41L);
+        Long result = wishIngestService.ingest("idem-1", request, 41L, "127.0.0.1");
 
         assertThat(result).isEqualTo(777L);
         verify(wishRawRepository, never()).save(any(WishRaw.class));
@@ -100,11 +106,12 @@ class WishIngestServiceTest {
         request.setShareToken("share-1");
         request.setEventId(5L);
 
+        when(redisService.saveIfAbsent(any(), any(), any())).thenReturn(true);
         when(wishRawRepository.findByIdempotencyKey("idem-user")).thenReturn(Optional.empty());
         when(wishRawRepository.save(any(WishRaw.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(wishService.createWishByLink(any(), any(), any())).thenReturn(400L);
 
-        Long result = wishIngestService.ingest("idem-user", request, 41L);
+        Long result = wishIngestService.ingest("idem-user", request, 41L, "127.0.0.1");
 
         assertThat(result).isEqualTo(400L);
         verify(wishRawRepository).save(any(WishRaw.class));
@@ -121,7 +128,8 @@ class WishIngestServiceTest {
         request.setRecipientType(RecipientType.USER);
         request.setEventId(5L);
 
-        assertThatThrownBy(() -> wishIngestService.ingest("idem-invalid", request, 41L))
+        when(redisService.saveIfAbsent(any(), any(), any())).thenReturn(true);
+        assertThatThrownBy(() -> wishIngestService.ingest("idem-invalid", request, 41L, "127.0.0.1"))
                 .isInstanceOf(CustomException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.INVALID_INPUT);
