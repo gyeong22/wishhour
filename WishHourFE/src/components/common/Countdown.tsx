@@ -19,7 +19,7 @@ const COLOR_TIME  = '#008BFF';
 // ============================================
 /** 배지 타이틀 텍스트 (EARTH HOUR) */
 const BADGE_TITLE_TEXT   = 'text-[5vw] tracking-[0.15vw] md:text-[3.5vw] md:tracking-[0.12vw] lg:text-[2.5vw] lg:tracking-[0.1vw]';
-/** 배지 날짜 텍스트 (26.03.28) */
+/** 배지 날짜 텍스트 (27.03.27) */
 const BADGE_DATE_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[2vw] md:tracking-[0.12vw] lg:text-[1.5vw] lg:tracking-[0.1vw]';
 /** 배지 시간 텍스트 (8:30pm) */
 const BADGE_TIME_TEXT    = 'text-[3.5vw] tracking-[0.15vw] md:text-[2vw] md:tracking-[0.12vw] lg:text-[1.5vw] lg:tracking-[0.1vw]';
@@ -378,7 +378,7 @@ export default function Countdown({
                   className={`block whitespace-nowrap text-[#FF22FB] ${BADGE_DATE_TEXT}`}
                   style={{ ...styles.badgePinkTextAnimation, ...badgeTextStyle }}
                 >
-                  26.03.28
+                  27.03.27
                 </span>
                 <span
                   className={`block whitespace-nowrap font-bold text-[#008BFF] ${BADGE_TIME_TEXT}`}
@@ -420,7 +420,7 @@ export default function Countdown({
                       className={`block whitespace-nowrap text-[#FF22FB] ${BADGE_DATE_TEXT}`}
                       style={{ ...styles.badgePinkTextAnimation, ...badgeTextStyle }}
                     >
-                      26.03.28
+                      27.03.27
                     </span>
                     <span
                       className={`block whitespace-nowrap font-bold text-[#008BFF] ${BADGE_TIME_TEXT}`}
@@ -459,7 +459,7 @@ export default function Countdown({
       {/* ========== 카운트다운 박스 ========== */}
       <div className={`box-border flex flex-col items-center justify-center bg-[#33303c] ${BOX_HEIGHT} ${BOX_INNER}`}>
         <div className={`text-white ${DATE_TEXT}`}>
-          3월 28일 (토) 오후 8:30 까지
+          3월 27일 (토) 오후 8:30 까지
         </div>
 
         <div className={`flex items-start ${TIMEBOX_GAP}`}>

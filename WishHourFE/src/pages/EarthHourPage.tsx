@@ -161,8 +161,6 @@ const EH_DURING_SUBTITLE_LINE1 = '지금 이 순간,';
 const EH_DURING_SUBTITLE_LINE2 = '별들이 소원을 전달하고 있어요';
 const EH_DURING_DEADLINE = '오후 9:30 에 다시 만나요!';
 
-// 개발 전용 토글 버튼 글자 크기
-const EH_TYPO_DEV_BUTTON = 'text-[2.5vw] md:text-[1.5vw] lg:text-[0.75vw]';
 
 
 // 진행 중 히어로 섹션 텍스트
@@ -339,7 +337,7 @@ function StatsSummaryCards({
         </p>
 
         <p className={`mt-[0.6vw] text-white/70 ${EH_TYPO_STATS_CARD_BODY} ${EH_TYPO_STATS_BODY}`}>
-          <br/>3월 28일 저녁 8시 30분부터 1시간 동안,
+          <br/>3월 27일 저녁 8시 30분부터 1시간 동안,
           <br/> 지구의 안녕을 바라며 불을 꺼주세요.<br/> <br/>
         </p>
         <p className={`mt-[0.6vw] text-yellow-100/70 ${EH_TYPO_STATS_CARD_BODY} ${EH_TYPO_STATS_BODY}`}>
@@ -355,7 +353,7 @@ function StatsSummaryCards({
 // ============================================
 // 타이핑 효과 훅
 // ============================================
-const TW_LINE1 = '2026 어스아워가';
+const TW_LINE1 = '2027 어스아워가';
 const TW_LINE2 = '다가오는중...';
 const TW_TOTAL = TW_LINE1.length + TW_LINE2.length;
 
@@ -507,31 +505,13 @@ function StatsPlaceholderSection({
 
 
 // ============================================
-// 개발용 토글 버튼 — 종료 화면 미리보기
-// ============================================
-function DevToggleButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`fixed bottom-[3vw] right-[3vw] z-[100] cursor-pointer rounded-[0.6vw] border-[0.05vw] border-white/20 bg-white/10 px-[2vw] py-[1vw] text-white/50 md:bottom-[2vw] md:right-[2vw] md:rounded-[0.4vw] md:px-[1.2vw] md:py-[0.5vw] lg:bottom-[1.5vw] lg:right-[1.5vw] lg:rounded-[0.3vw] lg:px-[0.9vw] lg:py-[0.4vw] ${EH_TYPO_DEV_BUTTON}`}
-    >
-      {label}
-    </button>
-  );
-}
-
-// ============================================
 // 메인 페이지
 // ============================================
 export default function EarthHourPage() {
   const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(getTimeLeft);
   const [timeLeftToEnd, setTimeLeftToEnd] = useState<TimeLeft>(getTimeLeftToEnd);
-  // const [phase, setPhase] = useState<EarthHourPhase>(getPhase);
-  // DEV: null이면 실제 phase, 'ended'로 설정 시 종료 화면 미리보기
-  const [debugPhase, setDebugPhase] = useState<EarthHourPhase | null>(null);
-  // const effectivePhase = debugPhase ?? phase;
-  const effectivePhase = ('before' as EarthHourPhase); // 시연을 위해 before로 고정                                                                         
+  const effectivePhase = ('before' as EarthHourPhase); // 시연을 위해 before로 고정
   const [isStatsVisible, setIsStatsVisible] = useState(false);
   const [participantCount, setParticipantCount] = useState<number | null>(null);
   const [participantStatus, setParticipantStatus] = useState<ParticipantStatus>('connecting');
@@ -1009,7 +989,7 @@ export default function EarthHourPage() {
               <p
                 className={`absolute left-1/2 top-[48%] m-0 -translate-x-1/2 whitespace-nowrap text-white/75 ${EH_TYPO_HERO_DEADLINE}`}
               >
-                {isDuring ? EH_DURING_DEADLINE : '3월 28일 오후 8:30까지'}
+                {isDuring ? EH_DURING_DEADLINE : '3월 27일 오후 8:30까지'}
               </p>
 
               <div className={`absolute left-1/2 top-[55%] flex -translate-x-1/2 items-start ${EH_COUNTDOWN_GROUP_GAP}`}>
@@ -1081,14 +1061,6 @@ export default function EarthHourPage() {
       {/* 어스아워 진행 중 / 종료 시 동물 캐릭터 + 말풍선 */}
       {isEnded && (
         <KoalaBuilding text="우리가 해냈어...!" isBubbleVisible />
-      )}
-
-      {/* DEV — 개발 환경에서만 표시 (프로덕션 빌드 시 자동 제거) */}
-      {import.meta.env.DEV && (
-        <DevToggleButton
-          label={debugPhase === 'ended' ? '[DEV] ↩ 실제 화면' : '[DEV] 종료 화면 미리보기'}
-          onClick={() => setDebugPhase(prev => (prev === 'ended' ? null : 'ended'))}
-        />
       )}
 
     </CityBackground>
