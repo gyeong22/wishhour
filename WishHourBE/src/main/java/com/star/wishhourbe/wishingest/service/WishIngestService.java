@@ -2,6 +2,7 @@ package com.star.wishhourbe.wishingest.service;
 
 import com.star.wishhourbe.common.exception.CustomException;
 import com.star.wishhourbe.common.exception.ErrorCode;
+import com.star.wishhourbe.redis.service.RedisService;
 import com.star.wishhourbe.wish.dto.WishCreateByLinkRequest;
 import com.star.wishhourbe.wish.dto.WishCreateRequest;
 import com.star.wishhourbe.wish.entity.RecipientType;
@@ -16,6 +17,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -23,13 +26,23 @@ public class WishIngestService {
 
     private final WishRawRepository wishRawRepository;
     private final WishService wishService;
+    private final RedisService redisService;
 
     @Transactional
-    public Long ingest(String idempotencyKey, WishIngestRequest request, Long writerId) {
+    public Long ingest(String idempotencyKey, WishIngestRequest request, Long writerId, String clientIp) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
             log.info("-------------------------------------멱등키 문제");
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
+
+        // 중복 확인: 동일 내용을 30초 내 재제출 방지 (로그인: userId 기준, 비로그인: IP 기준)
+        String dupKey = writerId != null
+                ? "wish:dup:user:" + writerId + ":" + request.getContent().hashCode()
+                : "wish:dup:ip:" + clientIp + ":" + request.getContent().hashCode();
+        if (!redisService.saveIfAbsent(dupKey, "1", Duration.ofSeconds(30))) {
+            throw new CustomException(ErrorCode.WISH_DUPLICATE);
+        }
+
         RecipientType recipientType = validateAndResolveRecipientType(request);
 
         String normalizedKey = idempotencyKey.trim();
