@@ -35,6 +35,11 @@
   │   ├── axios.ts                        # HTTP 클라이언트 설정 (apiClient, 토큰 인터셉터)
   │   ├── queryClient.ts                  # React Query QueryClient 설정
   │   └── event.ts                        # CURRENT_EVENT_ID 등 이벤트 상수
+  │                                     ⚠️  CURRENT_EVENT_ID 변경 시 영향 범위:
+  │                                     · stores/uiStore.ts — 소원 작성 모달의 이벤트 ID 초기값
+  │                                     · pages/MyPage.tsx — 마이페이지 소원 작성 이벤트 ID
+  │                                     · pages/AnalysisPage.tsx — 분석 페이지 통계 API 이벤트 기준
+  │                                     (백엔드에 새 이벤트 생성 후 값 변경 필요)
   │
   ├── 🗂️ stores/                           # 전역 상태 (Zustand)
   │   └── uiStore.ts                      # UI 전역 상태 (isMenuOpen, wishModal, 이벤트ID 등)
