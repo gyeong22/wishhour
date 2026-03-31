@@ -35,19 +35,31 @@ public interface TargetRepository extends JpaRepository<Target, Long> {
     Target getTargetById(Long recipientTargetId);
 
     @Query(value = """
-      SELECT
+    SELECT
+      s.targetId AS targetId,
+      s.name AS name,
+      s.score AS score
+    FROM (
+      SELECT DISTINCT ON (LOWER(TRIM(t.name)))
         t.target_id AS targetId,
         t.name AS name,
-        similarity(t.name, :q) AS score
+        similarity(t.name, :q) AS score,
+        CASE WHEN t.name ILIKE CONCAT(:q, '%') THEN 0 ELSE 1 END AS prefix_rank
       FROM target t
       WHERE t.name % :q
          OR t.name ILIKE CONCAT('%', :q, '%')
       ORDER BY
+        LOWER(TRIM(t.name)),
         CASE WHEN t.name ILIKE CONCAT(:q, '%') THEN 0 ELSE 1 END,
         similarity(t.name, :q) DESC,
-        t.name ASC
+        t.target_id ASC
+    ) s
+    ORDER BY
+      s.prefix_rank ASC,
+      s.score DESC,
+      s.name ASC
       LIMIT :size
-      """, nativeQuery = true)
+    """, nativeQuery = true)
     List<TargetSuggestionRow> suggest(@Param("q") String q, @Param("size") int size);
 
     Optional<Target> findByNameAndCategoryId(String name, Long categoryId);
