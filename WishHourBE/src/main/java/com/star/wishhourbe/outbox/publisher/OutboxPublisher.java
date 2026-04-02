@@ -2,7 +2,6 @@ package com.star.wishhourbe.outbox.publisher;
 
 import com.star.wishhourbe.outbox.config.OutboxProperties;
 import com.star.wishhourbe.outbox.entity.OutboxEvent;
-import com.star.wishhourbe.outbox.entity.OutboxEventStatus;
 import com.star.wishhourbe.outbox.repository.OutboxEventRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
