@@ -10,14 +10,21 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CountryInfoServiceTest {
+
+    private static final long KOREA_ID = 410L;
+    private static final long US_ID = 840L;
+    private static final String DEFAULT_COUNTRY_NAME = "South Korea";
+    private static final String DEFAULT_CONTINENT = "Asia";
 
     @Mock
     private CountryRepository countryRepository;
@@ -28,9 +35,9 @@ class CountryInfoServiceTest {
     void setUp() {
         countryInfoService = new CountryInfoService(
                 countryRepository,
-                410L,
-                "대한민국",
-                "아시아",
+                KOREA_ID,
+                DEFAULT_COUNTRY_NAME,
+                DEFAULT_CONTINENT,
                 "KR"
         );
     }
@@ -39,42 +46,48 @@ class CountryInfoServiceTest {
     void resolvesKrFromCfIpCountryHeader() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("CF-IPCountry", "kr");
-        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(mockCountry(410L, "KR", "대한민국", "아시아")));
+
+        Country korea = country(KOREA_ID, "KR", "South Korea", "Asia");
+        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(korea));
 
         CountryInfoResponse response = countryInfoService.resolve(request);
 
-        assertThat(response.countryId()).isEqualTo(410L);
+        assertThat(response.countryId()).isEqualTo(KOREA_ID);
         assertThat(response.countryCode()).isEqualTo("KR");
-        assertThat(response.countryName()).isEqualTo("대한민국");
-        assertThat(response.continent()).isEqualTo("아시아");
+        assertThat(response.countryName()).isEqualTo("South Korea");
+        assertThat(response.continent()).isEqualTo("Asia");
     }
 
     @Test
     void resolvesUsFromCfIpCountryHeader() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("CF-IPCountry", "US");
-        when(countryRepository.findByCountryCode("US")).thenReturn(Optional.of(mockCountry(840L, "US", "미합중국", "북아메리카")));
+
+        Country unitedStates = country(US_ID, "US", "United States", "North America");
+        when(countryRepository.findByCountryCode("US")).thenReturn(Optional.of(unitedStates));
 
         CountryInfoResponse response = countryInfoService.resolve(request);
 
-        assertThat(response.countryId()).isEqualTo(840L);
+        assertThat(response.countryId()).isEqualTo(US_ID);
         assertThat(response.countryCode()).isEqualTo("US");
-        assertThat(response.countryName()).isIn("미합중국", "미국");
-        assertThat(response.continent()).isEqualTo("북아메리카");
+        assertThat(response.countryName()).isEqualTo("United States");
+        assertThat(response.continent()).isEqualTo("North America");
     }
 
     @Test
     void fallsBackToKoreaWhenHeaderIsXx() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("CF-IPCountry", "XX");
-        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(mockCountry(410L, "KR", "대한민국", "아시아")));
+
+        Country korea = country(KOREA_ID, "KR", "South Korea", "Asia");
+        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(korea));
 
         CountryInfoResponse response = countryInfoService.resolve(request);
 
-        assertThat(response.countryId()).isEqualTo(410L);
+        assertThat(response.countryId()).isEqualTo(KOREA_ID);
         assertThat(response.countryCode()).isEqualTo("KR");
-        assertThat(response.countryName()).isEqualTo("대한민국");
-        assertThat(response.continent()).isEqualTo("아시아");
+        assertThat(response.countryName()).isEqualTo("South Korea");
+        assertThat(response.continent()).isEqualTo("Asia");
         verify(countryRepository).findByCountryCode("KR");
     }
 
@@ -82,56 +95,62 @@ class CountryInfoServiceTest {
     void fallsBackToKoreaWhenHeaderIsT1() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("CF-IPCountry", "T1");
-        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(mockCountry(410L, "KR", "대한민국", "아시아")));
+
+        Country korea = country(KOREA_ID, "KR", "South Korea", "Asia");
+        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(korea));
 
         CountryInfoResponse response = countryInfoService.resolve(request);
 
-        assertThat(response.countryId()).isEqualTo(410L);
+        assertThat(response.countryId()).isEqualTo(KOREA_ID);
         assertThat(response.countryCode()).isEqualTo("KR");
-        assertThat(response.countryName()).isEqualTo("대한민국");
-        assertThat(response.continent()).isEqualTo("아시아");
+        assertThat(response.countryName()).isEqualTo("South Korea");
+        assertThat(response.continent()).isEqualTo("Asia");
         verify(countryRepository).findByCountryCode("KR");
     }
 
     @Test
     void fallsBackToKoreaWhenHeaderMissing() {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(mockCountry(410L, "KR", "대한민국", "아시아")));
+
+        Country korea = country(KOREA_ID, "KR", "South Korea", "Asia");
+        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(korea));
 
         CountryInfoResponse response = countryInfoService.resolve(request);
 
-        assertThat(response.countryId()).isEqualTo(410L);
+        assertThat(response.countryId()).isEqualTo(KOREA_ID);
         assertThat(response.countryCode()).isEqualTo("KR");
-        assertThat(response.countryName()).isEqualTo("대한민국");
-        assertThat(response.continent()).isEqualTo("아시아");
+        assertThat(response.countryName()).isEqualTo("South Korea");
+        assertThat(response.continent()).isEqualTo("Asia");
         verify(countryRepository).findByCountryCode("KR");
     }
 
     @Test
     void resolvesCountryIdFromCountryCode() {
-        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(mockCountry(410L, "KR", "대한민국", "아시아")));
+        Country korea = country(KOREA_ID, "KR", "South Korea", "Asia");
+        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(korea));
 
         CountryIdResponse response = countryInfoService.resolveCountryId("kr");
 
-        assertThat(response.countryId()).isEqualTo(410L);
+        assertThat(response.countryId()).isEqualTo(KOREA_ID);
     }
 
     @Test
     void fallsBackToKoreaCountryIdWhenCountryCodeMissing() {
-        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(mockCountry(410L, "KR", "대한민국", "아시아")));
+        Country korea = country(KOREA_ID, "KR", "South Korea", "Asia");
+        when(countryRepository.findByCountryCode("KR")).thenReturn(Optional.of(korea));
 
         CountryIdResponse response = countryInfoService.resolveCountryId("");
 
-        assertThat(response.countryId()).isEqualTo(410L);
+        assertThat(response.countryId()).isEqualTo(KOREA_ID);
         verify(countryRepository).findByCountryCode("KR");
     }
 
-    private Country mockCountry(long countryId, String countryCode, String countryName, String continent) {
-        Country country = mock(Country.class);
-        when(country.getId()).thenReturn(countryId);
-        when(country.getCountryCode()).thenReturn(countryCode);
-        when(country.getCountryName()).thenReturn(countryName);
-        when(country.getContinent()).thenReturn(continent);
+    private Country country(long countryId, String countryCode, String countryName, String continent) {
+        Country country = new Country();
+        ReflectionTestUtils.setField(country, "id", countryId);
+        ReflectionTestUtils.setField(country, "countryCode", countryCode);
+        ReflectionTestUtils.setField(country, "countryName", countryName);
+        ReflectionTestUtils.setField(country, "continent", continent);
         return country;
     }
 }
