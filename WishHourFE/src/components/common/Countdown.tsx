@@ -134,6 +134,7 @@ const DEFAULT_TOTAL_WISH_COUNT = 0;
 const WISH_COUNT_ANIMATION_MS = 900;
 const DEFAULT_COUNTDOWN_EVENT_ID = 1;
 const OVERVIEW_REFRESH_MS = 10000;
+const EVENT_META_REFRESH_MS = 5 * 60 * 1000;
 const BADGE_SLIDES = ['default', 'wishCount'] as const;
 
 type BadgeSlide = (typeof BADGE_SLIDES)[number];
@@ -222,6 +223,8 @@ export default function Countdown({
   );
   const [activeBadgeSlide, setActiveBadgeSlide] = useState<BadgeSlide>(BADGE_SLIDES[0]);
   const previousWishCountRef = useRef(displayedWishCount);
+  const resolvedEventIdRef = useRef<number | null>(eventId);
+  const lastEventMetaFetchedAtRef = useRef(0);
   const isDefaultBadgeSlide = activeBadgeSlide === 'default';
   const badgeContentPaddingClass = isDefaultBadgeSlide ? BADGE_PADDING : BADGE_ALT_PADDING;
   const badgeContentLayoutClass = isDefaultBadgeSlide ? '' : BADGE_ALT_LAYOUT;
@@ -257,6 +260,17 @@ export default function Countdown({
   }, []);
 
   useEffect(() => {
+    if (eventId == null) {
+      resolvedEventIdRef.current = null;
+      lastEventMetaFetchedAtRef.current = 0;
+      return;
+    }
+
+    resolvedEventIdRef.current = eventId;
+    lastEventMetaFetchedAtRef.current = Date.now();
+  }, [eventId]);
+
+  useEffect(() => {
     if (totalWishCount !== undefined) {
       setResolvedWishCount(totalWishCount);
       return;
@@ -269,8 +283,19 @@ export default function Countdown({
         let targetEventId = eventId;
 
         if (targetEventId == null) {
-          const events = await fetchEventMeta();
-          targetEventId = resolveCountdownEventId(events);
+          const now = Date.now();
+          const shouldRefreshEventMeta =
+            resolvedEventIdRef.current == null ||
+            now - lastEventMetaFetchedAtRef.current >= EVENT_META_REFRESH_MS;
+
+          if (shouldRefreshEventMeta) {
+            const events = await fetchEventMeta();
+            targetEventId = resolveCountdownEventId(events);
+            resolvedEventIdRef.current = targetEventId;
+            lastEventMetaFetchedAtRef.current = Date.now();
+          } else {
+            targetEventId = resolvedEventIdRef.current;
+          }
         }
 
         targetEventId = targetEventId ?? DEFAULT_COUNTDOWN_EVENT_ID;
