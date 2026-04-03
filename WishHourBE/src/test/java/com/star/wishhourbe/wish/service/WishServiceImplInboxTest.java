@@ -33,7 +33,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("WishServiceImpl - 나에게 온 소원 조회")
+@DisplayName("WishServiceImplInboxTest")
 class WishServiceImplInboxTest {
 
     private static final Long USER_ID = 10L;
@@ -85,7 +85,8 @@ class WishServiceImplInboxTest {
     }
 
     @Nested
-    class 파라미터_검증 {
+    @DisplayName("Validation")
+    class ValidationTests {
 
         @Test
         void rejectsNegativePage() {
@@ -137,7 +138,7 @@ class WishServiceImplInboxTest {
     }
 
     @Nested
-    @DisplayName("search")
+    @DisplayName("Search")
     class SearchTests {
 
         @Test
@@ -204,7 +205,8 @@ class WishServiceImplInboxTest {
     }
 
     @Nested
-    class preview_변환 {
+    @DisplayName("Preview")
+    class PreviewTests {
 
         @Test
         void truncatesLongActiveWishPreview() {
