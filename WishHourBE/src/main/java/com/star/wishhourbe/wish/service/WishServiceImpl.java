@@ -121,7 +121,6 @@ public class WishServiceImpl implements WishService {
         // TODO 2. 개인정보 포함 여부
         // TYPE: target: 계좌번호, 전화번호
 
-        // TODO 중복 확인(레디스에 넣고 일정 초 이후에 같은 내용 등록 가능)
 
         // 소원 내용에서 키워드 추출 후 저장
         // invalid하면처리할 필요 없음.
