@@ -537,6 +537,7 @@ com.star.wishhourbe
 - 구조 특징:
   - 위시 생성 시 `WishServiceImpl`이 직접 `TargetService#getOrCreateTargetId`를 호출한다
   - `TargetCategoryCode` enum이 있지만 실제 저장은 `categoryId` 숫자 축에 더 가깝다
+  - 현재 공개 `suggest`는 `TargetRepository#suggest` 기준으로 `target.name`에 직접 붙는 trigram/similarity 조회다
   - `TargetAlias`는 구조상 준비돼 있지만 현재 핵심 흐름의 중심은 아니다
 
 #### `com.star.wishhourbe.sharelink`

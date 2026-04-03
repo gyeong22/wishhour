@@ -221,6 +221,8 @@ target/
 - `TargetServiceImpl#getOrCreateTargetId`가 중요한 메서드다.
 - 위시 생성 시 없는 타깃이면 새로 insert할 수 있다.
 - 중복 생성 경쟁 상황은 `DataIntegrityViolationException` 재조회 방식으로 방어한다.
+- 현재 공개 `suggest` 경로는 `TargetRepository#suggest` native query를 통해 `target.name`을 직접 본다.
+- `TargetAlias` 엔티티/리포지토리는 존재하지만, 현재 핵심 자동완성 경로의 중심은 아니다.
 
 ### 5.3 `user`
 
@@ -651,12 +653,14 @@ wishingest/
 
 ```text
 analysis/
+├─ counting
 └─ grouping
 ```
 
 주요 역할:
 
-- 키워드 그룹핑 관련 실험성 엔티티
+- 유저/타깃 키워드 누적치와 랭킹용 보조 엔티티/API
+- 키워드 그룹핑 관련 엔티티
 
 ---
 
