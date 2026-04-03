@@ -28,13 +28,23 @@ public class WishIngestController {
     public ResponseEntity<ApiResponse<WishIngestAcceptedResponse>> ingestWish(
             @RequestHeader("Idempotency-Key") String idempotencyKey,
             @Valid @RequestBody WishIngestRequest request,
-            @AuthenticationPrincipal UserDetailsImpl userDetails
+            @AuthenticationPrincipal UserDetailsImpl userDetails,
+            jakarta.servlet.http.HttpServletRequest httpRequest
             ) {
         Long writerId = userDetails == null ? null : userDetails.getUserId();
+        String clientIp = resolveClientIp(httpRequest);
         log.info("---------------------------writerId: {}", writerId);
-        Long wishId = wishIngestService.ingest(idempotencyKey, request, writerId);
+        Long wishId = wishIngestService.ingest(idempotencyKey, request, writerId, clientIp);
         return ResponseEntity.accepted()
                 .body(ApiResponse.success("소원이 상대에게 달려가고 있습니다.", new WishIngestAcceptedResponse(wishId)));
+    }
+
+    private String resolveClientIp(jakarta.servlet.http.HttpServletRequest request) {
+        String ip = request.getHeader("X-Forwarded-For");
+        if (ip != null && !ip.isBlank()) {
+            return ip.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 }
 
