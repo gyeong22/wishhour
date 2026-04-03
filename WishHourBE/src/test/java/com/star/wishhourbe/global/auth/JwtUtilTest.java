@@ -8,10 +8,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("JwtUtil 테스트")
 class JwtUtilTest {
+
+    private static final String TEST_SECRET = "testsecretkeyfortestingjwttokenvalidationandencryption";
+    private static final long ACCESS_TOKEN_EXPIRE_PERIOD_MS = 3_600_000L;
+    private static final long REFRESH_TOKEN_EXPIRE_PERIOD_MS = 604_800_000L;
 
     private JwtUtil jwtUtil;
     private UserDetailsImpl userDetails;
@@ -20,9 +28,10 @@ class JwtUtilTest {
     void setUp() {
         jwtUtil = new JwtUtil();
         // JwtUtil의 secretKey를 테스트용으로 설정
-        ReflectionTestUtils.setField(jwtUtil, "secretKey", "testsecretkeyfortestingjwttokenvalidationandencryption");
-        ReflectionTestUtils.setField(jwtUtil, "accessTokenExpiration", 3600000L);
-        ReflectionTestUtils.setField(jwtUtil, "refreshTokenExpiration", 604800000L);
+        ReflectionTestUtils.setField(jwtUtil, "secret", TEST_SECRET);
+        ReflectionTestUtils.setField(jwtUtil, "accessTokenExpirePeriodMs", ACCESS_TOKEN_EXPIRE_PERIOD_MS);
+        ReflectionTestUtils.setField(jwtUtil, "refreshTokenExpirePeriodMs", REFRESH_TOKEN_EXPIRE_PERIOD_MS);
+        jwtUtil.init();
 
         User testUser = User.builder()
                 .email("test@example.com")
@@ -36,10 +45,8 @@ class JwtUtilTest {
     @Test
     @DisplayName("AccessToken 생성 성공")
     void testGenerateAccessToken() {
-        // When
         String token = jwtUtil.generateAccessToken(userDetails);
 
-        // Then
         assertNotNull(token);
         assertTrue(token.length() > 0);
     }
@@ -47,21 +54,17 @@ class JwtUtilTest {
     @Test
     @DisplayName("RefreshToken 생성 성공")
     void testGenerateRefreshToken() {
-        // When
         String token = jwtUtil.generateRefreshToken(userDetails);
 
-        // Then
         assertNotNull(token);
         assertTrue(token.length() > 0);
     }
 
     @Test
-    @DisplayName("토큰 검증 성공")
+    @DisplayName("validate token")
     void testValidateToken() {
-        // Given
         String token = jwtUtil.generateAccessToken(userDetails);
 
-        // When
         Claims claims = jwtUtil.validateToken(token);
 
         // Then
@@ -71,41 +74,32 @@ class JwtUtilTest {
     }
 
     @Test
-    @DisplayName("토큰 subject에 이메일 포함")
+    @DisplayName("token contains email subject")
     void testTokenContainsEmail() {
-        // Given
         String token = jwtUtil.generateAccessToken(userDetails);
 
-        // When
         Claims claims = jwtUtil.validateToken(token);
 
-        // Then
         assertEquals("test@example.com", claims.getSubject());
     }
 
     @Test
     @DisplayName("AccessToken에 role claim 포함")
     void testAccessTokenContainsRole() {
-        // Given
         String token = jwtUtil.generateAccessToken(userDetails);
 
-        // When
         Claims claims = jwtUtil.validateToken(token);
 
-        // Then
         assertEquals("USER", claims.get("role"));
     }
 
     @Test
     @DisplayName("RefreshToken에 role claim 미포함")
     void testRefreshTokenDoesNotContainRole() {
-        // Given
         String token = jwtUtil.generateRefreshToken(userDetails);
 
-        // When
         Claims claims = jwtUtil.validateToken(token);
 
-        // Then
         assertEquals("refresh", claims.get("type"));
         assertNull(claims.get("role"));
     }
@@ -113,23 +107,18 @@ class JwtUtilTest {
     @Test
     @DisplayName("토큰 남은 시간 계산")
     void testGetRemainingTime() {
-        // Given
         String token = jwtUtil.generateAccessToken(userDetails);
 
-        // When
         long remainingTime = jwtUtil.getRemainingTime(token);
 
-        // Then
         assertTrue(remainingTime > 0);
     }
 
     @Test
     @DisplayName("잘못된 토큰 검증 실패")
     void testValidateInvalidToken() {
-        // Given
         String invalidToken = "invalid.token.here";
 
-        // Then
         assertThrows(Exception.class, () -> jwtUtil.validateToken(invalidToken));
     }
 }
