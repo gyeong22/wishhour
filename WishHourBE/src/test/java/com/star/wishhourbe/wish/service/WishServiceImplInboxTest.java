@@ -86,7 +86,6 @@ class WishServiceImplInboxTest {
 
     @Nested
     class 파라미터_검증 {
-    class ValidationTests {
 
         @Test
         void rejectsNegativePage() {
@@ -206,7 +205,6 @@ class WishServiceImplInboxTest {
 
     @Nested
     class preview_변환 {
-    class PreviewTests {
 
         @Test
         void truncatesLongActiveWishPreview() {
