@@ -2,15 +2,14 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import {
   fetchCategoryCountView,
   fetchCountryCountView,
-  fetchEventMeta,
   fetchStatsHourly,
   fetchStatsOverview,
   fetchStatsTimeline,
+  resolveActiveEventId,
 } from '../features/stats/api';
 import type {
   CategoryCountView,
   CountryCountView,
-  EventMeta,
   StatsHourlyPoint,
   StatsOverview,
   StatsTimelinePoint,
@@ -45,19 +44,6 @@ const cellStyle: CSSProperties = {
   textAlign: 'left',
 };
 const PREVIEW_REFRESH_MS = 10000;
-
-function resolvePreviewEventId(events: EventMeta[]): number | null {
-  if (events.length === 0) {
-    return null;
-  }
-
-  const activeEvent = events.find((event) => event.active);
-  if (activeEvent) {
-    return activeEvent.eventId;
-  }
-
-  return events[0].eventId;
-}
 
 function toRecipientType(filter: RecipientFilter): 'USER' | 'TARGET' | undefined {
   return filter === 'ALL' ? undefined : filter;
@@ -185,8 +171,7 @@ export default function StatsPreviewPage() {
 
     async function initialize() {
       try {
-        const events = await fetchEventMeta();
-        const resolvedEventId = resolvePreviewEventId(events);
+        const resolvedEventId = await resolveActiveEventId();
 
         if (!cancelled && resolvedEventId != null) {
           setEventId(resolvedEventId);

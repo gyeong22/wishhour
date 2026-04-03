@@ -17,7 +17,7 @@ import ScrollArrow, { SCROLL_ARROW_KEYFRAMES } from '../components/common/Scroll
 import { useNavigate } from 'react-router-dom';
 import { getInboxWishesApi } from '../features/users/api';
 import { hasStoredAccessToken } from '../lib/axios';
-import { fetchEventMeta, fetchStatsOverview } from '../features/stats/api';
+import { fetchStatsOverview, resolveActiveEventId } from '../features/stats/api';
 import EarthHourEnding from './EarthHourEnding';
 const PARTICIPANT_STREAM_URL = '/api/v1/wishes/stream';
 const PARTICIPANT_CLIENT_ID_KEY = 'wishhour:participant-client-id';
@@ -629,11 +629,10 @@ export default function EarthHourPage() {
     const loadTotalWishCount = async () => {
       setTotalWishCountStatus('loading');
       try {
-        const events = await fetchEventMeta();
-        const activeEvent = events.find((e) => e.active) ?? events[0];
-        if (!activeEvent || cancelled) return;
+        const eventId = await resolveActiveEventId();
+        if (eventId === null || cancelled) return;
 
-        const overview = await fetchStatsOverview(activeEvent.eventId);
+        const overview = await fetchStatsOverview(eventId);
         if (!cancelled) {
           setTotalWishCount(overview.total);
           setTotalWishCountStatus('ready');

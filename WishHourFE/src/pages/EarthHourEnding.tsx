@@ -1,7 +1,7 @@
 import DotWorldMap from '../components/common/DotWorldMap';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { fetchEventMeta, fetchStatsOverview } from '../features/stats/api';
+import { fetchStatsOverview, resolveActiveEventId } from '../features/stats/api';
 
 type TotalWishCountStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -31,11 +31,10 @@ export default function EarthHourEnding({
     const loadTotalWishCount = async () => {
       setLocalTotalWishCountStatus('loading');
       try {
-        const events = await fetchEventMeta();
-        const activeEvent = events.find((event) => event.active) ?? events[0];
-        if (!activeEvent || cancelled) return;
+        const eventId = await resolveActiveEventId();
+        if (eventId === null || cancelled) return;
 
-        const overview = await fetchStatsOverview(activeEvent.eventId);
+        const overview = await fetchStatsOverview(eventId);
         if (!cancelled) {
           setLocalTotalWishCount(overview.total);
           setLocalTotalWishCountStatus('ready');

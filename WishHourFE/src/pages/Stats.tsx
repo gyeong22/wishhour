@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import CityBackground from '../components/common/CityBackground';
 import Header from '../components/common/Header';
 import SideMenu from '../components/common/SideMenu';
-import { fetchCountryCountView, fetchEventMeta, fetchStatsOverview, fetchTargetCountView } from '../features/stats/api';
+import { fetchCountryCountView, fetchStatsOverview, fetchTargetCountView, resolveActiveEventId } from '../features/stats/api';
 import { STATIC_STATS_CATEGORIES } from '../features/stats/categoryMeta';
 import type { CountryCountView, StatsOverview, TargetCountView } from '../features/stats/types';
 
@@ -326,37 +326,55 @@ export default function StatsPage() {
   useEffect(() => {
     let cancelled = false;
 
-    async function load() {
+    async function resolveEventId() {
       try {
-        const events = await fetchEventMeta();
-        const activeEvent = events.find((e) => e.active) ?? events[0];
-        if (!activeEvent || cancelled) return;
+        const resolvedEventId = await resolveActiveEventId();
+        if (resolvedEventId === null || cancelled) return;
 
-        const [nextOverview, nextCountries] = await Promise.all([
-          fetchStatsOverview(activeEvent.eventId),
-          fetchCountryCountView(activeEvent.eventId, undefined, undefined, 5),
-        ]);
-
-        if (!cancelled) {
-          setEventId(activeEvent.eventId);
-          setOverview(nextOverview);
-          setCountries(nextCountries);
-        }
+        setEventId(resolvedEventId);
       } catch {
         // 로드 실패 시 초기 null 상태 유지
       }
     }
 
-    void load();
+    void resolveEventId();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (eventId === null) return;
+    const resolvedEventId = eventId;
+
+    let cancelled = false;
+
+    async function loadStats() {
+      try {
+        const [nextOverview, nextCountries] = await Promise.all([
+          fetchStatsOverview(resolvedEventId),
+          fetchCountryCountView(resolvedEventId, undefined, undefined, 5),
+        ]);
+
+        if (!cancelled) {
+          setOverview(nextOverview);
+          setCountries(nextCountries);
+        }
+      } catch {
+        // 濡쒕뱶 ?ㅽ뙣 ??湲곗〈 ?곹깭瑜?洹몃?濡??좎?
+      }
+    }
+
+    void loadStats();
     const intervalId = window.setInterval(() => {
-      void load();
+      void loadStats();
     }, STATS_REFRESH_MS);
 
     return () => {
       cancelled = true;
       window.clearInterval(intervalId);
     };
-  }, []);
+  }, [eventId]);
 
   const countryTop5 = countries.map((c) => ({ name: c.countryName, count: c.wishCount }));
 
