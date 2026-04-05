@@ -6,10 +6,10 @@ BEGIN;
 -- It does NOT create or seed target / target_alias rows.
 --
 -- Recommended order:
--- 1. category_seed.sql
--- 2. target_and_target_alias_seed.sql
+-- 1. 001_category_seed.sql
+-- 2. 003_target_and_target_alias_seed.sql
 --
--- target_and_target_alias_seed.sql is responsible for bootstrapping target / target_alias
+-- 003_target_and_target_alias_seed.sql is responsible for bootstrapping target / target_alias
 -- tables when they do not exist.
 --
 -- 1) 테이블 생성 (없으면)
