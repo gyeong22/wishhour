@@ -22,7 +22,8 @@ public class WishKeywordsExtractedEmbeddingConsumer {
 
     @KafkaListener(
             topics = "${app.outbox.wish-keywords-extracted-topic:wish.keywords.extracted.v1}",
-            groupId = "${app.embedding.consumer-group:wish-embedding-worker}"
+            groupId = "${app.embedding.consumer-group:wish-embedding-worker}",
+            concurrency = "${app.kafka.listener.wish-embedding.concurrency:1}"
     )
     @Transactional
     public void consume(String payload, Acknowledgment acknowledgment) throws Exception {
