@@ -8,6 +8,7 @@ import com.star.wishhourbe.wish.dto.RealtimeWishDto;
 import com.star.wishhourbe.wish.service.WishService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -46,8 +47,18 @@ public class RealtimeWishService {
         instanceId = hostName + ":" + UUID.randomUUID();
     }
 
+    @Value("${server.port}")
+    private String serverPort;
+
     public SseEmitter connect(String channel, String clientId) {
+        log.info("SSE connect requested - channel={}, clientId={}", channel, clientId);
+
         SseEmitter emitter = new SseEmitter(60L * 60 * 1000);
+
+        log.info("SSE connected on instance={}, port={}, emitterId will be assigned",
+                instanceId, serverPort);
+        log.info("Kafka event consumed on instance={}, port={}", instanceId, serverPort);
+
         String emitterId = UUID.randomUUID().toString();
         String connectionId = presenceService.register(instanceId, channel, clientId, emitterId);
 
@@ -67,6 +78,8 @@ public class RealtimeWishService {
         }
 
         broadcastParticipantCount();
+
+
         return emitter;
     }
 
