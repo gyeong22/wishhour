@@ -175,6 +175,43 @@ export async function fetchEventMeta(): Promise<EventMeta[]> {
   return response.data.data;
 }
 
+// 여러 화면이 동시에 active eventId를 필요로 해도 /events 요청은 한 번만 보내도록
+// 진행 중인 조회 Promise를 모듈 범위에 캐시한다.
+let activeEventIdPromise: Promise<number | null> | null = null;
+
+// 이미 받아온 이벤트 목록에서 실제로 사용할 eventId를 고른다.
+// 우선순위는 active 이벤트, 없으면 첫 번째 이벤트, 그래도 없으면 null이다.
+export function pickActiveEventId(events: EventMeta[]): number | null {
+  if (events.length === 0) {
+    return null;
+  }
+
+  const activeEvent = events.find((event) => event.active);
+  return activeEvent?.eventId ?? events[0].eventId;
+}
+
+// 다음 resolve 호출이 /events를 다시 조회하도록 캐시를 비운다.
+export function invalidateActiveEventIdCache() {
+  activeEventIdPromise = null;
+}
+
+// 현재 active eventId가 필요한 화면들이 호출하는 진입점이다.
+// 캐시된 Promise가 있으면 재사용하고, 실패하면 캐시를 비워 다음 호출이 재시도할 수 있게 한다.
+export function resolveActiveEventId(): Promise<number | null> {
+  if (activeEventIdPromise) {
+    return activeEventIdPromise;
+  }
+
+  activeEventIdPromise = fetchEventMeta()
+    .then((events) => pickActiveEventId(events))
+    .catch((error) => {
+      activeEventIdPromise = null;
+      throw error;
+    });
+
+  return activeEventIdPromise;
+}
+
 /**
  * target 상세 메타 조회.
  *

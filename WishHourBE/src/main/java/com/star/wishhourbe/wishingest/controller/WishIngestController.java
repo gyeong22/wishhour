@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @Slf4j
 public class WishIngestController {
-
+    // 소원 생성 진입점
     private final WishIngestService wishIngestService;
 
     @PostMapping
