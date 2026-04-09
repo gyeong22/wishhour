@@ -111,6 +111,9 @@ public class RealtimeWishService {
 
     public void broadcast(String channel, RealtimeWishEventResponse event) {
         Map<String, SseEmitter> emitters = emitterManager.getEmitters(channel);
+        long startedAt = System.nanoTime();
+        int successCount = 0;
+        int failCount = 0;
 
         for (Map.Entry<String, SseEmitter> entry : emitters.entrySet()) {
             String emitterId = entry.getKey();
@@ -120,15 +123,27 @@ public class RealtimeWishService {
                 emitter.send(SseEmitter.event()
                         .name("wish-created")
                         .data(event));
+                successCount++;
             } catch (Exception e) {
                 disconnect(channel, emitterId);
                 logSseSendFailure("wish-created", channel, emitterId, e);
+                failCount++;
                 try {
                     emitter.complete();
                 } catch (Exception ignored) {
                 }
             }
         }
+        long durationMs = (System.nanoTime() - startedAt) / 1_000_000;
+        log.info(
+                "===***=== SSE_BROADCAST wishId={} channel={} fanout={} successCount={} failCount={} durationMs={} ===***===",
+                event.wishId(),
+                channel,
+                emitters.size(),
+                successCount,
+                failCount,
+                durationMs
+        );
     }
 
 //    // TODO 영진: 임시 구현이라 서버 전역 상태. Kafka 기반 consumer로 전환 후 다시 확인

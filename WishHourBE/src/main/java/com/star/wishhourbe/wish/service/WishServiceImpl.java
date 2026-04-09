@@ -70,6 +70,7 @@ public class WishServiceImpl implements WishService {
     @Override
     @Transactional
     public Long createWish(WishCreateRequest request, Long writerUserId) {
+        long startedAt = System.nanoTime();
         // TODO 소원 기본 validate
         // 1. validate(빈 소원, length, 누구에게 보내는지)
         if(request == null) throw new CustomException(ErrorCode.INVALID_INPUT);
@@ -107,6 +108,18 @@ public class WishServiceImpl implements WishService {
             // 점수 임계치 이상인 경우 바로 hidden
         String content = request.getContent();
         Long wishId = savedWish.getId();
+        long durationMs = (System.nanoTime() - startedAt) / 1_000_000;
+
+        log.info(
+                "===***=== WISH_CREATED wishId={} eventId={} writerUserId={} recipientType={} status={} createdAt={} durationMs={} ===***===",
+                wishId,
+                savedWish.getEventId(),
+                writerUserId,
+                savedWish.getRecipientType(),
+                savedWish.getStatus(),
+                savedWish.getCreatedAt(),
+                durationMs
+        );
 
 
         // 임계치 이상이면 숨기기
@@ -293,8 +306,12 @@ public class WishServiceImpl implements WishService {
     @Override
     @Transactional(readOnly = true)
     public List<RealtimeWishDto> getRealtimeWishes(int size) {
+        long startedAt = System.nanoTime();
         Pageable pageable = PageRequest.of(0, size);
         List<Wish> wishes= wishRepository.findLatestRealtimeWishes(pageable);
+        long durationMs = (System.nanoTime() - startedAt) / 1_000_000;
+
+        log.info("===***=== REALTIME_DB_FETCH size={} resultCount={} durationMs={} ===***===", size, wishes.size(), durationMs);
 
         return wishes.stream()
                 .map(RealtimeWishDto::from)
