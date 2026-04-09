@@ -39,7 +39,8 @@ public class WishCreatedKeywordConsumer {
 
     @KafkaListener(
             topics = "${app.outbox.wish-created-topic:wish.created.v1}",
-            groupId = "${app.keyword.consumer-group:wish-keyword-worker}"
+            groupId = "${app.keyword.consumer-group:wish-keyword-worker}",
+            concurrency = "${app.kafka.listener.wish-created.concurrency:1}"
     )
     @Transactional
     public void consume(String payload, Acknowledgment acknowledgment) throws Exception {
@@ -62,10 +63,21 @@ public class WishCreatedKeywordConsumer {
     }
 
     private List<Long> extractAndSave(Long wishId, String content) {
-        KeywordExtractionResult extractionResult = keywordExtractionService.extract(new KeywordExtractionRequest(content));
+//        KeywordExtractionResult extractionResult = keywordExtractionService.extract(new KeywordExtractionRequest(content));
+//        List<Long> keywordIds = new ArrayList<>();
+
+//        for (String keyword : extractionResult.keywords()) {
+//            Long keywordId = keywordService.getOrCreateKeywordIdWithoutEmbedding(keyword);
+//            if (!wishKeywordRepository.existsByWishIdAndKeywordId(wishId, keywordId)) {
+//                wishKeywordRepository.save(new WishKeyword(wishId, keywordId));
+//            }
+//            keywordIds.add(keywordId);
+//        }
+
+        List<String> mockKeywords = List.of("123123", "ss");
         List<Long> keywordIds = new ArrayList<>();
 
-        for (String keyword : extractionResult.keywords()) {
+        for (String keyword : mockKeywords) {
             Long keywordId = keywordService.getOrCreateKeywordIdWithoutEmbedding(keyword);
             if (!wishKeywordRepository.existsByWishIdAndKeywordId(wishId, keywordId)) {
                 wishKeywordRepository.save(new WishKeyword(wishId, keywordId));

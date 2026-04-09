@@ -20,7 +20,8 @@ public class WishRawCreatedConsumer {
 
     @KafkaListener(
             topics = "${app.outbox.topic:wish.raw.created.v1}",
-            groupId = "${app.wishingest.consumer-group:wish-ingest-worker}"
+            groupId = "${app.wishingest.consumer-group:wish-ingest-worker}",
+            concurrency = "${app.kafka.listener.wish-raw.concurrency:1}"
     )
     public void consume(String payload, Acknowledgment acknowledgment) throws Exception {
         try {
