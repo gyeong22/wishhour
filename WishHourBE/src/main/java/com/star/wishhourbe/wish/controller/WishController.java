@@ -92,6 +92,7 @@ public class WishController {
     public ResponseEntity<ApiResponse<List<RealtimeWishDto>>> getRealtimeWishes(
             @RequestParam(defaultValue="9") int size
     ) {
+        log.info("===***=== REALTIME_POLL_REQUEST size={} ===***===", size);
         List<RealtimeWishDto> result = wishService.getRealtimeWishes(size);
         return ResponseEntity.ok(ApiResponse.success("실시간 소원 목록 조회 성공", result));
     }
