@@ -158,7 +158,7 @@ class AuthIntegrationTest {
                 .param("email", "exists@example.com"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.hasEmail").value(true));
+                .andExpect(jsonPath("$.data.has_email").value(true));
     }
 
     @Test
@@ -196,7 +196,7 @@ class AuthIntegrationTest {
                 .param("email", "notfound@example.com"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.hasEmail").value(false));
+                .andExpect(jsonPath("$.data.has_email").value(false));
     }
 
     @Test

@@ -6,7 +6,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 /**
  * Internal test endpoint.
@@ -16,6 +18,7 @@ import java.time.LocalDateTime;
 @RequestMapping("/internal/dev")
 public class DevStatsController {
 
+    private static final ZoneOffset KST_OFFSET = ZoneOffset.ofHours(9);
     private final StatsAggregationService aggregationService;
 
     public DevStatsController(StatsAggregationService aggregationService) {
@@ -24,9 +27,9 @@ public class DevStatsController {
 
     @PostMapping("/wish-activated")
     public ResponseEntity<Void> activate(@Valid @RequestBody WishActivatedRequest req) {
-        LocalDateTime at = (req.getActivatedAt() == null || req.getActivatedAt().isBlank())
-                ? LocalDateTime.now()
-                : LocalDateTime.parse(req.getActivatedAt());
+        Instant at = (req.getActivatedAt() == null || req.getActivatedAt().isBlank())
+                ? Instant.now()
+                : LocalDateTime.parse(req.getActivatedAt()).toInstant(KST_OFFSET);
 
         aggregationService.onWishActivated(req.getEventId(), req.getCountryId(), at);
         return ResponseEntity.ok().build();
