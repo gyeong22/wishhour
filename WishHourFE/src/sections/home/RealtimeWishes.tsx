@@ -3,12 +3,9 @@ import { createPortal } from 'react-dom';
 import apiClient from '../../lib/axios';
 
 const REALTIME_STREAM_URL = '/api/v1/wishes/stream';
-type RealtimeMode = 'sse' | 'polling';
-const REALTIME_MODE: RealtimeMode = 'polling';
 const INITIAL_REALTIME_WISHES_SIZE = 9;
 const MAX_PENDING_WISHES = 30;
 const DISPLAY_INTERVAL_MS = 1000;
-const POLLING_INTERVAL_MS = 5000;
 const SCROLL_BOTTOM_THRESHOLD = 30;
 
 const MASK_FADE_TOP_END = '30%';
@@ -198,7 +195,7 @@ export default function RealtimeWishes({
 
   useEffect(() => {
     let isMounted = true;
-    const eventSource = REALTIME_MODE === 'sse' ? new EventSource(REALTIME_STREAM_URL) : null;
+    const eventSource = new EventSource(REALTIME_STREAM_URL);
 
     const loadInitialRealtimeWishes = async () => {
       try {
@@ -253,24 +250,12 @@ export default function RealtimeWishes({
     };
 
     void loadInitialRealtimeWishes();
-    if (REALTIME_MODE === 'sse' && eventSource) {
-      eventSource.addEventListener('wish-created', handleWishCreated);
-    }
-    const pollingTimerId = REALTIME_MODE === 'polling'
-      ? window.setInterval(() => {
-          void loadInitialRealtimeWishes();
-        }, POLLING_INTERVAL_MS)
-      : null;
+    eventSource.addEventListener('wish-created', handleWishCreated);
 
     return () => {
       isMounted = false;
-      if (pollingTimerId !== null) {
-        window.clearInterval(pollingTimerId);
-      }
-      if (eventSource) {
-        eventSource.removeEventListener('wish-created', handleWishCreated);
-        eventSource.close();
-      }
+      eventSource.removeEventListener('wish-created', handleWishCreated);
+      eventSource.close();
     };
   }, []);
 
