@@ -15,9 +15,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
+import java.util.function.Supplier;
 
 @Service
 @RequiredArgsConstructor
@@ -27,8 +30,8 @@ public class WishIngestService {
     private final WishRawRepository wishRawRepository;
     private final WishService wishService;
     private final RedisService redisService;
+    private final PlatformTransactionManager transactionManager;
 
-    @Transactional
     public Long ingest(String idempotencyKey, WishIngestRequest request, Long writerId, String clientIp) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
             log.info("-------------------------------------멱등키 문제");
@@ -36,6 +39,38 @@ public class WishIngestService {
         }
 
         // 중복 확인: 동일 내용을 30초 내 재제출 방지 (로그인: userId 기준, 비로그인: IP 기준)
+        RecipientType recipientType = validateAndResolveRecipientType(request);
+
+        String normalizedKey = idempotencyKey.trim();
+        return wishRawRepository.findByIdempotencyKey(normalizedKey)
+                .map(this::resolveExistingWishId)
+                .orElseGet(() -> createNewIngest(normalizedKey, request, recipientType, writerId, clientIp));
+    }
+
+    private Long createNewIngest(String idempotencyKey, WishIngestRequest request, RecipientType recipientType, Long writerId, String clientIp) {
+        try {
+            return inNewTransaction(() -> createNewIngestInTransaction(idempotencyKey, request, recipientType, writerId, clientIp));
+        } catch (DataIntegrityViolationException e) {
+            return inNewTransaction(() -> wishRawRepository.findByIdempotencyKey(idempotencyKey)
+                    .map(this::resolveExistingWishId)
+                    .orElseThrow(() -> e));
+        }
+    }
+
+    private Long createNewIngestInTransaction(String idempotencyKey, WishIngestRequest request, RecipientType recipientType, Long writerId, String clientIp) {
+        WishRaw savedWishRaw = wishRawRepository.saveAndFlush(WishRaw.builder()
+                .idempotencyKey(idempotencyKey)
+                .nickname(request.getNickname().trim())
+                .content(request.getContent().trim())
+                .recipientTarget(request.getRecipientTarget())
+                .recipientType(recipientType)
+                .shareToken(request.getShareToken() == null ? null : request.getShareToken().trim())
+                .eventId(request.getEventId())
+                .status(WishRawStatus.RECEIVED)
+                .writerUserId(writerId)
+                .categoryId(request.getCategoryId())
+                .build());
+
         String dupKey = writerId != null
                 ? "wish:dup:user:" + writerId + ":" + request.getContent().hashCode()
                 : "wish:dup:ip:" + clientIp + ":" + request.getContent().hashCode();
@@ -43,37 +78,15 @@ public class WishIngestService {
             throw new CustomException(ErrorCode.WISH_DUPLICATE);
         }
 
-        RecipientType recipientType = validateAndResolveRecipientType(request);
-
-        String normalizedKey = idempotencyKey.trim();
-        return wishRawRepository.findByIdempotencyKey(normalizedKey)
-                .map(this::resolveExistingWishId)
-                .orElseGet(() -> createNewIngest(normalizedKey, request, recipientType, writerId));
+        Long wishId = createWish(request, recipientType, writerId);
+        savedWishRaw.markProcessed(wishId);
+        return wishId;
     }
 
-    private Long createNewIngest(String idempotencyKey, WishIngestRequest request, RecipientType recipientType, Long writerId) {
-        try {
-            WishRaw savedWishRaw = wishRawRepository.save(WishRaw.builder()
-                    .idempotencyKey(idempotencyKey)
-                    .nickname(request.getNickname().trim())
-                    .content(request.getContent().trim())
-                    .recipientTarget(request.getRecipientTarget())
-                    .recipientType(recipientType)
-                    .shareToken(request.getShareToken() == null ? null : request.getShareToken().trim())
-                    .eventId(request.getEventId())
-                    .status(WishRawStatus.RECEIVED)
-                    .writerUserId(writerId)
-                    .categoryId(request.getCategoryId())
-                    .build());
-
-            Long wishId = createWish(request, recipientType, writerId);
-            savedWishRaw.markProcessed(wishId);
-            return wishId;
-        } catch (DataIntegrityViolationException e) {
-            return wishRawRepository.findByIdempotencyKey(idempotencyKey)
-                    .map(this::resolveExistingWishId)
-                    .orElseThrow(() -> e);
-        }
+    private <T> T inNewTransaction(Supplier<T> action) {
+        TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+        transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        return transactionTemplate.execute(status -> action.get());
     }
 
     private RecipientType validateAndResolveRecipientType(WishIngestRequest request) {
